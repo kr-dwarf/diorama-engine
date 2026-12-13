@@ -14,8 +14,8 @@
     "bench@1",
     "car-basic@1",
     "bus-basic@1",
-    "person-basic@1",
-    { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } },
+    "person-basic@2",
+    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
     "tree-basic@1",
     "house-basic@2",
     "shop-basic@1"

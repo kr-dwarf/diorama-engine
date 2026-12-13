@@ -97,7 +97,7 @@
     "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
     "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
-    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "plane-basic@1": "4213b29957af8bd6533ed79f78bd3f509fb3a177f6bc8466ecfc9aaa32d285c2",
     "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
     "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
@@ -558,7 +558,7 @@
     },
     {
       "id": "person-basic-1",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         2.5,
         9.5
@@ -575,7 +575,7 @@
     },
     {
       "id": "person-basic-2",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         6.5,
         9.5
@@ -592,7 +592,7 @@
     },
     {
       "id": "person-basic-3",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         10.5,
         8.5
@@ -609,7 +609,7 @@
     },
     {
       "id": "person-basic-4",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         19.5,
         9.5
@@ -626,7 +626,7 @@
     },
     {
       "id": "person-basic-5",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         23.5,
         9.5
@@ -643,7 +643,7 @@
     },
     {
       "id": "person-basic-6",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         27.5,
         9.5
@@ -660,7 +660,7 @@
     },
     {
       "id": "person-basic-7",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         5.5,
         16.5
@@ -677,7 +677,7 @@
     },
     {
       "id": "person-basic-8",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         9.5,
         16.5
@@ -694,7 +694,7 @@
     },
     {
       "id": "person-basic-9",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         21.5,
         16.5
@@ -711,7 +711,7 @@
     },
     {
       "id": "person-basic-10",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         25.5,
         16.5
@@ -728,7 +728,7 @@
     },
     {
       "id": "person-basic-11",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         14.5,
         18.5
@@ -745,7 +745,7 @@
     },
     {
       "id": "person-basic-12",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         30.5,
         14.5

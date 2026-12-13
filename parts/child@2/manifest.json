@@ -1,0 +1,55 @@
+{
+  "manifest": 1,
+  "ref": "child@2",
+  "file": "part.js",
+  "sha256": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "travel": "foot",
+  "speed": 0.5,
+  "age": "child",
+  "budget": 700,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "top": {
+      "type": "number",
+      "min": 0,
+      "max": 7,
+      "default": 3
+    },
+    "bottom": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 0
+    },
+    "hat": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

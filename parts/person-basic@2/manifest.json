@@ -1,0 +1,54 @@
+{
+  "manifest": 1,
+  "ref": "person-basic@2",
+  "file": "part.js",
+  "sha256": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 700,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "top": {
+      "type": "number",
+      "min": 0,
+      "max": 7,
+      "default": 0
+    },
+    "bottom": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 0
+    },
+    "hat": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

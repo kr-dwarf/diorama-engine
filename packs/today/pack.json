@@ -8,6 +8,6 @@
   "style": "A small town of today. Plain shapes, painted walls, red, blue and green roofs, asphalt roads. Generic look-alike vehicles with no brands or logos.",
   "parts": [
     "tree-basic@1", "house-basic@2", "streetlamp@1", "traffic-light@1", "bench@1", { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } }, { "ref": "fence-gate@1", "names": { "en": "Fence gate", "ko": "울타리 문" } }, "postbox@1", "bus-stop@1",
-    "shop-basic@1", { "ref": "school@1", "names": { "en": "School", "ko": "학교" } }, { "ref": "fishing-pier@1", "names": { "en": "Fishing pier", "ko": "낚시 부두" } }, "person-basic@1", { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } }, "bus-basic@1", "car-basic@1", "truck-basic@1", "boat-basic@1", "plane-basic@1"
+    "shop-basic@1", { "ref": "school@1", "names": { "en": "School", "ko": "학교" } }, { "ref": "fishing-pier@1", "names": { "en": "Fishing pier", "ko": "낚시 부두" } }, "person-basic@2", { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } }, "bus-basic@1", "car-basic@1", "truck-basic@1", "boat-basic@1", "plane-basic@1"
   ]
 }

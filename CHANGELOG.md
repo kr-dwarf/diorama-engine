@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.35.0 — people drawn with fewer meshes, and a 1980s alley
+
+One more step on both tracks of the roadmap.
+
+- **People in fewer meshes.** New versions of the person parts, `person-basic@2` and `child@2`, draw exactly the
+  same person (the same triangles in the same colors, the same look settings, poses and things to hold) in 7 meshes
+  instead of 14 and 15. Each moving piece (the body with its head and hair, each thigh, each shin with its shoe, each
+  arm with its hand) is now one mesh that carries its colors in its corners, so pieces of different colors no longer
+  need meshes of their own. The example scenes and every pack now use the new versions, and new people placed in the
+  page are `@2`. Example scenes draw 60 to 100 fewer meshes than in 0.34 (harbor 528 to 432, railway town 589 to 523,
+  seaside town 583 to 509, Joseon village and the others in between). The `@1` parts are frozen as they were, so
+  older scenes still load and walk exactly as before.
+- **1980s alley set.** The Sets chip has a fourth set: **1980s alley** (10 x 6: three brick villas and a corner store
+  along the back with coal briquettes stacked by the walls, utility poles, a phone booth, a bench and a postbox along
+  a lane at the front). Like the others it uses only checked parts, turns, goes down on empty land and goes away in
+  one undo.
+- Scene format, part contract and engine calls: no changes. A part may use one material with `vertexColors: true` and
+  a color for each corner to draw several colors in one mesh (see the part contract).
+
 ## 0.34.0 — a market square, pieces joined inside moving groups, and a long-run check
 
 One more step on both tracks of the roadmap.

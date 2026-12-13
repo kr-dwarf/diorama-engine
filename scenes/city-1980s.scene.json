@@ -63,7 +63,7 @@
     "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
     "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
     "corner-store@1": "72480296be615c430dac2f7f853414bd5417948c9668b4824ae47ee8f576152b",
-    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "phone-booth@1": "1bc34addd05723704b090e4417101c1c8f91e96834f30f369224ae2e94ef4c87",
     "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
     "retro-car@1": "cb7332c878a9dd5c57ac238547f5ee3c1f88b31dfe5178f4e9acd84269151fbb",
@@ -663,7 +663,7 @@
     },
     {
       "id": "person-basic-1",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         3.5,
         10.5
@@ -679,7 +679,7 @@
     },
     {
       "id": "person-basic-2",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         9.5,
         10.5
@@ -695,7 +695,7 @@
     },
     {
       "id": "person-basic-3",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         12.5,
         14.5
@@ -711,7 +711,7 @@
     },
     {
       "id": "person-basic-4",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         21.5,
         14.5
@@ -727,7 +727,7 @@
     },
     {
       "id": "person-basic-5",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         24.5,
         10.5
@@ -743,7 +743,7 @@
     },
     {
       "id": "person-basic-6",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         28.5,
         14.5
@@ -759,7 +759,7 @@
     },
     {
       "id": "person-basic-7",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         19.5,
         7.5
@@ -775,7 +775,7 @@
     },
     {
       "id": "person-basic-8",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         13.5,
         18.5

@@ -608,11 +608,11 @@
     }
   },
   "pins": {
-    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
     "hay-cart@1": "8c9673b6884c603cf728bf8f46142ac554797bd1cc5359587a404b760956a09c",
     "old-station@1": "3d4cc36defc253240421444a8392de6c92cd8dd265d7e3ab67c1199e356adca5",
-    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
     "steam-train@1": "340bf0348b76a17b62f7fda7dd55aa90a344e309258bab809dc421e1a2451c58",
     "timber-house@1": "cd56af874c75460ee91dd599d19ed37a23ccd6275df9f1c6b2d6880690b18ea5",
@@ -1325,7 +1325,7 @@
     },
     {
       "id": "person-basic-1",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         30.5,
         10.5
@@ -1341,7 +1341,7 @@
     },
     {
       "id": "person-basic-2",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         33.5,
         10.5
@@ -1357,7 +1357,7 @@
     },
     {
       "id": "person-basic-3",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         35.5,
         9.5
@@ -1373,7 +1373,7 @@
     },
     {
       "id": "person-basic-4",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         30.5,
         3.5
@@ -1389,7 +1389,7 @@
     },
     {
       "id": "person-basic-5",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         8.5,
         10.5
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "person-basic-6",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         12.5,
         22.5
@@ -1421,7 +1421,7 @@
     },
     {
       "id": "person-basic-7",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         32.5,
         23.5
@@ -1437,7 +1437,7 @@
     },
     {
       "id": "child-1",
-      "part": "child@1",
+      "part": "child@2",
       "at": [
         31.5,
         9.5

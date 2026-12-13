@@ -1,0 +1,36 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "alley-1980s",
+ "title": {
+  "en": "1980s alley",
+  "ko": "80년대 골목"
+ },
+ "era": "1980s",
+ "about": {
+  "en": "A back street of the 1980s: brick villas and a corner store along the back, briquette stacks by the walls, utility poles, a phone booth, a bench and a postbox along a lane at the front.",
+  "ko": "80년대 뒷골목이에요. 뒤쪽에 벽돌 빌라와 구멍가게가 있고, 담 옆에 연탄이 쌓여 있어요. 앞쪽 길가에는 전봇대, 공중전화, 의자와 우체통이 있어요."
+ },
+ "size": [
+  10,
+  6
+ ],
+ "items": [
+  { "ref": "villa@1", "at": [0, 0], "params": { "floors": 3, "brick": 0 } },
+  { "ref": "villa@1", "at": [2, 0], "params": { "floors": 2, "brick": 1 } },
+  { "ref": "villa@1", "at": [4, 0], "params": { "floors": 2, "brick": 2 } },
+  { "ref": "corner-store@1", "at": [6, 0], "params": { "canopy": 1 } },
+  { "ref": "briquette-stack@1", "at": [8, 0], "params": { "rows": 4 } },
+  { "ref": "briquette-stack@1", "at": [9, 0], "params": { "rows": 2 } },
+  { "ref": "briquette-stack@1", "at": [6, 1], "params": { "rows": 3 } },
+  { "ref": "utility-pole@1", "at": [0, 3], "params": { "transformer": 1, "lamp": 1 } },
+  { "ref": "phone-booth@1", "at": [3, 3], "params": { "color": 0 } },
+  { "ref": "utility-pole@1", "at": [5, 3], "params": { "transformer": 0, "lamp": 1 } },
+  { "ref": "bench@1", "at": [6, 3], "params": { "wood": 1 } },
+  { "ref": "postbox@1", "at": [7, 3] },
+  { "ref": "utility-pole@1", "at": [9, 3], "params": { "transformer": 1, "lamp": 0 } }
+ ],
+ "roads": [
+  { "from": [0, 5], "to": [10, 5], "width": 2 }
+ ]
+}

@@ -110,6 +110,12 @@ Since 0.34 the engine also looks inside each group: pieces that keep the same pl
 needs nothing new for this. It helps to give pieces that move together their own group, and to give pieces of the
 same material the same shadow settings, since pieces that cast shadows differently cannot be joined.
 
+Several colors in one mesh (0.35): a part can draw pieces of different colors as one mesh by giving the mesh one
+material made with `mat('#ffffff', { vertexColors: true })` and a `color` attribute with a color for each corner
+(`new THREE.Color(hex)` gives the same color the material would). `person-basic@2` and `child@2` do this for each
+piece that moves (the body with its head and hair, each thigh, each shin with its shoe, each arm with its hand), so a
+person draws in 7 meshes and looks exactly as `@1` did.
+
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and
 `userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them

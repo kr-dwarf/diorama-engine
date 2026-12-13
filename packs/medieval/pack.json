@@ -20,7 +20,7 @@
     { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
     "bench@1",
     "boat-basic@1",
-    "person-basic@1",
-    { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } }
+    "person-basic@2",
+    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } }
   ]
 }

@@ -37,7 +37,7 @@ export function bigTown(size, trees, houses) {
   for (let z = 1; z < size - 2 && t < trees; z += 2) for (let x = 1; x < size - 2 && t < trees; x += 2) if (free(x, z, 2, 2)) s.parts.push({ id: `tree-basic-${++t}`, part: 'tree-basic@1', at: [x, z], rotate: 0, params: {} });
   for (let i = 0; i < 24; i++) s.movers.push({ id: `car-${i}`, part: i % 6 ? 'car-basic@1' : 'bus-basic@1', at: [8 + 24 * (i % 6) + 1, 9 + 24 * Math.floor(i / 6)], params: {} });
   let p = 0;
-  for (let z = 1; z < size - 1 && p < 40; z += 7) for (let x = 3; x < size - 1 && p < 40; x += 11) if (free(x, z, 1, 1)) s.movers.push({ id: `person-${++p}`, part: 'person-basic@1', at: [x, z], params: {} });
+  for (let z = 1; z < size - 1 && p < 40; z += 7) for (let x = 3; x < size - 1 && p < 40; x += 11) if (free(x, z, 1, 1)) s.movers.push({ id: `person-${++p}`, part: 'person-basic@2', at: [x, z], params: {} });
   return s;
 }
 

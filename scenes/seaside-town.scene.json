@@ -89,7 +89,7 @@
     "beach-hut@1": "c2ea7b7f06e1062f9193e19a288b76d4cb912a72984700cd18de8d8d282fa26b",
     "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
     "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
-    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
     "fish-market@1": "6612723ca653a96e64b436820947922c557e7f3f4f6ab4255474c698cfb09e1c",
     "fishing-boat@1": "5ba7b0bf7b7200230a78a93905e0a87d16da4143729b5616e85f3ce3059d01b9",
@@ -97,7 +97,7 @@
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
     "lighthouse@1": "5a1177aecac2584d18ef2a5f2bccfc65f5c4da8a10a7a7ea726314798620b353",
     "net-rack@1": "935befaf25256df42f3ee46d1919d519376606829b8713e7aa80ceeeefe77be2",
-    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
     "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
     "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
@@ -499,7 +499,7 @@
   "movers": [
     {
       "id": "person-basic-1",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         13.5,
         14.5
@@ -515,7 +515,7 @@
     },
     {
       "id": "person-basic-2",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         17.5,
         11.5
@@ -531,7 +531,7 @@
     },
     {
       "id": "person-basic-3",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         21.5,
         15.5
@@ -547,7 +547,7 @@
     },
     {
       "id": "person-basic-4",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         5.5,
         14.5
@@ -563,7 +563,7 @@
     },
     {
       "id": "person-basic-5",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         27.5,
         15.5
@@ -579,7 +579,7 @@
     },
     {
       "id": "person-basic-6",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         10.5,
         11.5
@@ -595,7 +595,7 @@
     },
     {
       "id": "person-basic-7",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         24.5,
         11.5
@@ -611,7 +611,7 @@
     },
     {
       "id": "person-basic-8",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         30.5,
         11.5
@@ -627,7 +627,7 @@
     },
     {
       "id": "child-1",
-      "part": "child@1",
+      "part": "child@2",
       "at": [
         3.5,
         15.5
@@ -638,7 +638,7 @@
     },
     {
       "id": "child-2",
-      "part": "child@1",
+      "part": "child@2",
       "at": [
         28.5,
         14.5

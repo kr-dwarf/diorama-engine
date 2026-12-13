@@ -30,8 +30,10 @@ const PARTS = {
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
   'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },
+  'person-basic@2': { mover: 'personWalks', params: () => ({ ...look }) },
   // Children (0.25) use the same look designer as grown-ups
   'child@1': { mover: 'childWalks', params: () => ({ ...look }) },
+  'child@2': { mover: 'childWalks', params: () => ({ ...look }) },
   'school@1': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
   // Fishing pier (0.26): goes at the water's edge, its front over the water
   'fishing-pier@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
@@ -49,7 +51,7 @@ let current = 'tree-basic@1';
 const LOOKS_KEY = 'diorama-engine-looks';
 const LOOK_MAX = { skin: 4, hair: 5, style: 2, top: 7, bottom: 4, hat: 2 };
 // Parts that take a look from the designer: grown-ups and children (0.25)
-const LOOK_PARTS = new Set(['person-basic@1', 'child@1']);
+const LOOK_PARTS = new Set(['person-basic@1', 'person-basic@2', 'child@1', 'child@2']);
 const randomLook = () => Object.fromEntries(Object.entries(LOOK_MAX).map(([k, n]) => [k, Math.floor(Math.random() * (n + 1))]));
 let look = randomLook();
 function readLooks() {
@@ -680,7 +682,7 @@ $('open').onclick = async () => {
 function videoWorld() {
   const movers = [
     ...engine.moversState().map(m => ({ id: m.id, travel: m.travel, part: m.part })),
-    ...engine.peopleState().map(p => ({ id: p.id, travel: 'foot', part: p.part || 'person-basic@1' })),
+    ...engine.peopleState().map(p => ({ id: p.id, travel: 'foot', part: p.part || 'person-basic@2' })),
   ];
   return { w: engine.ground.width, d: engine.ground.depth, movers, ids: movers.map(m => m.id), hasReplay: engine.replayLog().events.length > 0 };
 }

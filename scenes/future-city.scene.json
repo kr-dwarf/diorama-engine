@@ -86,10 +86,10 @@
     "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
     "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
     "charger@1": "119a4243baa0aa5d9336161b7f562b4bb31c7c2fdc7bac07882c15f2a26a54fd",
-    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "drone-pad@1": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
     "glass-tower@1": "d0f6274bcd4901e28970daf52dc2dc6bc77dddefa8fab6a50416a91480411973",
-    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "school@1": "dcdd02e4095da6a8764861789eea9ff0f53a017810ef0dead4e5d1785c9bf7ee",
     "shuttle@1": "d3aef132aa3704c5f3fad80c2cee0b095778b85450311babe97454809c0fd36e",
     "smart-kiosk@1": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190",
@@ -586,7 +586,7 @@
   "movers": [
     {
       "id": "person-basic-1",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         5.5,
         10.5
@@ -602,7 +602,7 @@
     },
     {
       "id": "person-basic-2",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         9.5,
         15.5
@@ -618,7 +618,7 @@
     },
     {
       "id": "person-basic-3",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         17.5,
         14.5
@@ -634,7 +634,7 @@
     },
     {
       "id": "person-basic-4",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         20.5,
         23.5
@@ -650,7 +650,7 @@
     },
     {
       "id": "person-basic-5",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         29.5,
         14.5
@@ -666,7 +666,7 @@
     },
     {
       "id": "person-basic-6",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         33.5,
         10.5
@@ -682,7 +682,7 @@
     },
     {
       "id": "person-basic-7",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         14.5,
         3.5
@@ -698,7 +698,7 @@
     },
     {
       "id": "person-basic-8",
-      "part": "person-basic@1",
+      "part": "person-basic@2",
       "at": [
         8.5,
         21.5
@@ -714,7 +714,7 @@
     },
     {
       "id": "child-1",
-      "part": "child@1",
+      "part": "child@2",
       "at": [
         18.5,
         13.5
@@ -725,7 +725,7 @@
     },
     {
       "id": "child-2",
-      "part": "child@1",
+      "part": "child@2",
       "at": [
         22.5,
         23.5

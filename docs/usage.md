@@ -393,6 +393,9 @@ one. It goes down only on empty land (no parts, roads, rails or water under it),
 undo takes it all away. It is saved as ordinary parts and roads, so a scene needs no set file. Check a new set with
 `node tools/check-set.mjs sets/<name>/set.json`: it tries all four turns, places it and undoes it.
 
+The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-square` (0.34) and `alley-1980s`
+(0.35: brick villas, a corner store, coal briquettes, utility poles, a phone booth, a bench and a postbox on a lane).
+
 ## Where the time goes
 
 `engine.setProfile(true)` starts timing the engine's own work and `engine.profile()` gives the time per section
