@@ -1,13 +1,21 @@
-// Mover (bus etc.) motion. Pure math, no rendering (no THREE).
+// Road mover (bus, car) motion. Pure math, no rendering (no THREE), and no physics engine.
+// Speed follows the Intelligent Driver Model (IDM): one smooth rule that blends "speed up toward my cruising speed"
+// with "keep a safe, speed-dependent gap to whatever is ahead". Whatever is ahead can be another mover,
+// a red light's stop line or a busy crossing; the last two count as a virtual mover standing still.
 // Movers drive in the right-hand lane along road-network edges and pick the next edge at each node.
-// At signalized crossings they stop at the stop line on red and yellow, and keep a gap to the mover ahead.
-// If a mover from another approach is inside the crossing, they wait at the stop line (first in, first out).
+// They slow down before turns and drive through crossings on a curve (see moverPose).
+// Each mover has a small temperament (m.style): calmer drivers keep longer gaps and pull away more gently.
 import { lanePoint } from '../roads/roads.js';
 
-const ACCEL = 1.6;   // cells/s²
-const BRAKE = 3.2;   // cells/s²
-const GAP = 0.7;     // gap to the mover ahead (cells)
+const A = 1.4;       // comfortable acceleration (cells/s²)
+const B = 2.4;       // comfortable braking (cells/s²)
+const HARD = 6;      // hardest braking ever used (cells/s²)
+const T = 0.8;       // time gap kept to the mover ahead (s)
+const S0 = 0.3;      // standing gap (cells), on top of GAP
+const GAP = 0.7;     // bumper gap to the mover ahead (cells)
 const LINE = 0.25;   // from the crossing edge back to the stop line (cells)
+const V_TURN = 1.3;  // speed through a 90° turn (cells/s)
+const V_UTURN = 0.9; // speed through a U-turn at a dead end (cells/s)
 
 // Distance from a node to the crossing edge: half the width of the crossing road
 function halfAt(n, axis) {
@@ -24,6 +32,22 @@ function inBox(m, n) {
   return false;
 }
 
+// Is crossing e.to taken by a mover from another approach (inside it, or committed to entering it)?
+function boxBusy(m, e, list) {
+  const n = e.to;
+  return list.some(o => o !== m && o.edge !== e && o.edge !== m.next &&
+    (inBox(o, n) || (o.commit === o.edge && o.edge.to === n)));
+}
+
+// Is there room past crossing e.to on the next edge? A mover never enters a crossing it cannot leave,
+// so a queue never blocks the crossing for the other roads.
+function exitBlocked(m, e, list) {
+  const f = m.next, n = e.to;
+  if (!n.cross || !f) return false;
+  const need = halfAt(n, f.axis) + LINE + m.len + GAP * 0.5;
+  return list.some(o => o !== m && o.edge === f && o.t - o.len / 2 < need && o.v < 1.5);
+}
+
 // t where the nose stops at the stop line
 export function stopT(e, len) {
   return e.len - crossHalf(e) - LINE - len / 2;
@@ -35,12 +59,47 @@ export function pickNext(e, rng) {
   return outs[Math.floor(rng() * outs.length) % outs.length];
 }
 
-// m: { edge, t, v, vmax, len, next }
+// ── Turns ──────────────────────────────────────────────
+// How sharply a mover turns going from edge e onto edge f: 0 straight, 1 a right angle, 2 a U-turn
+export function turnOf(e, f) {
+  if (!e || !f) return 0;
+  const dot = e.dx * f.dx + e.dz * f.dz;
+  return dot > 0.99 ? 0 : dot < -0.99 ? 2 : 1;
+}
+// Length of road the curve takes on each side of the node
+export function curveR(e, f) {
+  const k = turnOf(e, f);
+  if (!k) return 0;
+  const r = Math.max(halfAt(e.to, e.axis), halfAt(e.to, f.axis), k === 2 ? 0.6 : 0.3) + 0.2;
+  return Math.max(0.05, Math.min(r, e.len / 2 - 0.05, f.len / 2 - 0.05));
+}
+const turnSpeed = k => (k === 2 ? V_UTURN : k === 1 ? V_TURN : Infinity);
+
+// Temperament from a number in [0, 1): 0 calm, 1 brisk
+export function driverStyle(u) {
+  return { accel: 0.85 + 0.3 * u, gap: 1.2 - 0.4 * u };
+}
+
+// m: { edge, t, v, vmax, len, next, next2 (the edge after next, picked early to plan for its turn), prev, a, style, commit }
 export function placeMover(m, hit, rng) {
   m.edge = hit.edge;
   m.t = Math.min(hit.edge.len, Math.max(0, hit.t));
   m.v = 0;
+  m.a = 0;
+  m.prev = null;
+  m.commit = null;
   m.next = pickNext(m.edge, rng);
+  m.next2 = pickNext(m.next, rng);
+}
+
+// IDM acceleration toward cruising speed v0, with an obstacle `gap` cells ahead moving at `vAhead`
+export function idm(v, v0, gap, vAhead, style = null) {
+  const a = A * (style ? style.accel : 1), tg = T * (style ? style.gap : 1);
+  const free = 1 - Math.pow(Math.max(0, v) / Math.max(0.01, v0), 4);
+  if (!Number.isFinite(gap)) return a * free;
+  const want = S0 + Math.max(0, v * tg + (v * (v - vAhead)) / (2 * Math.sqrt(a * B)));
+  const s = Math.max(0.01, gap + S0);
+  return a * (free - (want / s) ** 2);
 }
 
 // One step. light(axis) -> 'green' | 'yellow' | 'red' (signalized crossings only)
@@ -50,24 +109,29 @@ export function stepMovers(list, dt, light, rng) {
   const order = [...list].sort((a, b) => b.t - a.t);
   for (const m of order) {
     const e = m.edge;
-    let limit = Infinity; // farthest t allowed on this edge
-    // Signal
-    if (e.to.cross && e.to.signal) {
-      const s = light(e.axis);
+    let limit = Infinity, vAhead = 0; // farthest t allowed on this edge, and the speed of what stands there
+    // A stop line acts as a standing mover; if it shows up too late, the mover stops just past it at HARD braking
+    const stopAt = t => { t = Math.max(t, m.t + (m.v * m.v) / (2 * HARD)); if (t < limit) { limit = t; vAhead = 0; } };
+    // Point of no return: once a mover is too close to the stop line to stop comfortably, it is committed
+    // to crossing. A committed mover ignores a light that turns yellow or red, and claims the crossing.
+    if (e.to.cross && m.commit !== e) {
       const st = stopT(e, m.len);
-      if (s !== 'green' && m.t <= st + 0.05) {
-        // On yellow, a mover too close and too fast to stop goes through
-        const canStop = s === 'red' || (st - m.t) > (m.v * m.v) / (2 * BRAKE) * 0.6;
-        if (canStop) limit = Math.min(limit, st);
+      const go = e.to.signal ? light(e.axis) !== 'red' : true;
+      if (go && m.v > 0.05 && m.t <= st + 0.05 && (st - m.t) <= (m.v * m.v) / (2 * B) * 1.6) {
+        if (!boxBusy(m, e, list) && !exitBlocked(m, e, list)) m.commit = e;
       }
     }
-    // Box lock: at the stop line, wait while a mover from another approach is inside the crossing
-    if (e.to.cross) {
+    const committed = m.commit === e;
+    // Signal: stop at the stop line on yellow and red, unless committed
+    if (e.to.cross && e.to.signal && !committed && light(e.axis) !== 'green') {
       const st = stopT(e, m.len);
-      if (m.t <= st + 0.01) {
-        const busy = list.some(o => o !== m && o.edge !== e && o.edge !== m.next && inBox(o, e.to));
-        if (busy) limit = Math.min(limit, st);
-      }
+      if (m.t <= st + 0.05) stopAt(st);
+    }
+    // Box lock: at the stop line, wait while a mover from another approach is inside or has claimed the crossing,
+    // or while there is no room to leave it
+    if (e.to.cross && !committed) {
+      const st = stopT(e, m.len);
+      if (m.t <= st + 0.01 && (boxBusy(m, e, list) || exitBlocked(m, e, list))) stopAt(st);
     }
     // Mover ahead (same edge, or the start of the next edge)
     for (const o of list) {
@@ -76,26 +140,76 @@ export function stepMovers(list, dt, light, rng) {
       if (o.edge === e && o.t > m.t) ahead = o.t;
       else if (o.edge === m.next) ahead = e.len + o.t;
       if (ahead === null) continue;
-      limit = Math.min(limit, ahead - (o.len + m.len) / 2 - GAP);
+      // A mover that turns in just ahead may eat into the gap, never into the bumper: no emergency stop for it
+      const touch = ahead - (o.len + m.len) / 2;
+      const at = Math.max(touch - GAP, Math.min(touch - 0.05, m.t + (m.v * m.v) / (2 * HARD)));
+      if (at < limit) { limit = at; vAhead = Math.max(0, o.v); }
     }
-    // Speed: accelerate, but stay within braking distance of the stopping point
-    let v = Math.min(m.vmax, m.v + ACCEL * dt);
-    if (Number.isFinite(limit)) v = Math.min(v, Math.sqrt(Math.max(0, 2 * BRAKE * (limit - m.t))));
+    // Cruising speed: its own top speed, lowered before and through turns
+    let v0 = m.vmax;
+    const kIn = turnOf(e, m.next);
+    if (kIn) {
+      const toCurve = Math.max(0, e.len - curveR(e, m.next) - m.t);
+      v0 = Math.min(v0, Math.sqrt(turnSpeed(kIn) ** 2 + 2 * B * 0.6 * toCurve));
+    }
+    const k2 = turnOf(m.next, m.next2);
+    if (k2 && m.next !== e) {
+      const toCurve2 = Math.max(0, e.len - m.t + m.next.len - curveR(m.next, m.next2));
+      v0 = Math.min(v0, Math.sqrt(turnSpeed(k2) ** 2 + 2 * B * 0.6 * toCurve2));
+    }
+    const kOut = turnOf(m.prev, e);
+    if (kOut && m.t < curveR(m.prev, e)) v0 = Math.min(v0, turnSpeed(kOut));
+    // Speed: IDM, never braking harder than HARD, never past the stopping point
+    let a = idm(m.v, v0, limit - m.t, vAhead, m.style);
+    a = Math.max(-HARD, Math.min(A * 1.2, a));
+    let v = Math.max(0, m.v + a * dt);
+    // Never past the stopping point: the speed after this step must still let it stop there at HARD braking
+    if (Number.isFinite(limit)) {
+      const d = Math.max(0, limit - m.t);
+      v = Math.min(v, HARD * (Math.sqrt(dt * dt + 2 * d / HARD) - dt));
+    }
     let nt = m.t + v * dt;
     if (nt > limit) nt = Math.max(m.t, limit);
-    m.v = (nt - m.t) / dt;
+    const nv = (nt - m.t) / dt;
+    m.a = (nv - m.v) / dt;
+    m.v = nv;
     m.t = nt;
     // Past the end of the edge: move on to the next edge
     let guard = 0;
     while (m.t >= m.edge.len && guard++ < 4) {
       m.t -= m.edge.len;
+      m.prev = m.edge;
       m.edge = m.next;
-      m.next = pickNext(m.edge, rng);
+      m.next = m.next2 && m.next2.from === m.edge.to ? m.next2 : pickNext(m.edge, rng);
+      m.next2 = pickNext(m.next, rng);
     }
   }
 }
 
+// Cubic Bézier point and direction
+function bez(p0, p1, p2, p3, u) {
+  const w = 1 - u;
+  const x = w * w * w * p0.x + 3 * w * w * u * p1.x + 3 * w * u * u * p2.x + u * u * u * p3.x;
+  const z = w * w * w * p0.z + 3 * w * w * u * p1.z + 3 * w * u * u * p2.z + u * u * u * p3.z;
+  const dx = 3 * w * w * (p1.x - p0.x) + 6 * w * u * (p2.x - p1.x) + 3 * u * u * (p3.x - p2.x);
+  const dz = 3 * w * w * (p1.z - p0.z) + 6 * w * u * (p2.z - p1.z) + 3 * u * u * (p3.z - p2.z);
+  return { x, z, heading: Math.atan2(dx, dz) };
+}
+// The curve from edge e onto edge f, at u in [0, 1]
+function curvePoint(e, f, r, u) {
+  const p0 = lanePoint(e, e.len - r), p3 = lanePoint(f, r);
+  const k = Math.max(Math.hypot(p3.x - p0.x, p3.z - p0.z) * 0.45, turnOf(e, f) === 2 ? 0.7 : 0.2);
+  const p1 = { x: p0.x + e.dx * k, z: p0.z + e.dz * k }, p2 = { x: p3.x - f.dx * k, z: p3.z - f.dz * k };
+  return bez(p0, p1, p2, p3, Math.min(1, Math.max(0, u)));
+}
+
+// Where the mover is: on its lane, or on the curve through a turn (the last r of one edge and the first r of the next)
 export function moverPose(m) {
-  const p = lanePoint(m.edge, m.t);
-  return { x: p.x, z: p.z, heading: Math.atan2(m.edge.dx, m.edge.dz) };
+  const e = m.edge;
+  const rIn = curveR(e, m.next);
+  if (rIn && m.t > e.len - rIn) return curvePoint(e, m.next, rIn, (m.t - (e.len - rIn)) / (2 * rIn));
+  const rOut = curveR(m.prev, e);
+  if (rOut && m.t < rOut) return curvePoint(m.prev, e, rOut, (rOut + m.t) / (2 * rOut));
+  const p = lanePoint(e, m.t);
+  return { x: p.x, z: p.z, heading: Math.atan2(e.dx, e.dz) };
 }

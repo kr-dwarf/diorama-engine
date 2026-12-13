@@ -30,8 +30,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **시계:** 재생과 멈춤, 또는 슬라이더 끌기. 옆 표시가 새벽, 낮, 저녁, 밤을 보여 준다.
 - **계절과 날씨** 칩. 날씨 세기는 아래쪽 슬라이더.
 - **둘러보기:** 끌어서 돌리고, 두 손가락이나 휠로 확대.
-- **놓기:** 부품을 고르고 ↻로 돌린 뒤 바닥을 누른다. 버스는 가까운 길에, 배는 누른 물 위에 올라가고, 비행기는 누른 곳 위에서 날기 시작한다.
-- **지우기:** 한 번에 하나만: 부품 하나, 버스·배·비행기 하나, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
+- **놓기:** 부품을 고르고 ↻로 돌린 뒤 바닥을 누른다. 버스와 승용차는 가까운 길에, 배는 누른 물 위에 올라가고, 비행기는 누른 곳 위에서 날기 시작한다.
+- **지우기:** 한 번에 하나만: 부품 하나, 버스·승용차·배·비행기 하나, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
 - **언덕:** 누를 때마다 바닥이 1씩 올라간다(내리기도 된다). **평평하게**는 언덕을 모두 없앤다.
 - **길:** 시작점과 끝점을 누른다. 가로나 세로로, 폭 1~3칸.
 - **지형:** 봉우리 수(1~8), 높이(0.5~12), 퍼짐(2~40)을 정하고 바닥을 누를 때마다 그 숫자대로 산이 하나씩 더 생긴다(16개까지).
@@ -128,7 +128,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - 가운데 신호등 교차로 하나와 그 모서리의 신호등 네 개
 - 큰길을 보는 집 여덟 채, 구역 안과 도로 바깥의 나무, 가로등
 - 한 구역 나무 밑의 작은 언덕과 구석의 연못
-- 네 가지 색 버스 네 대
+- 네 가지 색 버스 네 대와 여러 색 승용차 여섯 대
 - 봄 아침. 눈 오는 저녁은 `?scene=small-town&season=winter&t=19`.
 
 `scenes/island.scene.json`은 40×32 섬이다. 북서쪽에 눈 덮인 봉우리 셋, 사방 모래사장, 남동쪽 순환 길에 집 열한 채, 연못, 버스 두 대, 바다의 배 세 척, 비행기 한 대가 있다. 땅은 `ground.terrain`만으로 만들었다.
@@ -161,7 +161,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 7. 시험
 
@@ -169,4 +169,4 @@ engine.clock.play(true);
 npm test
 ```
 
-Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 모든 예제 장면(브라우저 없이 열고 버스와 배를 3분 움직임), 길 지우기, 지형, 배와 비행기를 시험한다.
+Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 모든 예제 장면(브라우저 없이 열고 버스, 승용차, 배를 3분 움직임), 길 지우기, 지형, 부드러운 주행, 배와 비행기를 시험한다.

@@ -629,6 +629,78 @@
       "params": {
         "color": 3
       }
+    },
+    {
+      "id": "car-1",
+      "part": "car-basic@1",
+      "at": [
+        18,
+        4
+      ],
+      "params": {
+        "color": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "car-2",
+      "part": "car-basic@1",
+      "at": [
+        4,
+        8
+      ],
+      "params": {
+        "color": 3,
+        "style": 1
+      }
+    },
+    {
+      "id": "car-3",
+      "part": "car-basic@1",
+      "at": [
+        10,
+        20
+      ],
+      "params": {
+        "color": 4,
+        "style": 0
+      }
+    },
+    {
+      "id": "car-4",
+      "part": "car-basic@1",
+      "at": [
+        24,
+        17
+      ],
+      "params": {
+        "color": 1,
+        "style": 1
+      }
+    },
+    {
+      "id": "car-5",
+      "part": "car-basic@1",
+      "at": [
+        8,
+        12
+      ],
+      "params": {
+        "color": 5,
+        "style": 0
+      }
+    },
+    {
+      "id": "car-6",
+      "part": "car-basic@1",
+      "at": [
+        14,
+        8
+      ],
+      "params": {
+        "color": 2,
+        "style": 1
+      }
     }
   ]
 }

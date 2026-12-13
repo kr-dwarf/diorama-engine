@@ -38,7 +38,7 @@ const en = {
   'aria.mountainTool': 'Mountain tool', 'aria.waterTool': 'Water tool', 'aria.brush': 'Brush size',
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
   'part.tree-basic@1': 'Tree', 'part.house-basic@1': 'House', 'part.streetlamp@1': 'Lamp',
-  'part.traffic-light@1': 'Signal', 'part.bus-basic@1': 'Bus',
+  'part.traffic-light@1': 'Signal', 'part.bus-basic@1': 'Bus', 'part.car-basic@1': 'Car',
   'part.boat-basic@1': 'Boat', 'part.plane-basic@1': 'Plane',
   'hill.up': 'Raise', 'hill.down': 'Lower', flatten: 'Flatten',
   'erase.cell': 'One road cell', 'erase.segment': 'Between crossings', 'erase.hint': 'Erases only what you tap',
@@ -73,6 +73,7 @@ const en = {
   'toast.flat': 'The ground is flat again',
   'toast.broken': 'The part failed its checks, so a gray box was placed',
   'toast.busRuns': 'The bus drives along the road',
+  'toast.carDrives': 'The car drives along the road',
   'toast.boatSails': 'The boat sails around the water',
   'toast.planeFlies': 'The plane flies over the board',
   'toast.nothing': 'Nothing to erase here',
@@ -129,7 +130,7 @@ const ko = {
   'aria.mountainTool': '산 도구', 'aria.waterTool': '물 도구', 'aria.brush': '붓 크기',
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
   'part.tree-basic@1': '나무', 'part.house-basic@1': '집', 'part.streetlamp@1': '가로등',
-  'part.traffic-light@1': '신호등', 'part.bus-basic@1': '버스',
+  'part.traffic-light@1': '신호등', 'part.bus-basic@1': '버스', 'part.car-basic@1': '승용차',
   'part.boat-basic@1': '배', 'part.plane-basic@1': '비행기',
   'hill.up': '올리기', 'hill.down': '내리기', flatten: '평평하게',
   'erase.cell': '길 한 칸', 'erase.segment': '교차로 사이', 'erase.hint': '누른 것 하나만 지워요',
@@ -164,6 +165,7 @@ const ko = {
   'toast.flat': '바닥을 평평하게 했어요',
   'toast.broken': '부품이 검사를 통과하지 못해 회색 상자로 놓았어요',
   'toast.busRuns': '버스가 길을 따라 달려요',
+  'toast.carDrives': '승용차가 길을 따라 달려요',
   'toast.boatSails': '배가 물 위를 돌아다녀요',
   'toast.planeFlies': '비행기가 하늘을 날아다녀요',
   'toast.nothing': '여기에는 지울 게 없어요',
@@ -226,7 +228,7 @@ const ko = {
   'check.load': '모듈 불러오기',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대' };
 const DICTS = { en, ko };
 
 export function pickLang() {

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0 — smooth cars
+
+- Buses and cars now change speed with the Intelligent Driver Model (IDM), still without a physics engine:
+  they ease up to their cruising speed, keep a gap that grows with speed, and brake smoothly behind each other.
+  A red light's stop line and a taken crossing count as a car standing still, so stops start early and gently.
+- Turns: movers slow down before a turn (looking one road ahead), drive through the crossing on a curve,
+  and turn around at a dead end on a loop. The body dips a little when braking, lifts when pulling away and leans in turns.
+- A mover that is already too close to stop comfortably keeps going when the light turns yellow, and claims the crossing.
+  A mover enters a crossing only when it is free and there is room to leave it, so queues never block a crossing.
+- Each mover gets a small, fixed temperament from its id: calmer drivers keep longer gaps and pull away more gently.
+- New part `car-basic@1`: a small generic car (sedan or hatchback, six colors, no brand or logo),
+  with head and tail lights at night and in rain or fog. The `small-town` example now has six cars.
+- New tests for driving: braking and pulling away stay within limits, nothing jumps between frames,
+  movers slow down in turns and still reach cruising speed on straights, and the same scene drives the same way every time.
+- `moversState()` also reports each mover's acceleration (`a`).
+
 ## 0.7.0 — boats and planes
 
 - Movers now say where they go with `travel`: `'road'` (the default, buses), `'water'` or `'air'`.

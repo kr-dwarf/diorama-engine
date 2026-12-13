@@ -9,7 +9,7 @@ import { normalizeScene, normalizeRoads, roadAxis, SCENE_VERSION } from './scene
 import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
 import { createTraffic } from '../systems/traffic.js';
-import { placeMover as seatMover, stepMovers, moverPose } from '../systems/movers.js';
+import { placeMover as seatMover, stepMovers, moverPose, driverStyle } from '../systems/movers.js';
 import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose } from '../systems/vessels.js';
 import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
@@ -540,6 +540,7 @@ export function createEngine(canvas, opts = {}) {
     if (!mod || mod.meta.kind !== 'mover') return { ok: false, code: 'notMover', reason: 'not a mover part' };
     const travel = travelOf(mod);
     const m = { vmax: Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed, len: mod.meta.footprint[1], v: 0, id: entry.id };
+    m.style = driverStyle((hashString(`${entry.id}:driver`) % 1000) / 1000);
     if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
@@ -581,19 +582,36 @@ export function createEngine(canvas, opts = {}) {
   function poseOf(mv) {
     return mv.travel === 'water' ? shipPose(mv.m) : mv.travel === 'air' ? planePose(mv.m) : moverPose(mv.m);
   }
-  // The visible pose of a bus eases toward the computed one (no jumps at corners or U-turns).
-  // Ships float on the water and rock a little; planes bank into turns.
-  function poseMover(mv, k, t) {
+  // Road movers follow their lane and the curve through turns exactly; the body dips when braking,
+  // lifts a little when pulling away and leans out of turns. Ships float on the water and rock a little;
+  // planes bank into turns.
+  function poseMover(mv, k, t, dt = 0) {
     const p = poseOf(mv);
-    if (!mv.vis || k >= 1 || mv.travel !== 'road') mv.vis = { x: p.x, z: p.z, h: p.heading };
-    else {
-      mv.vis.x += (p.x - mv.vis.x) * k;
-      mv.vis.z += (p.z - mv.vis.z) * k;
-      let dh = p.heading - mv.vis.h;
-      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-      mv.vis.h += dh * k;
-    }
     const hd = mv.holder;
+    if (mv.travel === 'road') {
+      const prevH = mv.vis ? mv.vis.h : p.heading;
+      let dh = p.heading - prevH;
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      // Light smoothing of the heading only, so a U-turn's last bit never snaps
+      const h = k >= 1 || !mv.vis ? p.heading : prevH + dh * Math.min(1, k * 2.5);
+      const turnRate = dt > 0 ? dh / dt : 0;
+      const lat = Math.max(-3, Math.min(3, mv.m.v * turnRate));
+      const pitch = Math.max(-0.05, Math.min(0.05, -(mv.m.a || 0) * 0.012));
+      const roll = Math.max(-0.06, Math.min(0.06, lat * 0.02));
+      if (!mv.vis || k >= 1) mv.vis = { x: p.x, z: p.z, h, pitch, roll };
+      else {
+        mv.vis.x = p.x; mv.vis.z = p.z; mv.vis.h = h;
+        mv.vis.pitch += (pitch - mv.vis.pitch) * k;
+        mv.vis.roll += (roll - mv.vis.roll) * k;
+      }
+      hd.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z));
+      hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z);
+      hd.rotation.y = mv.vis.h;
+      hd.rotation.x = mv.vis.pitch;
+      hd.rotation.z = mv.vis.roll;
+      return;
+    }
+    mv.vis = { x: p.x, z: p.z, h: p.heading };
     hd.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z));
     hd.rotation.y = mv.vis.h;
     if (mv.travel === 'water') {
@@ -601,11 +619,11 @@ export function createEngine(canvas, opts = {}) {
       hd.position.y = ground.waterLevelAt(mv.vis.x, mv.vis.z) - draft + 0.025 * Math.sin(t * 1.7 + mv.phase);
       hd.rotation.x = 0.03 * Math.sin(t * 1.3 + mv.phase * 2);
       hd.rotation.z = 0.045 * Math.sin(t * 1.1 + mv.phase);
-    } else if (mv.travel === 'air') {
+    } else {
       hd.position.y = p.y;
       hd.rotation.x = p.pitch;
       hd.rotation.z = p.bank;
-    } else hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z);
+    }
   }
   let moverTime = 0;
   function moveAll(dt) {
@@ -617,7 +635,7 @@ export function createEngine(canvas, opts = {}) {
     if (wgrid) stepShips(by('water'), dt, wgrid, moverRng);
     stepPlanes(by('air'), dt, ground.width, ground.depth, moverRng, (x, z) => ground.heightAt(x, z));
     const k = 1 - Math.exp(-dt * 10);
-    for (const mv of list) poseMover(mv, k, moverTime);
+    for (const mv of list) poseMover(mv, k, moverTime, dt);
   }
   async function placeMoverAt(ref, g, params = {}) {
     if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
@@ -978,7 +996,7 @@ export function createEngine(canvas, opts = {}) {
     get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, pos: poseOf(mv) })); },
+    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     addRoad, removeRoadAt, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },

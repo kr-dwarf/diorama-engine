@@ -3,14 +3,14 @@
 [한국어](README.ko.md)
 
 A tiny web 3D diorama engine. Type a grid size (a × b cells) and you get a ground to build on.
-Parts such as trees, houses, buses, boats and planes are small JavaScript files that an AI can write for you.
+Parts such as trees, houses, buses, cars, boats and planes are small JavaScript files that an AI can write for you.
 The engine checks each part before it goes in, and runs everything around it: time of day,
-seasons, weather, mountains and sea, hills, roads, traffic lights, buses on the roads, boats on the water and planes in the sky.
+seasons, weather, mountains and sea, hills, roads, traffic lights, buses and cars on the roads, boats on the water and planes in the sky.
 
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.7. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.8. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -38,8 +38,10 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 - **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
 - **Roads:** straight roads 1 to 3 cells wide. The engine finds crossings and draws center lines and crosswalks.
 - **Traffic lights:** every crossing runs the same cycle. A crossing with a traffic light next to it is signalized.
-- **Movers:** parts with `kind: 'mover'`. The bus drives in the right-hand lane, stops on red and yellow,
-  keeps its distance and waits while another bus is inside the crossing. Boats (`travel: 'water'`) sail over
+- **Movers:** parts with `kind: 'mover'`. Buses and cars drive in the right-hand lane with smooth speed changes
+  (the Intelligent Driver Model, no physics engine): they ease up to red lights, keep a gap that grows with speed,
+  slow down for turns and drive through crossings on a curve. A crossing is entered only when it is free and there
+  is room to leave it, so a queue never blocks it. Each driver is a little calmer or brisker than the next. Boats (`travel: 'water'`) sail over
   the sea and painted water, keep off the shore and steer around each other. Planes (`travel: 'air'`) fly over
   the board at their own height, above the mountains, and bank into turns.
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
@@ -56,6 +58,7 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 | `streetlamp@1` | 1×1 | On from dusk to dawn and in fog, with a pool of light |
 | `traffic-light@1` | 1×1 | Two heads that follow the traffic cycle |
 | `bus-basic@1` | 1×2 mover | Four colors, headlights and cabin lights at night |
+| `car-basic@1` | 1×1 mover | Small generic car (sedan or hatchback, no brand), six colors, head and tail lights at night |
 | `boat-basic@1` | 1×2 mover (water) | Fishing boat or sailboat, four colors, rocks on the water, lamp at night |
 | `plane-basic@1` | 2×2 mover (air) | Small propeller plane, four colors, spinning propeller, wingtip lights and a blinking tail light |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
@@ -100,27 +103,38 @@ npm test
 ```
 
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
-and moves the buses and boats for three minutes, and tests road erasing, terrain, boats and planes.
+and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes.
 
 ## Roadmap
 
-Version 0.5 was the first public release, 0.6 added the terrain generator and 0.7 boats and planes.
+Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes and 0.8 smooth cars.
 Next, one version at a time:
 
-1. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
-2. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
-3. **People:** design and save people who walk, and pick up and put down things.
-4. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
-   the same seed replays it exactly, and frames are exported as video. Real-world-style models (cars and more)
-   look like their kind without brand names or logos.
+1. **Foundation:** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
+   placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
+   (footprint, edge connectors, behavior tags, color slots, era and style, budget) and part fingerprints pinned in the
+   scene file so a changed part never silently changes your scene. Replays, video and people all build on this.
+2. **Detailed parts and auto-detail:** chimneys and other real-world props, more kinds of vehicles, the pack format,
+   adding AI-made parts from the page, and details that read their surroundings (yards in enclosed cells, washing
+   lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
+   Real-world-style vehicles look like their kind without brand names or logos.
+3. **People and destinations:** people you design and save, who walk sidewalks and crosswalks and pick up and put
+   down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
+   and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
+4. **Video mode and sharing:** an AI writes a script (cameras, staging, weather and clock), the engine renders it
+   frame by frame at a fixed step and exports video. Follow cameras, build timelapses from the event log, GIFs,
+   and scenes with their camera in a link.
+5. **UI/UX overhaul** once the features pile up.
+
+Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
+token-gated data or platform-bound sharing, and unlocks or scores switched on by default.
 
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
 can fill in whatever else they want with an AI, so each scene becomes its own sandbox. The pack format and
 adding AI-made parts from the page come with the detailed parts; after that, packs grow one at a time.
 
-Along the way: a survey of other diorama, city-builder and miniature-scene tools for ideas,
-editing a placed model, adding your own parts from the page, and a UI/UX overhaul once the features pile up.
+Along the way: editing a placed model.
 
 ## License
 

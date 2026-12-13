@@ -15,6 +15,7 @@ const PARTS = {
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
   'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  'car-basic@1': { mover: 'carDrives', params: () => ({ color: Math.floor(Math.random() * 6), style: Math.random() < 0.4 ? 1 : 0 }) },
   'boat-basic@1': { mover: 'boatSails', params: () => ({ style: Math.random() < 0.4 ? 1 : 0, color: Math.floor(Math.random() * 4) }) },
   'plane-basic@1': { mover: 'planeFlies', params: () => ({ color: Math.floor(Math.random() * 4) }) },
 };
