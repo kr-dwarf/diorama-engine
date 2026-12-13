@@ -1,0 +1,35 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "market-square",
+ "title": {
+  "en": "Market square",
+  "ko": "장터 광장"
+ },
+ "era": "Medieval",
+ "about": {
+  "en": "An old town square: timber houses and a small tower along the back, market stalls round a well, a tree and a hay cart at the front.",
+  "ko": "옛 마을 광장이에요. 뒤쪽에 목조 집과 작은 탑이 서 있고, 우물 둘레에 장터 가게가 모여 있어요. 앞쪽에는 나무와 건초 수레가 있어요."
+ },
+ "size": [
+  10,
+  8
+ ],
+ "items": [
+  { "ref": "timber-house@1", "at": [0, 0], "params": { "floors": 2, "roof": 0 } },
+  { "ref": "timber-house@1", "at": [2, 0], "params": { "floors": 1, "roof": 1 } },
+  { "ref": "castle-tower@1", "at": [4, 0], "params": { "roof": 1, "flag": 1 } },
+  { "ref": "timber-house@1", "at": [6, 0], "params": { "floors": 2, "roof": 2 } },
+  { "ref": "timber-house@1", "at": [8, 0], "params": { "floors": 1, "roof": 0 } },
+  { "ref": "market-stall@1", "at": [0, 3], "params": { "awning": 0 } },
+  { "ref": "market-stall@1", "at": [2, 3], "params": { "awning": 1 } },
+  { "ref": "well@1", "at": [4, 4] },
+  { "ref": "market-stall@1", "at": [6, 3], "params": { "awning": 2 } },
+  { "ref": "market-stall@1", "at": [8, 3], "params": { "awning": 0 } },
+  { "ref": "market-stall@1", "at": [1, 6], "rotate": 180, "params": { "awning": 1 } },
+  { "ref": "tree-basic@1", "at": [3, 6] },
+  { "ref": "market-stall@1", "at": [6, 6], "rotate": 180, "params": { "awning": 2 } },
+  { "ref": "hay-cart@1", "at": [9, 6] }
+ ],
+ "roads": []
+}

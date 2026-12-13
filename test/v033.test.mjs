@@ -66,7 +66,7 @@ test('pieces a part changes over time stay apart, and the part still reacts to t
 test('the hanok yard and bus corner sets are named in both languages and use only frozen parts', () => {
   const idx = JSON.parse(readFileSync(join(root, 'sets/index.json'), 'utf8'));
   const frozen = JSON.parse(readFileSync(join(root, 'parts/frozen.json'), 'utf8')).parts;
-  assert.deepEqual(idx.sets, ['hanok-yard', 'bus-corner']);
+  assert.deepEqual(idx.sets.slice(0, 2), ['hanok-yard', 'bus-corner'], 'later versions add sets after these');
   for (const n of idx.sets) {
     const set = normalizeSet(JSON.parse(readFileSync(join(root, `sets/${n}/set.json`), 'utf8')));
     assert.ok(set.title.en && set.title.ko && set.about.en && set.about.ko, `${n} is named`);

@@ -398,7 +398,16 @@ undo takes it all away. It is saved as ordinary parts and roads, so a scene need
 `engine.setProfile(true)` starts timing the engine's own work and `engine.profile()` gives the time per section
 (`clock`, `movers`, `movers.cars`, `partTicks`, `drawMovers`, `render` and so on). `node tools/profile.mjs` does the
 same without a browser for every example scene and two big towns. In 0.33 that showed the CPU work is small and the
-cost is the number of meshes drawn, so pieces that never move are now joined (see the part contract).
+cost is the number of meshes drawn, so pieces that never move are now joined (see the part contract). Since 0.34
+pieces that only move with their group (a sail, a wheel, a leg) are joined inside that group too.
+
+`node --expose-gc tools/soak.mjs [scene.json] [--minutes N] [--edit]` is the long-run check (0.34). It runs a scene
+(railway town if none is named) for N minutes of running time (30 by default), turning the weather and seasons, and
+with `--edit` also puts every set down, undoes, redoes and undoes it once a minute on a second, empty world. Every
+five minutes it prints the memory in use and the meshes and geometries in the scene; at the end it says whether they
+stayed level, measured from the fifth minute, after the first trains, weather and ground details have appeared. It
+exits with 1 if memory grew by more than 15 percent, the scene meshes by more than 10 percent, or the set world did
+not come back to the same meshes.
 
 ## 7. Tests
 

@@ -105,6 +105,10 @@ meshes and looks the same. Pieces that did change stay apart and keep working. A
 other way (from a timer of its own, or from something the engine does not tell it) can keep a piece apart with
 `userData.keep = true` (also kept: the piece's children and anything inside a `userData.car` group), or stay out
 of joining altogether with `merge: false` in meta. Parts that listen to `traffic` are left as they are.
+Since 0.34 the engine also looks inside each group: pieces that keep the same place and look relative to a group
+(the boards of a turning sail, the parts of a swinging leg) are joined inside that group and move with it. A part
+needs nothing new for this. It helps to give pieces that move together their own group, and to give pieces of the
+same material the same shadow settings, since pieces that cast shadows differently cannot be joined.
 
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and

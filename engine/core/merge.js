@@ -11,6 +11,9 @@
 // A person part's pose is tried too (standing, walking, sitting, posting, fishing, each with every thing in hand).
 // Parts that listen to anything else (such as 'traffic'), and pieces with children or special flags, are left alone.
 // A part can turn it off with meta.merge = false.
+// 0.34: a piece that moves only because the group it hangs in moves (a sleeve and a hand in an arm that swings, the
+// body of a boat that rocks) is joined with the other pieces of that group, inside the group, so it still moves with
+// it. A person of fourteen meshes becomes about six.
 
 export const PROBE = {
   dayPhase: ['dawn', 'day', 'dusk', 'night'],
@@ -40,25 +43,40 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   scope.traverse(o => { if (o.isMesh) meshes.push(o); });
   const before = meshes.length;
   if (before < MIN_GROUP) return { merged: 0, before, after: before };
-  const shown = o => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scope) break; } return true; };
+  // Each mesh's groups from the scope down to its parent: the places it could be joined in (0.34)
+  const chains = meshes.map(m => { const c = []; for (let p = m.parent; p && p !== scope; p = p.parent) c.unshift(p); c.unshift(scope); return c; });
+  const shown = (o, top) => { for (let p = o; p; p = p.parent) { if (p === top) break; if (!p.visible) return false; } return true; };
   const snap = () => {
     root.updateMatrixWorld(true);
-    inv.copy(scope.matrixWorld).invert();
-    return meshes.map(m => ({ rel: tmp.multiplyMatrices(inv, m.matrixWorld).elements.slice(), vis: shown(m), mat: m.material, geo: m.geometry, parent: m.parent }));
+    return meshes.map((m, i) => {
+      const at = chains[i].map(a => ({ rel: tmp.multiplyMatrices(inv.copy(a.matrixWorld).invert(), m.matrixWorld).elements.slice(), vis: shown(m, a) }));
+      return { at, rel: at[0].rel, vis: at[0].vis, mat: m.material, geo: m.geometry, parent: m.parent };
+    });
   };
   const base = snap();
   // Everything the trying may move is put back afterwards, so the part looks just as it was built
   const keep = [];
   root.traverse(o => keep.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone(), o.visible, o.material]));
   const putBack = () => { for (const [o, p, q, sc, v, m] of keep) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(sc); o.visible = v; if (m !== undefined) o.material = m; } };
+  // still[i]: the first group in the mesh's chain it never moved, hid or showed against (0 is the scope itself);
+  // a mesh whose material, shape or parent changed, or that moved against its own parent, is live everywhere
   const live = new Set();
+  const still = meshes.map(() => 0);
   const compare = () => {
     const now = snap();
     for (let i = 0; i < meshes.length; i++) {
       if (live.has(i)) continue;
       const a = base[i], b = now[i];
-      if (a.vis !== b.vis || a.mat !== b.mat || a.geo !== b.geo || a.parent !== b.parent) { live.add(i); continue; }
-      for (let k = 0; k < 16; k++) if (Math.abs(a.rel[k] - b.rel[k]) > 1e-6) { live.add(i); break; }
+      if (a.mat !== b.mat || a.geo !== b.geo || a.parent !== b.parent) { live.add(i); continue; }
+      let j = still[i];
+      while (j < chains[i].length) {
+        const x = a.at[j], y = b.at[j];
+        let same = x.vis === y.vis;
+        for (let k = 0; same && k < 16; k++) if (Math.abs(x.rel[k] - y.rel[k]) > 1e-6) same = false;
+        if (same) break;
+        j++;
+      }
+      if (j >= chains[i].length) live.add(i); else still[i] = j;
     }
   };
   try {
@@ -95,7 +113,9 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
 
   const groups = new Map();
   meshes.forEach((m, i) => {
-    if (live.has(i) || !base[i].vis) return;
+    if (live.has(i)) return;
+    const j = still[i], anchor = chains[i][j];
+    if (!base[i].at[j].vis || (anchor !== scope && anchor.isMesh)) return;
     if (m.children.length || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material)) return;
     if (m.onBeforeRender !== THREE.Mesh.prototype.onBeforeRender) return;
     const ud = m.userData || {};
@@ -105,25 +125,25 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     if (!g || !g.isBufferGeometry || !g.attributes.position || g.morphAttributes.position) return;
     if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return;
     const attrs = Object.keys(g.attributes).sort().join(',');
-    const key = `${m.material.uuid}|${m.castShadow ? 1 : 0}${m.receiveShadow ? 1 : 0}|${m.renderOrder}|${m.frustumCulled ? 1 : 0}|${attrs}|${g.index ? 'i' : 'n'}`;
+    const key = `${anchor.uuid}|${m.material.uuid}|${m.castShadow ? 1 : 0}${m.receiveShadow ? 1 : 0}|${m.renderOrder}|${m.frustumCulled ? 1 : 0}|${attrs}|${g.index ? 'i' : 'n'}`;
     if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(i);
+    groups.get(key).push({ i, anchor, rel: base[i].at[j].rel });
   });
   let merged = 0;
   const done = [];
   for (const list of groups.values()) {
     if (list.length < MIN_GROUP) continue;
-    const geo = joinGeometries(THREE, list.map(i => ({ geo: meshes[i].geometry, rel: base[i].rel })));
+    const geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: meshes[i].geometry, rel })));
     if (!geo) continue;
-    const first = meshes[list[0]];
+    const first = meshes[list[0].i];
     const one = new THREE.Mesh(geo, first.material);
     one.castShadow = first.castShadow;
     one.receiveShadow = first.receiveShadow;
     one.renderOrder = first.renderOrder;
     one.frustumCulled = first.frustumCulled;
     one.userData.merged = list.length;
-    for (const i of list) { meshes[i].parent.remove(meshes[i]); done.push(meshes[i]); }
-    scope.add(one);
+    for (const { i } of list) { meshes[i].parent.remove(meshes[i]); done.push(meshes[i]); }
+    list[0].anchor.add(one);
     merged += list.length;
   }
   // Free the old pieces' buffers unless a remaining mesh still uses the same geometry

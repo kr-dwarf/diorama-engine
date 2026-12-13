@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.34.0 — a market square, pieces joined inside moving groups, and a long-run check
+
+One more step on both tracks of the roadmap.
+
+- **Market square set.** The Sets chip has a third set: **Market square** (10 x 8: four timber houses and a small
+  tower along the back, six market stalls round a well, a tree and a hay cart at the front). Like the others it uses
+  only checked parts, turns, goes down on empty land and goes away in one undo.
+- **Pieces joined inside the group that moves them.** In 0.33 a piece was joined only if it never moved at all, so a
+  windmill's sails, a car's body parts and a person's arms and legs stayed as separate meshes. Now the engine also
+  looks at each group a piece sits in: pieces that keep the same place and look inside a group, even while the group
+  turns or walks, are joined inside that group and still move with it. Example scenes now draw 10 to 100 fewer meshes
+  than in 0.33 (medieval village 568 to 466, seaside town 604 to 508, demo 365 to 316, Joseon village 348 to 316),
+  again with exactly the same triangles in the same colors. A person still draws as about 14 meshes, because the
+  checked person parts keep their legs and head in pieces that move or cast shadows differently; changing that needs
+  new versions of those parts.
+- **Long-run check.** `node --expose-gc tools/soak.mjs [scene] [--minutes N] [--edit]` runs a scene for N minutes of
+  running time while turning the weather and seasons, and with `--edit` puts every set down, undoes, redoes and undoes
+  it again once a minute on a second world. It prints the memory in use and the meshes every five minutes and says
+  whether they stayed level. Railway town over 60 minutes: memory about 17 MB and meshes level once the first trains,
+  weather and ground details have appeared.
+- Scene format, part contract and engine calls: no changes. Parts need nothing new to be joined this way.
+
 ## 0.33.0 — architecture sets, and still pieces drawn together
 
 The first step on both tracks of the roadmap.

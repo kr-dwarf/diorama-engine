@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.33. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.34. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -141,7 +141,7 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
 - The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
   examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
   which ones you left open. On a computer the arrow in the panel's header folds the lower sections away.
-- **Place** also has a **Sets** chip (0.33): a set puts several parts and roads down at once on empty land, such as a walled hanok yard or a short street with a bus stop. Turn it like a part; one undo takes the whole set away, and every piece can then be edited on its own.
+- **Place** also has a **Sets** chip (0.33): a set puts several parts and roads down at once on empty land, such as a walled hanok yard, a short street with a bus stop or an old town market square. Turn it like a part; one undo takes the whole set away, and every piece can then be edited on its own.
 - **Place** shows every part as a card with a small picture and its size in cells. The search box finds a part in
   every pack at once, by its English or Korean name.
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
@@ -307,7 +307,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -339,7 +339,7 @@ pieces drawn together (fewer meshes, the same triangles in the same colors) and 
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, 0.32 junction signals, double track, bridges and a steam railway pack, and 0.33 the first step on both tracks below (architecture sets, and still pieces drawn together). Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, 0.32 junction signals, double track, bridges and a steam railway pack, 0.33 the first step on both tracks below (architecture sets, and still pieces drawn together), and 0.34 a market square set, pieces joined inside moving groups and a long-run check. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -361,13 +361,16 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
 6. **Two tracks together, after 0.32:** each version takes one step on both.
    - **Architecture sets:** bundles of buildings and props that belong together (a street of shops, a farmstead, a
      temple yard, a station square and so on), placed as one set and then edited piece by piece. 0.33 did the set
-     format and the first two sets (a hanok yard and a bus corner); more sets come one or two at a time.
+     format and the first two sets (a hanok yard and a bus corner), 0.34 a market square; more sets come one or two
+     at a time.
    - **Stability, speed and structure:** fewer draw calls and less work per picture, steady memory on long runs,
      and a cleaner way for sets to declare their parts, their layout and what they connect to, so adding a set does
      not touch the engine. 0.33 added a profiler and found the cost is the number of meshes drawn, not the CPU work
      (under 0.4 ms a step even on a 200 x 200 town), so pieces that never move are now drawn together: busy scenes
-     draw about half as many meshes. Sets declare their parts, layout and roads in a file. Next on this track: fewer
-     draw calls for people and vehicles in crowds, and checking a long run on a weak laptop.
+     draw about half as many meshes. Sets declare their parts, layout and roads in a file. 0.34 joins pieces inside the
+     group that moves them (sails, wheels, limbs: 10 to 100 fewer meshes per scene) and adds a long-run check that
+     shows memory and meshes staying level. Next on this track: new versions of the person parts with fewer pieces,
+     and checking a long run on a weak laptop.
    - **Bigger ground only after that:** grounds larger than 400 x 400 wait until the stability track shows that
      big worlds stay smooth on an ordinary laptop.
 7. **One-step start on Windows (later):** install once, then open it in Chrome with one step (a start script that runs
