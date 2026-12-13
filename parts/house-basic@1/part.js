@@ -1,5 +1,6 @@
 // 부품: 기본 집 (house-basic@1)
-// 2×2칸, 1~2층. 저녁과 밤에는 창문에 불이 켜진다.
+// 2×2칸, 1~2층. 저녁과 밤, 그리고 비나 안개로 어두운 날에는 창문에 불이 켜진다.
+// 겨울이나 눈 오는 날에는 지붕에 눈이 쌓인다.
 export const meta = {
   name: 'house-basic',
   version: 1,
@@ -10,7 +11,7 @@ export const meta = {
     floors: { type: 'number', min: 1, max: 2, default: 1 },
     roof: { type: 'number', min: 0, max: 2, default: 0 },
   },
-  listens: ['dayPhase'],
+  listens: ['dayPhase', 'season', 'weather'],
 };
 
 const ROOFS = ['roofRed', 'roofBlue', 'roofGreen'];
@@ -42,6 +43,14 @@ export function build(ctx, params) {
   roof.castShadow = true;
   house.add(roof);
 
+  // 지붕 위 눈: 지붕과 같은 모양을 살짝 크게(앞뒤는 조금 짧게) 만들어 위에 덮고, 평소에는 숨긴다.
+  // 앞뒤 박공 끝에는 원래 지붕 색이 조금 보인다.
+  const snowCap = new THREE.Mesh(roofGeo, mat('#f4f7f8'));
+  snowCap.scale.set(1.03, 1.06, 0.97);
+  snowCap.position.y = bodyH + 0.03;
+  snowCap.visible = false;
+  house.add(snowCap);
+
   // 문
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.55, 0.04), mat('door'));
   door.position.set(-0.4, 0.275, D / 2 + 0.01);
@@ -66,13 +75,23 @@ export function build(ctx, params) {
   house.userData.win = winMat;
   house.userData.glow = glow;
   house.userData.lightsOn = rng() < 0.85; // 어떤 집은 밤에도 불을 안 켠다
+  house.userData.snowCap = snowCap;
+  house.userData.phase = 'day';
+  house.userData.season = 'summer';
+  house.userData.weather = 'clear';
   return house;
 }
 
 export function react(obj, state) {
-  if (!state.dayPhase) return;
-  const on = obj.userData.lightsOn && (state.dayPhase === 'dusk' || state.dayPhase === 'night');
-  const m = obj.userData.win;
-  m.emissive.copy(on ? obj.userData.glow : m.color.clone().setScalar(0));
-  m.emissiveIntensity = on ? 1.4 : 0;
+  const u = obj.userData;
+  if (state.dayPhase) u.phase = state.dayPhase;
+  if (state.season) u.season = state.season;
+  if (state.weather) u.weather = state.weather;
+  const dark = u.phase === 'dusk' || u.phase === 'night';
+  const gloomy = u.weather === 'rain' || u.weather === 'fog';
+  const on = u.lightsOn && (dark || gloomy);
+  const m = u.win;
+  m.emissive.copy(on ? u.glow : m.color.clone().setScalar(0));
+  m.emissiveIntensity = on ? (dark ? 1.4 : 0.8) : 0;
+  u.snowCap.visible = u.season === 'winter' || u.weather === 'snow';
 }

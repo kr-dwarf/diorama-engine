@@ -9,6 +9,9 @@ import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
 import { createClock } from '../systems/clock.js';
 import { createSky } from '../systems/sky.js';
+import { createSeason } from '../systems/season.js';
+import { createWeather } from '../systems/weather.js';
+import { LIMITS } from './scene.js';
 import { loadPart } from '../validator/validate.js';
 
 export function createEngine(canvas, opts = {}) {
@@ -32,13 +35,14 @@ export function createEngine(canvas, opts = {}) {
   const sky = createSky(THREE, scene);
   const world = new THREE.Group();
   scene.add(world);
+  const weather = createWeather(THREE, world, bus);
   const partsGroup = new THREE.Group();
   partsGroup.name = 'parts';
   world.add(partsGroup);
 
   const registry = new Map(); // ref -> {ok, mod, report}
   const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
-  let ground = null, clock = null, data = null, occupancy = null;
+  let ground = null, clock = null, season = null, data = null, occupancy = null;
   let gridVisible = true;
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -102,6 +106,54 @@ export function createEngine(canvas, opts = {}) {
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) occupancy[z * ground.width + x] = id;
   }
 
+  // 언덕 위에 앉히기: 부품은 칸 묶음 한가운데의 땅 높이에 선다 (나무 줄기가 비탈에 묻히지 않게).
+  // 부품 밑바닥이 넓어서(집처럼) 비탈 아래쪽이 뜨면, 엔진이 그 밑에 흙 받침을 채워 넣는다.
+  // 밑바닥 모양은 부품을 처음 만들 때 땅에 닿는 꼭짓점(y ≤ 0.1, 투명 재질 제외)으로 한 번 잰다.
+  const UP = new THREE.Vector3(0, 1, 0);
+  function measureBase(obj) {
+    obj.updateMatrixWorld(true);
+    const box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+    const v = new THREE.Vector3();
+    obj.traverse(o => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (m && m.transparent) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.y > 0.1) continue;
+        box.minX = Math.min(box.minX, v.x); box.maxX = Math.max(box.maxX, v.x);
+        box.minZ = Math.min(box.minZ, v.z); box.maxZ = Math.max(box.maxZ, v.z);
+      }
+    });
+    return Number.isFinite(box.minX) ? box : null;
+  }
+  const skirtMat = palette.mat('soil');
+  function seat(inst) {
+    const h = inst.holder;
+    const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
+    const y = ground.heightAt(cx, cz);
+    h.position.y = y;
+    if (h.userData.skirt) { h.remove(h.userData.skirt); h.userData.skirt.geometry.dispose(); h.userData.skirt = null; }
+    const b = inst.base;
+    if (!b) return;
+    let low = y;
+    const p = new THREE.Vector3();
+    for (const [x, z] of [[b.minX, b.minZ], [b.maxX, b.minZ], [b.minX, b.maxZ], [b.maxX, b.maxZ], [(b.minX + b.maxX) / 2, b.minZ], [(b.minX + b.maxX) / 2, b.maxZ], [b.minX, (b.minZ + b.maxZ) / 2], [b.maxX, (b.minZ + b.maxZ) / 2]]) {
+      p.set(x, 0, z).applyAxisAngle(UP, h.rotation.y);
+      low = Math.min(low, ground.heightAt(cx + p.x, cz + p.z));
+    }
+    const drop = y - low;
+    if (drop < 0.06) return;
+    const sh = drop + 0.08;
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(b.maxX - b.minX, sh, b.maxZ - b.minZ), skirtMat);
+    skirt.position.set((b.minX + b.maxX) / 2, 0.01 - sh / 2, (b.minZ + b.maxZ) / 2);
+    skirt.receiveShadow = true;
+    skirt.name = 'foundation';
+    h.add(skirt);
+    h.userData.skirt = skirt;
+  }
+
   function placeHolder(inst, obj) {
     const holder = new THREE.Group();
     holder.name = `part:${inst.entry.id}`;
@@ -109,8 +161,11 @@ export function createEngine(canvas, opts = {}) {
     const c = ground.gridToWorld(inst.entry.at[0] + inst.fw / 2, inst.entry.at[1] + inst.fd / 2);
     holder.position.copy(c);
     holder.rotation.y = -THREE.MathUtils.degToRad(inst.entry.rotate);
+    inst.base = measureBase(obj);
     holder.add(obj);
     partsGroup.add(holder);
+    inst.holder = holder;
+    seat(inst);
     return holder;
   }
 
@@ -176,6 +231,10 @@ export function createEngine(canvas, opts = {}) {
     }
   });
 
+  // 계절과 날씨는 엔진도 듣는다: 바닥 색, 하늘, 빗줄기
+  bus.on('season', v => { if (ground) ground.setSeason(v); });
+  bus.on('weather', v => { sky.setWeather(v, weather.intensity); });
+
   function fitCamera() {
     const span = Math.max(ground.width, ground.depth);
     camera.position.set(span * 0.95, span * 0.8, span * 1.05);
@@ -208,6 +267,13 @@ export function createEngine(canvas, opts = {}) {
     sky.setSize(ground.width, ground.depth);
     clock = createClock(bus, data.systems.clock);
     clock.publish(true);
+    season = createSeason(bus, data.systems.season);
+    ground.setSeason(season.current, true);
+    season.publish();
+    weather.setSize(ground.width, ground.depth);
+    weather.setIntensity(data.systems.weather.intensity);
+    weather.set(data.systems.weather.type);
+    weather.publish();
     fitCamera();
     const refs = [...new Set(data.parts.map(p => p.part))];
     const loaded = await Promise.all(refs.map(ensurePart));
@@ -280,7 +346,7 @@ export function createEngine(canvas, opts = {}) {
     const { at, fw, fd } = await anchorFor(ref, g, rotate);
     const free = cellsFree(at, fw, fd);
     preview.scale.set(fw, 1, fd);
-    preview.position.copy(ground.gridToWorld(at[0] + fw / 2, at[1] + fd / 2)).setY(0.03);
+    preview.position.copy(ground.gridToWorld(at[0] + fw / 2, at[1] + fd / 2)).setY(ground.topHeight(at, fw, fd) + 0.03);
     previewMat.color.set(free ? 0x2f9e44 : 0xe03131);
     preview.visible = true;
   }
@@ -294,12 +360,45 @@ export function createEngine(canvas, opts = {}) {
     return true;
   }
 
+  // 언덕 올리기(dir 1)와 내리기(dir -1). 가까운 언덕이 있으면 그걸 키우거나 줄인다.
+  function shapeHill(g, dir) {
+    if (!g || !ground) return { ok: false, reason: '바닥을 눌러 주세요' };
+    const hills = ground.hills;
+    let near = -1, best = Infinity;
+    hills.forEach((h, i) => { const dd = Math.hypot(h.at[0] - g.gx, h.at[1] - g.gz); if (dd < best) { best = dd; near = i; } });
+    if (near >= 0 && best > Math.max(1.5, hills[near].radius * 0.4)) near = -1;
+    if (dir > 0) {
+      if (near >= 0) {
+        const h = hills[near];
+        if (h.height >= LIMITS.maxHillHeight) return { ok: false, reason: '이 언덕은 더 못 올려요' };
+        h.height = Math.min(LIMITS.maxHillHeight, Math.round((h.height + 1) * 100) / 100);
+        h.radius = Math.min(LIMITS.maxHillRadius, Math.round((h.radius + 0.4) * 100) / 100);
+      } else {
+        if (hills.length >= LIMITS.maxHills) return { ok: false, reason: `언덕은 ${LIMITS.maxHills}개까지예요` };
+        hills.push({ at: [Math.round(g.gx * 100) / 100, Math.round(g.gz * 100) / 100], radius: 3.5, height: 1.2 });
+      }
+    } else {
+      if (near < 0) return { ok: false, reason: '여기에는 내릴 언덕이 없어요' };
+      hills[near].height = Math.round((hills[near].height - 1) * 100) / 100;
+      if (hills[near].height < 0.2) hills.splice(near, 1);
+    }
+    setHills(hills);
+    return { ok: true };
+  }
+  function setHills(hills) {
+    ground.setHills(hills);
+    data.ground.heights = hills.length ? { hills: ground.hills } : 'flat';
+    for (const inst of instances.values()) seat(inst);
+    changed();
+  }
+
   function serialize() {
+    const hills = ground.hills;
     return {
-      engine: '0.2',
+      engine: '0.3',
       seed: data.seed,
-      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: 'flat', tiles: data.ground.tiles },
-      systems: { clock: clock.toJSON() },
+      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', tiles: data.ground.tiles },
+      systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON() },
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
     };
   }
@@ -323,7 +422,9 @@ export function createEngine(canvas, opts = {}) {
     elapsed += dt;
     if (clock) {
       clock.tick(dt);
-      sky.update(clock.time);
+      sky.update(clock.time, dt);
+      ground.update(dt);
+      weather.update(dt, elapsed);
       for (const inst of instances.values()) {
         if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
           safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, elapsed));
@@ -339,6 +440,13 @@ export function createEngine(canvas, opts = {}) {
   return {
     THREE, renderer, scene, camera, controls, bus,
     get clock() { return clock; },
+    get season() { return season ? season.current : 'summer'; },
+    get weather() { return weather.toJSON(); },
+    setSeason(name) { if (season) { season.set(name); changed(); } },
+    setWeather(type) { weather.set(type); changed(); },
+    setWeatherIntensity(v) { weather.setIntensity(v); sky.setWeather(weather.type, weather.intensity); changed(); },
+    shapeHill,
+    flatten() { if (ground) setHills([]); },
     get ground() { return ground; },
     get count() { return instances.size; },
     loadScene, place, removeAt, pick, showPreview,

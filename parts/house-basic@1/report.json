@@ -1,7 +1,7 @@
 {
   "part": "house-basic@1",
   "ok": true,
-  "triangles": 104,
+  "triangles": 112,
   "checks": [
     {
       "label": "금지된 것 없음",
@@ -26,22 +26,27 @@
     {
       "label": "칸 안에 들어감",
       "ok": true,
-      "detail": "가장 클 때 1.84×1.60 (허용 2×2)"
+      "detail": "가장 클 때 1.90×1.60 (허용 2×2)"
     },
     {
       "label": "높이 제한",
       "ok": true,
-      "detail": "가장 높을 때 2.50 (허용 3)"
+      "detail": "가장 높을 때 2.57 (허용 3)"
+    },
+    {
+      "label": "떠 있는 조각 없음",
+      "ok": true,
+      "detail": "모든 조각이 땅이나 다른 조각에 닿아 있음"
     },
     {
       "label": "삼각형 예산",
       "ok": true,
-      "detail": "104 / 600"
+      "detail": "112 / 600"
     },
     {
       "label": "신호 반응",
       "ok": true,
-      "detail": "새벽·낮·저녁·밤, 0~24시 모두 에러 없음"
+      "detail": "때 4가지, 0~24시, 계절 4가지, 날씨 5가지 모두 에러 없음"
     },
     {
       "label": "여러 번 만들기",
@@ -51,7 +56,7 @@
     {
       "label": "걸린 시간",
       "ok": true,
-      "detail": "10.2ms (500ms 이하)"
+      "detail": "12.6ms (500ms 이하)"
     }
   ]
 }

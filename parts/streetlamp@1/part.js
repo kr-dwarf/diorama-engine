@@ -1,5 +1,5 @@
 // 부품: 가로등 (streetlamp@1)
-// 1×1칸. 새벽, 저녁, 밤에 불이 켜지고 바닥에 둥근 불빛이 생긴다.
+// 1×1칸. 새벽, 저녁, 밤, 그리고 안개 낀 날에 불이 켜지고 바닥에 둥근 불빛이 생긴다.
 export const meta = {
   name: 'streetlamp',
   version: 1,
@@ -9,7 +9,7 @@ export const meta = {
   params: {
     height: { type: 'number', min: 1.6, max: 2.4, default: 2 },
   },
-  listens: ['dayPhase'],
+  listens: ['dayPhase', 'weather'],
 };
 
 export function build(ctx, params) {
@@ -45,12 +45,16 @@ export function build(ctx, params) {
 
   lamp.userData.bulb = bulbMat;
   lamp.userData.pool = poolMat;
+  lamp.userData.phase = 'day';
+  lamp.userData.weather = 'clear';
   return lamp;
 }
 
 export function react(obj, state) {
-  if (!state.dayPhase) return;
-  const on = state.dayPhase !== 'day';
+  const u = obj.userData;
+  if (state.dayPhase) u.phase = state.dayPhase;
+  if (state.weather) u.weather = state.weather;
+  const on = u.phase !== 'day' || u.weather === 'fog';
   const b = obj.userData.bulb;
   b.emissive.set(on ? b.color : 0x000000);
   b.emissiveIntensity = on ? 2 : 0;

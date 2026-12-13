@@ -3,9 +3,12 @@ import { createEngine } from '../engine/core/engine.js';
 import { formatHM } from '../engine/core/scene.js';
 import { PHASES } from '../engine/systems/clock.js';
 import { LIMITS } from '../engine/core/scene.js';
+import { SEASONS } from '../engine/systems/season.js';
+import { WEATHERS } from '../engine/systems/weather.js';
 
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'diorama-engine-v0.2-scene';
+const SAVE_KEY = 'diorama-engine-v0.3-scene';
+const OLD_KEY = 'diorama-engine-v0.2-scene'; // 0.2 때 저장한 장면도 열어 준다
 const PARTS = {
   'tree-basic@1': { label: '나무', unit: '그루', params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { label: '집', unit: '채', params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
@@ -42,21 +45,42 @@ $('slider').addEventListener('input', e => {
   engine.clock.set(Number(e.target.value));
 });
 
+// 계절과 날씨
+function markChips(attr, value) {
+  document.querySelectorAll(`[data-${attr}]`).forEach(x => {
+    const on = x.dataset[attr] === value;
+    x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on));
+  });
+}
+document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => engine.setSeason(b.dataset.season));
+document.querySelectorAll('[data-weather]').forEach(b => b.onclick = () => engine.setWeather(b.dataset.weather));
+engine.bus.on('season', v => markChips('season', v));
+engine.bus.on('weather', v => markChips('weather', v));
+function showPower(v) { $('power').value = v; $('power-v').textContent = `${Math.round(v * 100)}%`; }
+$('power').addEventListener('input', e => { engine.setWeatherIntensity(Number(e.target.value)); showPower(Number(e.target.value)); });
+
 // 도구
 let tool = 'look';
+let hillDir = 1;
 document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
   document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   $('picker').hidden = tool !== 'place';
+  $('hillbar').hidden = tool !== 'hill';
   if (tool !== 'place') engine.hidePreview();
   if (tool === 'place') toast(`바닥을 누르면 ${PARTS[current].label}을(를) 놓아요`);
-  if (tool === 'erase') toast('나무를 누르면 지워요');
+  if (tool === 'erase') toast('부품을 누르면 지워요');
+  if (tool === 'hill') toast('바닥을 누를 때마다 언덕이 1씩 올라가요');
 });
 
+// 언덕 올리기와 내리기
+document.querySelectorAll('[data-hill]').forEach(b => b.onclick = () => { hillDir = Number(b.dataset.hill); markChips('hill', b.dataset.hill); });
+$('flatten').onclick = () => { engine.flatten(); toast('바닥을 평평하게 했어요'); };
+
 // 놓을 부품 고르기와 방향
-document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
   current = b.dataset.part;
-  document.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  markChips('part', current);
 });
 $('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
@@ -82,6 +106,9 @@ canvas.addEventListener('pointerup', async e => {
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'erase') {
     if (!engine.removeAt(e.clientX, e.clientY)) toast('여기에는 지울 게 없어요');
+  } else if (tool === 'hill') {
+    const res = engine.shapeHill(engine.pick(e.clientX, e.clientY), hillDir);
+    if (!res.ok) toast(res.reason);
   }
 });
 
@@ -112,6 +139,7 @@ async function openScene(scene) {
   const r = await engine.loadScene(scene);
   $('w').value = engine.ground.width;
   $('d').value = engine.ground.depth;
+  showPower(engine.weather.intensity);
   if (r.skipped) toast(`겹치거나 바닥 밖인 부품 ${r.skipped}개는 뺐어요`);
   renderReports();
 }
@@ -166,7 +194,8 @@ engine.onChange(() => {
     return n ? `${p.label} ${n}${p.unit}` : '';
   }).filter(Boolean);
   const broken = engine.brokenList().length;
-  $('count').textContent = (parts.join(' · ') || '부품 0개') + (broken ? ` · 회색 상자 ${broken}` : '');
+  const hills = engine.ground ? engine.ground.hills.length : 0;
+  $('count').textContent = (parts.join(' · ') || '부품 0개') + (hills ? ` · 언덕 ${hills}` : '') + (broken ? ` · 회색 상자 ${broken}` : '');
   $('json').value = JSON.stringify(engine.serialize(), null, 2);
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* 저장 못 해도 계속 */ }
   clearTimeout(repTimer);
@@ -181,7 +210,7 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
 // 시작: 저장된 장면이 있으면 그걸, 없으면 처음 장면
 (async () => {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_KEY) || 'null'); } catch { saved = null; }
   const params = new URLSearchParams(location.search);
   try {
     if (saved && !params.has('fresh')) await openScene(saved);
@@ -192,6 +221,8 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
   }
   await engine.preload(Object.keys(PARTS));
   renderReports();
+  if (SEASONS[params.get('season')]) engine.setSeason(params.get('season'));
+  if (WEATHERS[params.get('weather')]) engine.setWeather(params.get('weather'));
   if (params.has('t')) engine.clock.set(Number(params.get('t')));
   else engine.clock.play(true);
   $('loading').remove();

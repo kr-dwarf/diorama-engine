@@ -78,6 +78,24 @@ export function countTriangles(obj) {
   return Math.round(n);
 }
 
+// 떠 있는 조각 찾기: 조각(메시)마다 상자를 재서, 서로 닿거나 겹치는 것끼리 묶는다.
+// 땅(y ≤ 0.05)에 닿은 조각에서 시작해 이어진 것만 따라가고, 끝까지 안 이어진 조각이 있으면 떠 있는 것이다.
+// 숨겨 둔 조각(예: 지붕 눈)도 함께 본다. 투명한 바닥 불빛 같은 것도 땅에 닿아 있으면 괜찮다.
+export function floatingPieces(THREE, obj, gap = 0.03) {
+  const boxes = [];
+  obj.updateMatrixWorld(true);
+  obj.traverse(o => { if (o.isMesh && o.geometry) boxes.push({ name: o.name || o.geometry.type, box: new THREE.Box3().setFromObject(o, true) }); });
+  if (!boxes.length) return [];
+  const touch = (a, b) => a.min.x <= b.max.x + gap && b.min.x <= a.max.x + gap && a.min.y <= b.max.y + gap && b.min.y <= a.max.y + gap && a.min.z <= b.max.z + gap && b.min.z <= a.max.z + gap;
+  const seen = new Set(), stack = [];
+  boxes.forEach((b, i) => { if (b.box.min.y <= 0.05) { seen.add(i); stack.push(i); } });
+  while (stack.length) {
+    const i = stack.pop();
+    boxes.forEach((b, j) => { if (!seen.has(j) && touch(boxes[i].box, b.box)) { seen.add(j); stack.push(j); } });
+  }
+  return boxes.filter((_, i) => !seen.has(i)).map(b => `${b.name} (높이 ${b.box.min.y.toFixed(2)}~${b.box.max.y.toFixed(2)})`);
+}
+
 export function runtimeCheck(THREE, mod, makeCtx) {
   const m = mod.meta;
   const budget = Math.min(m.budget || DEFAULT_BUDGET, DEFAULT_BUDGET);
@@ -103,18 +121,24 @@ export function runtimeCheck(THREE, mod, makeCtx) {
       if (box.min.y < -0.05) throw new Error(`${label}: 땅 밑으로 들어감`);
       if (box.max.y > m.maxHeight + eps) throw new Error(`${label}: 높이 ${box.max.y.toFixed(2)} > ${m.maxHeight}`);
       worstTri = Math.max(worstTri, countTriangles(obj));
+      const floating = floatingPieces(THREE, obj);
+      if (floating.length) throw new Error(`${label}: 떠 있는 조각 ${floating.length}개 (땅이나 다른 조각과 안 닿음): ${floating.slice(0, 3).join(', ')}`);
       // 모든 신호를 한 번씩 보내 본다
       if (typeof mod.react === 'function') {
         for (const phase of ['dawn', 'day', 'dusk', 'night']) mod.react(obj, { dayPhase: phase, time: 12 });
         for (let t = 0; t < 24; t += 3) mod.react(obj, { time: t, dayPhase: 'day' });
+        for (const season of ['spring', 'summer', 'autumn', 'winter']) mod.react(obj, { season });
+        for (const weather of ['clear', 'cloudy', 'rain', 'snow', 'fog']) mod.react(obj, { weather });
+        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23 });
       }
       if (typeof mod.tick === 'function') for (let i = 0; i < 10; i++) mod.tick(obj, 1 / 60, i / 60);
       obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     }
     checks.push({ label: '칸 안에 들어감', ok: true, detail: `가장 클 때 ${worstW.toFixed(2)}×${worstD.toFixed(2)} (허용 ${fw}×${fd})` });
     checks.push({ label: '높이 제한', ok: true, detail: `가장 높을 때 ${worstH.toFixed(2)} (허용 ${m.maxHeight})` });
+    checks.push({ label: '떠 있는 조각 없음', ok: true, detail: '모든 조각이 땅이나 다른 조각에 닿아 있음' });
     checks.push({ label: '삼각형 예산', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
-    checks.push({ label: '신호 반응', ok: true, detail: typeof mod.react === 'function' ? '새벽·낮·저녁·밤, 0~24시 모두 에러 없음' : 'react 없음 (반응 안 함)' });
+    checks.push({ label: '신호 반응', ok: true, detail: typeof mod.react === 'function' ? '때 4가지, 0~24시, 계절 4가지, 날씨 5가지 모두 에러 없음' : 'react 없음 (반응 안 함)' });
     checks.push({ label: '여러 번 만들기', ok: true, detail: `값 3가지 × 난수 3가지, ${runs.length}번 모두 통과` });
   } catch (e) {
     checks.push({ label: '격리 실행', ok: false, detail: String(e && e.message || e) });

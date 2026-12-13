@@ -1,0 +1,114 @@
+// 날씨 시스템: 맑음, 흐림, 비, 눈, 안개 + 세기(0~1).
+// 부품에게는 'weather'(종류 이름)만 방송한다. 빗줄기, 눈송이, 안개, 하늘 어둡기는 엔진이 그린다.
+export const WEATHERS = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈', fog: '안개' };
+export const WEATHER_ORDER = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
+
+export function createWeather(THREE, parent, bus, cfg = {}) {
+  let type = WEATHER_ORDER.includes(cfg.type) ? cfg.type : 'clear';
+  let intensity = clamp01(cfg.intensity ?? 0.6);
+  let w = 40, d = 30, top = 16;
+
+  // 빗줄기: 짧은 선분 여러 개. 눈: 둥근 점 여러 개. 둘 다 미리 만들어 두고 보이는 수만 바꾼다.
+  const group = new THREE.Group();
+  group.name = 'weather';
+  parent.add(group);
+  let rain = null, snow = null, rainData = null, snowData = null, maxRain = 0, maxSnow = 0;
+
+  const dot = makeDotTexture(THREE);
+  function rebuild() {
+    for (const o of [rain, snow]) if (o) { group.remove(o); o.geometry.dispose(); o.material.dispose(); }
+    maxRain = Math.min(5000, Math.round(w * d * 2.2));
+    maxSnow = Math.min(4000, Math.round(w * d * 1.6));
+    // 비
+    const rp = new Float32Array(maxRain * 6);
+    rainData = new Float32Array(maxRain * 3); // x, y, z (선분 아래쪽 끝)
+    for (let i = 0; i < maxRain; i++) { rainData[i * 3] = rnd(-w / 2, w / 2); rainData[i * 3 + 1] = rnd(0, top); rainData[i * 3 + 2] = rnd(-d / 2, d / 2); }
+    const rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb8c8d8, transparent: true, opacity: 0.55, depthWrite: false }));
+    rain.frustumCulled = false;
+    // 눈
+    const sp = new Float32Array(maxSnow * 3);
+    snowData = new Float32Array(maxSnow * 2); // 흔들림 위상, 떨어지는 속도
+    for (let i = 0; i < maxSnow; i++) {
+      sp[i * 3] = rnd(-w / 2, w / 2); sp[i * 3 + 1] = rnd(0, top); sp[i * 3 + 2] = rnd(-d / 2, d / 2);
+      snowData[i * 2] = rnd(0, Math.PI * 2); snowData[i * 2 + 1] = rnd(0.8, 1.6);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, map: dot, transparent: true, alphaTest: 0.2, depthWrite: false }));
+    snow.frustumCulled = false;
+    group.add(rain, snow);
+    apply();
+  }
+
+  function apply() {
+    if (!rain) return;
+    rain.visible = type === 'rain';
+    snow.visible = type === 'snow';
+    rain.geometry.setDrawRange(0, Math.round(maxRain * (0.15 + 0.85 * intensity)) * 2);
+    snow.geometry.setDrawRange(0, Math.round(maxSnow * (0.15 + 0.85 * intensity)));
+  }
+
+  function update(dt, t) {
+    if (type === 'rain') {
+      const pos = rain.geometry.attributes.position.array;
+      const n = Math.round(maxRain * (0.15 + 0.85 * intensity));
+      const fall = 14 * dt, len = 0.45;
+      for (let i = 0; i < n; i++) {
+        let y = rainData[i * 3 + 1] - fall;
+        if (y < 0) { y += top; rainData[i * 3] = rnd(-w / 2, w / 2); rainData[i * 3 + 2] = rnd(-d / 2, d / 2); }
+        rainData[i * 3 + 1] = y;
+        const x = rainData[i * 3], z = rainData[i * 3 + 2], j = i * 6;
+        pos[j] = x; pos[j + 1] = y; pos[j + 2] = z;
+        pos[j + 3] = x - 0.06; pos[j + 4] = y + len; pos[j + 5] = z;
+      }
+      rain.geometry.attributes.position.needsUpdate = true;
+    } else if (type === 'snow') {
+      const pos = snow.geometry.attributes.position.array;
+      const n = Math.round(maxSnow * (0.15 + 0.85 * intensity));
+      for (let i = 0; i < n; i++) {
+        const j = i * 3;
+        let y = pos[j + 1] - snowData[i * 2 + 1] * dt;
+        if (y < 0) { y += top; pos[j] = rnd(-w / 2, w / 2); pos[j + 2] = rnd(-d / 2, d / 2); }
+        pos[j + 1] = y;
+        pos[j] += Math.sin(t * 0.9 + snowData[i * 2]) * 0.25 * dt;
+      }
+      snow.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+  return {
+    get type() { return type; },
+    get intensity() { return intensity; },
+    setSize(nw, nd) { w = nw; d = nd; top = Math.max(12, Math.max(w, d) * 0.4); rebuild(); },
+    set(next) {
+      const before = type;
+      if (WEATHER_ORDER.includes(next)) type = next;
+      apply();
+      if (type !== before) bus.emit('weather', type);
+    },
+    setIntensity(v) { intensity = clamp01(v); apply(); },
+    publish() { bus.emit('weather', type); },
+    update,
+    toJSON() { return { type, intensity: Math.round(intensity * 100) / 100 }; },
+    dispose() { parent.remove(group); for (const o of [rain, snow]) if (o) { o.geometry.dispose(); o.material.dispose(); } dot.dispose(); },
+  };
+}
+
+function clamp01(v) { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.6; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+
+// 눈송이용 둥근 점 (가장자리가 부드럽게 흐려진다)
+function makeDotTexture(THREE) {
+  const N = 32, data = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const r = Math.hypot(x - N / 2 + 0.5, y - N / 2 + 0.5) / (N / 2);
+    const a = Math.max(0, Math.min(1, (1 - r) * 2.2));
+    const i = (y * N + x) * 4;
+    data[i] = data[i + 1] = data[i + 2] = 255; data[i + 3] = Math.round(a * 255);
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.needsUpdate = true;
+  return t;
+}
