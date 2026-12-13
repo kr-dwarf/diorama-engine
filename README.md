@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.28. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.29. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -131,7 +131,8 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
 
 ### Using it
 
-- Moving the camera with a mouse: **left-drag** turns it, **right-drag** moves it sideways, the **wheel** zooms.
+- Moving the camera with a mouse: **left-drag** turns it, **right-drag** slides it along the ground, the **wheel** zooms toward the pointer.
+  The view stays over the board.
   On a touchpad, click and drag to turn, swipe sideways with two fingers to turn, swipe up and down to zoom.
   The camera buttons at the bottom left and the **arrow keys**, **+**, **−** and **Home** do the same.
 - On a phone or tablet: drag with one finger to turn, use two fingers to move and pinch to zoom.
@@ -172,7 +173,8 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine, and **1980s city** holds a red-brick row house, a corner store,
-  a phone booth, a utility pole, coal briquettes and an old sedan. The Place tool picks a pack, then a part.
+  a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
+  a well and a hay cart. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -238,6 +240,17 @@ The 1980s city pack:
 | `briquette-stack@1` | 1×1 | Coal briquettes stacked under a lean-to of planks, with a few spent ones beside it |
 | `retro-car@1` | 1×1 mover | Boxy 1980s sedan (no brand) in five colors, chrome bumpers and square lights |
 
+The medieval village pack:
+
+| Part | Size | What it does |
+|---|---|---|
+| `timber-house@1` | 2×2 | Timber-framed house of 1 or 2 floors, stone ground floor, jutting plaster upper floor, red tile, straw or slate roof and a chimney; windows light up after dark and in rain and fog, snow on the roof. People live here |
+| `castle-tower@1` | 2×2 | Round stone tower with arrow slits, open battlements with a plain flag in one of three colors or a pointed slate roof; the flag flaps harder in rain and snow, and the slits glow at night |
+| `windmill@1` | 3×2 | White plaster windmill on a stone base with four lattice sails in cream or red cloth that turn faster in wind and rain and slowly in fog; a lit window at night, snow on the cap |
+| `market-stall@1` | 2×1 | Stall with a striped awning in three colors; open 7:00 to 19:00 with goods out, covered while closed. People shop here |
+| `well@1` | 1×1 | Stone well with a small shingle roof, a crank, a rope and a bucket, snow on the roof |
+| `hay-cart@1` | 1×2 | Two-wheeled cart piled with hay, darker in rain and a little browner in autumn |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
@@ -291,13 +304,14 @@ and people (a day out, going home at night, buses with riders, vehicles stopping
 (script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
 (up to 400 x 400, repeated parts drawn together, shadows that follow the view), and packs and parts made in the page
 (pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted),
-and editing placed parts with undo and redo (settings, turning, moving, replays).
+and editing placed parts with undo and redo (settings, turning, moving, replays), and the medieval village (its parts
+reacting to time and weather, people going home and to the stalls), the camera staying over the board and light mode.
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher and 0.28 grounds up to 400 x 400. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 and 0.29 a medieval village pack, a tidier panel, camera feel and light mode. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -326,7 +340,7 @@ token-gated data or platform-bound sharing, and unlocks or scores switched on by
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
 can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
-today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city. Packs keep
+today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village. Packs keep
 growing one at a time.
 
 Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo

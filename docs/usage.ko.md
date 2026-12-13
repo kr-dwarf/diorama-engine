@@ -31,7 +31,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **시계:** 재생과 멈춤, 또는 슬라이더 끌기. 옆 표시가 새벽, 낮, 저녁, 밤을 보여 준다.
 - **도구**는 시계 아래에 아이콘과 함께 있다. 고른 도구의 설정은 바로 아래 카드에 나온다.
 - **계절과 날씨** (접이식 구역): 칩과 날씨 세기 슬라이더.
-- **둘러보기:** 끌어서 돌리고, 두 손가락이나 휠로 확대.
+- **둘러보기:** 끌어서 돌리고, 두 손가락이나 휠로 확대. 마우스에서는 휠이 가리키는 곳 쪽으로 확대하고, 오른쪽 버튼으로 끌면 땅을 따라 옮겨진다. 화면은 바닥 위를 벗어나지 않는다. 장면을 누른 뒤 숫자 키 **1**~**8**로 도구를 차례로 고른다.
 - **놓기:** 묶음을 고르고 부품 카드(작은 그림과 칸 크기)를 고른 뒤 ↻로 돌리고 바닥을 누른다. **모든 묶음에서 부품 찾기** 칸에 영어나 한국어 이름을 쓰면 모든 묶음에서 한 번에 찾고, Esc로 지운다. 버스와 승용차는 가까운 길에, 배는 누른 물 위에 올라가고, 비행기는 누른 곳 위에서 날기 시작한다.
 - **줄지어 놓기:** 놓기 도구에서 **줄지어**를 고르고 줄이 시작할 곳과 끝날 곳을 차례로 누른다. 고른 부품이 그 선을 따라
   같은 값과 방향으로 계속 놓인다(붙여서, 또는 **사이 띄우기**로 1~3칸씩). 마우스를 올리면 두 번째로 누르기 전에 초록과 빨강으로
@@ -61,7 +61,9 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **학교와 아이:** **학교**와 **아이**를 놓는다(아이도 같은 모습 고르기를 쓴다). 아침이면 아이마다 가장 가까운 학교로 걸어가 수업을 듣고, 14시에서 16시 사이에 나온다.
 - **낚시:** **낚시 부두**를 물가에 앞쪽이 물 위로 가게 놓는다(땅 쪽을 보고 있으면 놓기가 물 쪽으로 돌려 준다). 비 오지 않는 날 6시에서 19시 사이에 사람들이 걸어 나와 상자에 앉아 낚시하고, 비나 눈이 오기 시작하면 집으로 간다. 부두 밑 바다를 없애면 부두도 사라진다.
 - **들고 다니는 것:** 가게에서 나올 때 봉지나 가끔 꽃, 우체통 가는 길에 편지, 부두에서 한참 낚시한 뒤에는 자주 물고기를 들고 간다. 비나 눈이 오면 대부분 우산을 편다(안개에는 펴지 않는다). 보이는 것만 바뀌고, 사람들의 하루는 전과 똑같이 흘러간다.
-- **땅과 예제** (접이식 구역): 처음 동네, 작은 마을, 섬마을, 항구 거리, 조선 마을, 1980년대 도시 열기, 새 바닥 만들기, 격자와 디테일 켜고 끄기.
+- **땅과 예제** (접이식 구역): 처음 동네, 작은 마을, 섬마을, 항구 거리(**요즘**), 조선 마을, 1980년대 도시, 중세 마을(**다른 시대**) 열기, 새 바닥 만들기, 격자와 디테일 켜고 끄기.
+- **가볍게** (땅과 예제 안): 느린 컴퓨터용. 화소를 줄이고, 그림자를 작게 하고, 한 번 걸러 그린다. 한 번도 정한 적이 없는데 처음 몇 초가 느리면 페이지가 한 번 스스로 켜고 알려 준다. 끄려면 체크를 풀면 되고, 고른 것을 기억한다.
+- **최근:** 놓기 도구의 묶음 맨 앞 칩에 마지막에 놓은 부품 여덟 개가 나온다(이 브라우저에 저장).
 - **디테일:** 자동 디테일(웅덩이, 눈 더미, 부두, 꽃밭, 빨랫줄)을 켜고 끈다. 겉모습만 바뀐다.
 - **장면 파일 (JSON):** 지금 장면 복사, 또는 붙여 넣어 열기.
 - **부품 검사 결과:** 쓰고 있는 부품마다 검사기가 본 것.
@@ -166,6 +168,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 `scenes/city-1980s.scene.json`은 32×24 1980년대 도시 거리의 겨울 저녁이다. 큰길과 옆길을 따라 빨간 벽돌 연립주택이 서 있고, 구멍가게 두 곳, 공중전화, 가로등 달린 전봇대, 집 뒤 연탄, 옛날 승용차, 버스, 트럭, 사람들이 있다. 가게 셔터가 내려간 새벽은 `?scene=city-1980s&t=6`, 여름 오후는 `?scene=city-1980s&season=summer&t=14`.
 
+`scenes/medieval-village.scene.json`은 36×28 중세 마을의 봄 아침이다. 두 성탑이 선 돌담 사이로 길이 나 있고, 우물 둘레에 목조 골조 집, 시장 좌판 네 곳, 벤치, 건초 수레, 밭 옆 풍차, 문 달린 울타리 텃밭, 배가 뜬 연못이 있고, 사람들이 집과 좌판과 벤치를 오간다. 풍차가 빨라지는 비 오는 날은 `?scene=medieval-village&weather=rain`, 창과 화살 구멍에 불이 켜진 밤은 `?scene=medieval-village&t=22`.
+
 조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
 
 ## 5. 부품 추가하기
@@ -223,7 +227,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })`(땅 전체를 한 번에), `copyOf(target)`과 `paste(copy, cell)`(놓인 것을 하나 더), `placeRow(ref, a, b, params, rotate, { gap })`과 `rowPlan(ref, a, b, rotate, gap)`(줄지어 놓기), `describe(target).joins`(담이나 울타리가 어느 쪽과 이어졌는지), `undo()`와 `redo()`(`history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`와 함께), `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지, 우산을 폈으면 `umbrella`; 0.27), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })`(땅 전체를 한 번에), `copyOf(target)`과 `paste(copy, cell)`(놓인 것을 하나 더), `placeRow(ref, a, b, params, rotate, { gap })`과 `rowPlan(ref, a, b, rotate, gap)`(줄지어 놓기), `describe(target).joins`(담이나 울타리가 어느 쪽과 이어졌는지), `undo()`와 `redo()`(`history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`와 함께), `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지, 우산을 폈으면 `umbrella`; 0.27), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도), `setLight(on)`과 `light`(가볍게 보기; `createEngine(canvas, { light: true })`로도 켠다), `frameMs()`(최근 화면 한 장 그리는 시간의 가운뎃값, ms; 10장 전에는 0), `keepViewOnGround()`(화면을 바닥 위로 되돌림; 0.29). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 재생
 

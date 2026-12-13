@@ -1,0 +1,1026 @@
+{
+  "engine": "0.8",
+  "seed": 1347,
+  "ground": {
+    "width": 36,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "terrain": {
+      "seed": 5,
+      "mountains": [
+        {
+          "at": [
+            31,
+            23
+          ],
+          "peaks": 1,
+          "height": 1.6,
+          "spread": 4,
+          "seed": 3
+        },
+        {
+          "at": [
+            3,
+            25
+          ],
+          "peaks": 2,
+          "height": 2.4,
+          "spread": 4,
+          "seed": 8
+        }
+      ],
+      "sea": {
+        "side": "none",
+        "size": 4
+      },
+      "water": [
+        [
+          32,
+          9
+        ],
+        [
+          33,
+          9
+        ],
+        [
+          31,
+          10
+        ],
+        [
+          32,
+          10
+        ],
+        [
+          33,
+          10
+        ],
+        [
+          34,
+          10
+        ],
+        [
+          31,
+          11
+        ],
+        [
+          32,
+          11
+        ],
+        [
+          33,
+          11
+        ],
+        [
+          34,
+          11
+        ],
+        [
+          31,
+          12
+        ],
+        [
+          32,
+          12
+        ],
+        [
+          33,
+          12
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          31,
+          13
+        ],
+        [
+          32,
+          13
+        ],
+        [
+          33,
+          13
+        ],
+        [
+          34,
+          13
+        ],
+        [
+          32,
+          14
+        ],
+        [
+          33,
+          14
+        ]
+      ]
+    },
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          36,
+          28
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": []
+  },
+  "systems": {
+    "clock": {
+      "start": "07:40",
+      "speed": 600
+    },
+    "season": {
+      "current": "spring"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    }
+  },
+  "pins": {
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "castle-tower@1": "828a0dc2f87593a5cb3f2d22e0f03bb667ec54cbc799b6fe71c0ec1d3b2b0bd9",
+    "fence-gate@1": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
+    "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
+    "hay-cart@1": "8c9673b6884c603cf728bf8f46142ac554797bd1cc5359587a404b760956a09c",
+    "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+    "stone-wall@2": "c9665a1ae40916d1e1bffc6cd923c6b20b0ecd4f853707d94067c209e6758037",
+    "timber-house@1": "cd56af874c75460ee91dd599d19ed37a23ccd6275df9f1c6b2d6880690b18ea5",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+    "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+    "windmill@1": "dc9f8e812dc4ab839a3bfa6e407caab52628cbb865fab1d9312611c3e6adabef"
+  },
+  "parts": [
+    {
+      "id": "castle-tower-1",
+      "part": "castle-tower@1",
+      "at": [
+        2,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 1,
+        "flag": 0
+      }
+    },
+    {
+      "id": "castle-tower-2",
+      "part": "castle-tower@1",
+      "at": [
+        26,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 0,
+        "flag": 1
+      }
+    },
+    {
+      "id": "stone-wall-1",
+      "part": "stone-wall@2",
+      "at": [
+        4,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-2",
+      "part": "stone-wall@2",
+      "at": [
+        5,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-3",
+      "part": "stone-wall@2",
+      "at": [
+        6,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-4",
+      "part": "stone-wall@2",
+      "at": [
+        7,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-5",
+      "part": "stone-wall@2",
+      "at": [
+        8,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-6",
+      "part": "stone-wall@2",
+      "at": [
+        9,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-7",
+      "part": "stone-wall@2",
+      "at": [
+        10,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-8",
+      "part": "stone-wall@2",
+      "at": [
+        11,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-9",
+      "part": "stone-wall@2",
+      "at": [
+        12,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-10",
+      "part": "stone-wall@2",
+      "at": [
+        13,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-11",
+      "part": "stone-wall@2",
+      "at": [
+        17,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-12",
+      "part": "stone-wall@2",
+      "at": [
+        18,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-13",
+      "part": "stone-wall@2",
+      "at": [
+        19,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-14",
+      "part": "stone-wall@2",
+      "at": [
+        20,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-15",
+      "part": "stone-wall@2",
+      "at": [
+        21,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-16",
+      "part": "stone-wall@2",
+      "at": [
+        22,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-17",
+      "part": "stone-wall@2",
+      "at": [
+        23,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-18",
+      "part": "stone-wall@2",
+      "at": [
+        24,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-wall-19",
+      "part": "stone-wall@2",
+      "at": [
+        25,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "timber-house-1",
+      "part": "timber-house@1",
+      "at": [
+        5,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 0
+      }
+    },
+    {
+      "id": "timber-house-2",
+      "part": "timber-house@1",
+      "at": [
+        9,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 1
+      }
+    },
+    {
+      "id": "timber-house-3",
+      "part": "timber-house@1",
+      "at": [
+        19,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 2
+      }
+    },
+    {
+      "id": "timber-house-4",
+      "part": "timber-house@1",
+      "at": [
+        23,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "timber-house-5",
+      "part": "timber-house@1",
+      "at": [
+        5,
+        20
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "timber-house-6",
+      "part": "timber-house@1",
+      "at": [
+        9,
+        20
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 2
+      }
+    },
+    {
+      "id": "timber-house-7",
+      "part": "timber-house@1",
+      "at": [
+        13,
+        20
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "timber-house-8",
+      "part": "timber-house@1",
+      "at": [
+        20,
+        20
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "timber-house-9",
+      "part": "timber-house@1",
+      "at": [
+        24,
+        20
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 2
+      }
+    },
+    {
+      "id": "well-1",
+      "part": "well@1",
+      "at": [
+        17,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-1",
+      "part": "market-stall@1",
+      "at": [
+        13,
+        11
+      ],
+      "rotate": 0,
+      "params": {
+        "awning": 0
+      }
+    },
+    {
+      "id": "market-stall-2",
+      "part": "market-stall@1",
+      "at": [
+        20,
+        11
+      ],
+      "rotate": 0,
+      "params": {
+        "awning": 1
+      }
+    },
+    {
+      "id": "market-stall-3",
+      "part": "market-stall@1",
+      "at": [
+        13,
+        16
+      ],
+      "rotate": 180,
+      "params": {
+        "awning": 2
+      }
+    },
+    {
+      "id": "market-stall-4",
+      "part": "market-stall@1",
+      "at": [
+        20,
+        16
+      ],
+      "rotate": 180,
+      "params": {
+        "awning": 0
+      }
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        16,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@1",
+      "at": [
+        18,
+        10
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "hay-cart-1",
+      "part": "hay-cart@1",
+      "at": [
+        3,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "hay-cart-2",
+      "part": "hay-cart@1",
+      "at": [
+        28,
+        7
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "windmill-1",
+      "part": "windmill@1",
+      "at": [
+        29,
+        22
+      ],
+      "rotate": 0,
+      "params": {
+        "sails": 0
+      }
+    },
+    {
+      "id": "fence-1",
+      "part": "fence@1",
+      "at": [
+        24,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-2",
+      "part": "fence@1",
+      "at": [
+        25,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-3",
+      "part": "fence@1",
+      "at": [
+        26,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-4",
+      "part": "fence@1",
+      "at": [
+        28,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-5",
+      "part": "fence@1",
+      "at": [
+        29,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-6",
+      "part": "fence@1",
+      "at": [
+        30,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-7",
+      "part": "fence@1",
+      "at": [
+        31,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-8",
+      "part": "fence@1",
+      "at": [
+        32,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-9",
+      "part": "fence@1",
+      "at": [
+        33,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-10",
+      "part": "fence@1",
+      "at": [
+        34,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-gate-1",
+      "part": "fence-gate@1",
+      "at": [
+        27,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-1",
+      "part": "pine-tree@1",
+      "at": [
+        1,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-2",
+      "part": "pine-tree@1",
+      "at": [
+        1,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-3",
+      "part": "pine-tree@1",
+      "at": [
+        3,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-4",
+      "part": "pine-tree@1",
+      "at": [
+        7,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-5",
+      "part": "pine-tree@1",
+      "at": [
+        11,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-6",
+      "part": "pine-tree@1",
+      "at": [
+        15,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-7",
+      "part": "pine-tree@1",
+      "at": [
+        33,
+        3
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-8",
+      "part": "pine-tree@1",
+      "at": [
+        34,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-9",
+      "part": "pine-tree@1",
+      "at": [
+        30,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-10",
+      "part": "pine-tree@1",
+      "at": [
+        25,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        8,
+        9
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        24,
+        9
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        10,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-4",
+      "part": "tree-basic@1",
+      "at": [
+        26,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-5",
+      "part": "tree-basic@1",
+      "at": [
+        2,
+        9
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-6",
+      "part": "tree-basic@1",
+      "at": [
+        19,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-7",
+      "part": "tree-basic@1",
+      "at": [
+        22,
+        24
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        15.5,
+        9.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        21.5,
+        14.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        11.5,
+        13.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        17.5,
+        19.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        7.5,
+        15.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        24.5,
+        12.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 0,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        15.5,
+        20.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        27.5,
+        16.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "boat-basic-1",
+      "part": "boat-basic@1",
+      "at": [
+        32.5,
+        11.5
+      ],
+      "params": {}
+    }
+  ]
+}

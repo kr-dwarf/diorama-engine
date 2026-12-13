@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.29.0 — a medieval village, a tidier panel, camera feel and light mode
+
+- New pack **Medieval village** with six parts: a timber-framed house (1 or 2 floors, red tile, straw or slate roof;
+  people live here), a round castle tower (open battlements with a plain flag, or a pointed slate roof; the flag that flaps harder in rain and snow),
+  a windmill (3 x 2; its cream or red sails turn faster in wind and rain and slowly in fog), a market stall (open 7:00 to 19:00, goods
+  out while open and a cover while closed; people shop here), a well and a hay cart. Windows and arrow slits glow after
+  dark, and snow settles on roofs in winter. The pack also lists the stone wall, fences and gate, trees, bench, boat,
+  people and children. A new example, **Medieval village**, has a walled town with houses, stalls, a well, the windmill
+  and a pond.
+- The example list is split into **Today** and **Other times**.
+- The tools sit in two rows of four, and keys **1** to **8** pick them when the scene has the focus.
+- **Recent** at the front of the part packs shows the last eight parts you placed, kept in this browser.
+- Camera feel: the wheel zooms toward the pointer, right-drag slides along the ground instead of up and down, turning
+  and zooming are a little calmer, and the view can no longer drift off the edge of the board or below the ground.
+- **Light mode** (in Ground and examples) draws at a pixel ratio of 1, uses a smaller shadow map and draws every other
+  frame, for slow laptops. If nothing is saved and the first seconds run slowly (over about 45 ms a picture), the page
+  turns it on by itself once and says so; the checkbox turns it off again and the choice is kept.
+- Engine: `engine.setLight(on)`, `engine.light`, `engine.frameMs()` (median time of the last pictures) and
+  `CAMERA_FEEL` for the camera's damping and speeds. The sky has `setShadowMapSize(n)`.
+
 ## 0.28.0 — grounds up to 400 x 400
 
 - Grounds go up to 400 x 400 cells (were 200 x 200). Bigger sizes in a scene file are cut to 400; the scene format does

@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "castle-tower@1",
+  "file": "part.js",
+  "sha256": "828a0dc2f87593a5cb3f2d22e0f03bb667ec54cbc799b6fe71c0ec1d3b2b0bd9",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 5.6,
+  "budget": 1800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    "flag": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

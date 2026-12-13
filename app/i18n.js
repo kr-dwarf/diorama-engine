@@ -1,14 +1,14 @@
 // UI text in English and Korean. English is the default; Korean is picked for Korean browsers,
 // by ?lang=ko, or with the language button (the choice is remembered).
 // Elements in index.html name their text with data-i18n (text), data-i18n-aria (aria-label)
-// data-i18n-title (tooltip) and data-i18n-ph (placeholder).
+// data-i18n-title (tooltip), data-i18n-ph (placeholder) and data-i18n-label (a group's label, 0.29).
 
 const LANG_KEY = 'diorama-engine-lang';
 // 을 after a final consonant, 를 after a vowel (or anything that is not Hangul)
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.28',
+  title: 'Diorama Engine v0.29',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -53,6 +53,7 @@ const en = {
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
   'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.school@1': 'School', 'part.fishing-pier@1': 'Fishing pier', 'part.child@1': 'Child', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
   'part.villa@1': 'Row house', 'part.corner-store@1': 'Corner store', 'part.phone-booth@1': 'Phone booth', 'part.utility-pole@1': 'Utility pole', 'part.briquette-stack@1': 'Briquette stack', 'part.retro-car@1': 'Old sedan',
+  'part.timber-house@1': 'Timber house', 'part.castle-tower@1': 'Castle tower', 'part.windmill@1': 'Windmill', 'part.market-stall@1': 'Market stall', 'part.well@1': 'Well', 'part.hay-cart@1': 'Hay cart',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
   'pack.mineAbout': 'Parts you made with an AI. They are kept in this browser and saved inside your scenes.',
@@ -105,11 +106,28 @@ const en = {
   'size.hint': 'A new ground is empty. 4 to 400 cells. Over 200 can be slow on a phone.',
   power: 'Weather strength',
   grid: 'Grid', details: 'Details',
+  'example.groupToday': "Today",
+  'example.groupPast': "Other times",
+  'light': "Light mode",
+  'light.hint': "Light mode draws fewer pixels, softer shadows and half the frames, for laptops that struggle.",
+  'toast.lightOn': "Light mode is on. Pictures are lighter to draw.",
+  'toast.lightOff': "Light mode is off.",
+  'toast.lightAuto': "This computer was drawing slowly, so I turned on light mode. You can turn it off under Ground and examples.",
+  'pack.recent': "Recent",
+  'pack.recentAbout': "Parts you placed lately, newest first.",
+  'tool.lookKey': "Look (1)",
+  'tool.placeKey': "Place (2)",
+  'tool.editKey': "Edit (3)",
+  'tool.eraseKey': "Erase (4)",
+  'tool.hillKey': "Hill (5)",
+  'tool.roadKey': "Road (6)",
+  'tool.terrainKey': "Land (7)",
+  'tool.waterKey': "Water (8)",
   openExample: 'Open example',
   'example.demo': 'Demo town',
   'example.small-town': 'Small town',
   'example.island': 'Island village',
-  'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city',
+  'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city', 'example.medieval-village': 'Medieval village',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -235,7 +253,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.28',
+  title: '디오라마 엔진 v0.29',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -280,6 +298,7 @@ const ko = {
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
   'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.school@1': '학교', 'part.fishing-pier@1': '낚시 부두', 'part.child@1': '아이', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
   'part.villa@1': '연립주택', 'part.corner-store@1': '구멍가게', 'part.phone-booth@1': '공중전화', 'part.utility-pole@1': '전봇대', 'part.briquette-stack@1': '연탄 더미', 'part.retro-car@1': '옛날 승용차',
+  'part.timber-house@1': '목조 골조 집', 'part.castle-tower@1': '성탑', 'part.windmill@1': '풍차', 'part.market-stall@1': '시장 좌판', 'part.well@1': '우물', 'part.hay-cart@1': '건초 수레',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
   'pack.mineAbout': 'AI로 만든 내 부품이에요. 이 브라우저에 남고, 장면을 저장하면 장면 안에도 들어가요.',
@@ -332,11 +351,28 @@ const ko = {
   'size.hint': '새 바닥은 비어 있어요. 4에서 400칸까지 돼요. 200칸이 넘으면 휴대폰에서는 느릴 수 있어요.',
   power: '날씨 세기',
   grid: '격자', details: '디테일',
+  'example.groupToday': "요즘",
+  'example.groupPast': "다른 시대",
+  'light': "가볍게",
+  'light.hint': "가볍게 켜면 화면을 덜 촘촘하게, 그림자를 부드럽게, 그림을 절반만 그려요. 버거운 노트북에 좋아요.",
+  'toast.lightOn': "가볍게 모드를 켰어요. 화면 그리기가 가벼워져요.",
+  'toast.lightOff': "가볍게 모드를 껐어요.",
+  'toast.lightAuto': "이 컴퓨터에서 화면이 느리게 그려져서 가볍게 모드를 켰어요. 바닥과 예제 칸에서 끌 수 있어요.",
+  'pack.recent': "최근",
+  'pack.recentAbout': "최근에 놓은 부품이에요. 최신 것이 앞에 있어요.",
+  'tool.lookKey': "보기 (1)",
+  'tool.placeKey': "놓기 (2)",
+  'tool.editKey': "고치기 (3)",
+  'tool.eraseKey': "지우기 (4)",
+  'tool.hillKey': "언덕 (5)",
+  'tool.roadKey': "길 (6)",
+  'tool.terrainKey': "지형 (7)",
+  'tool.waterKey': "물 (8)",
   openExample: '예제 열기',
   'example.demo': '처음 동네',
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
-  'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시',
+  'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시', 'example.medieval-village': '중세 마을',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -505,7 +541,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대' };
 const DICTS = { en, ko };
 
 export function pickLang() {
@@ -535,6 +571,7 @@ export function createI18n(lang = pickLang()) {
     root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
     root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
+    root.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('label', t(el.dataset.i18nLabel)); });
   }
   function set(lang2) {
     if (!DICTS[lang2]) return;

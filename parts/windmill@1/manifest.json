@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "windmill@1",
+  "file": "part.js",
+  "sha256": "dc9f8e812dc4ab839a3bfa6e407caab52628cbb865fab1d9312611c3e6adabef",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 4.4,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "sails": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

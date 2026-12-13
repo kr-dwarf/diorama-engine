@@ -93,6 +93,13 @@ export function createSky(THREE, scene) {
       fz = Math.round(z / texel) * texel;
     },
     get shadowBox() { return { x: fx, z: fz, half }; },
+    // Light mode (0.29): a smaller shadow map is cheaper to draw on a weak laptop
+    setShadowMapSize(n) {
+      if (sun.shadow.mapSize.x === n) return;
+      sun.shadow.mapSize.set(n, n);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    },
+    get shadowMapSize() { return sun.shadow.mapSize.x; },
     setWeather(type, intensity) {
       const i = Math.min(1, Math.max(0, intensity));
       cloudTo = { clear: 0, cloudy: 0.25 + 0.55 * i, rain: 0.45 + 0.45 * i, snow: 0.35 + 0.4 * i, fog: 0.3 }[type] ?? 0;

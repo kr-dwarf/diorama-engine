@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "hay-cart@1",
+  "file": "part.js",
+  "sha256": "8c9673b6884c603cf728bf8f46142ac554797bd1cc5359587a404b760956a09c",
+  "kind": "static",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.2,
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

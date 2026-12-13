@@ -32,7 +32,9 @@ Your scene is saved in the browser after every change.
 - **Clock:** play or pause, or drag the slider. The pill shows dawn, day, dusk or night.
 - **Tools** sit under the clock, each with an icon. The chosen tool's settings show in the card right below them.
 - **Season and weather** (a folding section): the chips and the weather strength slider.
-- **Look:** drag to orbit, pinch or scroll to zoom.
+- **Look:** drag to orbit, pinch or scroll to zoom. With a mouse the wheel zooms toward the pointer and right-drag
+  slides the view along the ground; the view stays over the board. Keys **1** to **8** pick the tools in order while
+  the scene has the focus.
 - **Place:** pick a pack, then a part card (each has a small picture and its size in cells), rotate it with ↻, tap the ground.
   Type in **Find a part** to look through every pack at once by English or Korean name; Esc clears it. A bus or car goes onto the nearest road,
   a boat onto the water you tap, and a plane takes off over the spot you tap.
@@ -84,7 +86,12 @@ Your scene is saved in the browser after every change.
   often a fish after a good spell at the pier. In rain and snow most people open an umbrella (not in fog). These only
   change what you see: people go about their day exactly as before.
 - **Ground and examples** (a folding section): open the demo town, the small town, the island village, the harbor
-  street, the Joseon village or the 1980s city, make a new ground, and switch the grid and details.
+  street (under **Today**), the Joseon village, the 1980s city or the medieval village (under **Other times**), make a new
+  ground, and switch the grid and details.
+- **Light mode** (in Ground and examples): for slow computers. It draws fewer pixels, uses smaller shadows and draws every
+  other frame. If the first seconds run slowly and you have never set it, the page turns it on once and says so; untick
+  it to turn it off, and the page keeps your choice.
+- **Recent:** the first chip in the Place tool's packs shows the last eight parts you placed (kept in this browser).
 - **Details:** switch the auto details (puddles, snow banks, piers, flower beds, washing lines) on or off. It only changes the look.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
 - **Part check results:** what the validator found for every part in use.
@@ -199,6 +206,12 @@ main street and a cross street, two corner stores, a phone booth, utility poles 
 behind the houses, old sedans, a bus, a truck and people. Try `?scene=city-1980s&t=6` to see the stores' shutters
 down, or `?scene=city-1980s&season=summer&t=14` for a summer afternoon.
 
+`scenes/medieval-village.scene.json` is a 36×28 medieval village on a spring morning: a stone wall with two castle
+towers and a gap for the road, timber-framed houses around a well, four market stalls, benches, hay carts, a windmill by
+the fields, a fenced garden with a gate, a pond with a boat, and people going between their homes, the stalls and the
+benches. Try `?scene=medieval-village&weather=rain` to see the windmill speed up, or `?scene=medieval-village&t=22` for
+the lit windows and arrow slits at night.
+
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
 ## 5. Add a part
@@ -267,7 +280,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder), `setLight(on)` and `light` (light mode; also `createEngine(canvas, { light: true })`), `frameMs()` (median time of the last pictures in ms, 0 before there are 10) and `keepViewOnGround()` (pull the view back over the board; 0.29). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays

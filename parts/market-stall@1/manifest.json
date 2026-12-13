@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "market-stall@1",
+  "file": "part.js",
+  "sha256": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.6,
+  "does": [
+    "shop"
+  ],
+  "budget": 1400,
+  "listens": [
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "awning": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

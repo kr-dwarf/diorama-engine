@@ -1,5 +1,6 @@
 // Part packs and parts made in the page (0.14), with pictures and search (0.16).
-// The picker shows one pack at a time: a town of today, a Joseon village, a 1980s city, or "My parts" (made with an AI here).
+// The picker shows one pack at a time: a town of today, a Joseon village, a 1980s city, a medieval village (0.29),
+// "My parts" (made with an AI here) or "Recent" (0.29: parts placed lately, newest first, kept in this browser).
 // Each part is a card with a small picture, its name and its size in cells. Typing in the search box looks
 // through every pack at once.
 // My parts: copy a request for any AI, paste the code it gives back, check it, add it. The code is kept in
@@ -10,6 +11,9 @@ import { peekRef, MY_PART } from '../engine/validator/validate.js';
 const MY_KEY = 'diorama-engine-my-parts';
 const MY_MAX = 16;
 const MINE = 'mine';
+const RECENT = 'recent';
+const RECENT_KEY = 'diorama-engine-recent';
+const RECENT_MAX = 8;
 
 export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = null }) {
   const { t } = i18n;
@@ -20,12 +24,26 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   let promptBase = null;
   let stored = true;
   let query = '';
+  let recent = [];
 
   function readMine() {
     try {
       const l = JSON.parse(localStorage.getItem(MY_KEY) || '[]');
       return Array.isArray(l) ? l.filter(x => x && typeof x.ref === 'string' && MY_PART.test(x.ref) && typeof x.src === 'string').slice(0, MY_MAX) : [];
     } catch { return []; }
+  }
+  function readRecent() {
+    try {
+      const l = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(l) ? l.filter(x => typeof x === 'string' && /^[a-z0-9-]+@\d+$/.test(x)).slice(0, RECENT_MAX) : [];
+    } catch { return []; }
+  }
+  // A part was placed: it goes to the front of Recent
+  function used(ref) {
+    const before = recent.length;
+    recent = [ref, ...recent.filter(r => r !== ref)].slice(0, RECENT_MAX);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* the list still works until the page closes */ }
+    if (!query && (packName === RECENT || !before)) render(); // the Recent chip shows up after the first part
   }
   function writeMine() {
     try { localStorage.setItem(MY_KEY, JSON.stringify(mine)); stored = true; } catch { stored = false; }
@@ -42,6 +60,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     packName = packs[0].name;
     // My own parts run again here: they are code this person added in this browser
     mine = readMine();
+    recent = readRecent();
     for (const m of mine) await engine.addSource(m.ref, m.src);
   }
 
@@ -53,7 +72,8 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     if (v !== k) return v;
     return ref.replace(/^my-/, '').replace(/@\d+$/, '').replace(/-/g, ' ');
   }
-  const refsOf = n => (n === MINE ? mine.map(m => m.ref) : (packs.find(p => p.name === n) || { parts: [] }).parts.map(e => e.ref));
+  const known = ref => packs.some(p => p.parts.some(e => e.ref === ref)) || mine.some(m => m.ref === ref);
+  const refsOf = n => (n === MINE ? mine.map(m => m.ref) : n === RECENT ? recent.filter(known) : (packs.find(p => p.name === n) || { parts: [] }).parts.map(e => e.ref));
   const allRefs = () => [...new Set([...packs.flatMap(p => p.parts.map(e => e.ref)), ...mine.map(m => m.ref)])];
 
   function chip(label, data, value, on) {
@@ -118,6 +138,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   function render() {
     const pc = $('pack-chips');
     pc.innerHTML = '';
+    if (refsOf(RECENT).length) pc.appendChild(chip(t('pack.recent'), 'pack', RECENT, !query && packName === RECENT));
     for (const p of packs) pc.appendChild(chip(p.title[lang()] || p.name, 'pack', p.name, !query && p.name === packName));
     pc.appendChild(chip(t('pack.mine'), 'pack', MINE, !query && packName === MINE));
     pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { query = ''; $('part-find').value = ''; choosePack(b.dataset.pack); });
@@ -128,13 +149,13 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     const none = $('part-none');
     none.hidden = !(query && !list.length);
     const p = pack();
-    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : (p ? p.about[lang()] : '');
+    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : packName === RECENT ? t('pack.recentAbout') : (p ? p.about[lang()] : '');
     $('my-del').hidden = !(MY_PART.test(current || '') && mine.some(m => m.ref === current));
     const style = $('my-style');
     const keep = style.value;
     style.innerHTML = '';
     for (const q of packs) { const o = document.createElement('option'); o.value = q.name; o.textContent = q.title[lang()] || q.name; style.appendChild(o); }
-    style.value = keep && packs.some(q => q.name === keep) ? keep : (packName === MINE ? packs[0].name : packName);
+    style.value = keep && packs.some(q => q.name === keep) ? keep : (packName === MINE || packName === RECENT ? packs[0].name : packName);
   }
   function choosePack(n) {
     packName = n;
@@ -311,7 +332,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   i18n.onChange(() => { render(); $('my-new').textContent = t($('my-editor').hidden ? 'my.new' : 'my.close'); checkTrust(); });
 
   return {
-    load, render, name, params, moverNote, allRefs, checkTrust, request,
+    load, render, name, params, moverNote, allRefs, checkTrust, request, used,
     get current() { return current; },
     set current(ref) { current = ref; },
   };

@@ -26,10 +26,16 @@ import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
 
+// Mouse and touch feel of the camera (0.29)
+export const CAMERA_FEEL = { damping: 0.12, rotate: 0.75, zoom: 1.1, pan: 0.9 };
+
 export function createEngine(canvas, opts = {}) {
   // opts.renderer lets tests run the engine without WebGL (see test/headless.mjs).
   const renderer = opts.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserveDrawingBuffer });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // Light mode (0.29) draws fewer pixels, a smaller shadow map and every other frame, for weak laptops
+  let light = !!opts.light;
+  const fullRatio = () => Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(light ? 1 : fullRatio());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -39,7 +45,14 @@ export function createEngine(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
+  // How the mouse feels (0.29): a little calmer turning, zoom toward the pointer, and dragging with the right
+  // button slides the view along the ground like a map instead of up and down the screen.
+  controls.dampingFactor = light ? CAMERA_FEEL.damping * 2 : CAMERA_FEEL.damping;
+  controls.rotateSpeed = CAMERA_FEEL.rotate;
+  controls.zoomSpeed = CAMERA_FEEL.zoom;
+  controls.panSpeed = CAMERA_FEEL.pan;
+  controls.screenSpacePanning = false;
+  controls.zoomToCursor = true;
   controls.maxPolarAngle = 1.3;
   controls.minPolarAngle = 0.2;
   // Camera steps from buttons and keys (0.26): turn and tilt around the point being looked at, and zoom.
@@ -82,6 +95,7 @@ export function createEngine(canvas, opts = {}) {
   const bus = createBus();
   const palette = createPalette(THREE);
   const sky = createSky(THREE, scene);
+  if (light) sky.setShadowMapSize(1024);
   const world = new THREE.Group();
   scene.add(world);
   const weather = createWeather(THREE, world, bus);
@@ -1575,10 +1589,36 @@ export function createEngine(canvas, opts = {}) {
     details.react({ intensity: weather.intensity });
   }
 
+  // The point the camera turns around stays over the ground, so a drag or a zoom at the edge never loses the board (0.29)
+  const shift = new THREE.Vector3();
+  function keepTargetOnGround() {
+    if (!ground) return;
+    const t = controls.target, w2 = ground.width / 2, d2 = ground.depth / 2;
+    shift.set(clampTo(t.x, -w2, w2) - t.x, 0, clampTo(t.z, -d2, d2) - t.z);
+    if (t.y < 0) shift.y = -t.y;
+    if (!shift.x && !shift.y && !shift.z) return;
+    t.add(shift);
+    camera.position.add(shift);
+  }
+  function setLight(on) {
+    light = !!on;
+    renderer.setPixelRatio(light ? 1 : fullRatio());
+    sky.setShadowMapSize(light ? 1024 : 2048);
+    controls.dampingFactor = light ? CAMERA_FEEL.damping * 2 : CAMERA_FEEL.damping;
+    resize();
+    return light;
+  }
+
   // Render loop
-  let last = performance.now(), elapsed = 0;
+  let last = performance.now(), elapsed = 0, odd = false;
+  // How long the last pictures took, for the page to suggest light mode (0.29)
+  const frameTimes = new Float32Array(60);
+  let frameN = 0;
   function frame(now) {
+    // Light mode draws every other frame; the world still moves by the full time that passed
+    if (light && !capturing) { odd = !odd; if (odd) { requestAnimationFrame(frame); return; } }
     const dt = Math.min(0.1, (now - last) / 1000);
+    frameTimes[frameN++ % frameTimes.length] = (now - last);
     last = now;
     if (capturing) { requestAnimationFrame(frame); return; }
     elapsed += dt;
@@ -1593,6 +1633,7 @@ export function createEngine(canvas, opts = {}) {
     }
     easeCamera(dt);
     controls.update();
+    keepTargetOnGround();
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     batcher.sync();
     renderer.render(scene, camera);
@@ -2098,6 +2139,9 @@ export function createEngine(canvas, opts = {}) {
     // Called when the person starts turning or moving the camera themselves (0.26)
     onCameraStart(fn) { controls.addEventListener('start', fn); return () => controls.removeEventListener('start', fn); },
     get recording() { return !!capturing; },
+    // Light mode (0.29) and how long recent pictures took (ms, the middle of the last 60)
+    setLight, get light() { return light; }, keepViewOnGround: keepTargetOnGround,
+    frameMs() { const n = Math.min(frameN, frameTimes.length); if (n < 10) return 0; const a = [...frameTimes.slice(0, n)].sort((x, y) => x - y); return a[n >> 1]; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
     addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),

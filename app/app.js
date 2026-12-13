@@ -14,7 +14,7 @@ import { createThumbs } from './thumbs.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 'city-1980s'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 'city-1980s', 'medieval-village'];
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
@@ -64,7 +64,10 @@ let rotate = 0;
 const i18n = createI18n();
 const { t } = i18n;
 
-const engine = createEngine($('view'), { preserveDrawingBuffer: true });
+// Light mode (0.29): kept in this browser once chosen; 'auto' until the person picks
+const LIGHT_KEY = 'diorama-engine-light';
+const lightSaved = (() => { try { return localStorage.getItem(LIGHT_KEY); } catch { return null; } })();
+const engine = createEngine($('view'), { preserveDrawingBuffer: true, light: lightSaved === 'on' });
 window.__engine = engine; // for debugging
 const thumbs = createThumbs(engine);
 const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, thumbs, onPick: ref => { current = ref; showLookbar(); } });
@@ -435,6 +438,7 @@ canvas.addEventListener('pointerup', async e => {
     const from = rowStart;
     setRowStart(null);
     const res = await engine.placeRow(current, from, g, await parts.params(current), rotate, { gap: rowGap });
+    if (res.ok) parts.used(current);
     toast(res.ok ? t('toast.row', res.placed, res.skipped) : i18n.reason(res));
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'place') {
@@ -450,6 +454,7 @@ canvas.addEventListener('pointerup', async e => {
         if (tryRes.ok) { rotate = r; $('rot').textContent = `${rotate}°`; res = tryRes; toast(t('toast.turnedToWater')); }
       }
     }
+    if (res.ok) parts.used(current);
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
@@ -529,6 +534,30 @@ $('make').onclick = async () => {
 };
 
 $('grid').onchange = e => engine.setGridVisible(e.target.checked);
+$('light').checked = engine.light;
+$('light').onchange = e => {
+  engine.setLight(e.target.checked);
+  try { localStorage.setItem(LIGHT_KEY, e.target.checked ? 'on' : 'off'); } catch { /* keep going */ }
+  toast(t(e.target.checked ? 'toast.lightOn' : 'toast.lightOff'));
+};
+// When no choice is saved, watch the first seconds after a scene opens: if pictures take over 45 ms
+// (under about 22 a second), turn light mode on once and say so.
+let lightWatched = false;
+function watchSpeed() {
+  if (lightWatched || lightSaved || engine.light) return;
+  lightWatched = true;
+  const look = () => {
+    if (document.hidden) { setTimeout(look, 5000); return; } // a hidden tab draws nothing worth timing
+    const ms = engine.frameMs();
+    if (ms > 45 && !engine.light) {
+      engine.setLight(true);
+      $('light').checked = true;
+      try { localStorage.setItem(LIGHT_KEY, 'on'); } catch { /* keep going */ }
+      toast(t('toast.lightAuto'));
+    }
+  };
+  setTimeout(look, 5000);
+}
 $('details').onchange = e => engine.setDetails(e.target.checked);
 
 // Example scenes (scenes/<name>.scene.json)
@@ -849,6 +878,11 @@ document.addEventListener('keydown', ev => {
     cameraStep(ev.key === 'Home' ? 'home' : CAM_KEYS[ev.key]);
     return;
   }
+  // Number keys 1 to 8 pick a tool (0.29)
+  if (onScene && !ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[1-8]$/.test(ev.key)) {
+    const b = document.querySelector(`[data-tool][data-key="${ev.key}"]`);
+    if (b) { ev.preventDefault(); b.click(); return; }
+  }
   if (ev.key === 'Escape' && (pasting || moving)) { ev.preventDefault(); setPasting(false); setMoving(false); return; }
   if (ev.key === 'Escape' && rowStart) { ev.preventDefault(); setRowStart(null); return; }
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
@@ -913,5 +947,6 @@ document.querySelectorAll('details[data-sec]').forEach(d => {
   if (params.get('details') === '0') { engine.setDetails(false); $('details').checked = false; }
   else engine.clock.play(true);
   $('loading').remove();
+  watchSpeed();
   window.__ready = true;
 })();

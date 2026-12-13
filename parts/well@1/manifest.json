@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "well@1",
+  "file": "part.js",
+  "sha256": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

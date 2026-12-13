@@ -33,6 +33,12 @@
     "wall-gate@1": "6812bbec6b24b2ce7dfce322f7d3b75a778c99e4fbcb9e12d14e87a5eb6fe9cc",
     "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
     "school@1": "dcdd02e4095da6a8764861789eea9ff0f53a017810ef0dead4e5d1785c9bf7ee",
-    "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e"
+    "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
+    "castle-tower@1": "828a0dc2f87593a5cb3f2d22e0f03bb667ec54cbc799b6fe71c0ec1d3b2b0bd9",
+    "hay-cart@1": "8c9673b6884c603cf728bf8f46142ac554797bd1cc5359587a404b760956a09c",
+    "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+    "timber-house@1": "cd56af874c75460ee91dd599d19ed37a23ccd6275df9f1c6b2d6880690b18ea5",
+    "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+    "windmill@1": "dc9f8e812dc4ab839a3bfa6e407caab52628cbb865fab1d9312611c3e6adabef"
   }
 }

@@ -1,0 +1,35 @@
+{
+  "manifest": 1,
+  "ref": "timber-house@1",
+  "file": "part.js",
+  "sha256": "cd56af874c75460ee91dd599d19ed37a23ccd6275df9f1c6b2d6880690b18ea5",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.3,
+  "does": [
+    "home"
+  ],
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 1,
+      "max": 2,
+      "default": 2
+    },
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

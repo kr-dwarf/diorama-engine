@@ -1,0 +1,26 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "medieval",
+  "title": { "en": "Medieval village", "ko": "중세 마을" },
+  "era": "medieval",
+  "about": { "en": "A European village of the Middle Ages: half-timbered houses, a stone castle tower, a windmill with turning sails, market stalls around a well, and hay carts.", "ko": "유럽 중세 마을: 나무 뼈대가 보이는 집, 돌로 쌓은 성탑, 날개가 도는 풍차, 우물 둘레의 시장 좌판, 건초 수레." },
+  "style": "A European village of the Middle Ages (about 1000-1450). Half-timbered houses with white plaster and dark oak beams over a stone ground floor, steep roofs of red clay tiles, straw thatch or gray slate, round towers of rough gray stone with battlements, wooden carts, barrels and baskets, striped cloth awnings. Earth colors with a few strong dyes (red, blue, ochre). No modern things (no glass panes, metal machines, cars or electric lights), and no coats of arms, writing or emblems on flags and signs.",
+  "parts": [
+    { "ref": "timber-house@1", "names": { "en": "Timber house", "ko": "목조 골조 집" } },
+    { "ref": "castle-tower@1", "names": { "en": "Castle tower", "ko": "성탑" } },
+    { "ref": "windmill@1", "names": { "en": "Windmill", "ko": "풍차" } },
+    { "ref": "market-stall@1", "names": { "en": "Market stall", "ko": "시장 좌판" } },
+    { "ref": "well@1", "names": { "en": "Well", "ko": "우물" } },
+    { "ref": "hay-cart@1", "names": { "en": "Hay cart", "ko": "건초 수레" } },
+    { "ref": "stone-wall@2", "names": { "en": "Stone wall", "ko": "돌담" } },
+    { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } },
+    { "ref": "fence-gate@1", "names": { "en": "Fence gate", "ko": "울타리 문" } },
+    "tree-basic@1",
+    { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
+    "bench@1",
+    "boat-basic@1",
+    "person-basic@1",
+    { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } }
+  ]
+}
