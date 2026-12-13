@@ -40,7 +40,9 @@ Your scene is saved in the browser after every change.
   offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Turn 90°** turns a part
   around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Move** lets you tap the ground
   where the part should go (with a mouse, the spot shows in green or red); it keeps its settings and turn, and a spot
-  that is taken, on a road or in the sea is refused. Press it again to stop moving. **Remove it** erases it and
+  that is taken, on a road or in the sea is refused. Press it again to stop moving. **Copy** then lets each tap on the
+  ground place one more of it, with the same settings and turn, until you press it again (**Stop pasting**), press Esc
+  or press **Done**. Ctrl+C copies the picked thing and Ctrl+V starts pasting it (Cmd on a Mac). **Remove it** erases it and
   **Done** lets it go. Every change is saved with the scene and kept in the replay.
 - **Undo and redo:** the two arrows in the header, or Ctrl+Z and Ctrl+Shift+Z (Ctrl+Y works too; Cmd on a Mac), step
   back and forward through placing, erasing, changing and moving parts and vehicles, and through changes to hills,
@@ -246,7 +248,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays

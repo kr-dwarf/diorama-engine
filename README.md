@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.20. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.21. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -176,7 +176,7 @@ and editing placed parts with undo and redo (settings, turning, moving, replays)
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo and 0.20 undo for the land. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land and 0.21 copy and paste. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -206,7 +206,7 @@ today's town, the Joseon village and adding AI-made parts from the page; 0.15 ad
 growing one at a time.
 
 Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo
-and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water).
+and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste).
 
 ## License
 

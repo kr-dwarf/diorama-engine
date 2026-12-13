@@ -236,15 +236,34 @@ $('look-forget').onclick = () => {
 };
 // Edit tool (0.17): tap something placed, then change its settings, turn it or remove it.
 // Every change goes through engine.edit, so it is saved with the scene and kept in the edit log.
-let editing = null, moving = false;
+// Copy and paste (0.21): clip holds what was copied (part, settings and turn) and stays after Done,
+// so Ctrl+V can paste it later; while pasting, every tap on the ground places one more copy.
+let editing = null, moving = false, pasting = false, clip = null;
 const ON_OFF = new Set(['chimney', 'cap', 'transformer', 'lamp']);
-function stopEditing() { editing = null; setMoving(false); engine.select(null); showEdit(); }
+function stopEditing() { editing = null; setMoving(false); setPasting(false); engine.select(null); showEdit(); }
 function setMoving(on) {
   moving = !!on;
-  if (!moving) engine.hidePreview();
+  if (moving && pasting) setPasting(false);
+  if (!moving && !pasting) engine.hidePreview();
   $('edit-move').setAttribute('aria-pressed', String(moving));
   $('edit-move').textContent = t(moving ? 'edit.moveStop' : 'edit.move');
   $('edit-movehint').hidden = !moving;
+}
+function setPasting(on) {
+  pasting = !!(on && clip);
+  if (pasting && moving) setMoving(false);
+  if (!pasting && !moving) engine.hidePreview();
+  $('edit-copy').setAttribute('aria-pressed', String(pasting));
+  $('edit-copy').textContent = t(pasting ? 'edit.pasteStop' : 'edit.copy');
+  $('edit-pastehint').hidden = !pasting;
+  if (pasting) $('edit-pastehint').textContent = t('edit.pasteHint', partName(clip.part));
+  $('edit-empty').hidden = pasting || !$('edit-card').hidden;
+}
+function copyNow() {
+  const c = editing && engine.copyOf(editing);
+  if (!c) return false;
+  clip = c;
+  return true;
 }
 function editChoices(ref, key, s) {
   const n = Math.round(s.max) - Math.round(s.min) + 1;
@@ -259,7 +278,7 @@ function showEdit() {
   const d = editing ? engine.describe(editing) : null;
   if (editing && !d) { editing = null; engine.select(null); }
   if (!d && moving) setMoving(false);
-  $('edit-empty').hidden = !!d;
+  $('edit-empty').hidden = !!d || pasting;
   $('edit-card').hidden = !d;
   if (!d) return;
   $('edit-name').textContent = partName(d.part);
@@ -334,6 +353,12 @@ $('edit-del').onclick = () => {
   stopEditing();
 };
 $('edit-done').onclick = () => stopEditing();
+$('edit-copy').onclick = () => {
+  if (pasting) { setPasting(false); return; }
+  if (!copyNow()) return;
+  setPasting(true);
+  toast(t('toast.partCopied', partName(clip.part)));
+};
 $('edit-move').onclick = () => {
   const d = editing && engine.describe(editing);
   if (!d || d.kind !== 'part') return;
@@ -351,6 +376,9 @@ canvas.addEventListener('pointermove', e => {
   if (tool === 'place' && e.pointerType === 'mouse' && !down) engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
   if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
   if (tool === 'erase' && e.pointerType === 'mouse' && !down) engine.showErasePreview(e.clientX, e.clientY, eraseMode);
+  if (tool === 'edit' && pasting && clip && e.pointerType === 'mouse' && !down) {
+    engine.showPreview(clip.part, engine.pick(e.clientX, e.clientY), clip.kind === 'part' ? clip.rotate : 0);
+  }
   if (tool === 'edit' && moving && editing && e.pointerType === 'mouse' && !down) {
     const d = engine.describe(editing);
     if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
@@ -370,6 +398,14 @@ canvas.addEventListener('pointerup', async e => {
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+  } else if (tool === 'edit' && pasting && clip) {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    const res = await engine.paste(clip, g);
+    if (!res.ok) toast(i18n.reason(res));
+    else if (res.broken) toast(t('toast.broken'));
+    else toast(t('toast.pasted'));
+    if (e.pointerType === 'mouse') engine.showPreview(clip.part, g, clip.kind === 'part' ? clip.rotate : 0);
   } else if (tool === 'edit' && moving && editing) {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
@@ -722,10 +758,21 @@ $('redo').onclick = () => stepHistory(false);
 const typing = el => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
   || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes(el.type)));
 document.addEventListener('keydown', ev => {
-  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || typing(ev.target)) return;
+  if (typing(ev.target)) return;
+  if (ev.key === 'Escape' && (pasting || moving)) { ev.preventDefault(); setPasting(false); setMoving(false); return; }
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
   const k = (ev.key || '').toLowerCase();
   if (k === 'z') { ev.preventDefault(); stepHistory(!ev.shiftKey); }
   else if (k === 'y') { ev.preventDefault(); stepHistory(false); }
+  // Ctrl+C copies what the edit tool has picked; Ctrl+V starts pasting it (and opens the edit tool)
+  else if (k === 'c' && tool === 'edit' && editing && !(typeof getSelection === 'function' && String(getSelection()))) {
+    if (copyNow()) { ev.preventDefault(); toast(t('toast.partCopied', partName(clip.part))); }
+  } else if (k === 'v' && clip) {
+    ev.preventDefault();
+    if (tool !== 'edit') document.querySelector('[data-tool="edit"]').click();
+    setPasting(true);
+    toast(t('edit.pasteHint', partName(clip.part)));
+  }
 });
 
 // Fold the panel: on phones the handle at the top, elsewhere the button in the header.

@@ -4,9 +4,11 @@
 // data-i18n-title (tooltip) and data-i18n-ph (placeholder).
 
 const LANG_KEY = 'diorama-engine-lang';
+// 을 after a final consonant, 를 after a vowel (or anything that is not Hangul)
+const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.20',
+  title: 'Diorama Engine v0.21',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -116,6 +118,10 @@ const en = {
   'edit.move': 'Move', 'edit.moveStop': 'Stop moving',
   'edit.moveHint': 'Tap the ground where it should go.',
   'toast.moved': 'Moved',
+  'edit.copy': 'Copy', 'edit.pasteStop': 'Stop pasting',
+  'edit.pasteHint': name => `Tap the ground to place another ${name}. Esc stops.`,
+  'toast.partCopied': name => `Copied ${name}`,
+  'toast.pasted': 'Pasted a copy',
   'edit.done': 'Done',
   'edit.size': (w, d) => `${w}×${d} cells`,
   'edit.vehicle': 'moves on its own',
@@ -213,7 +219,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.20',
+  title: '디오라마 엔진 v0.21',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -323,6 +329,10 @@ const ko = {
   'edit.move': '옮기기', 'edit.moveStop': '옮기기 그만',
   'edit.moveHint': '옮길 자리의 땅을 누르세요.',
   'toast.moved': '옮겼어요',
+  'edit.copy': '복사', 'edit.pasteStop': '붙이기 그만',
+  'edit.pasteHint': name => `땅을 누르면 ${name}${eul(name)} 하나 더 놓아요. Esc로 멈춰요.`,
+  'toast.partCopied': name => `${name}${eul(name)} 복사했어요`,
+  'toast.pasted': '하나 더 놓았어요',
   'edit.done': '다 했어요',
   'edit.size': (w, d) => `${w}×${d}칸`,
   'edit.vehicle': '스스로 움직여요',

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.20</title>
-<meta name="claude:search" content="Diorama Engine v0.20 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. A calm control panel with folding sections, a part picker with pictures and search, and an Edit tool that changes a placed part's settings, turns it or moves it to another spot, with undo and redo for parts, vehicles, hills, roads, mountains, the sea and water. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.21</title>
+<meta name="claude:search" content="Diorama Engine v0.21 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. A calm control panel with folding sections, a part picker with pictures and search, and an Edit tool that changes a placed part's settings, turns it, moves it to another spot or copies it, with undo and redo for parts, vehicles, hills, roads, mountains, the sea and water. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -123,6 +123,7 @@
 
     <section class="editbox" id="editbar" hidden>
       <p id="edit-empty" class="hint" data-i18n="edit.empty">Tap a part or a vehicle to change it.</p>
+      <p id="edit-pastehint" class="hint" hidden></p>
       <div id="edit-card" hidden>
         <div class="edit-head"><strong id="edit-name"></strong><span id="edit-size" class="muted"></span></div>
         <div id="edit-fields" class="edit-fields"></div>
@@ -134,6 +135,7 @@
           <span id="edit-rot-v" class="muted"></span>
         </div>
         <div class="row">
+          <button id="edit-copy" class="btn" aria-pressed="false" data-i18n="edit.copy">Copy</button>
           <button id="edit-del" class="btn" data-i18n="edit.remove">Remove it</button>
           <button id="edit-done" class="btn primary" data-i18n="edit.done">Done</button>
         </div>

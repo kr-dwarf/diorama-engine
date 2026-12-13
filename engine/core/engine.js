@@ -1620,6 +1620,19 @@ export function createEngine(canvas, opts = {}) {
     onChange(fn) { historyListeners.add(fn); return () => historyListeners.delete(fn); },
   };
 
+  // Copy and paste (0.21): copyOf gives what it takes to make one more of a placed thing (its part, settings
+  // and turn); paste places that copy, centered on a grid point, through the ordinary place call, so a pasted
+  // copy is undone, logged and replayed like any other placing.
+  function copyOf(target) {
+    const d = describe(target);
+    if (!d) return null;
+    return { kind: d.kind, part: d.part, params: { ...d.params }, rotate: d.kind === 'part' ? d.rotate || 0 : 0 };
+  }
+  function paste(copy, g) {
+    if (!copy || typeof copy.part !== 'string') return Promise.resolve({ ok: false, code: 'nothingCopied', reason: 'nothing copied yet' });
+    return api.place(copy.part, g, copy.params && typeof copy.params === 'object' ? { ...copy.params } : {}, copy.kind === 'mover' ? 0 : copy.rotate || 0);
+  }
+
   const api = {
     async place(ref, g, params = {}, rotate = 0, id) {
       const res = await place(ref, g, params, rotate, id);
@@ -1918,6 +1931,6 @@ export function createEngine(canvas, opts = {}) {
     batchedIds() { return [...instances.values()].filter(i => i.batch).map(i => i.entry.id); },
     serialize, fitCamera,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    history: historyApi, undo, redo,
+    history: historyApi, undo, redo, copyOf, paste,
   };
 }

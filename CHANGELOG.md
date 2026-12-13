@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.0 — copy and paste
+
+- The Edit card has a **Copy** button. Press it, then tap the ground: each tap places one more of the picked part or
+  vehicle, with the same settings and turn (with a mouse, the spot shows in green or red first). Press it again
+  (**Stop pasting**), press Esc or press **Done** to stop.
+- Keys: with the Edit tool and something picked, Ctrl+C copies it; Ctrl+V starts pasting what was copied last (it opens
+  the Edit tool if needed). Cmd on a Mac. The copy stays until you copy something else, so you can paste it later.
+- A copy is a plain new placing: it gets its own id, undo takes it away, and it is kept in the edit log, so replays
+  rebuild it with no new op.
+- Engine API: `copyOf(target)` gives `{ kind, part, params, rotate }` for a placed part or vehicle (or `null`), and
+  `paste(copy, cell)` places it centered on a cell. A paste with nothing copied fails with code `nothingCopied`.
+- The scene format does not change.
+
 ## 0.20.0 — undo for the land
 
 - Undo and redo now also cover raising and lowering hills, **Flatten**, drawing and erasing roads, adding and removing
