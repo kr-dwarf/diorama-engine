@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.26.0 — fishing at the harbor
+
+- New part: `fishing-pier@1` (today's town, 낚시 부두), a small wooden pier with rails, two fish crates to sit on, rods
+  whose floats bob on the water and a lantern that lights up in the evening.
+- On dry days between 6:00 and 19:00 people walk out onto a pier, sit and fish for a while, then go about their day.
+  When rain or snow starts they stop and head home. Scenes without a pier choose exactly as before.
+- A pier goes at the water's edge with its front over the water. If it faces the land, Place turns it toward the
+  water. Moving, copying, rows and changes to the land follow the same rule; drying up the sea under a pier removes it.
+- Part contract: a static part at least two cells deep can say `shore: true`, and a static part can offer `'fish'` in
+  `does`. `shore` goes in the manifest.
+- The harbor example has two piers.
+- Turning the view on a computer is easier to find: camera buttons at the bottom left (turn, look from higher or lower,
+  zoom, back to the whole view), the arrow keys, + and −, and Home, and a sideways two-finger swipe on a touchpad.
+  A short note shows the mouse controls (left-drag turns, right-drag moves, wheel zooms) until the view is turned by
+  hand or the note is closed. Phones and tablets work as before.
+- The README has a step-by-step guide for people new to GitHub: getting the files (git clone or Download ZIP), starting
+  a local server on Windows or a Mac, the example scene links, why double-clicking index.html does not work, getting a
+  newer version and what to do about gray boxes. In English and Korean.
+- The scene format does not change.
+
 ## 0.25.0 — children who walk to school
 
 - New parts: `school@1` (today's town, 학교), a two-storey school with a clock tower whose hands follow the clock, a

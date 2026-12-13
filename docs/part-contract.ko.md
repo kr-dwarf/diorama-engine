@@ -1,4 +1,4 @@
-# 부품 계약 (engine 0.25, 장면 형식 0.8)
+# 부품 계약 (engine 0.26, 장면 형식 0.8)
 
 [English](part-contract.md)
 
@@ -60,13 +60,18 @@ export const meta = {
 검사기는 모든 동작과 드는 것으로 `pose`를 불러 보고, 사람이 칸 안과 `maxHeight` 아래에 있는지 본다.
 
 제자리에 있는 부품은 `meta.does`로 거기서 사람이 할 수 있는 일을 적는다. `'home'`, `'sit'`, `'wait'`, `'shop'`,
-`'post'`, `'school'`(0.25)의 목록이다. 집은 집, 벤치는 앉는 곳, 정류장은 기다리는 곳, 우체통은 편지 넣는 곳으로 적지 않아도
+`'post'`, `'school'`(0.25), `'fish'`(0.26)의 목록이다. 집은 집, 벤치는 앉는 곳, 정류장은 기다리는 곳, 우체통은 편지 넣는 곳으로 적지 않아도
 정해져 있고, `shop-basic@1`은 `does: ['shop']`을 적는다. 알려진 부품은 엔진이 사람이 서거나 앉는 자리와 들어가는
 곳을 정해 두었다. `does`가 있는 새 부품은 앞쪽 칸에서 들어가는 자리 하나를 얻는다.
 
 아이(0.25): 사람은 `age: 'child'`를 적을 수 있다(`'adult'`는 적지 않은 것과 같다). 아이는 아침에 `'school'`을 하는
 가장 가까운 부품으로 걸어가 들어가고, 14시에서 16시 사이에 나와서 그 뒤로는 다른 사람처럼 지낸다. 편지를 부치거나 버스를
 타지는 않는다. `child@1`과 `school@1`을 참고한다.
+
+물가 부품(0.26): 두 칸 이상 깊은 정적 부품은 `shore: true`를 적을 수 있다. 앞쪽(바라보는 쪽) 한 줄은 물 위에, 나머지는 땅 위에
+있어야 하고, 기둥이 물에 서도록 바닥에서 0.8까지 아래로 내려갈 수 있다. 땅 높이에 놓이되 물보다 낮아지지 않고, 토대는 없다.
+사람은 그 위에 선다. `'fish'`를 하는 부품은 엔진이 낚시 자리를 정해 주고, 사람들은 비 오지 않는 날 6시에서 19시 사이에 뒤쪽
+땅에서 걸어 나오고, 비나 눈이 오기 시작하면 집으로 간다. `fishing-pier@1`을 참고한다.
 
 ## 이어지는 부품 (0.23)
 1×1 칸의 제자리 부품은 meta에 `joins: 'stone-wall'`(무리 이름: 소문자, 숫자, -)을 적을 수 있다. 그러면 엔진이
@@ -133,6 +138,6 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 ## 매니페스트
 
-`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
+`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `shore`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
 
 장면은 `pins`(부품마다 sha256)를 저장한다. 파일이 고정값과 다른 부품은 `pin` 검사에 실패해 회색 상자가 된다.

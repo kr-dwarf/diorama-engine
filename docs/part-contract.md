@@ -1,4 +1,4 @@
-# Part contract (engine 0.25, scene format 0.8)
+# Part contract (engine 0.26, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -78,13 +78,19 @@ When sitting, the engine lifts the person to the seat; bend the hips and knees s
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
 
 A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`,
-`'post'` and `'school'` (0.25). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+`'post'`, `'school'` (0.25) and `'fish'` (0.26). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
 it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
 engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
 
 **Children (0.25).** A person can say `age: 'child'` (or `'adult'`, the same as leaving it out). A child walks to the
 nearest part that does `'school'` in the morning, goes in, comes out between 14:00 and 16:00, and then goes about like
 others; children post no letters and take no bus. See `child@1` and `school@1`.
+
+**Shore parts (0.26).** A static part at least two cells deep can say `shore: true`. Its front row of cells (the side
+it faces) must be over water and the rest on land, and it may reach down to 0.8 below its base, so piles can stand in
+the water. It sits at the land's height, never below the water, with no foundation. People stand on it where it is. A
+part that does `'fish'` gets its fishing spots from the engine; people walk out from the land behind it on dry days
+between 6:00 and 19:00 and go home when rain or snow starts. See `fishing-pier@1`.
 
 ## ctx (tools from the engine)
 
@@ -167,7 +173,7 @@ its code under `custom` instead. The forbidden words above also cover `construct
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `shore`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.

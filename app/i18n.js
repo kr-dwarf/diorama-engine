@@ -8,12 +8,16 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.25',
+  title: 'Diorama Engine v0.26',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
   'aria.grab': 'Fold or unfold the controls',
   'aria.undo': 'Undo (Ctrl+Z)',
+  'aria.cam': 'Camera',
+  'cam.left': 'Turn left (←)', 'cam.right': 'Turn right (→)', 'cam.up': 'Look from higher (↑)', 'cam.down': 'Look from lower (↓)',
+  'cam.in': 'Zoom in (+)', 'cam.out': 'Zoom out (−)', 'cam.home': 'Back to the whole view (Home)',
+  'cam.hint': 'Left-drag: turn · Right-drag: move · Wheel: zoom · Arrow keys and these buttons work too',
   'aria.redo': 'Redo (Ctrl+Shift+Z)',
   'hist.place': 'placing',
   'hist.remove': 'erasing',
@@ -47,7 +51,7 @@ const en = {
   'water.hint': 'Tap the ground to put down water, one tap at a time. Parts and roads stay dry.',
   'aria.mountainTool': 'Mountain tool', 'aria.waterTool': 'Water tool', 'aria.brush': 'Brush size',
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
-  'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.school@1': 'School', 'part.child@1': 'Child', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
+  'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.school@1': 'School', 'part.fishing-pier@1': 'Fishing pier', 'part.child@1': 'Child', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
   'part.villa@1': 'Row house', 'part.corner-store@1': 'Corner store', 'part.phone-booth@1': 'Phone booth', 'part.utility-pole@1': 'Utility pole', 'part.briquette-stack@1': 'Briquette stack', 'part.retro-car@1': 'Old sedan',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
@@ -122,6 +126,7 @@ const en = {
   'edit.pasteHint': name => `Tap the ground to place another ${name}. Esc stops.`,
   'toast.partCopied': name => `Copied ${name}`,
   'toast.pasted': 'Pasted a copy',
+  'toast.turnedToWater': 'Turned it to face the water',
   'aria.placeMode': 'How to place', 'place.one': 'One', 'place.row': 'In a row',
   'row.gap': 'Gap', 'row.gap0': 'None', 'row.gap1': '1 cell', 'row.gap2': '2 cells', 'row.gap3': '3 cells',
   'row.start': 'Tap where the row starts', 'row.end': 'Tap where the row ends (Esc cancels)',
@@ -230,12 +235,16 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.25',
+  title: '디오라마 엔진 v0.26',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
   'aria.grab': '조작판 접기/펴기',
   'aria.undo': '되돌리기 (Ctrl+Z)',
+  'aria.cam': '카메라',
+  'cam.left': '왼쪽으로 돌리기 (←)', 'cam.right': '오른쪽으로 돌리기 (→)', 'cam.up': '더 위에서 보기 (↑)', 'cam.down': '더 낮게 보기 (↓)',
+  'cam.in': '가까이 (+)', 'cam.out': '멀리 (−)', 'cam.home': '전체 보기로 (Home)',
+  'cam.hint': '왼쪽 버튼 끌기: 돌리기 · 오른쪽 버튼 끌기: 옮기기 · 휠: 확대 · 화살표 키와 이 버튼도 돼요',
   'aria.redo': '다시 하기 (Ctrl+Shift+Z)',
   'hist.place': '놓기',
   'hist.remove': '지우기',
@@ -269,7 +278,7 @@ const ko = {
   'water.hint': '바닥을 누를 때마다 물이 놓여요. 부품과 길 자리는 비켜 가요.',
   'aria.mountainTool': '산 도구', 'aria.waterTool': '물 도구', 'aria.brush': '붓 크기',
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
-  'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.school@1': '학교', 'part.child@1': '아이', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
+  'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.school@1': '학교', 'part.fishing-pier@1': '낚시 부두', 'part.child@1': '아이', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
   'part.villa@1': '연립주택', 'part.corner-store@1': '구멍가게', 'part.phone-booth@1': '공중전화', 'part.utility-pole@1': '전봇대', 'part.briquette-stack@1': '연탄 더미', 'part.retro-car@1': '옛날 승용차',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
@@ -344,6 +353,7 @@ const ko = {
   'edit.pasteHint': name => `땅을 누르면 ${name}${eul(name)} 하나 더 놓아요. Esc로 멈춰요.`,
   'toast.partCopied': name => `${name}${eul(name)} 복사했어요`,
   'toast.pasted': '하나 더 놓았어요',
+  'toast.turnedToWater': '물 쪽을 보도록 돌려서 놓았어요',
   'aria.placeMode': '놓는 방법', 'place.one': '한 개', 'place.row': '줄지어',
   'row.gap': '사이 띄우기', 'row.gap0': '붙여서', 'row.gap1': '1칸', 'row.gap2': '2칸', 'row.gap3': '3칸',
   'row.start': '줄이 시작할 곳을 눌러 주세요', 'row.end': '줄이 끝날 곳을 눌러 주세요 (Esc로 취소)',
@@ -469,6 +479,7 @@ const ko = {
   'reason.maxHills': '언덕은 64개까지예요',
   'reason.noHill': '여기에는 내릴 언덕이 없어요',
   'reason.onWater': '물 위에는 만들 수 없어요',
+  'reason.needShore': '물가에 놓아 주세요. 앞쪽이 물 위로 가야 해요',
   'reason.maxMountains': '산은 16개까지예요',
   'reason.noMountain': '여기에는 지울 산이 없어요',
   'reason.waterBlocked': '부품이나 길이 있어서 물을 놓을 수 없어요',
@@ -494,7 +505,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

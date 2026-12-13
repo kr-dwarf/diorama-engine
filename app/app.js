@@ -33,6 +33,8 @@ const PARTS = {
   // Children (0.25) use the same look designer as grown-ups
   'child@1': { mover: 'childWalks', params: () => ({ ...look }) },
   'school@1': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  // Fishing pier (0.26): goes at the water's edge, its front over the water
+  'fishing-pier@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
   'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
@@ -438,7 +440,16 @@ canvas.addEventListener('pointerup', async e => {
   } else if (tool === 'place') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
-    const res = await engine.place(current, g, await parts.params(current), rotate);
+    const params = await parts.params(current);
+    let res = await engine.place(current, g, params, rotate);
+    // A shore part (0.26) that does not face the water here: try the other three turns and keep the one that fits
+    if (!res.ok && res.code === 'needShore') {
+      for (let k = 1; k < 4 && !res.ok; k++) {
+        const r = (rotate + 90 * k) % 360;
+        const tryRes = await engine.place(current, g, params, r);
+        if (tryRes.ok) { rotate = r; $('rot').textContent = `${rotate}°`; res = tryRes; toast(t('toast.turnedToWater')); }
+      }
+    }
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
@@ -815,8 +826,29 @@ $('undo').onclick = () => stepHistory(true);
 $('redo').onclick = () => stepHistory(false);
 const typing = el => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
   || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes(el.type)));
+// Camera buttons, keys and a hint of the mouse controls (0.26). The hint goes away once the camera has been turned by hand.
+const CAM_STEP = { left: { turn: 30 }, right: { turn: -30 }, up: { tilt: 12 }, down: { tilt: -12 }, in: { zoom: 1 }, out: { zoom: -1 } };
+const CAM_KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '+': 'in', '=': 'in', '-': 'out', _: 'out' };
+function cameraStep(what) {
+  if (what === 'home') engine.fitCamera();
+  else if (CAM_STEP[what]) engine.nudgeCamera(CAM_STEP[what]);
+}
+document.querySelectorAll('[data-cam]').forEach(b => { b.onclick = () => cameraStep(b.dataset.cam); });
+const CAMHINT_KEY = 'diorama-engine-camhint';
+function hideCamHint() { $('camhint').hidden = true; try { localStorage.setItem(CAMHINT_KEY, '1'); } catch {} }
+try { $('camhint').hidden = localStorage.getItem(CAMHINT_KEY) === '1'; } catch { $('camhint').hidden = false; }
+$('camhint-close').onclick = hideCamHint;
+engine.onCameraStart(() => { if (!$('camhint').hidden) hideCamHint(); });
+
 document.addEventListener('keydown', ev => {
   if (typing(ev.target)) return;
+  // Arrow keys, + and - and Home move the camera when nothing in the panel has the keyboard
+  const onScene = ev.target === document.body || ev.target === canvas || ev.target === document.documentElement || ev.target.tagName === 'BUTTON';
+  if (onScene && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (CAM_KEYS[ev.key] || ev.key === 'Home')) {
+    ev.preventDefault();
+    cameraStep(ev.key === 'Home' ? 'home' : CAM_KEYS[ev.key]);
+    return;
+  }
   if (ev.key === 'Escape' && (pasting || moving)) { ev.preventDefault(); setPasting(false); setMoving(false); return; }
   if (ev.key === 'Escape' && rowStart) { ev.preventDefault(); setRowStart(null); return; }
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;

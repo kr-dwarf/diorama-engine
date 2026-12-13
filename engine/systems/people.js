@@ -7,6 +7,7 @@
 // the shop with a bag. Rain, snow and fog keep more of them at home; nobody sits on a bench in the rain.
 // Children (a part with meta.age 'child', 0.25) walk to the nearest school in the morning, stay inside until
 // school is out in the afternoon and then go about like others; they post no letters and take no bus.
+// Fishing (0.26): on a dry day people walk out onto a pier (a part that does 'fish') and sit fishing for a while.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 
@@ -31,6 +32,8 @@ const SPOTS = {
   'shop-basic': { shop: [{ x: 0.5, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 3 }] },
   'house-basic': { home: [{ x: -0.4, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
   school: { school: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
+  // reach: the access cell, in the part's frame (here the land cell behind the pier), so they walk out along it
+  'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };
 const INSIDE = { home: 99, shop: 3, school: 99 };
@@ -55,9 +58,13 @@ export function buildPlaces(list, walk) {
         let p = toGrid(pl, d.x, d.z);
         // The access cell: just in front of the spot, outside the part
         let ac = null;
+        if (d.reach) {
+          const rc = toGrid(pl, d.reach[0], d.reach[1]), rx = Math.floor(rc.x), rz = Math.floor(rc.z);
+          if (!own(rx, rz) && walk.ok(rx, rz)) ac = [rx, rz];
+        }
         const front = toGrid(pl, d.x, d.z + 0.6 + (d.generic ? Math.max(it.fw, it.fd) / 2 : 0));
         const fx = Math.floor(front.x), fz = Math.floor(front.z);
-        if (!own(fx, fz) && walk.at(fx, fz) === 1) ac = [fx, fz];
+        if (!ac && !own(fx, fz) && walk.at(fx, fz) === 1) ac = [fx, fz];
         if (!ac) {
           // Any free cell around the part, nearest the spot; off the road if there is one
           let best = null, bd = Infinity;
@@ -241,6 +248,8 @@ function decide(p, ctx, avoid) {
   add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2);
   add('post', p.carry === 'letter' ? 12 : 0);
   add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) : 0);
+  // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
+  if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : p.child ? 0.5 : 1);
   if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (p.carry === 'bag' ? 6 : 1));
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
@@ -276,7 +285,7 @@ function arrive(p, ctx) {
   if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
   if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 5 + r * 5; return; }
   p.state = 'do';
-  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : 6 + r * 6;
+  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? 40 + r * 60 : 6 + r * 6;
 }
 
 // Leave a place: back out to its access cell, then choose again
@@ -348,7 +357,8 @@ export function stepPerson(p, dt, ctx) {
       if (!p.goal || !ctx.places.has(p.goal.place)) { release(p, ctx.places); p.goal = null; p.lift = 0; p.state = 'idle'; decide(p, ctx); return; }
       p.timer -= dt;
       // Time to go home: get up from the bench or leave the stop early
-      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx))) return;
+      // Rain or snow sends people fishing home early
+      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !(p.goal.act === 'fish' && rainy(ctx))) return;
       const act = p.goal.act;
       if (act === 'post') p.carry = null;
       leave(p, ctx, act);

@@ -60,6 +60,7 @@ test('every pack lists released parts that exist, each once', () => {
   assert.ok(today.parts.some(p => p.ref === 'fence-gate@1' && p.names.ko === '울타리 문'), 'and a fence gate');
   assert.ok(today.parts.some(p => p.ref === 'school@1' && p.names.ko === '학교'), 'a school');
   assert.ok(today.parts.some(p => p.ref === 'child@1' && p.names.ko === '아이'), 'and children');
+  assert.ok(today.parts.some(p => p.ref === 'fishing-pier@1' && p.names.ko === '낚시 부두'), 'a fishing pier (0.26)');
 });
 
 test('a pack that cannot be used is turned away with a reason', () => {

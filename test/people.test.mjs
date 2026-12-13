@@ -13,6 +13,8 @@ async function harbor(start = '08:30') {
   const e = makeEngine();
   const sc = readScene('harbor');
   sc.systems.clock = { ...sc.systems.clock, start };
+  // These tests watch the day as it went before fishing piers (0.26); fishing has its own tests
+  sc.parts = sc.parts.filter(p => p.part !== 'fishing-pier@1');
   await e.loadScene(sc);
   e.clock.play(true);
   return e;

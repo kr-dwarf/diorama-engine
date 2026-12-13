@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "fishing-pier@1",
+  "file": "part.js",
+  "sha256": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
+  "kind": "static",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1,
+  "does": [
+    "fish"
+  ],
+  "shore": true,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

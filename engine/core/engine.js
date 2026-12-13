@@ -41,6 +41,42 @@ export function createEngine(canvas, opts = {}) {
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = 1.3;
   controls.minPolarAngle = 0.2;
+  // Camera steps from buttons and keys (0.26): turn and tilt around the point being looked at, and zoom.
+  // A step is spread over a few frames so it reads as a move, not a jump.
+  const camSph = new THREE.Spherical(), camOff = new THREE.Vector3();
+  const camPending = { turn: 0, tilt: 0, zoom: 0 };
+  const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+  function turnCamera(turn, tilt, zoom) {
+    camOff.copy(camera.position).sub(controls.target);
+    camSph.setFromVector3(camOff);
+    camSph.theta += turn;
+    camSph.phi = clampTo(camSph.phi + tilt, controls.minPolarAngle, controls.maxPolarAngle);
+    camSph.radius = clampTo(camSph.radius * Math.exp(zoom), controls.minDistance, controls.maxDistance);
+    camOff.setFromSpherical(camSph);
+    camera.position.copy(controls.target).add(camOff);
+    camera.lookAt(controls.target);
+  }
+  // turn and tilt in degrees (turn > 0 goes left around, tilt > 0 looks more from above); zoom in steps (> 0 is closer)
+  function nudgeCamera({ turn = 0, tilt = 0, zoom = 0 } = {}, opts = {}) {
+    if (!controls.enabled) return false;
+    const d = { turn: (Number(turn) || 0) * Math.PI / 180, tilt: -(Number(tilt) || 0) * Math.PI / 180, zoom: -(Number(zoom) || 0) * 0.2 };
+    if (opts.now) { turnCamera(d.turn, d.tilt, d.zoom); controls.update(); return true; }
+    camPending.turn += d.turn; camPending.tilt += d.tilt; camPending.zoom += d.zoom;
+    return true;
+  }
+  function easeCamera(dt) {
+    if (!camPending.turn && !camPending.tilt && !camPending.zoom) return;
+    const k = Math.min(1, dt * 12);
+    const t = camPending.turn * k, p = camPending.tilt * k, z = camPending.zoom * k;
+    turnCamera(t, p, z);
+    camPending.turn -= t; camPending.tilt -= p; camPending.zoom -= z;
+    for (const key of ['turn', 'tilt', 'zoom']) if (Math.abs(camPending[key]) < 1e-4) camPending[key] = 0;
+  }
+  // A touchpad's sideways two-finger swipe turns the view; up and down still zoom, as OrbitControls does (0.26)
+  canvas.addEventListener('wheel', ev => {
+    if (!controls.enabled || ev.ctrlKey || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) * 1.5) return;
+    turnCamera(-ev.deltaX * 0.004, 0, 0);
+  }, { passive: true });
 
   const bus = createBus();
   const palette = createPalette(THREE);
@@ -152,15 +188,45 @@ export function createEngine(canvas, opts = {}) {
     const [w, d] = mod ? mod.meta.footprint : [1, 1];
     return rotate % 180 === 0 ? [w, d] : [d, w];
   }
-  function cellsFree(at, fw, fd, ignoreId) {
+  // Shore parts (0.26, meta.shore): the front row of cells (+z in the part's own frame) stands over the water and the
+  // rest on land, like a pier. wetFor gives a test for "this cell is in the front row", or null for other parts.
+  const isShore = mod => !!(mod && mod.meta && mod.meta.shore === true);
+  function wetFor(mod, rotate, at, fw, fd) {
+    if (!isShore(mod)) return null;
+    const r = (rotate || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), cx = at[0] + fw / 2, cz = at[1] + fd / 2, ld = mod.meta.footprint[1];
+    return (x, z) => { const dx = x + 0.5 - cx, dz = z + 0.5 - cz; return -dx * s + dz * c > ld / 2 - 1 + 1e-6; };
+  }
+  // The land and water under a part are right: water only where wet says (nowhere for other parts)
+  function landFits(at, fw, fd, wet) {
+    for (let x = Math.max(0, at[0]); x < Math.min(ground.width, at[0] + fw); x++) for (let z = Math.max(0, at[1]); z < Math.min(ground.depth, at[1] + fd); z++) {
+      if (ground.isWater(x, z) !== !!(wet && wet(x, z))) return false;
+    }
+    return true;
+  }
+  function cellsFree(at, fw, fd, ignoreId, wet) {
     if (at[0] < 0 || at[1] < 0 || at[0] + fw > ground.width || at[1] + fd > ground.depth) return false;
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) {
       const o = occupancy[z * ground.width + x];
       if (o && o !== ignoreId) return false;
       if (roadGrid && roadGrid[z * ground.width + x]) return false;
-      if (ground.isWater(x, z)) return false;
+      if (ground.isWater(x, z) !== !!(wet && wet(x, z))) return false;
     }
     return true;
+  }
+  // Why a part cannot go here
+  function whyNot(at, fw, fd, wet) {
+    if (wet && !landFits(at, fw, fd, wet)) return { ok: false, code: 'needShore', reason: 'place it at the water\'s edge, its front over the water' };
+    if (onSea(at, fw, fd) && !wet) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
+    return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+  }
+  // Where people stand on a shore part's cells: the deck, not the sea floor
+  function footHeight(gx, gz) {
+    const x = Math.floor(gx), z = Math.floor(gz);
+    if (x >= 0 && z >= 0 && x < ground.width && z < ground.depth) {
+      const inst = instances.get(occupancy[z * ground.width + x]);
+      if (inst && inst.shore && inst.holder) return inst.holder.position.y;
+    }
+    return ground.heightAt(gx, gz);
   }
   function onSea(at, fw, fd) {
     for (let x = Math.max(0, at[0]); x < Math.min(ground.width, at[0] + fw); x++) for (let z = Math.max(0, at[1]); z < Math.min(ground.depth, at[1] + fd); z++) if (ground.isWater(x, z)) return true;
@@ -202,9 +268,20 @@ export function createEngine(canvas, opts = {}) {
     const h = inst.holder;
     if (inst.batch && batcher) batcher.markDirty();
     const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
-    const y = ground.heightAt(cx, cz);
+    let y = ground.heightAt(cx, cz);
+    // A shore part (0.26) stands at the height of its land cells, never below the water, and needs no foundation
+    const wet = inst.shore ? wetFor(inst.mod, inst.entry.rotate, inst.entry.at, inst.fw, inst.fd) : null;
+    if (wet) {
+      let land = -Infinity, sea = -Infinity;
+      for (let x = inst.entry.at[0]; x < inst.entry.at[0] + inst.fw; x++) for (let z = inst.entry.at[1]; z < inst.entry.at[1] + inst.fd; z++) {
+        if (wet(x, z)) sea = Math.max(sea, ground.waterLevelAt(x + 0.5, z + 0.5));
+        else land = Math.max(land, ground.heightAt(x + 0.5, z + 0.5));
+      }
+      y = Math.max(Number.isFinite(land) ? land : y, Number.isFinite(sea) ? sea + 0.06 : y);
+    }
     h.position.y = y;
     if (h.userData.skirt) { h.remove(h.userData.skirt); h.userData.skirt.geometry.dispose(); h.userData.skirt = null; }
+    if (wet) return;
     const b = inst.base;
     if (!b) return;
     let low = y;
@@ -250,8 +327,9 @@ export function createEngine(canvas, opts = {}) {
 
   function addInstance(entry, mod, report) {
     const [fw, fd] = footprintOf(mod, entry.rotate);
-    if (!cellsFree(entry.at, fw, fd)) return { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
-    const inst = { entry, mod, fw, fd, obj: null, holder: null, broken: null };
+    const wet = wetFor(mod, entry.rotate, entry.at, fw, fd);
+    if (!cellsFree(entry.at, fw, fd, undefined, wet)) return { ok: false, code: wet ? 'needShore' : 'occupied', reason: 'cells taken or off the ground' };
+    const inst = { entry, mod, fw, fd, obj: null, holder: null, broken: null, shore: !!wet };
     mark(entry.at, fw, fd, entry.id);
     instances.set(entry.id, inst);
     if (!mod) {
@@ -824,7 +902,7 @@ export function createEngine(canvas, opts = {}) {
     hd.rotation.y = mv.vis.h;
     if (mv.travel === 'foot') {
       hd.visible = p.visible !== false;
-      hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z) + (p.y || 0);
+      hd.position.y = footHeight(mv.vis.x, mv.vis.z) + (p.y || 0);
       if (hd.visible && typeof mv.mod.pose === 'function' && !mv.broken) safeCall(mv, 'pose', () => mv.mod.pose(mv.obj, { action: p.action, phase: p.phase, carry: p.carry }));
       return;
     }
@@ -1063,10 +1141,8 @@ export function createEngine(canvas, opts = {}) {
     const pre = await ensurePart(ref);
     if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params, id);
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
-    if (!cellsFree(at, fw, fd)) {
-      if (onSea(at, fw, fd)) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
-      return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
-    }
+    const wet = wetFor(r.ok ? r.mod : null, rotate, at, fw, fd);
+    if (!cellsFree(at, fw, fd, undefined, wet)) return whyNot(at, fw, fd, wet);
     const entry = { id: freshId(ref, id), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
     if (res.ok) { res.id = entry.id; data.parts.push(entry); rejoin(); updateSignals(); changed(); }
@@ -1102,7 +1178,7 @@ export function createEngine(canvas, opts = {}) {
       return;
     }
     const { at, fw, fd } = await anchorFor(ref, g, rotate);
-    const free = cellsFree(at, fw, fd, ignoreId);
+    const free = cellsFree(at, fw, fd, ignoreId, wetFor(pre.ok ? pre.mod : null, rotate, at, fw, fd));
     preview.scale.set(fw, 1, fd);
     preview.position.copy(ground.gridToWorld(at[0] + fw / 2, at[1] + fd / 2)).setY(ground.topHeight(at, fw, fd) + 0.03);
     previewMat.color.set(free ? 0x2f9e44 : 0xe03131);
@@ -1197,10 +1273,8 @@ export function createEngine(canvas, opts = {}) {
     if (ch.to && Number.isFinite(ch.to.gx) && Number.isFinite(ch.to.gz)) at = [Math.round(ch.to.gx - fw / 2), Math.round(ch.to.gz - fd / 2)];
     else if (Array.isArray(ch.at) && ch.at.length === 2 && ch.at.every(Number.isFinite)) at = [Math.round(ch.at[0]), Math.round(ch.at[1])];
     else at = rotate === old.rotate ? [...old.at] : [Math.round(cx - fw / 2), Math.round(cz - fd / 2)];
-    if (!cellsFree(at, fw, fd, old.id)) {
-      if (onSea(at, fw, fd)) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
-      return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
-    }
+    const wetE = wetFor(inst.mod, rotate, at, fw, fd);
+    if (!cellsFree(at, fw, fd, old.id, wetE)) return whyNot(at, fw, fd, wetE);
     const moved = at[0] !== old.at[0] || at[1] !== old.at[1];
     if (!(ch.params && typeof ch.params === 'object') && rotate === old.rotate && !moved) return { ok: true, same: true, at: [...at], moved };
     const r = await ensurePart(old.part);
@@ -1300,7 +1374,7 @@ export function createEngine(canvas, opts = {}) {
     const moversBefore = movers.size;
     for (const p of [...data.parts]) {
       const inst = instances.get(p.id);
-      if (inst && onSea(p.at, inst.fw, inst.fd)) { removeInstance(p.id); removedParts++; }
+      if (inst && !landFits(p.at, inst.fw, inst.fd, wetFor(inst.mod, p.rotate, p.at, inst.fw, inst.fd))) { removeInstance(p.id); removedParts++; }
     }
     data.parts = data.parts.filter(p => instances.has(p.id));
     if (removedParts) rejoin();
@@ -1514,6 +1588,7 @@ export function createEngine(canvas, opts = {}) {
       refreshDetails();
       if (sel && sel.kind === 'mover') showSelection();
     }
+    easeCamera(dt);
     controls.update();
     batcher.sync();
     renderer.render(scene, camera);
@@ -1719,7 +1794,7 @@ export function createEngine(canvas, opts = {}) {
       const c = { gx: a.gx + dx * t, gz: a.gz + dz * t };
       const at = [Math.round(c.gx - fw / 2), Math.round(c.gz - fd / 2)];
       if (spots.some(s => s.at[0] === at[0] && s.at[1] === at[1])) continue;
-      spots.push({ g: c, at, fw, fd, free: cellsFree(at, fw, fd) && !spots.some(s => s.free && at[0] < s.at[0] + s.fw && s.at[0] < at[0] + fw && at[1] < s.at[1] + s.fd && s.at[1] < at[1] + fd) });
+      spots.push({ g: c, at, fw, fd, free: cellsFree(at, fw, fd, undefined, wetFor(r.mod, rotate, at, fw, fd)) && !spots.some(s => s.free && at[0] < s.at[0] + s.fw && s.at[0] < at[0] + fw && at[1] < s.at[1] + s.fd && s.at[1] < at[1] + fd) });
     }
     return { ok: true, spots, more: Math.floor(len / pitch + 1e-9) + 1 > ROW_MAX };
   }
@@ -2014,7 +2089,9 @@ export function createEngine(canvas, opts = {}) {
     replayLog() { return journal.toJSON({ engine: SCENE_VERSION, seed: data ? data.seed : 0, step: STEP, steps: stepper.count, full: journal.full || undefined }); },
     replay, replaySession,
     // Video and sharing: the camera in cells, where things are, and frame-by-frame capture
-    view, setView, track, beginCapture,
+    view, setView, track, beginCapture, nudgeCamera,
+    // Called when the person starts turning or moving the camera themselves (0.26)
+    onCameraStart(fn) { controls.addEventListener('start', fn); return () => controls.removeEventListener('start', fn); },
     get recording() { return !!capturing; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
     addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
