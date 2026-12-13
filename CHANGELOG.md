@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.22.0 — rows
+
+- The Place tool has **One** and **In a row**. In a row, tap where the row starts and where it ends: the picked part is
+  placed again and again along the line, side by side along its longer direction, with the settings and turn you
+  chose. **Gap** leaves 1 to 3 empty cells between copies. With a mouse, green and red boxes show the row before the
+  second tap; a spot that is taken, on a road or in the sea is skipped and counted. Esc cancels a started row.
+- One undo takes the whole row away, and redo brings it back with the same ids.
+- Vehicles and people are still placed one at a time. A row holds 200 copies at most.
+- Engine API: `placeRow(ref, a, b, params, rotate, { gap })` gives `{ ok, placed, skipped, ids }`; `rowPlan(...)` gives
+  the spots and whether each is free; `showRowPreview(...)` and `hideRowPreview()`. `history.nextUndo` can now be
+  `'row'`. Each copy is kept in the edit log as a plain placing, so replays need no new op.
+- The scene format does not change.
+
 ## 0.21.0 — copy and paste
 
 - The Edit card has a **Copy** button. Press it, then tap the ground: each tap places one more of the picked part or

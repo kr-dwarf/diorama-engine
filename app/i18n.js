@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.21',
+  title: 'Diorama Engine v0.22',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -122,6 +122,14 @@ const en = {
   'edit.pasteHint': name => `Tap the ground to place another ${name}. Esc stops.`,
   'toast.partCopied': name => `Copied ${name}`,
   'toast.pasted': 'Pasted a copy',
+  'aria.placeMode': 'How to place', 'place.one': 'One', 'place.row': 'In a row',
+  'row.gap': 'Gap', 'row.gap0': 'None', 'row.gap1': '1 cell', 'row.gap2': '2 cells', 'row.gap3': '3 cells',
+  'row.start': 'Tap where the row starts', 'row.end': 'Tap where the row ends (Esc cancels)',
+  'toast.row': (n, skipped) => `Placed ${n} in a row` + (skipped ? `, skipped ${skipped} taken spot${skipped === 1 ? '' : 's'}` : ''),
+  'reason.rowNotForMovers': 'Vehicles and people are placed one at a time',
+  'reason.nothingFits': 'No free spot along that line',
+  'reason.nothingCopied': 'Nothing copied yet',
+  'hist.row': 'placing a row',
   'edit.done': 'Done',
   'edit.size': (w, d) => `${w}×${d} cells`,
   'edit.vehicle': 'moves on its own',
@@ -219,7 +227,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.21',
+  title: '디오라마 엔진 v0.22',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -333,6 +341,14 @@ const ko = {
   'edit.pasteHint': name => `땅을 누르면 ${name}${eul(name)} 하나 더 놓아요. Esc로 멈춰요.`,
   'toast.partCopied': name => `${name}${eul(name)} 복사했어요`,
   'toast.pasted': '하나 더 놓았어요',
+  'aria.placeMode': '놓는 방법', 'place.one': '한 개', 'place.row': '줄지어',
+  'row.gap': '사이 띄우기', 'row.gap0': '붙여서', 'row.gap1': '1칸', 'row.gap2': '2칸', 'row.gap3': '3칸',
+  'row.start': '줄이 시작할 곳을 눌러 주세요', 'row.end': '줄이 끝날 곳을 눌러 주세요 (Esc로 취소)',
+  'toast.row': (n, skipped) => `${n}개를 줄지어 놓았어요` + (skipped ? `, 막힌 자리 ${skipped}곳은 건너뛰었어요` : ''),
+  'reason.rowNotForMovers': '탈것과 사람은 하나씩 놓아요',
+  'reason.nothingFits': '그 줄에는 빈 자리가 없어요',
+  'reason.nothingCopied': '아직 복사한 게 없어요',
+  'hist.row': '줄지어 놓기',
   'edit.done': '다 했어요',
   'edit.size': (w, d) => `${w}×${d}칸`,
   'edit.vehicle': '스스로 움직여요',

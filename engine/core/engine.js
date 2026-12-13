@@ -1505,8 +1505,11 @@ export function createEngine(canvas, opts = {}) {
   let undoStack = [], redoStack = [], stepping = false, historyBusy = Promise.resolve();
   const historyListeners = new Set();
   const historyChanged = () => historyListeners.forEach(fn => { try { fn(); } catch { /* a listener's fault stays its own */ } });
+  // While a row is being placed, its steps gather here and are kept as one step, so one undo takes the row away
+  let gathering = null;
   function remember(step) {
     if (stepping) return;
+    if (gathering) { gathering.push(step); return; }
     undoStack.push(step);
     if (undoStack.length > UNDO_MAX) undoStack.shift();
     redoStack = [];
@@ -1585,8 +1588,21 @@ export function createEngine(canvas, opts = {}) {
     for (const t of [...s.lost].sort((x, y) => (x.kind === y.kind ? 0 : x.kind === 'part' ? -1 : 1))) await putBack(t);
     return { ok: true };
   }
-  const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before), land: landBack };
-  const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after), land: s => api.setLand(s.after) };
+  // A group (a row) is undone last step first and redone first step first; a step that can no longer be done is
+  // skipped, and the group counts as done if any of it was.
+  async function runGroup(steps, how) {
+    let any = false;
+    for (const st of steps) {
+      let r;
+      try { r = await how[st.op](st); } catch { r = false; }
+      if (okRes(r)) { any = true; if (st.op === 'place' && r && typeof r.id === 'string') st.thing.id = r.id; }
+    }
+    return any ? { ok: true } : { ok: false, code: 'failed', reason: 'none of it could be done' };
+  }
+  const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before), land: landBack,
+    row: s => runGroup([...s.steps].reverse(), UNDO) };
+  const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after), land: s => api.setLand(s.after),
+    row: s => runGroup(s.steps, REDO) };
   function stepOver(from, to, how) {
     const run = async () => {
       const step = from().pop();
@@ -1632,6 +1648,77 @@ export function createEngine(canvas, opts = {}) {
     if (!copy || typeof copy.part !== 'string') return Promise.resolve({ ok: false, code: 'nothingCopied', reason: 'nothing copied yet' });
     return api.place(copy.part, g, copy.params && typeof copy.params === 'object' ? { ...copy.params } : {}, copy.kind === 'mover' ? 0 : copy.rotate || 0);
   }
+
+  // Rows (0.22): one part again and again along a line, from a to b. Copies sit side by side along the line's
+  // longer direction (gap cells between them); a spot that is taken, on a road or in the sea is skipped.
+  // Vehicles and people are not placed in rows.
+  const ROW_MAX = 200;
+  async function rowPlan(ref, a, b, rotate = 0, gap = 0) {
+    if (!ground || !a || !b) return { ok: false, code: 'noGround', reason: 'no ground yet' };
+    const r = await ensurePart(ref);
+    if (!r.ok) return { ok: false, code: 'badPart', reason: 'the part did not pass its checks' };
+    if (r.mod.meta.kind === 'mover') return { ok: false, code: 'rowNotForMovers', reason: 'vehicles and people are not placed in rows' };
+    const [fw, fd] = footprintOf(r.mod, rotate);
+    const g = Math.max(0, Math.min(20, Math.round(Number(gap) || 0)));
+    const dx = b.gx - a.gx, dz = b.gz - a.gz;
+    const alongX = Math.abs(dx) >= Math.abs(dz);
+    const len = Math.abs(alongX ? dx : dz), pitch = (alongX ? fw : fd) + g;
+    const n = Math.min(ROW_MAX, Math.floor(len / pitch + 1e-9) + 1);
+    const spots = [];
+    for (let i = 0; i < n; i++) {
+      const t = len > 0 ? (i * pitch) / len : 0;
+      const c = { gx: a.gx + dx * t, gz: a.gz + dz * t };
+      const at = [Math.round(c.gx - fw / 2), Math.round(c.gz - fd / 2)];
+      if (spots.some(s => s.at[0] === at[0] && s.at[1] === at[1])) continue;
+      spots.push({ g: c, at, fw, fd, free: cellsFree(at, fw, fd) && !spots.some(s => s.free && at[0] < s.at[0] + s.fw && s.at[0] < at[0] + fw && at[1] < s.at[1] + s.fd && s.at[1] < at[1] + fd) });
+    }
+    return { ok: true, spots, more: Math.floor(len / pitch + 1e-9) + 1 > ROW_MAX };
+  }
+  async function placeRow(ref, a, b, params = {}, rotate = 0, opts = {}) {
+    const plan = await rowPlan(ref, a, b, rotate, opts && opts.gap);
+    if (!plan.ok) return plan;
+    const ids = [];
+    let skipped = 0;
+    const group = [];
+    gathering = stepping ? null : group;
+    try {
+      for (const s of plan.spots) {
+        if (!s.free) { skipped++; continue; }
+        const res = await api.place(ref, { gx: s.at[0] + s.fw / 2, gz: s.at[1] + s.fd / 2 }, { ...(params || {}) }, rotate);
+        if (res && res.ok) ids.push(res.id); else skipped++;
+      }
+    } finally { gathering = null; }
+    if (group.length) remember({ op: 'row', steps: group });
+    if (!ids.length) return { ok: false, code: 'nothingFits', reason: 'no spot along the line was free', skipped };
+    return { ok: true, placed: ids.length, skipped, ids, ...(plan.more ? { cut: ROW_MAX } : {}) };
+  }
+  // Ghost boxes along the line, green where a copy fits and red where it is skipped
+  const rowGhostMats = [new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0xe03131, transparent: true, opacity: 0.35, depthWrite: false })];
+  const rowGhosts = new THREE.Group();
+  rowGhosts.visible = false;
+  rowGhosts.renderOrder = 2;
+  world.add(rowGhosts);
+  let rowAsk = 0;
+  async function showRowPreview(ref, a, b, rotate = 0, gap = 0) {
+    const ask = ++rowAsk;
+    const plan = a && b ? await rowPlan(ref, a, b, rotate, gap) : null;
+    if (ask !== rowAsk) return plan;
+    preview.visible = false;
+    if (!plan || !plan.ok) { rowGhosts.visible = false; return plan; }
+    while (rowGhosts.children.length < plan.spots.length) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), rowGhostMats[0]); m.renderOrder = 2; rowGhosts.add(m); }
+    rowGhosts.children.forEach((m, i) => {
+      const s = plan.spots[i];
+      m.visible = !!s;
+      if (!s) return;
+      m.material = rowGhostMats[s.free ? 0 : 1];
+      m.scale.set(s.fw, 1, s.fd);
+      m.position.copy(ground.gridToWorld(s.at[0] + s.fw / 2, s.at[1] + s.fd / 2)).setY(ground.topHeight(s.at, s.fw, s.fd) + 0.03);
+    });
+    rowGhosts.visible = true;
+    return plan;
+  }
+  function hideRowPreview() { rowAsk++; rowGhosts.visible = false; }
 
   const api = {
     async place(ref, g, params = {}, rotate = 0, id) {
@@ -1931,6 +2018,6 @@ export function createEngine(canvas, opts = {}) {
     batchedIds() { return [...instances.values()].filter(i => i.batch).map(i => i.entry.id); },
     serialize, fitCamera,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    history: historyApi, undo, redo, copyOf, paste,
+    history: historyApi, undo, redo, copyOf, paste, placeRow, rowPlan, showRowPreview, hideRowPreview,
   };
 }

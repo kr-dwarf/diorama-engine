@@ -73,6 +73,13 @@ let tool = 'look';
 let hillDir = 1;
 let roadW = 2, roadStart = null, eraseMode = 'cell';
 function setRoadStep(text) { $('roadstep').textContent = text; }
+// Rows (0.22): in the place tool, "In a row" places the picked part again and again from one tap to the next
+let placeMode = 'one', rowStart = null, rowGap = 0;
+function setRowStart(g) {
+  rowStart = g || null;
+  $('rowstep').textContent = t(rowStart ? 'row.end' : 'row.start');
+  if (!rowStart) engine.hideRowPreview();
+}
 
 // Language
 function showLang() {
@@ -81,6 +88,7 @@ function showLang() {
   if (engine.bus.state.dayPhase) $('phase').textContent = t('phase.' + engine.bus.state.dayPhase);
   $('play').setAttribute('aria-label', t(engine.clock.playing ? 'aria.pause' : 'aria.play'));
   setRoadStep(t(roadStart ? 'road.end' : 'road.start'));
+  $('rowstep').textContent = t(rowStart ? 'row.end' : 'row.start');
   fillLookbar();
   updateCount();
   showTerrain();
@@ -118,6 +126,14 @@ document.querySelectorAll('[data-weather]').forEach(b => b.onclick = () => engin
 engine.bus.on('season', v => markChips('season', v));
 engine.bus.on('weather', v => markChips('weather', v));
 function showPower(v) { $('power').value = v; $('power-v').textContent = `${Math.round(v * 100)}%`; }
+document.querySelectorAll('[data-placemode]').forEach(b => b.onclick = () => {
+  placeMode = b.dataset.placemode === 'row' ? 'row' : 'one';
+  markChips('placemode', placeMode);
+  $('rowbar').hidden = placeMode !== 'row';
+  setRowStart(null);
+  if (placeMode === 'row') toast(t('row.start'));
+});
+$('row-gap').onchange = e => { rowGap = Number(e.target.value) || 0; };
 $('power').addEventListener('input', e => { engine.setWeatherIntensity(Number(e.target.value)); showPower(Number(e.target.value)); });
 
 // Tools
@@ -138,6 +154,7 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   showLookbar();
   engine.hideErasePreview();
   roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
+  setRowStart(null);
   if (tool !== 'place') engine.hidePreview();
   if (tool === 'place') toast(t('toast.place', partName(current)));
   if (tool === 'erase') toast(t('toast.erase'));
@@ -373,7 +390,10 @@ const canvas = $('view');
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', e => {
-  if (tool === 'place' && e.pointerType === 'mouse' && !down) engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
+  if (tool === 'place' && e.pointerType === 'mouse' && !down) {
+    if (placeMode === 'row' && rowStart) engine.showRowPreview(current, rowStart, engine.pick(e.clientX, e.clientY), rotate, rowGap);
+    else engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
+  }
   if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
   if (tool === 'erase' && e.pointerType === 'mouse' && !down) engine.showErasePreview(e.clientX, e.clientY, eraseMode);
   if (tool === 'edit' && pasting && clip && e.pointerType === 'mouse' && !down) {
@@ -384,13 +404,28 @@ canvas.addEventListener('pointermove', e => {
     if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
   }
 });
-canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+canvas.addEventListener('pointerleave', () => { engine.hidePreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
   if (moved > 6 || tool === 'look') return;
-  if (tool === 'place') {
+  if (tool === 'place' && placeMode === 'row') {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    if (!rowStart) {
+      const plan = await engine.rowPlan(current, g, g, rotate, rowGap);
+      if (!plan.ok) { toast(i18n.reason(plan)); return; }
+      setRowStart(g);
+      engine.showRowPreview(current, g, g, rotate, rowGap);
+      return;
+    }
+    const from = rowStart;
+    setRowStart(null);
+    const res = await engine.placeRow(current, from, g, await parts.params(current), rotate, { gap: rowGap });
+    toast(res.ok ? t('toast.row', res.placed, res.skipped) : i18n.reason(res));
+    if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+  } else if (tool === 'place') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
     const res = await engine.place(current, g, await parts.params(current), rotate);
@@ -760,6 +795,7 @@ const typing = el => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA' 
 document.addEventListener('keydown', ev => {
   if (typing(ev.target)) return;
   if (ev.key === 'Escape' && (pasting || moving)) { ev.preventDefault(); setPasting(false); setMoving(false); return; }
+  if (ev.key === 'Escape' && rowStart) { ev.preventDefault(); setRowStart(null); return; }
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
   const k = (ev.key || '').toLowerCase();
   if (k === 'z') { ev.preventDefault(); stepHistory(!ev.shiftKey); }
