@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.22. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.23. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -90,6 +90,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `plane-basic@1` | 2×2 mover (air) | Small propeller plane, four colors, spinning propeller, wingtip lights and a blinking tail light |
 | `house-basic@2` | 2×2 | Like @1, plus a brick chimney that smokes when it is cold, a door step, a porch light and window sills |
 | `bench@1` | 1×1 | Wooden bench on iron legs, snow on the seat in winter |
+| `fence@1` | 1×1 | Low picket fence, white or plain wood; joins the fences next to it and turns at corners; snow on the top rail |
 | `postbox@1` | 1×1 | Generic red post box (no logo), snow on top in winter |
 | `bus-stop@1` | 2×1 | Shelter with a glass back, bench and sign pole; roof light at night |
 | `truck-basic@1` | 1×2 mover | Generic box truck (no brand or lettering), five box colors, two cab colors, head and tail lights |
@@ -103,7 +104,7 @@ The Joseon village pack:
 |---|---|---|
 | `hanok@1` | 3×3 | Tiled-roof house on a stone base with upturned eaves, paper doors that glow after dark, a side chimney that smokes on cold mornings and evenings, snow on the roof |
 | `choga@1` | 2×2 | Thatched house with mud walls, a rope-tied straw roof in three shades, chimney smoke, snow on the roof |
-| `stone-wall@1` | 1×1 | A stone wall cell, bare or with a small tiled cap; snow on top in winter |
+| `stone-wall@2` | 1×1 | A stone wall cell, bare or with a small tiled cap, that joins the walls next to it: straight runs, corners, T and cross; snow on top in winter (`stone-wall@1`, which does not join, still loads in old scenes) |
 | `jangdokdae@1` | 2×1 | Crock terrace: three to six lidded crocks on a stone stand, snow on the lids |
 | `pine-tree@1` | 2×2 | Bent pine with layered branches, green all year, snow in winter, sways a little |
 
@@ -176,7 +177,7 @@ and editing placed parts with undo and redo (settings, turning, moving, replays)
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste and 0.22 rows. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows and 0.23 walls that join. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -206,7 +207,7 @@ today's town, the Joseon village and adding AI-made parts from the page; 0.15 ad
 growing one at a time.
 
 Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo
-and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste, 0.22 placing in rows).
+and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste, 0.22 placing in rows, 0.23 walls and fences that join at corners).
 
 ## License
 

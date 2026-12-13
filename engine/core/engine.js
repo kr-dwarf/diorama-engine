@@ -262,16 +262,58 @@ export function createEngine(canvas, opts = {}) {
     const key = batchKey(entry, mod);
     keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
     inst.key = key;
-    if (wantBatch(key, mod) && joinBatch(inst)) return { ok: true };
+    if (!joinGroupOf(mod) && wantBatch(key, mod) && joinBatch(inst)) return { ok: true };
     return buildAlone(inst);
+  }
+
+  // Joining parts (0.23): a 1×1 part with meta.joins (a group name) is told which of its four sides touch a part
+  // of the same group, so walls and fences in a row meet as one and turn at corners. The sides are worked out from
+  // the cells, never stored: a scene, the journal and undo stay as they were. ctx.joins is in the part's own frame
+  // ({ px, nx, pz, nz }: toward +x, -x, +z, -z after its turn), so a part only ever draws in its own axes.
+  const joinGroupOf = mod => (mod && mod.meta && typeof mod.meta.joins === 'string' ? mod.meta.joins : null);
+  const WORLD_SIDES = [['+x', 1, 0], ['-x', -1, 0], ['+z', 0, 1], ['-z', 0, -1]];
+  function joinSides(inst) {
+    const grp = joinGroupOf(inst.mod);
+    const world = [];
+    for (const [name, dx, dz] of WORLD_SIDES) {
+      const x = inst.entry.at[0] + dx, z = inst.entry.at[1] + dz;
+      if (!grp || x < 0 || z < 0 || x >= ground.width || z >= ground.depth) continue;
+      const other = instances.get(occupancy[z * ground.width + x]);
+      if (other && other !== inst && joinGroupOf(other.mod) === grp) world.push(name);
+    }
+    // World side to the part's frame: the holder turns by -rotate, so local = R(rotate) · world
+    const th = THREE.MathUtils.degToRad(inst.entry.rotate || 0), c = Math.round(Math.cos(th)), sn = Math.round(Math.sin(th));
+    const local = { px: false, nx: false, pz: false, nz: false };
+    for (const name of world) {
+      const [, dx, dz] = WORLD_SIDES.find(w => w[0] === name);
+      const lx = dx * c + dz * sn, lz = -dx * sn + dz * c;
+      local[lx > 0 ? 'px' : lx < 0 ? 'nx' : lz > 0 ? 'pz' : 'nz'] = true;
+    }
+    return { world, local, key: world.join(',') };
+  }
+  // After any change, draw again the joining parts whose sides changed (only those).
+  function rejoin() {
+    let n = 0;
+    for (const inst of instances.values()) {
+      if (!joinGroupOf(inst.mod) || inst.batch) continue;
+      if (joinSides(inst).key === inst.joinKey) continue;
+      if (inst.holder) { partsGroup.remove(inst.holder); inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+      inst.obj = null; inst.holder = null; inst.broken = null;
+      buildAlone(inst);
+      n++;
+    }
+    if (n && sel && sel.kind === 'part') showSelection();
+    return n;
   }
 
   // Draw one copy as its own meshes (the usual way)
   function buildAlone(inst) {
     const { entry, mod, fw, fd } = inst;
     let obj = null;
+    const ctx = makeCtx(entry.id);
+    if (joinGroupOf(mod)) { const j = joinSides(inst); ctx.joins = j.local; inst.joinKey = j.key; }
     try {
-      obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params));
+      obj = mod.build(ctx, paramsFor(mod, entry.params));
     } catch (e) {
       inst.broken = `build: ${e.message || e}`;
     }
@@ -941,6 +983,7 @@ export function createEngine(canvas, opts = {}) {
       }
     } finally { loadCounts = null; }
     data.parts = data.parts.filter(p => instances.has(p.id));
+    rejoin();
     updateSignals();
     const mrefs = [...new Set(data.movers.map(m => m.part))];
     const mloaded = (await Promise.all(mrefs.map(ensurePart))).map((r, i) => pinned(mrefs[i], r));
@@ -1024,7 +1067,7 @@ export function createEngine(canvas, opts = {}) {
     }
     const entry = { id: freshId(ref, id), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
-    if (res.ok) { res.id = entry.id; data.parts.push(entry); updateSignals(); changed(); }
+    if (res.ok) { res.id = entry.id; data.parts.push(entry); rejoin(); updateSignals(); changed(); }
     return res;
   }
 
@@ -1081,6 +1124,7 @@ export function createEngine(canvas, opts = {}) {
     if (t.kind === 'part' && instances.has(t.id)) {
       removeInstance(t.id);
       data.parts = data.parts.filter(p => p.id !== t.id);
+      rejoin();
       updateSignals();
       changed();
       return true;
@@ -1111,6 +1155,7 @@ export function createEngine(canvas, opts = {}) {
       rotate: t.kind === 'part' ? one.entry.rotate : null,
       footprint: meta ? [...meta.footprint] : [one.fw || 1, one.fd || 1],
       broken: one.broken || null,
+      joins: t.kind === 'part' && joinGroupOf(one.mod) ? { group: joinGroupOf(one.mod), sides: joinSides(one).world } : null,
     };
   }
   async function editThing(target, change = {}) {
@@ -1163,6 +1208,7 @@ export function createEngine(canvas, opts = {}) {
     let res = addInstance(entry, r.ok ? r.mod : null, r.report);
     if (!res.ok) { addInstance(old, r.ok ? r.mod : null, r.report); return res; }
     data.parts = data.parts.map(p => (p.id === old.id ? entry : p));
+    rejoin();
     if (sel && sel.kind === 'part' && sel.id === old.id) showSelection();
     updateSignals();
     changed();
@@ -1255,6 +1301,7 @@ export function createEngine(canvas, opts = {}) {
       if (inst && onSea(p.at, inst.fw, inst.fd)) { removeInstance(p.id); removedParts++; }
     }
     data.parts = data.parts.filter(p => instances.has(p.id));
+    if (removedParts) rejoin();
     const keep = data.ground.roads.filter(r => !roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([x, z]) => ground.isWater(x, z)));
     removedRoads = data.ground.roads.length - keep.length;
     data.ground.roads = keep;

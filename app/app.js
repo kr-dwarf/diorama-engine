@@ -22,6 +22,9 @@ const PARTS = {
   'house-basic@2': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3), chimney: Math.random() < 0.7 ? 1 : 0 }) },
   'bench@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'postbox@1': { params: () => ({}) },
+  // Walls and fences that join (0.23) start plain, so a run looks like one wall; change a stretch with Edit.
+  'stone-wall@2': { params: () => ({}) },
+  'fence@1': { params: () => ({}) },
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
   'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },

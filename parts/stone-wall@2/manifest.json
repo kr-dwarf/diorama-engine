@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "stone-wall@2",
+  "file": "part.js",
+  "sha256": "c9665a1ae40916d1e1bffc6cd923c6b20b0ecd4f853707d94067c209e6758037",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1,
+  "joins": "stone-wall",
+  "budget": 1800,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "cap": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

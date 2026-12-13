@@ -19,6 +19,7 @@ export function manifestFromMeta(meta, sha256) {
   const m = { manifest: MANIFEST_VERSION, ref: `${meta.name}@${meta.version}`, file: 'part.js', sha256, kind, footprint: [...meta.footprint], maxHeight: meta.maxHeight };
   if (kind === 'mover') { m.travel = meta.travel || 'road'; m.speed = meta.speed; if (meta.draft !== undefined) m.draft = meta.draft; }
   if (Array.isArray(meta.does) && meta.does.length) m.does = [...meta.does];
+  if (typeof meta.joins === 'string') m.joins = meta.joins;
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
   m.params = JSON.parse(JSON.stringify(meta.params || {}));
@@ -109,6 +110,8 @@ export function metaCheck(meta) {
     if (meta.travel === 'foot' && Array.isArray(fp) && (fp[0] !== 1 || fp[1] !== 1)) errs.push('a person (travel foot) is 1×1 cell');
   }
   if (meta.does !== undefined && (!Array.isArray(meta.does) || !meta.does.length || meta.does.some(a => !ACTIVITIES.includes(a)) || new Set(meta.does).size !== meta.does.length || kind === 'mover')) errs.push(`does: a list of ${ACTIVITIES.join(', ')} (static parts only)`);
+  // joins (0.23): a group name; 1×1 static parts only. The engine tells build which sides meet the same group.
+  if (meta.joins !== undefined && (typeof meta.joins !== 'string' || !/^[a-z0-9-]{1,32}$/.test(meta.joins) || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('joins: a group name (lowercase letters, digits, -) on a 1×1 static part');
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 
@@ -196,6 +199,24 @@ export function runtimeCheck(THREE, mod, makeCtx) {
         mod.pose(obj, { action: 'stand', phase: 0, carry: null });
       }
       obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    }
+    // A joining part is built once more for each of the 16 mixes of sides, with the same limits
+    if (typeof m.joins === 'string') {
+      const dp = Object.fromEntries(Object.entries(m.params || {}).map(([k, p]) => [k, p.default]));
+      for (let mask = 0; mask < 16; mask++) {
+        const joins = { px: !!(mask & 1), nx: !!(mask & 2), pz: !!(mask & 4), nz: !!(mask & 8) };
+        const obj = mod.build({ ...makeCtx(`check-joins-${mask}`), joins }, dp);
+        if (!obj || !obj.isObject3D) throw new Error(`joins ${mask}: build did not return a 3D object`);
+        obj.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(obj, true);
+        if (box.min.x < -fw / 2 - eps || box.max.x > fw / 2 + eps || box.min.z < -fd / 2 - eps || box.max.z > fd / 2 + eps) throw new Error(`joins ${mask}: goes outside its cell`);
+        if (box.max.y > m.maxHeight + eps) throw new Error(`joins ${mask}: height ${box.max.y.toFixed(2)} > ${m.maxHeight}`);
+        worstTri = Math.max(worstTri, countTriangles(obj));
+        const floating = floatingPieces(THREE, obj);
+        if (floating.length) throw new Error(`joins ${mask}: ${floating.length} floating piece(s)`);
+        if (typeof mod.react === 'function') mod.react(obj, { season: 'winter', weather: 'snow' });
+        obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      }
     }
     checks.push({ id: 'fits', label: 'Fits its cells', ok: true, detail: `largest ${worstW.toFixed(2)}×${worstD.toFixed(2)} (allowed ${fw}×${fd})` });
     checks.push({ id: 'height', label: 'Height limit', ok: true, detail: `tallest ${worstH.toFixed(2)} (allowed ${m.maxHeight})` });

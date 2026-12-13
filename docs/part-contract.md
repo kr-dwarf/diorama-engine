@@ -1,4 +1,4 @@
-# Part contract (engine 0.22, scene format 0.8)
+# Part contract (engine 0.23, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -32,6 +32,13 @@ export const meta = {
   listens: ['dayPhase'],        // any of: time, dayPhase, season, weather, traffic
 };
 ```
+
+**Joining parts (0.23).** A 1×1 static part can add `joins: 'stone-wall'` (a group name: lowercase letters, digits and
+-). The engine then passes `ctx.joins = { px, nx, pz, nz }`: which of the four sides (toward +x, -x, +z, -z in the
+part's own frame, after its turn) touch a part of the same group. Draw toward those sides, to the edge of the cell, so
+neighbors meet. With no side, or one, draw the part as it would stand alone or as the end of a run. `ctx.joins` is
+missing in the picker and some checks, so treat it as no sides. When a neighbor comes or goes, the engine builds the
+part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`.
 
 ### Movers (kind: 'mover')
 
@@ -123,7 +130,8 @@ variant. Adding or removing meshes after `build` does not show. Movers, parts wi
 3. **Sandbox run:** the part is built 9 times (3 param sets: default, min, max × 3 random seeds). Each time it must stay inside
    its cells, above the ground and under maxHeight; every mesh must touch the ground or another mesh (no floating pieces);
    and it must stay within its triangle budget. Every day phase, 0-24 h, 4 seasons, 5 weathers and 9 light pairs
-   (x and z each green, yellow, red) are sent to `react`, and `tick` runs for 10 frames. Everything must finish within 500 ms.
+   (x and z each green, yellow, red) are sent to `react`, and `tick` runs for 10 frames. A joining part is also built for
+  all 16 mixes of `ctx.joins`, with the same limits. Everything must finish within 500 ms.
 
 A part that fails, or throws while running, becomes a gray box and the scene keeps running.
 
@@ -151,7 +159,7 @@ its code under `custom` instead. The forbidden words above also cover `construct
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `draft`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `draft`, `joins`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.

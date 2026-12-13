@@ -4,12 +4,12 @@
   "name": "joseon",
   "title": { "en": "Joseon village", "ko": "조선 마을" },
   "era": "joseon",
-  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls, crock stands and pine trees.", "ko": "조선 시대 마을: 기와집, 초가집, 돌담, 장독대, 소나무." },
+  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls that join at corners, crock stands and pine trees.", "ko": "조선 시대 마을: 기와집, 초가집, 모퉁이까지 이어지는 돌담, 장독대, 소나무." },
   "style": "A Korean village of the Joseon era (1392-1897). Wooden posts, white or mud walls, paper doors that glow at night, curved dark gray tile roofs with upturned corners or round straw roofs, stone walls and platforms, brown earthenware, pine trees. Earth colors: brown wood, gray stone, straw yellow. No modern things (no glass windows, cars or lamps).",
   "parts": [
     { "ref": "hanok@1", "names": { "en": "Tiled house", "ko": "기와집" } },
     { "ref": "choga@1", "names": { "en": "Thatched house", "ko": "초가집" } },
-    { "ref": "stone-wall@1", "names": { "en": "Stone wall", "ko": "돌담" } },
+    { "ref": "stone-wall@2", "names": { "en": "Stone wall", "ko": "돌담" } },
     { "ref": "jangdokdae@1", "names": { "en": "Crock stand", "ko": "장독대" } },
     { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
     "tree-basic@1"

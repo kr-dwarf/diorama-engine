@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.23.0 — walls that join
+
+- Walls and fences now meet the ones next to them. Put them side by side, one at a time or **In a row**, and they join
+  into one wall; where two runs meet they turn the corner, and three or four make a T or a cross. Take one away, move
+  it or undo, and the ones beside it change to match.
+- New parts: `stone-wall@2` (Joseon village, 돌담), bare or with a small tiled cap, and `fence@1` (today's town, 울타리), a
+  low picket fence, white or plain wood. Both are 1×1 and have snow on top in winter. `stone-wall@1` stays as it was,
+  so old scenes look the same; it does not join.
+- Part contract: a 1×1 static part can say `joins: '<group>'` in its meta. The engine then tells `build` which of the
+  four sides touch a part of the same group, as `ctx.joins = { px, nx, pz, nz }` in the part's own turned frame. The
+  check builds a joining part for all 16 mixes of sides as well. `joins` goes in the manifest.
+- Engine API: `describe(target)` gives `joins: { group, sides }` for a joining part (`sides` like `['+x', '-z']`, on the
+  ground's grid).
+- Joins are worked out from the cells, never saved: the scene format, the edit log and undo do not change.
+
 ## 0.22.0 — rows
 
 - The Place tool has **One** and **In a row**. In a row, tap where the row starts and where it ends: the picked part is
