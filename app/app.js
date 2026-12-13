@@ -7,12 +7,14 @@ import { SEASONS } from '../engine/systems/season.js';
 import { WEATHERS } from '../engine/systems/weather.js';
 
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'diorama-engine-v0.3-scene';
-const OLD_KEY = 'diorama-engine-v0.2-scene'; // 0.2 때 저장한 장면도 열어 준다
+const SAVE_KEY = 'diorama-engine-v0.4-scene';
+// 0.3 이전에 저장한 장면은 길과 버스가 없어서, 처음에는 새 처음 장면을 보여 준다. 예전 장면은 장면 파일로 열 수 있다.
 const PARTS = {
   'tree-basic@1': { label: '나무', unit: '그루', params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { label: '집', unit: '채', params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
   'streetlamp@1': { label: '가로등', unit: '개', params: () => ({}) },
+  'traffic-light@1': { label: '신호등', unit: '개', params: () => ({}) },
+  'bus-basic@1': { label: '버스', unit: '대', mover: true, params: () => ({ color: Math.floor(Math.random() * 4) }) },
 };
 let current = 'tree-basic@1';
 let rotate = 0;
@@ -62,20 +64,33 @@ $('power').addEventListener('input', e => { engine.setWeatherIntensity(Number(e.
 // 도구
 let tool = 'look';
 let hillDir = 1;
+let roadW = 2, roadStart = null, eraseMode = 'cell';
+function setRoadStep(text) { $('roadstep').textContent = text; }
 document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
   document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   $('picker').hidden = tool !== 'place';
   $('hillbar').hidden = tool !== 'hill';
+  $('roadbar').hidden = tool !== 'road';
+  $('erasebar').hidden = tool !== 'erase';
+  engine.hideErasePreview();
+  roadStart = null; engine.hideRoadPreview(); setRoadStep('시작점을 눌러 주세요');
   if (tool !== 'place') engine.hidePreview();
   if (tool === 'place') toast(`바닥을 누르면 ${PARTS[current].label}을(를) 놓아요`);
-  if (tool === 'erase') toast('부품을 누르면 지워요');
+  if (tool === 'erase') toast('누른 부품, 버스, 길 한 칸만 지워요');
+  if (tool === 'road') toast('시작점과 끝점을 차례로 누르면 길이 생겨요');
   if (tool === 'hill') toast('바닥을 누를 때마다 언덕이 1씩 올라가요');
 });
 
 // 언덕 올리기와 내리기
 document.querySelectorAll('[data-hill]').forEach(b => b.onclick = () => { hillDir = Number(b.dataset.hill); markChips('hill', b.dataset.hill); });
 $('flatten').onclick = () => { engine.flatten(); toast('바닥을 평평하게 했어요'); };
+
+// 길 지우는 범위
+document.querySelectorAll('[data-erasew]').forEach(b => b.onclick = () => { eraseMode = b.dataset.erasew; markChips('erasew', eraseMode); });
+
+// 길 폭
+document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 
 // 놓을 부품 고르기와 방향
 document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
@@ -90,8 +105,10 @@ let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', e => {
   if (tool === 'place' && e.pointerType === 'mouse' && !down) engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
+  if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
+  if (tool === 'erase' && e.pointerType === 'mouse' && !down) engine.showErasePreview(e.clientX, e.clientY, eraseMode);
 });
-canvas.addEventListener('pointerleave', () => engine.hidePreview());
+canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -103,9 +120,27 @@ canvas.addEventListener('pointerup', async e => {
     const res = await engine.place(current, g, PARTS[current].params(), rotate);
     if (!res.ok) toast(res.reason);
     else if (res.broken) toast('부품이 검사를 통과하지 못해 회색 상자로 놓았어요');
+    else if (PARTS[current].mover) toast('버스가 길을 따라 달려요');
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'erase') {
-    if (!engine.removeAt(e.clientX, e.clientY)) toast('여기에는 지울 게 없어요');
+    const what = engine.removeAt(e.clientX, e.clientY, eraseMode);
+    if (!what) toast('여기에는 지울 게 없어요');
+    else if (what === 'road') toast(eraseMode === 'cell' ? '길 한 칸을 지웠어요' : '교차로 사이 길을 지웠어요');
+    if (e.pointerType === 'mouse') engine.showErasePreview(e.clientX, e.clientY, eraseMode); else engine.hideErasePreview();
+  } else if (tool === 'road') {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    if (!roadStart) {
+      roadStart = g;
+      engine.showRoadPreview(g, g, roadW);
+      setRoadStep('끝점을 눌러 주세요');
+    } else {
+      const res = engine.addRoad(roadStart, g, roadW);
+      roadStart = null;
+      engine.hideRoadPreview();
+      setRoadStep('시작점을 눌러 주세요');
+      toast(res.ok ? '길을 만들었어요' : res.reason);
+    }
   } else if (tool === 'hill') {
     const res = engine.shapeHill(engine.pick(e.clientX, e.clientY), hillDir);
     if (!res.ok) toast(res.reason);
@@ -122,7 +157,7 @@ function readSize(el) {
 $('make').onclick = async () => {
   const width = readSize($('w')), depth = readSize($('d'));
   const cur = engine.serialize();
-  await engine.loadScene({ ...cur, ground: { width, depth }, parts: [] });
+  await engine.loadScene({ ...cur, ground: { width, depth }, parts: [], movers: [] });
   toast(`${width}×${depth} 바닥을 만들었어요`);
 };
 
@@ -140,7 +175,7 @@ async function openScene(scene) {
   $('w').value = engine.ground.width;
   $('d').value = engine.ground.depth;
   showPower(engine.weather.intensity);
-  if (r.skipped) toast(`겹치거나 바닥 밖인 부품 ${r.skipped}개는 뺐어요`);
+  if (r.skipped) toast(`놓을 수 없는 부품 ${r.skipped}개는 뺐어요`);
   renderReports();
 }
 
@@ -188,15 +223,17 @@ async function renderReports() {
 
 // 바뀔 때마다 개수 표시와 자동 저장
 engine.onChange(() => {
-  const list = engine.serialize().parts;
+  const sc = engine.serialize();
+  const list = [...sc.parts, ...sc.movers];
   const parts = Object.entries(PARTS).map(([ref, p]) => {
     const n = list.filter(x => x.part === ref).length;
     return n ? `${p.label} ${n}${p.unit}` : '';
   }).filter(Boolean);
   const broken = engine.brokenList().length;
   const hills = engine.ground ? engine.ground.hills.length : 0;
-  $('count').textContent = (parts.join(' · ') || '부품 0개') + (hills ? ` · 언덕 ${hills}` : '') + (broken ? ` · 회색 상자 ${broken}` : '');
-  $('json').value = JSON.stringify(engine.serialize(), null, 2);
+  const roads = sc.ground.roads.length;
+  $('count').textContent = (parts.join(' · ') || '부품 0개') + (roads ? ` · 길 ${roads}` : '') + (hills ? ` · 언덕 ${hills}` : '') + (broken ? ` · 회색 상자 ${broken}` : '');
+  $('json').value = JSON.stringify(sc, null, 2);
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* 저장 못 해도 계속 */ }
   clearTimeout(repTimer);
   repTimer = setTimeout(renderReports, 300);
@@ -210,7 +247,7 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
 // 시작: 저장된 장면이 있으면 그걸, 없으면 처음 장면
 (async () => {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_KEY) || 'null'); } catch { saved = null; }
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
   const params = new URLSearchParams(location.search);
   try {
     if (saved && !params.has('fresh')) await openScene(saved);

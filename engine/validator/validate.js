@@ -1,7 +1,8 @@
 // 검증기: 부품 파일을 장면에 올리기 전에 두 번 검사한다.
 // 1) 정적 검사: 실행하지 않고 코드를 읽어 금지된 것을 찾는다.
 // 2) 격리 실행 검사: 빈 자리에서 만들어 보고 크기, 높이, 삼각형 수, 신호 반응을 잰다.
-export const SIGNALS = ['time', 'dayPhase', 'season', 'weather'];
+export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
+export const KINDS = ['static', 'mover'];
 export const DEFAULT_BUDGET = 4000; // 부품 하나당 삼각형 수 (정해야 할 것)
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick'];
 
@@ -58,7 +59,13 @@ export function metaCheck(meta) {
   const listens = meta.listens || [];
   const bad = listens.filter(s => !SIGNALS.includes(s));
   if (!Array.isArray(listens) || bad.length) errs.push(`모르는 신호: ${bad.join(', ')}`);
-  return { ok: errs.length === 0, checks: [{ label: 'meta 형식', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${fp[0]}×${fp[1]}칸, 높이 ${meta.maxHeight} 이하` }] };
+  const kind = meta.kind === undefined ? 'static' : meta.kind;
+  if (!KINDS.includes(kind)) errs.push(`kind는 ${KINDS.join(' 또는 ')}`);
+  if (kind === 'mover') {
+    if (typeof meta.speed !== 'number' || !(meta.speed >= 0.5 && meta.speed <= 6)) errs.push('다니는 부품은 speed가 0.5~6 (칸/초)');
+    if (Array.isArray(fp) && (fp[0] > 2 || fp[1] > 4)) errs.push('다니는 부품은 footprint가 2×4칸 이하');
+  }
+  return { ok: errs.length === 0, checks: [{ label: 'meta 형식', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? '다니는 부품, ' : ''}${fp[0]}×${fp[1]}칸, 높이 ${meta.maxHeight} 이하` }] };
 }
 
 function paramVariants(meta) {
@@ -129,7 +136,8 @@ export function runtimeCheck(THREE, mod, makeCtx) {
         for (let t = 0; t < 24; t += 3) mod.react(obj, { time: t, dayPhase: 'day' });
         for (const season of ['spring', 'summer', 'autumn', 'winter']) mod.react(obj, { season });
         for (const weather of ['clear', 'cloudy', 'rain', 'snow', 'fog']) mod.react(obj, { weather });
-        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23 });
+        for (const x of ['green', 'yellow', 'red']) for (const z of ['green', 'yellow', 'red']) mod.react(obj, { traffic: { x, z } });
+        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' } });
       }
       if (typeof mod.tick === 'function') for (let i = 0; i < 10; i++) mod.tick(obj, 1 / 60, i / 60);
       obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
@@ -138,7 +146,7 @@ export function runtimeCheck(THREE, mod, makeCtx) {
     checks.push({ label: '높이 제한', ok: true, detail: `가장 높을 때 ${worstH.toFixed(2)} (허용 ${m.maxHeight})` });
     checks.push({ label: '떠 있는 조각 없음', ok: true, detail: '모든 조각이 땅이나 다른 조각에 닿아 있음' });
     checks.push({ label: '삼각형 예산', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
-    checks.push({ label: '신호 반응', ok: true, detail: typeof mod.react === 'function' ? '때 4가지, 0~24시, 계절 4가지, 날씨 5가지 모두 에러 없음' : 'react 없음 (반응 안 함)' });
+    checks.push({ label: '신호 반응', ok: true, detail: typeof mod.react === 'function' ? '때 4가지, 0~24시, 계절 4가지, 날씨 5가지, 신호 9가지 모두 에러 없음' : 'react 없음 (반응 안 함)' });
     checks.push({ label: '여러 번 만들기', ok: true, detail: `값 3가지 × 난수 3가지, ${runs.length}번 모두 통과` });
   } catch (e) {
     checks.push({ label: '격리 실행', ok: false, detail: String(e && e.message || e) });

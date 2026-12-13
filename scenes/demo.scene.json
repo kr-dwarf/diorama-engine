@@ -1,5 +1,5 @@
 {
-  "engine": "0.3",
+  "engine": "0.4",
   "seed": 42,
   "ground": {
     "width": 40, "depth": 30, "cell": 1,
@@ -8,15 +8,18 @@
       {"at": [31, 25], "radius": 6.5, "height": 3.6}
     ] },
     "tiles": [
-      {"area": [0, 13, 40, 3], "type": "path"},
-      {"area": [18, 0, 3, 30], "type": "path"},
       {"area": [30, 3, 7, 5], "type": "water"}
+    ],
+    "roads": [
+      {"from": [0, 14.5], "to": [40, 14.5], "width": 3},
+      {"from": [19.5, 0], "to": [19.5, 30], "width": 3}
     ]
   },
   "systems": {
     "clock": {"start": "17:20", "speed": 1200},
     "season": {"current": "autumn"},
-    "weather": {"type": "clear", "intensity": 0.6}
+    "weather": {"type": "clear", "intensity": 0.6},
+    "traffic": {"green": 8}
   },
   "parts": [
     {"id": "house-1", "part": "house-basic@1", "at": [2, 10], "rotate": 0, "params": {"floors": 1, "roof": 0}},
@@ -74,6 +77,15 @@
     {"id": "tree-24", "part": "tree-basic@1", "at": [4, 28], "rotate": 0, "params": {"height": 3}},
     {"id": "tree-25", "part": "tree-basic@1", "at": [38, 28], "rotate": 0, "params": {"height": 2.8}},
     {"id": "tree-26", "part": "tree-basic@1", "at": [35, 0], "rotate": 0, "params": {"height": 3.5}},
-    {"id": "검사-실패-예시", "part": "test-too-tall@1", "at": [26, 24], "rotate": 0, "params": {}}
+    {"id": "검사-실패-예시", "part": "test-too-tall@1", "at": [26, 24], "rotate": 0, "params": {}},
+    {"id": "signal-1", "part": "traffic-light@1", "at": [17, 12], "rotate": 0, "params": {}},
+    {"id": "signal-2", "part": "traffic-light@1", "at": [21, 12], "rotate": 90, "params": {}},
+    {"id": "signal-3", "part": "traffic-light@1", "at": [21, 16], "rotate": 180, "params": {}},
+    {"id": "signal-4", "part": "traffic-light@1", "at": [17, 16], "rotate": 270, "params": {}}
+  ],
+  "movers": [
+    {"id": "bus-1", "part": "bus-basic@1", "at": [4, 15.25], "params": {"color": 0}},
+    {"id": "bus-2", "part": "bus-basic@1", "at": [33, 13.75], "params": {"color": 1}},
+    {"id": "bus-3", "part": "bus-basic@1", "at": [18.75, 26], "params": {"color": 2}}
   ]
 }

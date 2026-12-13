@@ -31,7 +31,7 @@
     {
       "label": "걸린 시간",
       "ok": true,
-      "detail": "1.8ms (500ms 이하)"
+      "detail": "1.5ms (500ms 이하)"
     }
   ]
 }

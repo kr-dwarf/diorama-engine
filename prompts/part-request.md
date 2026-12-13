@@ -20,7 +20,8 @@ AI가 돌려준 파일은 `parts/<이름>@<버전>/part.js`에 저장하고 `nod
 
 쓸 수 있는 색 이름: grass, soil, soilDark, plinth, bark, leafA, leafB, leafC, wall, wallWarm, roofRed, roofBlue, roofGreen, glass, glassLit, door, metal, lampGlow, path, water
 
-받을 수 있는 신호: time(0~24), dayPhase(dawn, day, dusk, night), season(spring, summer, autumn, winter), weather(clear, cloudy, rain, snow, fog).
+받을 수 있는 신호: time(0~24), dayPhase(dawn, day, dusk, night), season(spring, summer, autumn, winter), weather(clear, cloudy, rain, snow, fog), traffic({ x, z }, 각각 green, yellow, red. z는 +z 쪽을 보는 등, x는 +x 쪽을 보는 등의 색).
+버스나 차처럼 길을 다니는 부품이면 meta에 kind: 'mover'와 speed(칸/초, 0.5~6)를 넣는다. footprint는 [폭, 길이]로 2×4칸 이하, 앞은 +z, 바퀴는 y = 0에 닿게 한다. 움직임은 엔진이 맡으니 tick으로 위치를 옮기지 않는다.
 react는 바뀐 신호만 받는다. 여러 신호를 함께 따지려면 받은 값을 obj.userData에 적어 두고 본다. 색을 바꿀 재질은 mat(이름).clone()으로 복제해서 쓴다. 팔레트에 없는 색은 '#rrggbb'로 줄 수 있다.
 비, 눈, 안개, 언덕, 바닥 색은 엔진이 그린다. 부품은 자기 겉모습만 바꾼다.
 

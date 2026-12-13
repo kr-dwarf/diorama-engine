@@ -1,11 +1,13 @@
 // 계절마다 바닥 종류별 기본색. 여름은 팔레트 색 그대로.
-const KINDS = ['grass', 'path', 'soil', 'water'];
+import { roadCells } from '../roads/roads.js';
+import { roadAxis } from '../core/scene.js';
+const KINDS = ['grass', 'path', 'soil', 'water', 'road'];
 export const MAX_HEIGHT = 12;
 const SEASON_GROUND = {
   spring: { grass: '#98c96c', path: '#d0c3a4', water: '#64a8cb' },
   summer: {},
   autumn: { grass: '#b2a35a', path: '#c8b691', soil: '#86603f', water: '#5893b4' },
-  winter: { grass: '#eef2f4', path: '#d8dcdd', soil: '#cdd2d4', water: '#a8c6d6' },
+  winter: { grass: '#eef2f4', path: '#d8dcdd', soil: '#cdd2d4', water: '#a8c6d6', road: '#b9bdc0' },
 };
 
 // 바닥: a×b 격자. 1칸 = 1. 칸 (x, z)의 중심은 월드 좌표 (x+0.5-w/2, 0, z+0.5-d/2).
@@ -23,10 +25,12 @@ export function createGround(THREE, g, rng, palette) {
     const [ax, az, aw, ad] = t.area;
     for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) kinds[z * w + x] = t.type;
   }
+  // 길은 칸 종류 위에 덮인다
+  for (const r of g.roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) kinds[z * w + x] = 'road';
   // 칸마다 색 흔들림(색조, 채도, 밝기)을 한 번 정해 두고, 계절이 바뀌면 기본색만 바꿔 다시 칠한다.
   const jit = new Float32Array(w * d * 3);
   for (let i = 0; i < w * d; i++) {
-    const j = kinds[i] === 'grass' ? 0.06 : 0.03;
+    const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
     jit[i * 3] = (rng() - 0.5) * 0.015; jit[i * 3 + 1] = (rng() - 0.5) * j; jit[i * 3 + 2] = (rng() - 0.5) * j;
   }
   const seasonBase = {};

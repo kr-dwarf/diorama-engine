@@ -1,10 +1,13 @@
-// 엔진 본체: 그리기 루프, 장면 불러오기, 신호 방송, 부품 배치.
+// 엔진 본체: 그리기 루프, 장면 불러오기, 신호 방송, 부품 배치, 길과 다니는 것.
 // 엔진이 틀을 쥐고, 부품은 계약(meta, build, react, tick)대로만 꽂힌다.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
 import { makeRng, hashString } from './rng.js';
-import { normalizeScene } from './scene.js';
+import { normalizeScene, normalizeRoads, roadAxis } from './scene.js';
+import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
+import { createTraffic } from '../systems/traffic.js';
+import { placeMover as seatMover, stepMovers, moverPose } from '../systems/movers.js';
 import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
 import { createClock } from '../systems/clock.js';
@@ -39,10 +42,16 @@ export function createEngine(canvas, opts = {}) {
   const partsGroup = new THREE.Group();
   partsGroup.name = 'parts';
   world.add(partsGroup);
+  const moversGroup = new THREE.Group();
+  moversGroup.name = 'movers';
+  world.add(moversGroup);
+  let roadDecor = null;
 
   const registry = new Map(); // ref -> {ok, mod, report}
   const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
   let ground = null, clock = null, season = null, data = null, occupancy = null;
+  let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, moverRng = Math.random;
+  const movers = new Map(); // id -> {entry, mod, obj, holder, m(움직임 상태), vis}
   let gridVisible = true;
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -84,6 +93,7 @@ export function createEngine(canvas, opts = {}) {
 
   function breakInstance(inst, why) {
     inst.broken = why;
+    if (inst.isMover) { removeMover(inst.entry.id); changed(); return; }
     if (inst.obj) { partsGroup.remove(inst.holder); }
     inst.holder = placeHolder(inst, grayBox(inst.fw, inst.fd));
     changed();
@@ -99,8 +109,14 @@ export function createEngine(canvas, opts = {}) {
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) {
       const o = occupancy[z * ground.width + x];
       if (o && o !== ignoreId) return false;
+      if (roadGrid && roadGrid[z * ground.width + x]) return false;
     }
     return true;
+  }
+  function onRoad(at, fw, fd) {
+    if (!roadGrid) return false;
+    for (let x = Math.max(0, at[0]); x < Math.min(ground.width, at[0] + fw); x++) for (let z = Math.max(0, at[1]); z < Math.min(ground.depth, at[1] + fd); z++) if (roadGrid[z * ground.width + x]) return true;
+    return false;
   }
   function mark(at, fw, fd, id) {
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) occupancy[z * ground.width + x] = id;
@@ -206,7 +222,7 @@ export function createEngine(canvas, opts = {}) {
     const listens = mod.meta.listens || [];
     if (typeof mod.react === 'function' && listens.length) {
       const st = {};
-      for (const s of listens) st[s] = bus.state[s];
+      for (const s of listens) st[s] = s === 'traffic' ? localTraffic(bus.state.traffic, entry.rotate) : bus.state[s];
       safeCall(inst, 'react', () => mod.react(obj, st));
     }
     return { ok: true };
@@ -222,12 +238,19 @@ export function createEngine(canvas, opts = {}) {
     return true;
   }
 
+  // 'traffic' 신호는 부품이 돌아간 만큼 바꿔서 준다. 90도, 270도면 부품 기준 x와 z가 세상의 z와 x다.
+  function localTraffic(v, rotate) {
+    if (!v) return v;
+    return rotate % 180 === 0 ? { x: v.x, z: v.z } : { x: v.z, z: v.x };
+  }
+
   // 신호가 바뀌면 그 신호를 듣는 부품에게만 react를 부른다
   bus.on('*', (value, name) => {
-    for (const inst of instances.values()) {
+    for (const inst of [...instances.values(), ...movers.values()]) {
       if (!inst.mod || inst.broken || typeof inst.mod.react !== 'function') continue;
       if (!(inst.mod.meta.listens || []).includes(name)) continue;
-      safeCall(inst, 'react', () => inst.mod.react(inst.obj, { [name]: value }));
+      const v = name === 'traffic' && inst.entry.rotate !== undefined ? localTraffic(value, inst.entry.rotate) : value;
+      safeCall(inst, 'react', () => inst.mod.react(inst.obj, { [name]: v }));
     }
   });
 
@@ -255,15 +278,327 @@ export function createEngine(canvas, opts = {}) {
   preview.renderOrder = 2;
   world.add(preview);
 
+  // ── 길 ────────────────────────────────────────────────
+  // 장면의 길 목록으로 길 칸 표, 길 그물(교차로와 구간), 길 무늬(가운데 노란 선, 횡단보도)를 만든다.
+  function roadsWithAxis() { return data.ground.roads.map(r => ({ ...r, axis: roadAxis(r) })); }
+  function rebuildRoads() {
+    const list = roadsWithAxis();
+    roadGrid = new Uint8Array(ground.width * ground.depth);
+    for (const r of list) for (const [x, z] of roadCells(r, ground.width, ground.depth)) roadGrid[z * ground.width + x] = 1;
+    net = buildNetwork(list);
+    updateSignals();
+    buildRoadDecor();
+  }
+
+  // 신호등 교차로 찾기: 신호('traffic')를 듣는 부품이 교차로 가장자리에서 2칸 안에 있으면 신호등 교차로
+  function updateSignals() {
+    const lights = [...instances.values()].filter(i => i.mod && !i.broken && (i.mod.meta.listens || []).includes('traffic'));
+    for (const n of net.nodes) {
+      n.signal = false;
+      if (!n.cross) continue;
+      for (const i of lights) {
+        const cx = i.entry.at[0] + i.fw / 2, cz = i.entry.at[1] + i.fd / 2;
+        if (Math.abs(cx - n.x) <= n.crossWidth.z / 2 + 2 && Math.abs(cz - n.z) <= n.crossWidth.x / 2 + 2) { n.signal = true; break; }
+      }
+    }
+  }
+  const lineMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadLine, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const markMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadMark, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  function buildRoadDecor() {
+    if (roadDecor) { world.remove(roadDecor); roadDecor.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    roadDecor = new THREE.Group();
+    roadDecor.name = 'road-marks';
+    const yellow = [], white = [];
+    // 바닥 위 사각형 하나: 가운데 (cx, cz), 길이 방향 (ux, uz), 반길이 a, 반폭 b
+    function quad(out, cx, cz, ux, uz, a, b) {
+      const vx = -uz, vz = ux, pts = [];
+      for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const gx = cx + ux * a * sa + vx * b * sb, gz = cz + uz * a * sa + vz * b * sb;
+        pts.push([gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]);
+      }
+      for (const k of [0, 2, 1, 0, 3, 2]) out.push(...pts[k]); // 위를 보게
+    }
+    const crossBox = (x, z) => net.nodes.some(n => n.cross && Math.abs(x - n.x) < n.crossWidth.z / 2 + 0.9 && Math.abs(z - n.z) < n.crossWidth.x / 2 + 0.9);
+    // 가운데 노란 선 (폭 2칸 이상 길만), 0.5칸씩 끊어 땅 높이를 따른다
+    for (const e of net.edges) {
+      if (e.width < 2 || e.dx + e.dz < 0) continue; // 한 방향만
+      for (let t = 0; t < e.len - 1e-6; t += 0.5) {
+        const tt = Math.min(e.len, t + 0.5), mid = (t + tt) / 2;
+        const x = e.from.x + e.dx * mid, z = e.from.z + e.dz * mid;
+        if (crossBox(x, z)) continue;
+        quad(yellow, x, z, e.dx, e.dz, (tt - t) / 2, 0.035);
+      }
+    }
+    // 횡단보도: 교차로마다 들어오는 길 앞에 흰 줄무늬
+    for (const n of net.nodes) {
+      if (!n.cross) continue;
+      for (const e of n.edges) {
+        if (e.width < 2) continue;
+        const half = (e.axis === 'x' ? n.crossWidth.z : n.crossWidth.x) / 2;
+        const d0 = half + 0.45;
+        if (e.len < d0 + 0.5) continue;
+        const cx = n.x + e.dx * d0, cz = n.z + e.dz * d0;
+        const bars = Math.max(2, Math.floor(e.width / 0.32));
+        for (let i = 0; i < bars; i++) {
+          const off = -e.width / 2 + (i + 0.5) * (e.width / bars);
+          quad(white, cx - e.dz * off, cz + e.dx * off, e.dx, e.dz, 0.32, 0.07);
+        }
+      }
+    }
+    for (const [arr, m] of [[yellow, lineMat], [white, markMat]]) {
+      if (!arr.length) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+      g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, m);
+      mesh.receiveShadow = true;
+      mesh.renderOrder = 1;
+      roadDecor.add(mesh);
+    }
+    world.add(roadDecor);
+  }
+
+  // 길이 바뀌면 바닥을 다시 칠하고(언덕, 계절 그대로) 그물을 다시 만든다. 다니는 것은 가까운 길로 옮긴다.
+  function rebuildGround() {
+    const hills = ground.hills, seasonNow = ground.season;
+    world.remove(ground.group); ground.dispose();
+    ground = createGround(THREE, { ...data.ground, heights: hills.length ? { hills } : 'flat' }, makeRng(hashString(`${data.seed}:ground`)), palette);
+    ground.setGridVisible(gridVisible);
+    ground.setSeason(seasonNow, true);
+    world.add(ground.group);
+    rebuildRoads();
+    for (const mv of [...movers.values()]) {
+      const p = moverPose(mv.m);
+      const hit = nearestEdge(net, p.x, p.z);
+      if (!hit) { removeMover(mv.entry.id); continue; }
+      seatMover(mv.m, hit, moverRng);
+    }
+  }
+
+  function addRoad(a, b, width = 2) {
+    if (!a || !b || !ground) return { ok: false, reason: '바닥을 눌러 주세요' };
+    const [r] = normalizeRoads([{ from: [a.gx, a.gz], to: [b.gx, b.gz], width }], ground.width, ground.depth);
+    if (!r) return { ok: false, reason: '길을 만들 수 없어요' };
+    const cells = roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
+    if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, reason: '길이 지나갈 자리에 부품이 있어요' };
+    if (data.ground.roads.length >= LIMITS.maxRoads) return { ok: false, reason: `길은 ${LIMITS.maxRoads}개까지예요` };
+    data.ground.roads = normalizeRoads([...data.ground.roads, r], ground.width, ground.depth);
+    rebuildGround();
+    changed();
+    return { ok: true, road: r };
+  }
+  function roadAt(g) {
+    if (!g) return -1;
+    const x = Math.floor(g.gx), z = Math.floor(g.gz);
+    return data.ground.roads.findIndex(r => roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
+  }
+  // 길 지우기: 누른 칸만 잘라 낸다 (mode 'cell'). 'segment'면 누른 곳의 앞뒤 교차로 사이만 잘라 낸다.
+  // 길 하나가 둘로 나뉠 수 있다. 1칸이 안 되는 조각은 버린다.
+  function cutPlan(g, mode = 'cell') {
+    if (!g) return null;
+    const x = Math.floor(g.gx), z = Math.floor(g.gz);
+    const roads = roadsWithAxis();
+    const hits = roads.filter(r => roadCells(r, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
+    if (!hits.length) return null;
+    // 교차로 안을 누르면 '교차로 사이'여도 그 칸만 지운다
+    if (mode === 'segment' && net.nodes.some(n => n.cross && Math.abs(n.x - g.gx) < n.crossWidth.z / 2 && Math.abs(n.z - g.gz) < n.crossWidth.x / 2)) mode = 'cell';
+    const targets = mode === 'segment' ? [hits[0]] : hits;
+    const out = [], removed = [];
+    for (const r of roads) {
+      if (!targets.includes(r)) { out.push({ from: [...r.from], to: [...r.to], width: r.width }); continue; }
+      const i = r.axis === 'x' ? 0 : 1;
+      const lo = Math.min(r.from[i], r.to[i]), hi = Math.max(r.from[i], r.to[i]);
+      const at = i === 0 ? x : z;
+      let cutLo = Math.max(lo, at), cutHi = Math.min(hi, at + 1);
+      if (mode === 'segment') {
+        const along = i === 0 ? g.gx : g.gz;
+        const crosses = net.nodes.filter(n => n.cross && (i === 0 ? Math.abs(n.z - r.from[1]) < 1e-6 : Math.abs(n.x - r.from[0]) < 1e-6));
+        cutLo = lo; cutHi = hi;
+        for (const n of crosses) {
+          const c = i === 0 ? n.x : n.z;
+          const halfW = (i === 0 ? n.crossWidth.z : n.crossWidth.x) / 2;
+          if (c + halfW <= along) cutLo = Math.max(cutLo, c + halfW);
+          else if (c - halfW >= along) cutHi = Math.min(cutHi, c - halfW);
+        }
+        // 교차로 한가운데를 눌렀으면 그 칸만 지운다
+        const inBox = crosses.some(n => Math.abs((i === 0 ? n.x : n.z) - along) < (i === 0 ? n.crossWidth.z : n.crossWidth.x) / 2);
+        if (inBox || cutHi - cutLo < 1e-6) { cutLo = Math.max(lo, at); cutHi = Math.min(hi, at + 1); }
+      }
+      // 지워질 칸 영역 (미리 보기용)
+      const across0 = (i === 0 ? r.from[1] : r.from[0]) - r.width / 2;
+      const a0 = Math.floor(cutLo), a1 = Math.ceil(cutHi);
+      removed.push(i === 0 ? [a0, across0, a1, across0 + r.width] : [across0, a0, across0 + r.width, a1]);
+      for (const [a, b] of [[lo, cutLo], [cutHi, hi]]) {
+        if (b - a < 1 - 1e-6) continue;
+        out.push(i === 0 ? { from: [a, r.from[1]], to: [b, r.from[1]], width: r.width } : { from: [r.from[0], a], to: [r.from[0], b], width: r.width });
+      }
+    }
+    return { targets, out, removed };
+  }
+  function cutRoads(g, mode = 'cell') {
+    const plan = cutPlan(g, mode);
+    if (!plan) return 0;
+    data.ground.roads = normalizeRoads(plan.out, ground.width, ground.depth);
+    rebuildGround();
+    changed();
+    return plan.targets.length;
+  }
+
+  // 지우기 미리 보기 (마우스): 누르면 지워질 것을 빨갛게 보여 준다
+  const eraseMat = new THREE.MeshBasicMaterial({ color: 0xe03131, transparent: true, opacity: 0.4, depthWrite: false });
+  const erasePool = [];
+  function eraseRect(k, x0, z0, x1, z1, y, rotY = 0, cx, cz) {
+    while (erasePool.length <= k) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), eraseMat);
+      m.renderOrder = 3; m.visible = false; world.add(m); erasePool.push(m);
+    }
+    const m = erasePool[k];
+    m.scale.set(x1 - x0, 1, z1 - z0);
+    m.rotation.y = rotY;
+    m.position.copy(ground.gridToWorld(cx !== undefined ? cx : (x0 + x1) / 2, cz !== undefined ? cz : (z0 + z1) / 2)).setY(y);
+    m.visible = true;
+  }
+  function hideErase() { erasePool.forEach(m => { m.visible = false; }); }
+  function showErasePreview(clientX, clientY, roadMode = 'cell') {
+    hideErase();
+    if (!ground) return null;
+    const id = pickPart(clientX, clientY);
+    if (id && instances.has(id)) {
+      const inst = instances.get(id);
+      const [ax, az] = inst.entry.at;
+      eraseRect(0, ax, az, ax + inst.fw, az + inst.fd, ground.topHeight(inst.entry.at, inst.fw, inst.fd) + 0.06);
+      return 'part';
+    }
+    const mid = pickMover(clientX, clientY);
+    if (mid) {
+      const mv = movers.get(mid);
+      const [w, l] = mv.mod.meta.footprint;
+      eraseRect(0, 0, 0, w + 0.2, l + 0.2, ground.heightAt(mv.vis.x, mv.vis.z) + 0.06, mv.vis.h, mv.vis.x, mv.vis.z);
+      return 'mover';
+    }
+    const plan = cutPlan(pick(clientX, clientY), roadMode);
+    if (plan) {
+      plan.removed.forEach(([x0, z0, x1, z1], k) => eraseRect(k, x0, z0, x1, z1, ground.topHeight([Math.floor(x0), Math.floor(z0)], Math.ceil(x1 - x0), Math.ceil(z1 - z0)) + 0.06));
+      return 'road';
+    }
+    return null;
+  }
+  function removeRoadAt(g, mode = 'cell') { return cutRoads(g, mode) > 0; }
+
+  // 길 미리 보기: 첫 점과 지금 점으로 만들어질 길을 반투명하게
+  const roadPreviewMat = new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false });
+  const roadPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), roadPreviewMat);
+  roadPreview.visible = false;
+  roadPreview.renderOrder = 2;
+  world.add(roadPreview);
+  function showRoadPreview(a, g, width = 2) {
+    if (!a || !g) { roadPreview.visible = false; return; }
+    const [r] = normalizeRoads([{ from: [a.gx, a.gz], to: [g.gx, g.gz], width }], ground.width, ground.depth);
+    if (!r) { roadPreview.visible = false; return; }
+    const cells = roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
+    const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
+    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x]);
+    roadPreview.scale.set(x1 - x0, 1, z1 - z0);
+    roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
+    roadPreviewMat.color.set(blocked ? 0xe03131 : 0x2f9e44);
+    roadPreview.visible = true;
+  }
+
+  // ── 다니는 것 ─────────────────────────────────────────
+  function addMover(entry, mod) {
+    if (!mod || mod.meta.kind !== 'mover') return { ok: false, reason: '다니는 부품이 아니에요' };
+    const hit = nearestEdge(net, entry.at[0], entry.at[1]);
+    if (!hit || hit.dist > 3) return { ok: false, reason: '길 위에 놓아 주세요' };
+    let obj = null;
+    try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
+    if (!obj || !obj.isObject3D) return { ok: false, reason: '부품을 만들지 못했어요' };
+    const holder = new THREE.Group();
+    holder.name = `mover:${entry.id}`;
+    holder.userData.moverId = entry.id;
+    holder.add(obj);
+    moversGroup.add(holder);
+    const speed = Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed;
+    const m = { vmax: speed, len: mod.meta.footprint[1], v: 0 };
+    seatMover(m, hit, moverRng);
+    const mv = { entry, mod, obj, holder, m, vis: null, isMover: true, broken: null };
+    movers.set(entry.id, mv);
+    poseMover(mv, 1);
+    const listens = mod.meta.listens || [];
+    if (typeof mod.react === 'function' && listens.length) {
+      const st = {};
+      for (const s of listens) st[s] = bus.state[s];
+      safeCall(mv, 'react', () => mod.react(obj, st));
+    }
+    return { ok: true };
+  }
+  function removeMover(id) {
+    const mv = movers.get(id);
+    if (!mv) return false;
+    moversGroup.remove(mv.holder);
+    mv.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    movers.delete(id);
+    return true;
+  }
+  // 보이는 위치는 계산 위치를 부드럽게 따라간다 (모퉁이, 유턴에서 툭 튀지 않게)
+  function poseMover(mv, k) {
+    const p = moverPose(mv.m);
+    if (!mv.vis || k >= 1) mv.vis = { x: p.x, z: p.z, h: p.heading };
+    else {
+      mv.vis.x += (p.x - mv.vis.x) * k;
+      mv.vis.z += (p.z - mv.vis.z) * k;
+      let dh = p.heading - mv.vis.h;
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      mv.vis.h += dh * k;
+    }
+    mv.holder.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z)).setY(ground.heightAt(mv.vis.x, mv.vis.z));
+    mv.holder.rotation.y = mv.vis.h;
+  }
+  function moveAll(dt) {
+    if (!movers.size || !traffic) return;
+    const st = traffic.state;
+    const list = [...movers.values()];
+    stepMovers(list.map(mv => mv.m), dt, axis => st[axis], moverRng);
+    const k = 1 - Math.exp(-dt * 10);
+    for (const mv of list) poseMover(mv, k);
+  }
+  async function placeMoverAt(ref, g, params = {}) {
+    if (!g) return { ok: false, reason: '길을 눌러 주세요' };
+    if (movers.size >= LIMITS.maxMovers) return { ok: false, reason: `다니는 것은 ${LIMITS.maxMovers}대까지예요` };
+    const r = await ensurePart(ref);
+    if (!r.ok) return { ok: false, reason: '부품이 검사를 통과하지 못했어요' };
+    const entry = { id: newId(ref), part: ref, at: [g.gx, g.gz], params };
+    const res = addMover(entry, r.mod);
+    if (res.ok) changed();
+    return res;
+  }
+  function pickMover(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(moversGroup, true)[0];
+    if (hit) { let o = hit.object; while (o && !o.userData.moverId) o = o.parent; if (o) return o.userData.moverId; }
+    const g = pick(clientX, clientY);
+    if (!g) return null;
+    let best = null, bd = 1.2;
+    for (const mv of movers.values()) { const dd = Math.hypot(mv.vis.x - g.gx, mv.vis.z - g.gz); if (dd < bd) { bd = dd; best = mv.entry.id; } }
+    return best;
+  }
+
   async function loadScene(raw) {
     const next = normalizeScene(raw);
     for (const id of [...instances.keys()]) removeInstance(id);
+    for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
     data = next;
     ground = createGround(THREE, data.ground, makeRng(hashString(`${data.seed}:ground`)), palette);
     ground.setGridVisible(gridVisible);
     world.add(ground.group);
     occupancy = new Array(ground.width * ground.depth).fill(null);
+    moverRng = makeRng(hashString(`${data.seed}:movers`));
+    rebuildRoads();
+    traffic = createTraffic(bus, data.systems.traffic);
+    traffic.publish();
     sky.setSize(ground.width, ground.depth);
     clock = createClock(bus, data.systems.clock);
     clock.publish(true);
@@ -285,8 +620,18 @@ export function createEngine(canvas, opts = {}) {
       if (!res.ok) skipped++;
     }
     data.parts = data.parts.filter(p => instances.has(p.id));
+    updateSignals();
+    const mrefs = [...new Set(data.movers.map(m => m.part))];
+    const mloaded = await Promise.all(mrefs.map(ensurePart));
+    const mByRef = new Map(mrefs.map((r, i) => [r, mloaded[i]]));
+    for (const entry of data.movers) {
+      const r = mByRef.get(entry.part);
+      const res = r.ok ? addMover(entry, r.mod) : { ok: false };
+      if (!res.ok) skipped++;
+    }
+    data.movers = data.movers.filter(m => movers.has(m.id));
     changed();
-    return { skipped, reports: refs.map(r => byRef.get(r).report) };
+    return { skipped, reports: [...refs.map(r => byRef.get(r).report), ...mrefs.filter(r => !byRef.has(r)).map(r => mByRef.get(r).report)] };
   }
 
   // 화면 좌표 -> 격자 좌표
@@ -333,16 +678,30 @@ export function createEngine(canvas, opts = {}) {
   }
 
   async function place(ref, g, params = {}, rotate = 0) {
+    const pre = await ensurePart(ref);
+    if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params);
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
-    if (!cellsFree(at, fw, fd)) return { ok: false, reason: '자리가 겹치거나 바닥 밖이에요' };
+    if (!cellsFree(at, fw, fd)) return { ok: false, reason: onRoad(at, fw, fd) ? '길 위에는 놓을 수 없어요' : '자리가 겹치거나 바닥 밖이에요' };
     const entry = { id: newId(ref), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
-    if (res.ok) { data.parts.push(entry); changed(); }
+    if (res.ok) { data.parts.push(entry); updateSignals(); changed(); }
     return res;
   }
 
   async function showPreview(ref, g, rotate = 0) {
     if (!g) { preview.visible = false; return; }
+    const pre = await ensurePart(ref);
+    if (pre.ok && pre.mod.meta.kind === 'mover') {
+      const hit = nearestEdge(net, g.gx, g.gz);
+      const okHere = hit && hit.dist <= 3;
+      preview.scale.set(1, 1, 1);
+      const p = okHere ? hit.edge : null;
+      const x = okHere ? p.from.x + p.dx * hit.t - p.dz * p.width / 4 : g.gx, z = okHere ? p.from.z + p.dz * hit.t + p.dx * p.width / 4 : g.gz;
+      preview.position.copy(ground.gridToWorld(x, z)).setY(ground.heightAt(x, z) + 0.05);
+      previewMat.color.set(okHere ? 0x2f9e44 : 0xe03131);
+      preview.visible = true;
+      return;
+    }
     const { at, fw, fd } = await anchorFor(ref, g, rotate);
     const free = cellsFree(at, fw, fd);
     preview.scale.set(fw, 1, fd);
@@ -351,13 +710,20 @@ export function createEngine(canvas, opts = {}) {
     preview.visible = true;
   }
 
-  function removeAt(clientX, clientY) {
+  // 지우기: 부품, 그다음 다니는 것, 그다음 길 순서로 찾는다
+  function removeAt(clientX, clientY, roadMode = 'cell') {
     const id = pickPart(clientX, clientY);
-    if (!id) return false;
-    removeInstance(id);
-    data.parts = data.parts.filter(p => p.id !== id);
-    changed();
-    return true;
+    if (id) {
+      removeInstance(id);
+      data.parts = data.parts.filter(p => p.id !== id);
+      updateSignals();
+      changed();
+      return 'part';
+    }
+    const mid = pickMover(clientX, clientY);
+    if (mid) { removeMover(mid); changed(); return 'mover'; }
+    if (removeRoadAt(pick(clientX, clientY), roadMode)) return 'road';
+    return false;
   }
 
   // 언덕 올리기(dir 1)와 내리기(dir -1). 가까운 언덕이 있으면 그걸 키우거나 줄인다.
@@ -389,17 +755,24 @@ export function createEngine(canvas, opts = {}) {
     ground.setHills(hills);
     data.ground.heights = hills.length ? { hills: ground.hills } : 'flat';
     for (const inst of instances.values()) seat(inst);
+    buildRoadDecor();
     changed();
   }
 
   function serialize() {
     const hills = ground.hills;
     return {
-      engine: '0.3',
+      engine: '0.4',
       seed: data.seed,
-      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', tiles: data.ground.tiles },
-      systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON() },
+      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })) },
+      systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
+      movers: [...movers.values()].map(mv => {
+        const p = moverPose(mv.m);
+        const o = { id: mv.entry.id, part: mv.entry.part, at: [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100], params: mv.entry.params };
+        if (Number.isFinite(mv.entry.speed)) o.speed = mv.entry.speed;
+        return o;
+      }),
     };
   }
 
@@ -425,6 +798,8 @@ export function createEngine(canvas, opts = {}) {
       sky.update(clock.time, dt);
       ground.update(dt);
       weather.update(dt, elapsed);
+      if (traffic) traffic.tick(dt);
+      moveAll(dt);
       for (const inst of instances.values()) {
         if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
           safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, elapsed));
@@ -449,6 +824,14 @@ export function createEngine(canvas, opts = {}) {
     flatten() { if (ground) setHills([]); },
     get ground() { return ground; },
     get count() { return instances.size; },
+    get moverCount() { return movers.size; },
+    get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
+    get network() { return net; },
+    get traffic() { return traffic ? traffic.state : null; },
+    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, edge: mv.m.edge.id, t: mv.m.t, v: mv.m.v, pos: moverPose(mv.m) })); },
+    stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
+    addRoad, removeRoadAt, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
+    showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place, removeAt, pick, showPreview,
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     hidePreview() { preview.visible = false; },

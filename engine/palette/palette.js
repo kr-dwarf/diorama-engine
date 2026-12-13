@@ -22,6 +22,13 @@ export const COLORS = {
   lampGlow: '#ffe2a3',
   path: '#cbbd9f',
   water: '#5f9fc4',
+  road: '#8f8e8a',
+  roadLine: '#f2c94c',
+  roadMark: '#f4f2ec',
+  signalRed: '#e5483b',
+  signalYellow: '#f2b233',
+  signalGreen: '#3fbf6a',
+  signalOff: '#2b2f33',
 };
 
 export function createPalette(THREE) {
