@@ -1601,6 +1601,23 @@ export function createEngine(canvas, opts = {}) {
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     // A part's meta once it has loaded and passed its checks, or null
     async partMeta(ref) { const r = await ensurePart(ref); return r.ok ? JSON.parse(JSON.stringify(r.mod.meta)) : null; },
+    // One part built alone at noon on a clear summer day, for the picker's pictures (0.16). Not added to the scene.
+    // Returns { obj, meta } or null when the part did not load or pass its checks.
+    async buildAlone(ref, given = {}) {
+      const r = await ensurePart(ref);
+      if (!r.ok) return null;
+      let obj = null;
+      try { obj = r.mod.build(makeCtx(`alone:${ref}`), paramsFor(r.mod, given || {})); } catch { obj = null; }
+      if (!obj || !obj.isObject3D) return null;
+      const listens = r.mod.meta.listens || [];
+      if (typeof r.mod.react === 'function' && listens.length) {
+        const noon = { dayPhase: 'day', season: 'summer', weather: 'clear', time: 12, clockPlaying: false, traffic: bus.state.traffic || { x: 'red', z: 'green' } };
+        const st = {};
+        for (const k of listens) st[k] = noon[k];
+        try { r.mod.react(obj, st); } catch { /* a picture without its reaction is still a picture */ }
+      }
+      return { obj, meta: JSON.parse(JSON.stringify(r.mod.meta)) };
+    },
     // Parts made in the page (0.14): check code, add it, agree to run code that came with a scene
     checkSource, addSource, removeSource, trustSource,
     heldSources() { return Object.fromEntries(held); },

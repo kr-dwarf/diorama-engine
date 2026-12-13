@@ -9,6 +9,7 @@ import { checkScript, presetScript, frameCount } from '../engine/video/script.js
 import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/recorder.js';
 import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
 import { createPartsUI } from './parts-ui.js';
+import { createThumbs } from './thumbs.js';
 
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
@@ -53,7 +54,8 @@ const { t } = i18n;
 
 const engine = createEngine($('view'), { preserveDrawingBuffer: true });
 window.__engine = engine; // for debugging
-const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, onPick: ref => { current = ref; showLookbar(); } });
+const thumbs = createThumbs(engine);
+const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, thumbs, onPick: ref => { current = ref; showLookbar(); } });
 parts.current = current;
 const partName = ref => parts.name(ref);
 
@@ -118,9 +120,11 @@ function showPower(v) { $('power').value = v; $('power-v').textContent = `${Math
 $('power').addEventListener('input', e => { engine.setWeatherIntensity(Number(e.target.value)); showPower(Number(e.target.value)); });
 
 // Tools
-document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
-  document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  document.querySelectorAll('[data-tool]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  $('lookhint').hidden = tool !== 'look';
+  if (tool === 'place') thumbs.open();
   $('picker').hidden = tool !== 'place';
   $('mybar').hidden = tool !== 'place';
   $('hillbar').hidden = tool !== 'hill';
@@ -566,9 +570,27 @@ engine.onChange(() => {
   repTimer = setTimeout(renderReports, 300);
 });
 
-// Fold the panel on phones
-$('grab').onclick = () => $('panel').classList.toggle('folded');
-if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded');
+// Fold the panel: on phones the handle at the top, elsewhere the button in the header.
+// Folded, the panel keeps the clock, the tools and the tool's own settings.
+function fold(on) {
+  $('panel').classList.toggle('folded', on);
+  $('fold').setAttribute('aria-expanded', String(!on));
+}
+$('grab').onclick = () => fold(!$('panel').classList.contains('folded'));
+$('fold').onclick = () => fold(!$('panel').classList.contains('folded'));
+fold(matchMedia('(max-width: 640px)').matches);
+
+// Sections open or shut as the person left them last time
+const UI_KEY = 'diorama-engine-ui';
+let uiState = {};
+try { uiState = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch { uiState = {}; }
+document.querySelectorAll('details[data-sec]').forEach(d => {
+  if (typeof uiState[d.dataset.sec] === 'boolean') d.open = uiState[d.dataset.sec];
+  d.addEventListener('toggle', () => {
+    uiState[d.dataset.sec] = d.open;
+    try { localStorage.setItem(UI_KEY, JSON.stringify(uiState)); } catch { /* keep going without saving */ }
+  });
+});
 
 // Start: ?scene=<example> opens that example; otherwise the saved scene, or the demo
 (async () => {

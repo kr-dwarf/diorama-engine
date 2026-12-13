@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.15. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.16. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -23,7 +23,11 @@ Open http://localhost:8765/ (any static file server works).
 - Drag to turn the camera, pinch or scroll to zoom.
 - Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Erase** (only what you tap),
   **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
-- Change the time, season and weather at the top of the panel.
+- The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
+  examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
+  which ones you left open. On a computer the arrow in the panel's header folds the lower sections away.
+- **Place** shows every part as a card with a small picture and its size in cells. The search box finds a part in
+  every pack at once, by its English or Korean name.
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
@@ -170,7 +174,8 @@ and people (a day out, going home at night, buses with riders, vehicles stopping
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page and 0.15 the 1980s city pack. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack and 0.16 a cleaner panel with a part
+picker that has pictures and search. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part

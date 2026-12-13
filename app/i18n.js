@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.15',
+  title: 'Diorama Engine v0.16',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -100,6 +100,13 @@ const en = {
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
   langButton: '한국어',
+  'app.title': 'Diorama Engine',
+  'look.toolHint': 'Drag to turn the view, and pinch or scroll to zoom. Pick a tool above to change the world.',
+  'sec.env': 'Season and weather',
+  'sec.world': 'Ground and examples',
+  'find.ph': 'Find a part in every pack',
+  'find.none': 'No part matches. Try another word.',
+  'find.count': n => (n === 1 ? '1 part found' : `${n} parts found`),
   'toast.place': p => `Tap the ground to place a ${p}`,
   'toast.erase': 'Erases only the part, vehicle or road cell you tap',
   'toast.road': 'Tap a start and an end point to make a road',
@@ -177,7 +184,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.15',
+  title: '디오라마 엔진 v0.16',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -271,6 +278,13 @@ const ko = {
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
   langButton: 'English',
+  'app.title': '디오라마 엔진',
+  'look.toolHint': '끌어서 돌려 보고, 두 손가락이나 휠로 확대해요. 세상을 바꾸려면 위에서 도구를 고르세요.',
+  'sec.env': '계절과 날씨',
+  'sec.world': '땅과 예제',
+  'find.ph': '모든 묶음에서 부품 찾기',
+  'find.none': '맞는 부품이 없어요. 다른 말로 찾아보세요.',
+  'find.count': n => `부품 ${n}개를 찾았어요`,
   'toast.place': p => `바닥을 누르면 ${p}을(를) 놓아요`,
   'toast.erase': '누른 부품, 탈것, 길 한 칸만 지워요',
   'toast.road': '시작점과 끝점을 차례로 누르면 길이 생겨요',

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.16.0 — a cleaner panel and a part picker with pictures
+
+- The panel is laid out again. Its header holds the title, the language button and, on a computer, an arrow that folds
+  the lower sections away. The clock, the seven tools (now with icons) and the chosen tool's settings, in a card of
+  their own, stay at the top. Season and weather, ground and examples, video and sharing, part checks and the scene
+  file are folding sections below; the panel remembers which ones you left open.
+- Place shows each part as a card with a small picture, its name and its size in cells. Pictures are drawn once per
+  part in a small canvas of their own, at noon on a clear summer day, after the picker is first opened; without WebGL
+  the card shows the part's first letter.
+- A search box finds a part in every pack at once by its English or Korean name. Esc clears it.
+- `engine.buildAlone(ref, params)` builds one part on its own at noon in summer, without adding it to the scene.
+- Warmer colors (ivory and sage in light, slate and soft green in dark) and clearer focus outlines.
+- The scene format does not change.
+
 ## 0.15.0 — 1980s city pack
 
 - A third pack, **1980s city** (`packs/eighties`), with six new parts, all frozen with manifests:

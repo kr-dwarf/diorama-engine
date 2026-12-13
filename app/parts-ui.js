@@ -1,5 +1,7 @@
-// Part packs and parts made in the page (0.14).
-// The picker shows one pack at a time: a town of today, a Joseon village, or "My parts" (made with an AI here).
+// Part packs and parts made in the page (0.14), with pictures and search (0.16).
+// The picker shows one pack at a time: a town of today, a Joseon village, a 1980s city, or "My parts" (made with an AI here).
+// Each part is a card with a small picture, its name and its size in cells. Typing in the search box looks
+// through every pack at once.
 // My parts: copy a request for any AI, paste the code it gives back, check it, add it. The code is kept in
 // this browser and goes into saved scenes. A scene that brings someone else's code is never run without asking.
 import { normalizePack, randomParams } from '../engine/core/pack.js';
@@ -9,7 +11,7 @@ const MY_KEY = 'diorama-engine-my-parts';
 const MY_MAX = 16;
 const MINE = 'mine';
 
-export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
+export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = null }) {
   const { t } = i18n;
   let packs = [];
   let packName = 'today';
@@ -17,6 +19,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
   let current = null;
   let promptBase = null;
   let stored = true;
+  let query = '';
 
   function readMine() {
     try {
@@ -62,19 +65,70 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
     b.textContent = label;
     return b;
   }
+  // Every name a part goes by, in both languages, for the search box
+  function names(ref) {
+    const out = [ref.replace(/@\d+$/, '').replace(/-/g, ' '), name(ref)];
+    for (const p of packs) { const e = p.parts.find(x => x.ref === ref); if (e && e.names) out.push(...Object.values(e.names)); }
+    return out.join(' ').toLowerCase();
+  }
+  function shown() {
+    if (!query) return refsOf(packName);
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return allRefs().filter(ref => { const n = names(ref); return words.every(w => n.includes(w)); });
+  }
+  function size(fp) { return Array.isArray(fp) && fp.length === 2 ? `${fp[0]}×${fp[1]}` : ''; }
+  function card(ref) {
+    const on = ref === current;
+    const b = document.createElement('button');
+    b.className = 'card' + (on ? ' on' : '');
+    b.dataset.part = ref;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(on));
+    const label = name(ref);
+    const pic = document.createElement('span');
+    pic.className = 'pic';
+    pic.setAttribute('aria-hidden', 'true');
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.textContent = label.slice(0, 1).toUpperCase();
+    pic.appendChild(letter);
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = label;
+    const sz = document.createElement('span');
+    sz.className = 'sz';
+    b.append(pic, nm, sz);
+    const fill = got => {
+      if (!got) return;
+      sz.textContent = size(got.footprint);
+      if (got.url && !pic.querySelector('img')) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = got.url;
+        pic.replaceChildren(img);
+      }
+    };
+    if (thumbs) {
+      const seen = thumbs.peek(ref);
+      if (seen) fill(seen); else thumbs.get(ref).then(fill, () => {});
+    }
+    b.onclick = () => pick(ref);
+    return b;
+  }
   function render() {
     const pc = $('pack-chips');
     pc.innerHTML = '';
-    for (const p of packs) pc.appendChild(chip(p.title[lang()] || p.name, 'pack', p.name, p.name === packName));
-    pc.appendChild(chip(t('pack.mine'), 'pack', MINE, packName === MINE));
-    pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => choosePack(b.dataset.pack));
-    const list = refsOf(packName);
+    for (const p of packs) pc.appendChild(chip(p.title[lang()] || p.name, 'pack', p.name, !query && p.name === packName));
+    pc.appendChild(chip(t('pack.mine'), 'pack', MINE, !query && packName === MINE));
+    pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { query = ''; $('part-find').value = ''; choosePack(b.dataset.pack); });
+    const list = shown();
     const parts = $('part-chips');
     parts.innerHTML = '';
-    for (const ref of list) parts.appendChild(chip(name(ref), 'part', ref, ref === current));
-    parts.querySelectorAll('[data-part]').forEach(b => b.onclick = () => pick(b.dataset.part));
+    for (const ref of list) parts.appendChild(card(ref));
+    const none = $('part-none');
+    none.hidden = !(query && !list.length);
     const p = pack();
-    $('pack-about').textContent = packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : (p ? p.about[lang()] : '');
+    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : (p ? p.about[lang()] : '');
     $('my-del').hidden = !(MY_PART.test(current || '') && mine.some(m => m.ref === current));
     const style = $('my-style');
     const keep = style.value;
@@ -197,6 +251,8 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
     showReport(r.report, t(r.ok ? 'my.pass' : 'my.fail', p.ref));
     if (!r.ok) return;
     keepMine(p.ref, p.src);
+    if (thumbs) thumbs.forget(p.ref);
+    query = ''; $('part-find').value = '';
     packName = MINE;
     current = p.ref;
     render();
@@ -208,6 +264,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
     if (!engine.removeSource(current)) { toast(t('my.cantDelete')); return; }
     const gone = current;
     mine = mine.filter(m => m.ref !== gone);
+    if (thumbs) thumbs.forget(gone);
     writeMine();
     toast(t('my.deleted', name(gone)));
     current = mine.length ? mine[0].ref : null;
@@ -245,6 +302,8 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
     ed.hidden = !ed.hidden;
     $('my-new').textContent = t(ed.hidden ? 'my.new' : 'my.close');
   };
+  $('part-find').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+  $('part-find').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; query = ''; render(); } });
   $('my-prompt').onclick = copyRequest;
   $('my-check').onclick = check;
   $('my-add').onclick = add;

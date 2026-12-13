@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.15</title>
-<meta name="claude:search" content="Diorama Engine v0.15 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.16</title>
+<meta name="claude:search" content="Diorama Engine v0.16 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. A calm control panel with folding sections and a part picker with pictures and search. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -27,6 +27,12 @@
 <aside id="panel" data-i18n-aria="aria.panel" aria-label="Controls">
   <button id="grab" class="grab" data-i18n-aria="aria.grab" aria-label="Fold or unfold the controls"><span></span></button>
 
+  <header class="phead">
+    <strong class="brand" data-i18n="app.title">Diorama Engine</strong>
+    <button id="lang" class="btn ghost" lang="ko" data-i18n="langButton">한국어</button>
+    <button id="fold" class="icon ghost" data-i18n-aria="aria.grab" aria-label="Fold or unfold the controls" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+  </header>
+
   <section class="row time">
     <button id="play" class="icon" aria-label="Play time">
       <svg id="ico-play" viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
@@ -36,7 +42,142 @@
     <input id="slider" type="range" min="0" max="24" step="0.0167" value="13.83" data-i18n-aria="aria.slider" aria-label="Time of day">
   </section>
 
-  <section class="row env">
+  <section class="row terrain trust" id="trustbar" hidden>
+    <p id="trust-text" class="hint"></p>
+    <div class="tline buttons">
+      <button id="trust-show" class="btn" data-i18n="trust.show">Show the code</button>
+      <button id="trust-run" class="btn primary" data-i18n="trust.run">Run it</button>
+      <button id="trust-skip" class="btn" data-i18n="trust.skip">Not now</button>
+    </div>
+  </section>
+
+  <section class="tools" role="radiogroup" data-i18n-aria="aria.tools" aria-label="Tools">
+    <button class="tool on" data-tool="look" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="tool.look">Look</span></button>
+    <button class="tool" data-tool="place" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="tool.place">Place</span></button>
+    <button class="tool" data-tool="erase" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M4.5 15.5l9-9 5 5-8.5 8.5H8z"/><path d="M9 11l5 5"/></svg><span data-i18n="tool.erase">Erase</span></button>
+    <button class="tool" data-tool="hill" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c3-6 6-9 9-9s6 3 9 9z"/></svg><span data-i18n="tool.hill">Hill</span></button>
+    <button class="tool" data-tool="road" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L5 21M16 3l3 18M12 5v3M12 11v3M12 17v3"/></svg><span data-i18n="tool.road">Road</span></button>
+    <button class="tool" data-tool="terrain" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-12 4 6 3-4 6 10z"/></svg><span data-i18n="tool.terrain">Land</span></button>
+    <button class="tool" data-tool="water" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg><span data-i18n="tool.water">Water</span></button>
+  </section>
+
+  <div class="opts" id="opts">
+    <p id="lookhint" class="hint" data-i18n="look.toolHint">Drag to turn the view, and pinch or scroll to zoom. Pick a tool above to change the world.</p>
+
+    <section class="pickbox" id="picker" hidden>
+      <div class="chips small packs" id="pack-chips" role="radiogroup" data-i18n-aria="aria.packPick" aria-label="Part pack"></div>
+      <input id="part-find" class="find" type="search" autocomplete="off" spellcheck="false" data-i18n-ph="find.ph" data-i18n-aria="find.ph" placeholder="Find a part in every pack">
+      <div class="cards" id="part-chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place"></div>
+      <p id="part-none" class="hint" data-i18n="find.none" hidden>No part matches. Try another word.</p>
+      <div class="tline buttons"><button id="rotate" class="btn" data-i18n-aria="aria.rotate" aria-label="Rotate placement">↻ <span id="rot">0°</span></button></div>
+    </section>
+
+    <section class="row terrain" id="mybar" hidden>
+      <p id="pack-about" class="hint"></p>
+      <div class="tline buttons">
+        <button id="my-new" class="btn" data-i18n="my.new">+ Make a part with AI</button>
+        <button id="my-del" class="btn" data-i18n="my.delete" hidden>Delete this part</button>
+      </div>
+      <div id="my-editor" class="terrain" hidden>
+        <label for="my-want" class="hint" data-i18n="my.want">What to make</label>
+        <textarea id="my-want" class="short" spellcheck="false" data-i18n-ph="my.wantPh" placeholder="For example: a pavilion, 2×2 cells, tile roof, lanterns that glow at night"></textarea>
+        <div class="tline"><label for="my-style" data-i18n="my.style">Style</label><select id="my-style" class="btn"></select></div>
+        <div class="tline buttons"><button id="my-prompt" class="btn" data-i18n="my.prompt">Copy AI request</button></div>
+        <label for="my-code" class="hint" data-i18n="my.code">Code from the AI</label>
+        <textarea id="my-code" spellcheck="false" data-i18n-ph="my.codePh" placeholder="Paste the code the AI gave you here"></textarea>
+        <div class="tline buttons">
+          <button id="my-check" class="btn" data-i18n="my.check">Check</button>
+          <button id="my-add" class="btn primary" data-i18n="my.add">Add to my parts</button>
+        </div>
+        <div id="my-report"></div>
+        <p class="hint" data-i18n="my.safety">The check catches common mistakes and code that reaches for the page or the network, but it is not a full sandbox. Only add code you trust.</p>
+      </div>
+    </section>
+
+    <section class="row terrain" id="lookbar" hidden>
+      <div class="tline"><label for="look-skin" data-i18n="look.skin">Skin</label><select id="look-skin" class="btn" data-look="skin"></select></div>
+      <div class="tline"><label for="look-hair" data-i18n="look.hair">Hair</label><select id="look-hair" class="btn" data-look="hair"></select></div>
+      <div class="tline"><label for="look-style" data-i18n="look.style">Hair style</label><select id="look-style" class="btn" data-look="style"></select></div>
+      <div class="tline"><label for="look-top" data-i18n="look.top">Top</label><select id="look-top" class="btn" data-look="top"></select></div>
+      <div class="tline"><label for="look-bottom" data-i18n="look.bottom">Bottom</label><select id="look-bottom" class="btn" data-look="bottom"></select></div>
+      <div class="tline"><label for="look-hat" data-i18n="look.hat">Hat</label><select id="look-hat" class="btn" data-look="hat"></select></div>
+      <div class="tline"><label for="look-saved" data-i18n="look.saved">Saved looks</label><select id="look-saved" class="btn"></select></div>
+      <div class="tline buttons">
+        <button id="look-random" class="btn" data-i18n="look.random">Random</button>
+        <button id="look-save" class="btn" data-i18n="look.save">Save this look</button>
+        <button id="look-forget" class="btn" data-i18n="look.forget">Forget this look</button>
+      </div>
+      <p class="hint muted" data-i18n="look.hint">People walk between homes, the shop, benches, the post box and bus stops on their own.</p>
+    </section>
+
+    <section class="row picker" id="hillbar" hidden>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.hillTool" aria-label="Hill tool">
+        <button class="chip on" data-hill="1" role="radio" aria-checked="true" data-i18n="hill.up">Raise</button>
+        <button class="chip" data-hill="-1" role="radio" aria-checked="false" data-i18n="hill.down">Lower</button>
+      </div>
+      <button id="flatten" class="btn" data-i18n="flatten">Flatten</button>
+    </section>
+
+    <section class="row picker" id="erasebar" hidden>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.eraseRange" aria-label="Road erase range">
+        <button class="chip on" data-erasew="cell" role="radio" aria-checked="true" data-i18n="erase.cell">One road cell</button>
+        <button class="chip" data-erasew="segment" role="radio" aria-checked="false" data-i18n="erase.segment">Between crossings</button>
+      </div>
+      <span class="muted" style="font-size:13px" data-i18n="erase.hint">Erases only what you tap</span>
+    </section>
+
+    <section class="row picker" id="roadbar" hidden>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.roadWidth" aria-label="Road width">
+        <button class="chip" data-roadw="1" role="radio" aria-checked="false" data-i18n="road.narrow">Narrow</button>
+        <button class="chip on" data-roadw="2" role="radio" aria-checked="true" data-i18n="road.normal">Normal</button>
+        <button class="chip" data-roadw="3" role="radio" aria-checked="false" data-i18n="road.wide">Wide</button>
+      </div>
+      <span id="roadstep" class="muted">Tap the start point</span>
+    </section>
+
+    <section class="row terrain" id="terrainbar" hidden>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.mountainTool" aria-label="Mountain tool">
+        <button class="chip on" data-mtn="add" role="radio" aria-checked="true" data-i18n="mountain.add">Add mountain</button>
+        <button class="chip" data-mtn="remove" role="radio" aria-checked="false" data-i18n="mountain.remove">Remove mountain</button>
+      </div>
+      <div class="tline"><label for="t-peaks" data-i18n="terrain.peaks">Peaks</label><input id="t-peaks" type="range" min="1" max="8" step="1" value="3"><span id="t-peaks-v" class="muted">3</span></div>
+      <div class="tline"><label for="t-height" data-i18n="terrain.height">Height</label><input id="t-height" type="range" min="0.5" max="12" step="0.5" value="6"><span id="t-height-v" class="muted">6</span></div>
+      <div class="tline"><label for="t-spread" data-i18n="terrain.spread">Spread</label><input id="t-spread" type="range" min="2" max="40" step="1" value="6"><span id="t-spread-v" class="muted">6</span></div>
+      <div class="tline"><label for="t-side" data-i18n="terrain.sea">Sea</label>
+        <select id="t-side" class="btn">
+          <option value="none" data-i18n="sea.none">None</option>
+          <option value="around" data-i18n="sea.around">All around (island)</option>
+          <option value="north" data-i18n="sea.north">North edge</option>
+          <option value="south" data-i18n="sea.south">South edge</option>
+          <option value="east" data-i18n="sea.east">East edge</option>
+          <option value="west" data-i18n="sea.west">West edge</option>
+        </select></div>
+      <div class="tline"><label for="t-size" data-i18n="terrain.seaSize">Sea width</label><input id="t-size" type="range" min="1" max="20" step="1" value="4"><span id="t-size-v" class="muted">4</span></div>
+      <div class="tline buttons">
+        <span id="t-count" class="muted"></span>
+        <button id="t-clear" class="btn" data-i18n="terrain.clear">Remove all mountains</button>
+      </div>
+      <p class="hint" data-i18n="terrain.hint">Each tap on the ground adds a mountain with these numbers.</p>
+    </section>
+
+    <section class="row picker" id="waterbar" hidden>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.waterTool" aria-label="Water tool">
+        <button class="chip on" data-wmode="add" role="radio" aria-checked="true" data-i18n="water.add">Add water</button>
+        <button class="chip" data-wmode="remove" role="radio" aria-checked="false" data-i18n="water.remove">Remove water</button>
+      </div>
+      <div class="chips" role="radiogroup" data-i18n-aria="aria.brush" aria-label="Brush size">
+        <button class="chip on" data-brush="1" role="radio" aria-checked="true">1×1</button>
+        <button class="chip" data-brush="2" role="radio" aria-checked="false">2×2</button>
+        <button class="chip" data-brush="3" role="radio" aria-checked="false">3×3</button>
+      </div>
+      <p class="hint" data-i18n="water.hint">Tap the ground to put down water, one tap at a time. Parts and roads stay dry.</p>
+    </section>
+  </div>
+
+  <div class="more">
+    <details class="sec" data-sec="env" open>
+      <summary data-i18n="sec.env">Season and weather</summary>
+      <div class="secbody env">
     <div class="chips small" role="radiogroup" data-i18n-aria="aria.season" aria-label="Season">
       <button class="chip" data-season="spring" role="radio" aria-checked="false" data-i18n="season.spring">Spring</button>
       <button class="chip on" data-season="summer" role="radio" aria-checked="true" data-i18n="season.summer">Summer</button>
@@ -50,157 +191,18 @@
       <button class="chip" data-weather="snow" role="radio" aria-checked="false" data-i18n="weather.snow">Snow</button>
       <button class="chip" data-weather="fog" role="radio" aria-checked="false" data-i18n="weather.fog">Fog</button>
     </div>
-  </section>
-
-  <section class="row tools" role="radiogroup" data-i18n-aria="aria.tools" aria-label="Tools">
-    <button class="seg on" data-tool="look" role="radio" aria-checked="true" data-i18n="tool.look">Look</button>
-    <button class="seg" data-tool="place" role="radio" aria-checked="false" data-i18n="tool.place">Place</button>
-    <button class="seg" data-tool="erase" role="radio" aria-checked="false" data-i18n="tool.erase">Erase</button>
-    <button class="seg" data-tool="hill" role="radio" aria-checked="false" data-i18n="tool.hill">Hill</button>
-    <button class="seg" data-tool="road" role="radio" aria-checked="false" data-i18n="tool.road">Road</button>
-    <button class="seg" data-tool="terrain" role="radio" aria-checked="false" data-i18n="tool.terrain">Land</button>
-    <button class="seg" data-tool="water" role="radio" aria-checked="false" data-i18n="tool.water">Water</button>
-  </section>
-
-  <section class="row terrain trust" id="trustbar" hidden>
-    <p id="trust-text" class="hint"></p>
-    <div class="tline buttons">
-      <button id="trust-show" class="btn" data-i18n="trust.show">Show the code</button>
-      <button id="trust-run" class="btn primary" data-i18n="trust.run">Run it</button>
-      <button id="trust-skip" class="btn" data-i18n="trust.skip">Not now</button>
-    </div>
-  </section>
-
-  <section class="row picker" id="picker" hidden>
-    <div class="chips small packs" id="pack-chips" role="radiogroup" data-i18n-aria="aria.packPick" aria-label="Part pack"></div>
-    <div class="chips" id="part-chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place"></div>
-    <button id="rotate" class="btn" data-i18n-aria="aria.rotate" aria-label="Rotate placement">↻ <span id="rot">0°</span></button>
-  </section>
-
-  <section class="row terrain" id="mybar" hidden>
-    <p id="pack-about" class="hint"></p>
-    <div class="tline buttons">
-      <button id="my-new" class="btn" data-i18n="my.new">+ Make a part with AI</button>
-      <button id="my-del" class="btn" data-i18n="my.delete" hidden>Delete this part</button>
-    </div>
-    <div id="my-editor" class="terrain" hidden>
-      <label for="my-want" class="hint" data-i18n="my.want">What to make</label>
-      <textarea id="my-want" class="short" spellcheck="false" data-i18n-ph="my.wantPh" placeholder="For example: a pavilion, 2×2 cells, tile roof, lanterns that glow at night"></textarea>
-      <div class="tline"><label for="my-style" data-i18n="my.style">Style</label><select id="my-style" class="btn"></select></div>
-      <div class="tline buttons"><button id="my-prompt" class="btn" data-i18n="my.prompt">Copy AI request</button></div>
-      <label for="my-code" class="hint" data-i18n="my.code">Code from the AI</label>
-      <textarea id="my-code" spellcheck="false" data-i18n-ph="my.codePh" placeholder="Paste the code the AI gave you here"></textarea>
-      <div class="tline buttons">
-        <button id="my-check" class="btn" data-i18n="my.check">Check</button>
-        <button id="my-add" class="btn primary" data-i18n="my.add">Add to my parts</button>
-      </div>
-      <div id="my-report"></div>
-      <p class="hint" data-i18n="my.safety">The check catches common mistakes and code that reaches for the page or the network, but it is not a full sandbox. Only add code you trust.</p>
-    </div>
-  </section>
-
-  <section class="row terrain" id="lookbar" hidden>
-    <div class="tline"><label for="look-skin" data-i18n="look.skin">Skin</label><select id="look-skin" class="btn" data-look="skin"></select></div>
-    <div class="tline"><label for="look-hair" data-i18n="look.hair">Hair</label><select id="look-hair" class="btn" data-look="hair"></select></div>
-    <div class="tline"><label for="look-style" data-i18n="look.style">Hair style</label><select id="look-style" class="btn" data-look="style"></select></div>
-    <div class="tline"><label for="look-top" data-i18n="look.top">Top</label><select id="look-top" class="btn" data-look="top"></select></div>
-    <div class="tline"><label for="look-bottom" data-i18n="look.bottom">Bottom</label><select id="look-bottom" class="btn" data-look="bottom"></select></div>
-    <div class="tline"><label for="look-hat" data-i18n="look.hat">Hat</label><select id="look-hat" class="btn" data-look="hat"></select></div>
-    <div class="tline"><label for="look-saved" data-i18n="look.saved">Saved looks</label><select id="look-saved" class="btn"></select></div>
-    <div class="tline buttons">
-      <button id="look-random" class="btn" data-i18n="look.random">Random</button>
-      <button id="look-save" class="btn" data-i18n="look.save">Save this look</button>
-      <button id="look-forget" class="btn" data-i18n="look.forget">Forget this look</button>
-    </div>
-    <p class="hint muted" data-i18n="look.hint">People walk between homes, the shop, benches, the post box and bus stops on their own.</p>
-  </section>
-
-  <section class="row picker" id="hillbar" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.hillTool" aria-label="Hill tool">
-      <button class="chip on" data-hill="1" role="radio" aria-checked="true" data-i18n="hill.up">Raise</button>
-      <button class="chip" data-hill="-1" role="radio" aria-checked="false" data-i18n="hill.down">Lower</button>
-    </div>
-    <button id="flatten" class="btn" data-i18n="flatten">Flatten</button>
-  </section>
-
-  <section class="row picker" id="erasebar" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.eraseRange" aria-label="Road erase range">
-      <button class="chip on" data-erasew="cell" role="radio" aria-checked="true" data-i18n="erase.cell">One road cell</button>
-      <button class="chip" data-erasew="segment" role="radio" aria-checked="false" data-i18n="erase.segment">Between crossings</button>
-    </div>
-    <span class="muted" style="font-size:13px" data-i18n="erase.hint">Erases only what you tap</span>
-  </section>
-
-  <section class="row picker" id="roadbar" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.roadWidth" aria-label="Road width">
-      <button class="chip" data-roadw="1" role="radio" aria-checked="false" data-i18n="road.narrow">Narrow</button>
-      <button class="chip on" data-roadw="2" role="radio" aria-checked="true" data-i18n="road.normal">Normal</button>
-      <button class="chip" data-roadw="3" role="radio" aria-checked="false" data-i18n="road.wide">Wide</button>
-    </div>
-    <span id="roadstep" class="muted">Tap the start point</span>
-  </section>
-
-  <section class="row terrain" id="terrainbar" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.mountainTool" aria-label="Mountain tool">
-      <button class="chip on" data-mtn="add" role="radio" aria-checked="true" data-i18n="mountain.add">Add mountain</button>
-      <button class="chip" data-mtn="remove" role="radio" aria-checked="false" data-i18n="mountain.remove">Remove mountain</button>
-    </div>
-    <div class="tline"><label for="t-peaks" data-i18n="terrain.peaks">Peaks</label><input id="t-peaks" type="range" min="1" max="8" step="1" value="3"><span id="t-peaks-v" class="muted">3</span></div>
-    <div class="tline"><label for="t-height" data-i18n="terrain.height">Height</label><input id="t-height" type="range" min="0.5" max="12" step="0.5" value="6"><span id="t-height-v" class="muted">6</span></div>
-    <div class="tline"><label for="t-spread" data-i18n="terrain.spread">Spread</label><input id="t-spread" type="range" min="2" max="40" step="1" value="6"><span id="t-spread-v" class="muted">6</span></div>
-    <div class="tline"><label for="t-side" data-i18n="terrain.sea">Sea</label>
-      <select id="t-side" class="btn">
-        <option value="none" data-i18n="sea.none">None</option>
-        <option value="around" data-i18n="sea.around">All around (island)</option>
-        <option value="north" data-i18n="sea.north">North edge</option>
-        <option value="south" data-i18n="sea.south">South edge</option>
-        <option value="east" data-i18n="sea.east">East edge</option>
-        <option value="west" data-i18n="sea.west">West edge</option>
-      </select></div>
-    <div class="tline"><label for="t-size" data-i18n="terrain.seaSize">Sea width</label><input id="t-size" type="range" min="1" max="20" step="1" value="4"><span id="t-size-v" class="muted">4</span></div>
-    <div class="tline buttons">
-      <span id="t-count" class="muted"></span>
-      <button id="t-clear" class="btn" data-i18n="terrain.clear">Remove all mountains</button>
-    </div>
-    <p class="hint" data-i18n="terrain.hint">Each tap on the ground adds a mountain with these numbers.</p>
-  </section>
-
-  <section class="row picker" id="waterbar" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.waterTool" aria-label="Water tool">
-      <button class="chip on" data-wmode="add" role="radio" aria-checked="true" data-i18n="water.add">Add water</button>
-      <button class="chip" data-wmode="remove" role="radio" aria-checked="false" data-i18n="water.remove">Remove water</button>
-    </div>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.brush" aria-label="Brush size">
-      <button class="chip on" data-brush="1" role="radio" aria-checked="true">1×1</button>
-      <button class="chip" data-brush="2" role="radio" aria-checked="false">2×2</button>
-      <button class="chip" data-brush="3" role="radio" aria-checked="false">3×3</button>
-    </div>
-    <p class="hint" data-i18n="water.hint">Tap the ground to put down water, one tap at a time. Parts and roads stay dry.</p>
-  </section>
-
-  <div class="more">
-    <section class="row size">
-      <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="200" value="40"></label>
-      <span class="x">×</span>
-      <label><span data-i18n="size.d">Depth</span> <input id="d" type="number" inputmode="numeric" min="4" max="200" value="30"></label>
-      <button id="make" class="btn primary" data-i18n="make">Make ground</button>
-    </section>
-    <p class="hint" data-i18n="size.hint">A new ground is empty. 4 to 200 cells.</p>
-
-    <section class="row power">
+        <section class="row power">
       <label for="power" data-i18n="power">Weather strength</label>
       <input id="power" type="range" min="0" max="1" step="0.05" value="0.6" data-i18n-aria="aria.power" aria-label="Weather strength">
       <span id="power-v" class="muted">60%</span>
     </section>
+      </div>
+    </details>
 
-    <section class="row misc">
-      <span id="count" class="muted">No parts</span>
-      <label class="check"><input id="grid" type="checkbox" checked> <span data-i18n="grid">Grid</span></label>
-      <label class="check"><input id="details" type="checkbox" checked> <span data-i18n="details">Details</span></label>
-      <button id="lang" class="btn" lang="ko" data-i18n="langButton">한국어</button>
-    </section>
-
-    <section class="row examples">
+    <details class="sec" data-sec="world" open>
+      <summary data-i18n="sec.world">Ground and examples</summary>
+      <div class="secbody">
+        <section class="row examples">
       <select id="example" class="btn" data-i18n-aria="aria.example" aria-label="Example scene">
         <option value="demo" data-i18n="example.demo">Demo town</option>
         <option value="small-town" data-i18n="example.small-town">Small town</option>
@@ -211,8 +213,22 @@
       </select>
       <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>
+        <section class="row size">
+      <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="200" value="40"></label>
+      <span class="x">×</span>
+      <label><span data-i18n="size.d">Depth</span> <input id="d" type="number" inputmode="numeric" min="4" max="200" value="30"></label>
+      <button id="make" class="btn primary" data-i18n="make">Make ground</button>
+    </section>
+        <p class="hint" data-i18n="size.hint">A new ground is empty. 4 to 200 cells.</p>
+        <section class="row misc">
+      <span id="count" class="muted">No parts</span>
+      <label class="check"><input id="grid" type="checkbox" checked> <span data-i18n="grid">Grid</span></label>
+      <label class="check"><input id="details" type="checkbox" checked> <span data-i18n="details">Details</span></label>
+    </section>
+      </div>
+    </details>
 
-    <details id="videobox">
+    <details id="videobox" class="sec" data-sec="video">
       <summary data-i18n="video.title">Video and sharing</summary>
       <div class="vbox">
         <div class="tline"><label for="v-preset" data-i18n="video.preset">Script</label>
@@ -247,12 +263,12 @@
       </div>
     </details>
 
-    <details>
+    <details class="sec" data-sec="reports">
       <summary data-i18n="reports">Part check results</summary>
       <div id="report"></div>
     </details>
 
-    <details>
+    <details class="sec" data-sec="json">
       <summary data-i18n="sceneFile">Scene file (JSON)</summary>
       <textarea id="json" spellcheck="false" data-i18n-aria="aria.json" aria-label="Scene file"></textarea>
       <div class="row">

@@ -234,3 +234,17 @@ test('1980s city parts: lights after dark, snow in winter, the store shuts at ni
   assert.ok(!villa.snows.some(s => s.visible) && !store.snow.visible, 'no snow in summer');
   assert.equal(store.glowMat.emissiveIntensity, 0, 'no glow by day');
 });
+
+test('buildAlone: one part built on its own at noon for the picker, nothing added to the scene', async () => {
+  const e = makeEngine();
+  await e.loadScene({ engine: '0.8', seed: 3, ground: { width: 10, depth: 10 }, parts: [], movers: [] });
+  const villa = await e.buildAlone('villa@1', { floors: 3 });
+  assert.ok(villa && villa.obj.isObject3D);
+  assert.deepEqual(villa.meta.footprint, [2, 2]);
+  // noon in summer: no snow, windows dark
+  assert.equal(villa.obj.userData.snows.some(s => s.visible), false);
+  const light = await e.buildAlone('traffic-light@1');
+  assert.ok(light && light.obj.isObject3D);
+  assert.equal(await e.buildAlone('not-a-part@1'), null);
+  assert.equal(e.serialize().parts.length, 0);
+});

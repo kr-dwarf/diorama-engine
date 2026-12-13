@@ -30,9 +30,11 @@ Your scene is saved in the browser after every change.
 ## 2. The control panel
 
 - **Clock:** play or pause, or drag the slider. The pill shows dawn, day, dusk or night.
-- **Season and weather** chips; the weather strength slider is further down.
+- **Tools** sit under the clock, each with an icon. The chosen tool's settings show in the card right below them.
+- **Season and weather** (a folding section): the chips and the weather strength slider.
 - **Look:** drag to orbit, pinch or scroll to zoom.
-- **Place:** pick a part, rotate it with ↻, tap the ground. A bus or car goes onto the nearest road,
+- **Place:** pick a pack, then a part card (each has a small picture and its size in cells), rotate it with ↻, tap the ground.
+  Type in **Find a part** to look through every pack at once by English or Korean name; Esc clears it. A bus or car goes onto the nearest road,
   a boat onto the water you tap, and a plane takes off over the spot you tap.
 - **Erase:** removes one thing per tap: a part, a bus, car, boat, plane or person, or a road (one cell, or the stretch between two crossings).
   With a mouse, what would be erased shows in red.
@@ -49,12 +51,14 @@ Your scene is saved in the browser after every change.
 - **Person (Place):** pick skin, hair, hair style, top, bottom and hat, or **Random**. **Save this look** keeps up to
   12 looks in this browser; pick one from **Saved looks** to place it again. Tap open ground to place the person.
   People find their nearest house as home and go about their day by themselves.
-- **Examples:** open the demo town, the small town, the island village or the harbor street.
+- **Ground and examples** (a folding section): open the demo town, the small town, the island village, the harbor
+  street, the Joseon village or the 1980s city, make a new ground, and switch the grid and details.
 - **Details:** switch the auto details (puddles, snow banks, piers, flower beds, washing lines) on or off. It only changes the look.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
 - **Part check results:** what the validator found for every part in use.
 
-On a phone the panel folds; tap the handle to open it.
+The lower sections fold, and the panel remembers which ones you left open. On a computer the arrow in the panel's
+header folds all of them away; on a phone the panel starts folded and the handle opens it.
 
 ## 3. Scene files
 
