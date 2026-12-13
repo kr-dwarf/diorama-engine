@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>디오라마 엔진 v0.1</title>
+<meta name="claude:search" content="디오라마 엔진 v0.1: a×b 격자 바닥, 검사를 거쳐 꽂히는 나무 부품, 낮밤 시간 슬라이더">
+<link rel="stylesheet" href="app/app.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="디오라마 장면"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="loading">장면 불러오는 중…</div>
+</div>
+
+<aside id="panel" aria-label="조작판">
+  <button id="grab" class="grab" aria-label="조작판 접기/펴기"><span></span></button>
+
+  <section class="row time">
+    <button id="play" class="icon" aria-label="시간 재생">
+      <svg id="ico-play" viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg id="ico-pause" class="off" viewBox="0 0 24 24" width="20" height="20"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+    </button>
+    <div class="clock"><strong id="hm">13:50</strong><span id="phase" class="pill">낮</span></div>
+    <input id="slider" type="range" min="0" max="24" step="0.0167" value="13.83" aria-label="하루 중 시간">
+  </section>
+
+  <section class="row tools" role="radiogroup" aria-label="도구">
+    <button class="seg on" data-tool="look" role="radio" aria-checked="true">둘러보기</button>
+    <button class="seg" data-tool="plant" role="radio" aria-checked="false">나무 심기</button>
+    <button class="seg" data-tool="erase" role="radio" aria-checked="false">지우기</button>
+  </section>
+
+  <div class="more">
+    <section class="row size">
+      <label>가로 <input id="w" type="number" inputmode="numeric" min="4" max="120" value="40"></label>
+      <span class="x">×</span>
+      <label>세로 <input id="d" type="number" inputmode="numeric" min="4" max="120" value="30"></label>
+      <button id="make" class="btn primary">바닥 만들기</button>
+    </section>
+    <p class="hint">새 바닥은 비어 있어요. 4에서 120칸까지 돼요.</p>
+
+    <section class="row misc">
+      <span id="count" class="muted">나무 0그루</span>
+      <label class="check"><input id="grid" type="checkbox" checked> 격자</label>
+      <button id="demo" class="btn">처음 장면</button>
+    </section>
+
+    <details>
+      <summary>부품 검사 결과</summary>
+      <div id="report"></div>
+    </details>
+
+    <details>
+      <summary>장면 파일 (JSON)</summary>
+      <textarea id="json" spellcheck="false" aria-label="장면 파일"></textarea>
+      <div class="row">
+        <button id="copy" class="btn">복사</button>
+        <button id="open" class="btn">붙여 넣은 장면 열기</button>
+      </div>
+    </details>
+  </div>
+</aside>
+
+<script type="module" src="app/app.js"></script>
+</body>
+</html>

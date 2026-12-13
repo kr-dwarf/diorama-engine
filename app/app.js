@@ -1,0 +1,176 @@
+// 조작판: 엔진을 쓰는 쪽. 엔진 안쪽은 건드리지 않고 공개된 기능만 부른다.
+import { createEngine } from '../engine/core/engine.js';
+import { formatHM } from '../engine/core/scene.js';
+import { PHASES } from '../engine/systems/clock.js';
+import { LIMITS } from '../engine/core/scene.js';
+
+const $ = id => document.getElementById(id);
+const TREE = 'tree-basic@1';
+const SAVE_KEY = 'diorama-engine-v0.1-scene';
+
+const engine = createEngine($('view'), { preserveDrawingBuffer: true });
+window.__engine = engine; // 확인용
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// 시간
+engine.bus.on('time', t => {
+  $('hm').textContent = formatHM(t);
+  if (document.activeElement !== $('slider') || engine.clock.playing) $('slider').value = t.toFixed(3);
+});
+engine.bus.on('dayPhase', p => { $('phase').textContent = PHASES[p]; });
+engine.bus.on('clockPlaying', on => {
+  $('ico-play').classList.toggle('off', on); $('ico-pause').classList.toggle('off', !on);
+  $('play').setAttribute('aria-label', on ? '시간 멈춤' : '시간 재생');
+});
+$('play').onclick = () => engine.clock.play();
+$('slider').addEventListener('input', e => {
+  if (engine.clock.playing) engine.clock.play(false);
+  engine.clock.set(Number(e.target.value));
+});
+
+// 도구
+let tool = 'look';
+document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
+  tool = b.dataset.tool;
+  document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  if (tool !== 'plant') engine.hidePreview();
+  if (tool === 'plant') toast('바닥을 누르면 나무를 심어요');
+  if (tool === 'erase') toast('나무를 누르면 지워요');
+});
+
+// 누르기와 끌기 구분: 6px 넘게 움직이면 카메라 돌리기로 본다
+const canvas = $('view');
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => {
+  if (tool === 'plant' && e.pointerType === 'mouse' && !down) engine.showPreview(TREE, engine.pick(e.clientX, e.clientY));
+});
+canvas.addEventListener('pointerleave', () => engine.hidePreview());
+canvas.addEventListener('pointerup', async e => {
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  down = null;
+  if (moved > 6 || tool === 'look') return;
+  if (tool === 'plant') {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    const height = Math.round((2.4 + Math.random() * 2.4) * 10) / 10;
+    const res = await engine.place(TREE, g, { height });
+    if (!res.ok) toast(res.reason);
+    else if (res.broken) toast('부품이 검사를 통과하지 못해 회색 상자로 놓았어요');
+    if (e.pointerType === 'mouse') engine.showPreview(TREE, g);
+  } else if (tool === 'erase') {
+    if (!engine.removeAt(e.clientX, e.clientY)) toast('여기에는 지울 게 없어요');
+  }
+});
+
+// 바닥 크기
+function readSize(el) {
+  const n = Math.round(Number(el.value));
+  const v = Math.min(LIMITS.maxSize, Math.max(LIMITS.minSize, Number.isFinite(n) ? n : 40));
+  el.value = v;
+  return v;
+}
+$('make').onclick = async () => {
+  const width = readSize($('w')), depth = readSize($('d'));
+  const cur = engine.serialize();
+  await engine.loadScene({ ...cur, ground: { width, depth }, parts: [] });
+  toast(`${width}×${depth} 바닥을 만들었어요`);
+};
+
+$('grid').onchange = e => engine.setGridVisible(e.target.checked);
+
+async function loadDemo() {
+  const res = await fetch('scenes/demo.scene.json');
+  const scene = await res.json();
+  await openScene(scene);
+}
+$('demo').onclick = () => loadDemo().then(() => toast('처음 장면으로 돌아왔어요'));
+
+async function openScene(scene) {
+  const r = await engine.loadScene(scene);
+  $('w').value = engine.ground.width;
+  $('d').value = engine.ground.depth;
+  if (r.skipped) toast(`겹치거나 바닥 밖인 부품 ${r.skipped}개는 뺐어요`);
+  renderReports();
+}
+
+// 장면 파일
+$('copy').onclick = async () => {
+  const text = JSON.stringify(engine.serialize(), null, 2);
+  $('json').value = text;
+  try { await navigator.clipboard.writeText(text); toast('장면 파일을 복사했어요'); }
+  catch { $('json').select(); toast('글자를 길게 눌러 복사해 주세요'); }
+};
+$('open').onclick = async () => {
+  try { await openScene(JSON.parse($('json').value)); toast('붙여 넣은 장면을 열었어요'); }
+  catch (e) { toast('장면 파일을 읽지 못했어요: ' + e.message); }
+};
+
+// 부품 검사 결과
+async function renderReports() {
+  const reps = await engine.reports();
+  const broken = engine.brokenList();
+  $('report').innerHTML = '';
+  for (const r of reps) {
+    const box = document.createElement('div');
+    box.className = 'rep';
+    const h = document.createElement('h4');
+    h.textContent = `${r.ref} ${r.ok ? '통과' : '실패'}`;
+    box.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const c of r.checks) {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.className = c.ok ? 'ok' : 'no'; a.textContent = c.ok ? '✓' : '✗';
+      const b = document.createElement('span'); b.textContent = c.label;
+      const d = document.createElement('span'); d.textContent = c.detail;
+      li.append(a, b, d); ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    $('report').appendChild(box);
+  }
+  if (broken.length) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = `회색 상자로 바뀐 부품 ${broken.length}개: ` + broken.map(b => `${b.id} (${b.why})`).join(', ');
+    $('report').appendChild(p);
+  }
+}
+
+// 바뀔 때마다 개수 표시와 자동 저장
+engine.onChange(() => {
+  const n = engine.serialize().parts.filter(p => p.part === TREE).length;
+  $('count').textContent = `나무 ${n}그루`;
+  $('json').value = JSON.stringify(engine.serialize(), null, 2);
+  try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* 저장 못 해도 계속 */ }
+});
+
+// 휴대폰에서 조작판 접기
+$('grab').onclick = () => $('panel').classList.toggle('folded');
+if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded');
+
+// 시작: 저장된 장면이 있으면 그걸, 없으면 처음 장면
+(async () => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
+  const params = new URLSearchParams(location.search);
+  try {
+    if (saved && !params.has('fresh')) await openScene(saved);
+    else await loadDemo();
+  } catch (e) {
+    console.error(e);
+    await loadDemo();
+  }
+  if (params.has('t')) engine.clock.set(Number(params.get('t')));
+  else engine.clock.play(true);
+  $('loading').remove();
+  window.__ready = true;
+})();

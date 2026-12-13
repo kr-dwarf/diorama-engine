@@ -1,0 +1,293 @@
+{
+  "engine": "0.1",
+  "seed": 42,
+  "ground": {
+    "width": 40,
+    "depth": 30,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          40,
+          30
+        ],
+        "type": "grass"
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "13:50",
+      "speed": 1200
+    }
+  },
+  "parts": [
+    {
+      "id": "tree-1",
+      "part": "tree-basic@1",
+      "at": [
+        22,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.7
+      }
+    },
+    {
+      "id": "tree-2",
+      "part": "tree-basic@1",
+      "at": [
+        37,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.7
+      }
+    },
+    {
+      "id": "tree-3",
+      "part": "tree-basic@1",
+      "at": [
+        33,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-4",
+      "part": "tree-basic@1",
+      "at": [
+        37,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.9
+      }
+    },
+    {
+      "id": "tree-5",
+      "part": "tree-basic@1",
+      "at": [
+        37,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.3
+      }
+    },
+    {
+      "id": "tree-6",
+      "part": "tree-basic@1",
+      "at": [
+        1,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4
+      }
+    },
+    {
+      "id": "tree-7",
+      "part": "tree-basic@1",
+      "at": [
+        35,
+        22
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.2
+      }
+    },
+    {
+      "id": "tree-8",
+      "part": "tree-basic@1",
+      "at": [
+        2,
+        17
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.6
+      }
+    },
+    {
+      "id": "tree-9",
+      "part": "tree-basic@1",
+      "at": [
+        7,
+        24
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-10",
+      "part": "tree-basic@1",
+      "at": [
+        30,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.5
+      }
+    },
+    {
+      "id": "tree-11",
+      "part": "tree-basic@1",
+      "at": [
+        27,
+        20
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.5
+      }
+    },
+    {
+      "id": "tree-12",
+      "part": "tree-basic@1",
+      "at": [
+        28,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-13",
+      "part": "tree-basic@1",
+      "at": [
+        5,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.3
+      }
+    },
+    {
+      "id": "tree-14",
+      "part": "tree-basic@1",
+      "at": [
+        11,
+        22
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-15",
+      "part": "tree-basic@1",
+      "at": [
+        7,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-16",
+      "part": "tree-basic@1",
+      "at": [
+        15,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.4
+      }
+    },
+    {
+      "id": "tree-17",
+      "part": "tree-basic@1",
+      "at": [
+        9,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-18",
+      "part": "tree-basic@1",
+      "at": [
+        19,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.1
+      }
+    },
+    {
+      "id": "tree-19",
+      "part": "tree-basic@1",
+      "at": [
+        17,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.3
+      }
+    },
+    {
+      "id": "tree-20",
+      "part": "tree-basic@1",
+      "at": [
+        23,
+        26
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-21",
+      "part": "tree-basic@1",
+      "at": [
+        24,
+        19
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-22",
+      "part": "tree-basic@1",
+      "at": [
+        0,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.3
+      }
+    }
+  ]
+}

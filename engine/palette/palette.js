@@ -1,0 +1,31 @@
+// 공통 색과 재질. 부품은 여기서 재질을 받아 써서 디오라마 톤을 맞춘다.
+// 받은 재질은 여럿이 함께 쓰므로 바꾸지 말고, 바꿀 일이 있으면 clone() 한다.
+export const COLORS = {
+  grass: '#86b86a',
+  soil: '#8b6747',
+  soilDark: '#6f5238',
+  plinth: '#d9cfbf',
+  bark: '#7b5233',
+  leafA: '#4e8f3a',
+  leafB: '#64a548',
+  leafC: '#3d7a34',
+  broken: '#9a9a9a',
+};
+
+export function createPalette(THREE) {
+  const cache = new Map();
+  function mat(name, opts = {}) {
+    const key = name + JSON.stringify(opts);
+    if (!cache.has(key)) {
+      cache.set(key, new THREE.MeshStandardMaterial({
+        color: COLORS[name] || name,
+        roughness: 0.92,
+        metalness: 0,
+        flatShading: true,
+        ...opts,
+      }));
+    }
+    return cache.get(key);
+  }
+  return { colors: { ...COLORS }, mat };
+}
