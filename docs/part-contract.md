@@ -1,80 +1,108 @@
-# 부품 계약 (engine 0.4)
+# Part contract (engine 0.5, scene format 0.4)
 
-부품은 파일 하나(`parts/<이름>@<버전>/part.js`)짜리 모듈이다. 엔진과 부품 사이의 약속은 이 문서 하나뿐이다.
+[한국어](part-contract.ko.md)
 
-## 내보내는 것
-| 이름 | 꼭 있어야 함 | 하는 일 |
+A part is a single-file module: `parts/<name>@<version>/part.js`. This document is the whole agreement
+between the engine and a part.
+
+## Exports
+
+| Name | Required | What it does |
 |---|---|---|
-| `meta` | 예 | 이름, 버전, 차지하는 칸, 최대 높이, 삼각형 예산, 받는 값, 듣는 신호 |
-| `build(ctx, params)` | 예 | 3D 객체 하나를 만들어 돌려준다 |
-| `react(obj, state)` | 아니오 | 들은 신호가 바뀌면 `obj`의 겉모습을 바꾼다 |
-| `tick(obj, dt, t)` | 아니오 | 매 프레임 작은 움직임만 (흔들림, 깜빡임) |
+| `meta` | yes | name, version, cells taken, max height, triangle budget, params, signals it listens to |
+| `build(ctx, params)` | yes | makes and returns one 3D object |
+| `react(obj, state)` | no | changes how `obj` looks when a signal it listens to changes |
+| `tick(obj, dt, t)` | no | small per-frame motion only (sway, flicker) |
 
-이 네 가지 말고는 아무것도 내보내지 않는다. `export default`도 쓰지 않는다.
+Export nothing else, and no `export default`.
 
 ## meta
+
 ```js
 export const meta = {
-  name: 'house-basic',          // 영소문자, 숫자, - 만. 폴더 이름과 같아야 한다
-  version: 1,                   // 1 이상의 정수. 폴더 이름과 같아야 한다
-  footprint: [2, 2],            // [가로칸, 세로칸], 1~16
-  maxHeight: 3,                 // 0~60
-  budget: 600,                  // 삼각형 수. 없으면 4000, 4000을 넘을 수 없다
-  params: {                     // 숫자 값만. min ≤ default ≤ max
+  name: 'house-basic',          // lowercase letters, digits and -. Must match the folder name
+  version: 1,                   // integer of 1 or more. Must match the folder name
+  footprint: [2, 2],            // [width, depth] in cells, 1-16
+  maxHeight: 3,                 // 0-60
+  budget: 600,                  // triangles. Default 4000, never more than 4000
+  params: {                     // numbers only. min <= default <= max
     floors: { type: 'number', min: 1, max: 2, default: 1 },
   },
-  listens: ['dayPhase'],        // time, dayPhase, season, weather, traffic 중에서
+  listens: ['dayPhase'],        // any of: time, dayPhase, season, weather, traffic
 };
 ```
 
-### 다니는 부품 (kind: 'mover')
-버스처럼 길을 따라 다니는 부품은 meta에 두 줄을 더 쓴다.
+### Movers (kind: 'mover')
+
+Parts that drive along roads, like the bus, add two lines to meta:
+
 ```js
-  kind: 'mover',                // 없으면 'static' (칸에 박히는 부품)
-  speed: 2.2,                   // 칸/초, 0.5~6
+  kind: 'mover',                // default 'static' (stays in its cells)
+  speed: 2.2,                   // cells per second, 0.5-6
 ```
-- footprint는 `[폭, 길이]`이고 2×4칸 이하. 앞은 +z, 바퀴는 땅(y = 0)에 닿는다.
-- 위치와 방향, 정지와 출발은 엔진이 정한다. 부품은 겉모습(불빛 등)만 바꾼다.
-- 장면 파일에서는 `parts`가 아니라 `movers`에 `{ "id", "part", "at": [x, z], "params", "speed"(선택) }`로 들어간다.
 
-## ctx (엔진이 주는 도구)
-- `ctx.THREE`: Three.js 전체. 부품은 아무것도 import하지 않고 이것만 쓴다.
-- `ctx.mat(이름, 옵션)`: 팔레트 재질. 여러 부품이 함께 쓰므로 바꾸지 말고, 바꿔야 하면 `.clone()` 한다.
-- `ctx.palette.colors`: 팔레트 색 목록 (`engine/palette/palette.js`).
-- `ctx.rng()`: 0~1 난수. 장면 seed와 부품 id에서 나오므로 같은 장면은 늘 같은 모양이 된다. `Math.random()` 대신 이걸 쓴다.
-- `ctx.cell`: 1칸의 크기 (지금은 1).
+- footprint is `[width, length]`, at most 2×4 cells. The front faces +z and the wheels touch the ground (y = 0).
+- The engine decides position, heading, stopping and starting. The part only changes its look (lights etc.).
+- In a scene file movers go in `movers`, not `parts`: `{ "id", "part", "at": [x, z], "params", "speed" (optional) }`.
 
-## 좌표
-- 부품의 원점은 차지하는 칸들의 한가운데 바닥면이다.
-- 가로는 x, 세로는 z, 위는 y. footprint `[w, d]`이면 x는 ±w/2, z는 ±d/2 안에 있어야 한다.
-- 문이나 앞면은 +z 쪽을 본다. 돌리기는 엔진이 한다.
+## ctx (tools from the engine)
 
-## 신호
-| 신호 | 값 |
+- `ctx.THREE`: all of Three.js. Parts import nothing and use only this.
+- `ctx.mat(name, options)`: a palette material. Materials are shared between parts, so never change one; `.clone()` it first.
+- `ctx.palette.colors`: the palette (`engine/palette/palette.js`).
+- `ctx.rng()`: a random number from 0 to 1. It comes from the scene seed and the part id, so the same scene always looks the same. Use it instead of `Math.random()`.
+- `ctx.cell`: size of one cell (currently 1).
+
+## Coordinates
+
+- The origin is the middle of the part's cells, on the ground.
+- x runs across, z runs along, y is up. With footprint `[w, d]`, x stays within ±w/2 and z within ±d/2.
+- The door or front faces +z. The engine does the rotation.
+
+## Signals
+
+| Signal | Values |
 |---|---|
-| `time` | 0~24 (분이 바뀔 때마다) |
+| `time` | 0-24 (each minute) |
 | `dayPhase` | `dawn`, `day`, `dusk`, `night` |
 | `season` | `spring`, `summer`, `autumn`, `winter` |
 | `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
-| `traffic` | `{ x, z }`. 각각 `green`, `yellow`, `red`. z는 +z 쪽을 보는 등이 보여 줄 색, x는 +x 쪽을 보는 등이 보여 줄 색 |
+| `traffic` | `{ x, z }`, each `green`, `yellow` or `red`. z is the color for a head facing +z, x for a head facing +x |
 
-`traffic`은 부품 기준 방향으로 온다. 부품을 90도나 270도 돌려 놓으면 엔진이 x와 z를 바꿔 준다. 신호(`traffic`)를 듣는 부품이 교차로 모서리 2칸 안에 있으면 그 교차로는 신호등 교차로가 되고, 버스가 신호를 지킨다.
+`traffic` arrives in the part's own frame: when a part is rotated 90 or 270 degrees, the engine swaps x and z.
+A crossing becomes signalized when a part listening to `traffic` is within 2 cells of its corner, and buses then obey it.
 
-`react`는 바뀐 신호만 담은 `state`를 받는다. 예: `{ dayPhase: 'night' }`. 처음 놓일 때는 듣는 신호를 모두 담아 한 번 부른다.
-여러 신호를 함께 따져야 하면(예: 겨울이거나 눈이 오면 지붕에 눈) 받은 값을 `obj.userData`에 적어 두고 함께 본다.
-날씨 세기, 빗줄기, 눈송이, 안개, 하늘 어둡기, 바닥 색, 언덕 높이는 엔진이 맡는다. 부품은 자기 겉모습만 바꾼다.
-언덕 위에 놓이면 엔진이 부품을 칸 묶음 한가운데의 땅 높이에 앉힌다. 밑바닥이 넓은 부품(집 등)이 비탈 아래쪽에서 뜨면 엔진이 그 밑에 흙 받침을 채운다. 부품은 언덕을 몰라도 된다.
-숨겨 둔 모양(예: `visible = false`인 지붕 눈)도 크기와 높이 검사에 들어간다.
+`react` receives only the signals that changed, for example `{ dayPhase: 'night' }`. When the part is first placed,
+it is called once with every signal it listens to.
+To combine signals (snow on the roof in winter or while it snows), store what you receive in `obj.userData` and look at both.
+Weather strength, rain, snow, fog, sky darkness, ground color and hill height are the engine's job. A part only changes its own look.
+On a hill the engine seats the part at the ground height under the middle of its cells. If a wide base (a house) floats on
+the downhill side, the engine fills a soil footing under it. Parts do not need to know about hills.
+Hidden meshes (like roof snow with `visible = false`) still count for size and height checks.
 
-## 검사 (모두 통과해야 장면에 올라간다)
-1. **정적 검사:** 코드를 실행하지 않고 읽는다. import, require, fetch, XMLHttpRequest, WebSocket, document, window, globalThis, self, 저장소, eval, `Function(`, 타이머, navigator, location, postMessage가 있으면 탈락. 주석은 빼고 본다. 문자열 안의 단어도 걸리니 색 이름 같은 데도 쓰지 않는다.
-2. **meta 검사:** 위 형식, 폴더 이름과 이름@버전 일치. 다니는 부품은 speed와 footprint 크기도 본다.
-3. **격리 실행 검사:** 값 3가지(기본, 최소, 최대) × 난수 3가지로 9번 만들어 본다. 매번 칸 안, 땅 위, 최대 높이 아래여야 하고, 모든 조각(메시)이 땅이나 다른 조각에 닿아 있어야 하고(떠 있는 조각 없음), 삼각형 예산을 넘지 않아야 한다. 새벽·낮·저녁·밤, 0~24시, 계절 4가지, 날씨 5가지, 신호 9가지(x, z 각각 초록·노랑·빨강)를 보내 `react`가 에러 없이 도는지, `tick`이 10프레임 도는지 본다. 전부 500ms 안에 끝나야 한다.
+## Checks (all must pass before a part enters a scene)
 
-검사에서 떨어진 부품, 실행 중에 에러를 낸 부품은 회색 상자로 바뀌고 장면은 계속 돈다.
+1. **Static check:** the code is read, not run. Any of import, require, fetch, XMLHttpRequest, WebSocket, document, window,
+   globalThis, self, storage, eval, `Function(`, timers, navigator, location or postMessage fails it. Comments are ignored,
+   but words inside strings count, so avoid them in color names too.
+2. **meta check:** the format above, and name@version matching the folder. Movers also get speed and footprint checks.
+3. **Sandbox run:** the part is built 9 times (3 param sets: default, min, max × 3 random seeds). Each time it must stay inside
+   its cells, above the ground and under maxHeight; every mesh must touch the ground or another mesh (no floating pieces);
+   and it must stay within its triangle budget. Every day phase, 0-24 h, 4 seasons, 5 weathers and 9 light pairs
+   (x and z each green, yellow, red) are sent to `react`, and `tick` runs for 10 frames. Everything must finish within 500 ms.
 
-## 검사 돌리기
+A part that fails, or throws while running, becomes a gray box and the scene keeps running.
+
+## Running the check
+
 ```
 node tools/check-part.mjs parts/house-basic@1/part.js
 ```
-결과는 화면에 찍히고 같은 폴더의 `report.json`에도 남는다.
+
+The result is printed and saved as `report.json` next to the part.
+
+## Versions and frozen parts
+
+Released parts are listed in `parts/frozen.json` with a fingerprint, and `npm test` fails if one changes.
+To change a released part, copy it to a new folder with the next version (`house-basic@2`), change `meta.version`,
+and run `node tools/freeze-parts.mjs` once it is released. Scenes that use `@1` keep looking the same.

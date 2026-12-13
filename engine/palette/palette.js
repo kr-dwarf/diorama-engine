@@ -1,5 +1,5 @@
-// 공통 색과 재질. 부품은 여기서 재질을 받아 써서 디오라마 톤을 맞춘다.
-// 받은 재질은 여럿이 함께 쓰므로 바꾸지 말고, 바꿀 일이 있으면 clone() 한다.
+// Shared colors and materials. Parts take their materials from here so the diorama keeps one look.
+// Materials are shared between parts: never change one in place, clone() it first.
 export const COLORS = {
   grass: '#86b86a',
   soil: '#8b6747',

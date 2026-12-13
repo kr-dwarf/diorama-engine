@@ -1,7 +1,7 @@
-// 부품: 버스 (bus-basic@1)
-// 다니는 부품(kind: 'mover'). 앞이 +z. 엔진이 길을 따라 오른쪽 차로로 몰고 다닌다.
-// 색 0 파랑(간선), 1 초록(지선), 2 노랑(순환), 3 빨강(광역).
-// 저녁, 밤, 새벽과 비, 안개 날씨에 전조등과 실내등이 켜진다.
+// Part: bus (bus-basic@1)
+// A mover part (kind: 'mover'), front at +z. The engine drives it along roads in the right-hand lane.
+// color 0 blue (trunk), 1 green (branch), 2 yellow (circular), 3 red (express), after Seoul bus colors.
+// Headlights and cabin lights come on at dusk, night, dawn, and in rain or fog.
 export const meta = {
   name: 'bus-basic',
   version: 1,
@@ -23,23 +23,23 @@ export function build(ctx, params) {
   const bus = new THREE.Group();
   const color = COLORS[Math.min(3, Math.max(0, Math.round(params.color)))];
 
-  // 바퀴 4개 (땅에 닿는다)
+  // Four wheels (touching the ground)
   const wheelGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.12, 10).rotateZ(Math.PI / 2);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const w = new THREE.Mesh(wheelGeo, mat('#26292c'));
     w.position.set(sx * 0.35, 0.16, sz * 0.6);
     bus.add(w);
   }
-  // 몸통
+  // Body
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.85, 1.9), mat(color));
   body.position.y = 0.18 + 0.425;
   body.castShadow = true;
   bus.add(body);
-  // 아래 흰 띠
+  // White band along the bottom
   const band = new THREE.Mesh(new THREE.BoxGeometry(0.81, 0.08, 1.91), mat('#f4f2ec'));
   band.position.y = 0.42;
   bus.add(band);
-  // 옆 창문 띠와 앞 유리 (밤에는 실내등)
+  // Side window band and windshield (cabin light at night)
   const glass = mat('glass').clone();
   const side = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.3, 1.5), glass);
   side.position.set(0, 0.78, -0.1);
@@ -47,15 +47,15 @@ export function build(ctx, params) {
   const front = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.36, 0.03), glass);
   front.position.set(0, 0.76, 0.955);
   bus.add(front);
-  // 행선지 판
+  // Destination sign
   const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.03), mat('#ffb347'));
   sign.position.set(0, 0.98, 0.955);
   bus.add(sign);
-  // 지붕
+  // Roof
   const roof = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 1.6), mat('#e9e6df'));
   roof.position.y = 1.03 + 0.03;
   bus.add(roof);
-  // 전조등
+  // Headlights
   const lightMat = new THREE.MeshStandardMaterial({ color: '#d9d4c3', emissive: '#000000', roughness: 0.4, flatShading: true });
   for (const sx of [-1, 1]) {
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.03), lightMat);

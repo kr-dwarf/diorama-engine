@@ -1,4 +1,4 @@
-// seed 하나로 모든 무작위를 만든다. 같은 장면 파일이면 같은 결과.
+// All randomness comes from one seed, so the same scene file always gives the same result.
 export function hashString(s) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < s.length; i++) {

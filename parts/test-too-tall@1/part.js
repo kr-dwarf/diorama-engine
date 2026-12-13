@@ -1,6 +1,6 @@
-// 시험용 부품: 일부러 검사에서 떨어지게 만든 탑 (test-too-tall@1)
-// meta에는 높이 3까지라고 적고 실제로는 5짜리를 만든다.
-// 검사기가 이걸 막고, 장면에는 회색 상자로 대신 놓이는지 보는 용도다.
+// Test part: a tower built to fail the checks on purpose (test-too-tall@1)
+// meta says height 3 at most, but it builds a tower of height 5.
+// It shows the validator stopping it and the scene placing a gray box instead.
 export const meta = {
   name: 'test-too-tall',
   version: 1,

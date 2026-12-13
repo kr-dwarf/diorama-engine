@@ -1,7 +1,7 @@
-// 시계 시스템: 하루 0~24시. 분이 바뀔 때 'time', 때가 바뀔 때 'dayPhase'를 방송한다.
+// Clock system: a 0-24 h day. Broadcasts 'time' each minute and 'dayPhase' when the phase changes.
 import { parseHM, formatHM } from '../core/scene.js';
 
-export const PHASES = { dawn: '새벽', day: '낮', dusk: '저녁', night: '밤' };
+export const PHASES = { dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
 
 export function phaseOf(t) {
   if (t >= 5 && t < 7) return 'dawn';

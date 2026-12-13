@@ -4,59 +4,70 @@
   "triangles": 124,
   "checks": [
     {
-      "label": "금지된 것 없음",
+      "id": "forbidden",
+      "label": "Nothing forbidden",
       "ok": true,
-      "detail": "네트워크, 화면, 전역, 타이머 접근 없음"
+      "detail": "no network, page, global or timer access"
     },
     {
-      "label": "meta와 build를 내보냄",
+      "id": "exports",
+      "label": "Exports meta and build",
       "ok": true,
-      "detail": "있음"
+      "detail": "present"
     },
     {
-      "label": "정해진 것만 내보냄",
+      "id": "onlyAllowed",
+      "label": "Exports only the allowed names",
       "ok": true,
       "detail": "meta, build, react"
     },
     {
-      "label": "meta 형식",
+      "id": "meta",
+      "label": "meta format",
       "ok": true,
-      "detail": "streetlamp@1, 1×1칸, 높이 2.6 이하"
+      "detail": "streetlamp@1, 1×1 cells, height <= 2.6"
     },
     {
-      "label": "칸 안에 들어감",
+      "id": "fits",
+      "label": "Fits its cells",
       "ok": true,
-      "detail": "가장 클 때 0.96×0.96 (허용 1×1)"
+      "detail": "largest 0.96×0.96 (allowed 1×1)"
     },
     {
-      "label": "높이 제한",
+      "id": "height",
+      "label": "Height limit",
       "ok": true,
-      "detail": "가장 높을 때 2.41 (허용 2.6)"
+      "detail": "tallest 2.41 (allowed 2.6)"
     },
     {
-      "label": "떠 있는 조각 없음",
+      "id": "floating",
+      "label": "No floating pieces",
       "ok": true,
-      "detail": "모든 조각이 땅이나 다른 조각에 닿아 있음"
+      "detail": "every piece touches the ground or another piece"
     },
     {
-      "label": "삼각형 예산",
+      "id": "budget",
+      "label": "Triangle budget",
       "ok": true,
       "detail": "124 / 300"
     },
     {
-      "label": "신호 반응",
+      "id": "react",
+      "label": "Signal reactions",
       "ok": true,
-      "detail": "때 4가지, 0~24시, 계절 4가지, 날씨 5가지, 신호 9가지 모두 에러 없음"
+      "detail": "4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs: no errors"
     },
     {
-      "label": "여러 번 만들기",
+      "id": "builds",
+      "label": "Repeated builds",
       "ok": true,
-      "detail": "값 3가지 × 난수 3가지, 9번 모두 통과"
+      "detail": "3 param sets × 3 seeds, all 9 passed"
     },
     {
-      "label": "걸린 시간",
+      "id": "time",
+      "label": "Time taken",
       "ok": true,
-      "detail": "12.2ms (500ms 이하)"
+      "detail": "12.6ms (limit 500ms)"
     }
   ]
 }

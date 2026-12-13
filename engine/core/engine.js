@@ -1,5 +1,5 @@
-// 엔진 본체: 그리기 루프, 장면 불러오기, 신호 방송, 부품 배치, 길과 다니는 것.
-// 엔진이 틀을 쥐고, 부품은 계약(meta, build, react, tick)대로만 꽂힌다.
+// Engine core: render loop, scene loading, signal broadcast, part placement, roads and movers.
+// The engine owns the frame; parts plug in only through the contract (meta, build, react, tick).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
@@ -18,7 +18,8 @@ import { LIMITS } from './scene.js';
 import { loadPart } from '../validator/validate.js';
 
 export function createEngine(canvas, opts = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserveDrawingBuffer });
+  // opts.renderer lets tests run the engine without WebGL (see test/headless.mjs).
+  const renderer = opts.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserveDrawingBuffer });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -51,12 +52,12 @@ export function createEngine(canvas, opts = {}) {
   const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
   let ground = null, clock = null, season = null, data = null, occupancy = null;
   let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, moverRng = Math.random;
-  const movers = new Map(); // id -> {entry, mod, obj, holder, m(움직임 상태), vis}
+  const movers = new Map(); // id -> {entry, mod, obj, holder, m (motion state), vis}
   let gridVisible = true;
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
 
-  // 부품에게 주는 도구 상자. THREE와 팔레트, 그리고 부품마다 고정된 난수.
+  // Toolbox handed to parts: THREE, the palette, and a random source fixed per part.
   function makeCtx(key) {
     return { THREE, palette, mat: palette.mat, rng: makeRng(hashString(`${data ? data.seed : 0}:${key}`)), cell: 1 };
   }
@@ -68,7 +69,7 @@ export function createEngine(canvas, opts = {}) {
   async function ensurePart(ref) {
     if (!registry.has(ref)) {
       if (!/^[a-z0-9-]+@\d+$/.test(ref)) {
-        registry.set(ref, { ok: false, report: { ref, ok: false, checks: [{ label: '부품 이름', ok: false, detail: '이름@버전 형식이 아님' }] } });
+        registry.set(ref, { ok: false, report: { ref, ok: false, checks: [{ id: 'ref', label: 'Part name', ok: false, detail: 'not in name@version form' }] } });
       } else {
         registry.set(ref, loadPart(THREE, ref, partUrl(ref), makeCtx));
       }
@@ -79,7 +80,7 @@ export function createEngine(canvas, opts = {}) {
   function safeCall(inst, what, fn) {
     if (inst.broken) return;
     try { fn(); } catch (e) {
-      console.warn(`[부품 ${inst.entry.id}] ${what} 에러:`, e);
+      console.warn(`[part ${inst.entry.id}] ${what} error:`, e);
       breakInstance(inst, `${what}: ${e.message || e}`);
     }
   }
@@ -99,7 +100,7 @@ export function createEngine(canvas, opts = {}) {
     changed();
   }
 
-  // 칸 점유 표
+  // Cell occupancy table
   function footprintOf(mod, rotate) {
     const [w, d] = mod ? mod.meta.footprint : [1, 1];
     return rotate % 180 === 0 ? [w, d] : [d, w];
@@ -122,9 +123,9 @@ export function createEngine(canvas, opts = {}) {
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) occupancy[z * ground.width + x] = id;
   }
 
-  // 언덕 위에 앉히기: 부품은 칸 묶음 한가운데의 땅 높이에 선다 (나무 줄기가 비탈에 묻히지 않게).
-  // 부품 밑바닥이 넓어서(집처럼) 비탈 아래쪽이 뜨면, 엔진이 그 밑에 흙 받침을 채워 넣는다.
-  // 밑바닥 모양은 부품을 처음 만들 때 땅에 닿는 꼭짓점(y ≤ 0.1, 투명 재질 제외)으로 한 번 잰다.
+  // Seating on hills: a part stands at the ground height under the center of its cells (so trunks are not buried in slopes).
+  // If a wide base (like a house) floats on the downhill side, the engine fills a soil footing under it.
+  // The base shape is measured once at build time from vertices touching the ground (y <= 0.1, transparent materials skipped).
   const UP = new THREE.Vector3(0, 1, 0);
   function measureBase(obj) {
     obj.updateMatrixWorld(true);
@@ -196,12 +197,12 @@ export function createEngine(canvas, opts = {}) {
 
   function addInstance(entry, mod, report) {
     const [fw, fd] = footprintOf(mod, entry.rotate);
-    if (!cellsFree(entry.at, fw, fd)) return { ok: false, reason: '자리가 겹치거나 바닥 밖이에요' };
+    if (!cellsFree(entry.at, fw, fd)) return { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
     const inst = { entry, mod, fw, fd, obj: null, holder: null, broken: null };
     mark(entry.at, fw, fd, entry.id);
     instances.set(entry.id, inst);
     if (!mod) {
-      inst.broken = report ? '검사 통과 못 함' : '부품 없음';
+      inst.broken = report ? 'failed checks' : 'part missing';
       inst.holder = placeHolder(inst, grayBox(fw, fd));
       return { ok: true, broken: true };
     }
@@ -212,13 +213,13 @@ export function createEngine(canvas, opts = {}) {
       inst.broken = `build: ${e.message || e}`;
     }
     if (!obj || !obj.isObject3D) {
-      inst.broken = inst.broken || 'build가 3D 객체를 안 돌려줌';
+      inst.broken = inst.broken || 'build did not return a 3D object';
       inst.holder = placeHolder(inst, grayBox(fw, fd));
       return { ok: true, broken: true };
     }
     inst.obj = obj;
     inst.holder = placeHolder(inst, obj);
-    // 처음 상태를 한 번 알려 준다
+    // Send the current state once
     const listens = mod.meta.listens || [];
     if (typeof mod.react === 'function' && listens.length) {
       const st = {};
@@ -238,13 +239,13 @@ export function createEngine(canvas, opts = {}) {
     return true;
   }
 
-  // 'traffic' 신호는 부품이 돌아간 만큼 바꿔서 준다. 90도, 270도면 부품 기준 x와 z가 세상의 z와 x다.
+  // 'traffic' is turned into the part's own frame: at 90 and 270 degrees the part's x and z are the world's z and x.
   function localTraffic(v, rotate) {
     if (!v) return v;
     return rotate % 180 === 0 ? { x: v.x, z: v.z } : { x: v.z, z: v.x };
   }
 
-  // 신호가 바뀌면 그 신호를 듣는 부품에게만 react를 부른다
+  // On a signal change, call react only on parts listening to that signal
   bus.on('*', (value, name) => {
     for (const inst of [...instances.values(), ...movers.values()]) {
       if (!inst.mod || inst.broken || typeof inst.mod.react !== 'function') continue;
@@ -254,7 +255,7 @@ export function createEngine(canvas, opts = {}) {
     }
   });
 
-  // 계절과 날씨는 엔진도 듣는다: 바닥 색, 하늘, 빗줄기
+  // The engine listens to season and weather too: ground color, sky, rain
   bus.on('season', v => { if (ground) ground.setSeason(v); });
   bus.on('weather', v => { sky.setWeather(v, weather.intensity); });
 
@@ -270,7 +271,7 @@ export function createEngine(canvas, opts = {}) {
     controls.update();
   }
 
-  // 놓을 자리 미리 보기
+  // Placement preview
   const previewMat = new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false });
   const preview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), previewMat);
   preview.position.y = 0.03;
@@ -278,8 +279,8 @@ export function createEngine(canvas, opts = {}) {
   preview.renderOrder = 2;
   world.add(preview);
 
-  // ── 길 ────────────────────────────────────────────────
-  // 장면의 길 목록으로 길 칸 표, 길 그물(교차로와 구간), 길 무늬(가운데 노란 선, 횡단보도)를 만든다.
+  // ── Roads ─────────────────────────────────────────────
+  // From the scene roads, build the road-cell table, the network (nodes and edges) and the markings (center line, crosswalks).
   function roadsWithAxis() { return data.ground.roads.map(r => ({ ...r, axis: roadAxis(r) })); }
   function rebuildRoads() {
     const list = roadsWithAxis();
@@ -290,7 +291,7 @@ export function createEngine(canvas, opts = {}) {
     buildRoadDecor();
   }
 
-  // 신호등 교차로 찾기: 신호('traffic')를 듣는 부품이 교차로 가장자리에서 2칸 안에 있으면 신호등 교차로
+  // Signalized crossings: a crossing is signalized when a part listening to 'traffic' sits within 2 cells of its edge
   function updateSignals() {
     const lights = [...instances.values()].filter(i => i.mod && !i.broken && (i.mod.meta.listens || []).includes('traffic'));
     for (const n of net.nodes) {
@@ -309,19 +310,19 @@ export function createEngine(canvas, opts = {}) {
     roadDecor = new THREE.Group();
     roadDecor.name = 'road-marks';
     const yellow = [], white = [];
-    // 바닥 위 사각형 하나: 가운데 (cx, cz), 길이 방향 (ux, uz), 반길이 a, 반폭 b
+    // One quad on the ground: center (cx, cz), direction (ux, uz), half length a, half width b
     function quad(out, cx, cz, ux, uz, a, b) {
       const vx = -uz, vz = ux, pts = [];
       for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         const gx = cx + ux * a * sa + vx * b * sb, gz = cz + uz * a * sa + vz * b * sb;
         pts.push([gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]);
       }
-      for (const k of [0, 2, 1, 0, 3, 2]) out.push(...pts[k]); // 위를 보게
+      for (const k of [0, 2, 1, 0, 3, 2]) out.push(...pts[k]); // facing up
     }
     const crossBox = (x, z) => net.nodes.some(n => n.cross && Math.abs(x - n.x) < n.crossWidth.z / 2 + 0.9 && Math.abs(z - n.z) < n.crossWidth.x / 2 + 0.9);
-    // 가운데 노란 선 (폭 2칸 이상 길만), 0.5칸씩 끊어 땅 높이를 따른다
+    // Yellow center line (roads of width 2+), in half-cell pieces that follow the ground
     for (const e of net.edges) {
-      if (e.width < 2 || e.dx + e.dz < 0) continue; // 한 방향만
+      if (e.width < 2 || e.dx + e.dz < 0) continue; // one direction only
       for (let t = 0; t < e.len - 1e-6; t += 0.5) {
         const tt = Math.min(e.len, t + 0.5), mid = (t + tt) / 2;
         const x = e.from.x + e.dx * mid, z = e.from.z + e.dz * mid;
@@ -329,7 +330,7 @@ export function createEngine(canvas, opts = {}) {
         quad(yellow, x, z, e.dx, e.dz, (tt - t) / 2, 0.035);
       }
     }
-    // 횡단보도: 교차로마다 들어오는 길 앞에 흰 줄무늬
+    // Crosswalks: white stripes in front of each approach to a crossing
     for (const n of net.nodes) {
       if (!n.cross) continue;
       for (const e of n.edges) {
@@ -358,7 +359,7 @@ export function createEngine(canvas, opts = {}) {
     world.add(roadDecor);
   }
 
-  // 길이 바뀌면 바닥을 다시 칠하고(언덕, 계절 그대로) 그물을 다시 만든다. 다니는 것은 가까운 길로 옮긴다.
+  // When roads change: repaint the ground (hills and season kept), rebuild the network, move movers to the nearest road.
   function rebuildGround() {
     const hills = ground.hills, seasonNow = ground.season;
     world.remove(ground.group); ground.dispose();
@@ -376,12 +377,12 @@ export function createEngine(canvas, opts = {}) {
   }
 
   function addRoad(a, b, width = 2) {
-    if (!a || !b || !ground) return { ok: false, reason: '바닥을 눌러 주세요' };
+    if (!a || !b || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     const [r] = normalizeRoads([{ from: [a.gx, a.gz], to: [b.gx, b.gz], width }], ground.width, ground.depth);
-    if (!r) return { ok: false, reason: '길을 만들 수 없어요' };
+    if (!r) return { ok: false, code: 'badRoad', reason: 'cannot make that road' };
     const cells = roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
-    if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, reason: '길이 지나갈 자리에 부품이 있어요' };
-    if (data.ground.roads.length >= LIMITS.maxRoads) return { ok: false, reason: `길은 ${LIMITS.maxRoads}개까지예요` };
+    if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, code: 'roadBlocked', reason: 'a part is in the way of the road' };
+    if (data.ground.roads.length >= LIMITS.maxRoads) return { ok: false, code: 'maxRoads', reason: `at most ${LIMITS.maxRoads} roads` };
     data.ground.roads = normalizeRoads([...data.ground.roads, r], ground.width, ground.depth);
     rebuildGround();
     changed();
@@ -392,15 +393,15 @@ export function createEngine(canvas, opts = {}) {
     const x = Math.floor(g.gx), z = Math.floor(g.gz);
     return data.ground.roads.findIndex(r => roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
   }
-  // 길 지우기: 누른 칸만 잘라 낸다 (mode 'cell'). 'segment'면 누른 곳의 앞뒤 교차로 사이만 잘라 낸다.
-  // 길 하나가 둘로 나뉠 수 있다. 1칸이 안 되는 조각은 버린다.
+  // Erasing roads: cut only the tapped cell (mode 'cell'), or with 'segment' the stretch between the crossings on either side.
+  // A road may split in two. Pieces shorter than one cell are dropped.
   function cutPlan(g, mode = 'cell') {
     if (!g) return null;
     const x = Math.floor(g.gx), z = Math.floor(g.gz);
     const roads = roadsWithAxis();
     const hits = roads.filter(r => roadCells(r, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
     if (!hits.length) return null;
-    // 교차로 안을 누르면 '교차로 사이'여도 그 칸만 지운다
+    // A tap inside a crossing cuts only that cell, even in 'segment' mode
     if (mode === 'segment' && net.nodes.some(n => n.cross && Math.abs(n.x - g.gx) < n.crossWidth.z / 2 && Math.abs(n.z - g.gz) < n.crossWidth.x / 2)) mode = 'cell';
     const targets = mode === 'segment' ? [hits[0]] : hits;
     const out = [], removed = [];
@@ -420,11 +421,11 @@ export function createEngine(canvas, opts = {}) {
           if (c + halfW <= along) cutLo = Math.max(cutLo, c + halfW);
           else if (c - halfW >= along) cutHi = Math.min(cutHi, c - halfW);
         }
-        // 교차로 한가운데를 눌렀으면 그 칸만 지운다
+        // Tapped the middle of a crossing: cut only that cell
         const inBox = crosses.some(n => Math.abs((i === 0 ? n.x : n.z) - along) < (i === 0 ? n.crossWidth.z : n.crossWidth.x) / 2);
         if (inBox || cutHi - cutLo < 1e-6) { cutLo = Math.max(lo, at); cutHi = Math.min(hi, at + 1); }
       }
-      // 지워질 칸 영역 (미리 보기용)
+      // Area that will be erased (for the preview)
       const across0 = (i === 0 ? r.from[1] : r.from[0]) - r.width / 2;
       const a0 = Math.floor(cutLo), a1 = Math.ceil(cutHi);
       removed.push(i === 0 ? [a0, across0, a1, across0 + r.width] : [across0, a0, across0 + r.width, a1]);
@@ -444,7 +445,7 @@ export function createEngine(canvas, opts = {}) {
     return plan.targets.length;
   }
 
-  // 지우기 미리 보기 (마우스): 누르면 지워질 것을 빨갛게 보여 준다
+  // Erase preview (mouse): shows in red what a tap would erase
   const eraseMat = new THREE.MeshBasicMaterial({ color: 0xe03131, transparent: true, opacity: 0.4, depthWrite: false });
   const erasePool = [];
   function eraseRect(k, x0, z0, x1, z1, y, rotY = 0, cx, cz) {
@@ -485,7 +486,7 @@ export function createEngine(canvas, opts = {}) {
   }
   function removeRoadAt(g, mode = 'cell') { return cutRoads(g, mode) > 0; }
 
-  // 길 미리 보기: 첫 점과 지금 점으로 만들어질 길을 반투명하게
+  // Road preview: the road from the first point to the current one, half transparent
   const roadPreviewMat = new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false });
   const roadPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), roadPreviewMat);
   roadPreview.visible = false;
@@ -505,14 +506,14 @@ export function createEngine(canvas, opts = {}) {
     roadPreview.visible = true;
   }
 
-  // ── 다니는 것 ─────────────────────────────────────────
+  // ── Movers ────────────────────────────────────────────
   function addMover(entry, mod) {
-    if (!mod || mod.meta.kind !== 'mover') return { ok: false, reason: '다니는 부품이 아니에요' };
+    if (!mod || mod.meta.kind !== 'mover') return { ok: false, code: 'notMover', reason: 'not a mover part' };
     const hit = nearestEdge(net, entry.at[0], entry.at[1]);
-    if (!hit || hit.dist > 3) return { ok: false, reason: '길 위에 놓아 주세요' };
+    if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
     let obj = null;
     try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
-    if (!obj || !obj.isObject3D) return { ok: false, reason: '부품을 만들지 못했어요' };
+    if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
     const holder = new THREE.Group();
     holder.name = `mover:${entry.id}`;
     holder.userData.moverId = entry.id;
@@ -540,7 +541,7 @@ export function createEngine(canvas, opts = {}) {
     movers.delete(id);
     return true;
   }
-  // 보이는 위치는 계산 위치를 부드럽게 따라간다 (모퉁이, 유턴에서 툭 튀지 않게)
+  // The visible pose eases toward the computed one (no jumps at corners or U-turns)
   function poseMover(mv, k) {
     const p = moverPose(mv.m);
     if (!mv.vis || k >= 1) mv.vis = { x: p.x, z: p.z, h: p.heading };
@@ -563,10 +564,10 @@ export function createEngine(canvas, opts = {}) {
     for (const mv of list) poseMover(mv, k);
   }
   async function placeMoverAt(ref, g, params = {}) {
-    if (!g) return { ok: false, reason: '길을 눌러 주세요' };
-    if (movers.size >= LIMITS.maxMovers) return { ok: false, reason: `다니는 것은 ${LIMITS.maxMovers}대까지예요` };
+    if (!g) return { ok: false, code: 'tapRoad', reason: 'tap a road' };
+    if (movers.size >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
     const r = await ensurePart(ref);
-    if (!r.ok) return { ok: false, reason: '부품이 검사를 통과하지 못했어요' };
+    if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
     const entry = { id: newId(ref), part: ref, at: [g.gx, g.gz], params };
     const res = addMover(entry, r.mod);
     if (res.ok) changed();
@@ -634,7 +635,7 @@ export function createEngine(canvas, opts = {}) {
     return { skipped, reports: [...refs.map(r => byRef.get(r).report), ...mrefs.filter(r => !byRef.has(r)).map(r => mByRef.get(r).report)] };
   }
 
-  // 화면 좌표 -> 격자 좌표
+  // Screen coordinates -> grid coordinates
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   function pick(clientX, clientY) {
@@ -681,7 +682,7 @@ export function createEngine(canvas, opts = {}) {
     const pre = await ensurePart(ref);
     if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params);
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
-    if (!cellsFree(at, fw, fd)) return { ok: false, reason: onRoad(at, fw, fd) ? '길 위에는 놓을 수 없어요' : '자리가 겹치거나 바닥 밖이에요' };
+    if (!cellsFree(at, fw, fd)) return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
     const entry = { id: newId(ref), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
     if (res.ok) { data.parts.push(entry); updateSignals(); changed(); }
@@ -710,7 +711,7 @@ export function createEngine(canvas, opts = {}) {
     preview.visible = true;
   }
 
-  // 지우기: 부품, 그다음 다니는 것, 그다음 길 순서로 찾는다
+  // Erase: look for a part first, then a mover, then a road
   function removeAt(clientX, clientY, roadMode = 'cell') {
     const id = pickPart(clientX, clientY);
     if (id) {
@@ -726,9 +727,9 @@ export function createEngine(canvas, opts = {}) {
     return false;
   }
 
-  // 언덕 올리기(dir 1)와 내리기(dir -1). 가까운 언덕이 있으면 그걸 키우거나 줄인다.
+  // Raise (dir 1) or lower (dir -1) a hill. A nearby hill grows or shrinks instead of a new one.
   function shapeHill(g, dir) {
-    if (!g || !ground) return { ok: false, reason: '바닥을 눌러 주세요' };
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     const hills = ground.hills;
     let near = -1, best = Infinity;
     hills.forEach((h, i) => { const dd = Math.hypot(h.at[0] - g.gx, h.at[1] - g.gz); if (dd < best) { best = dd; near = i; } });
@@ -736,15 +737,15 @@ export function createEngine(canvas, opts = {}) {
     if (dir > 0) {
       if (near >= 0) {
         const h = hills[near];
-        if (h.height >= LIMITS.maxHillHeight) return { ok: false, reason: '이 언덕은 더 못 올려요' };
+        if (h.height >= LIMITS.maxHillHeight) return { ok: false, code: 'hillMax', reason: 'this hill cannot go higher' };
         h.height = Math.min(LIMITS.maxHillHeight, Math.round((h.height + 1) * 100) / 100);
         h.radius = Math.min(LIMITS.maxHillRadius, Math.round((h.radius + 0.4) * 100) / 100);
       } else {
-        if (hills.length >= LIMITS.maxHills) return { ok: false, reason: `언덕은 ${LIMITS.maxHills}개까지예요` };
+        if (hills.length >= LIMITS.maxHills) return { ok: false, code: 'maxHills', reason: `at most ${LIMITS.maxHills} hills` };
         hills.push({ at: [Math.round(g.gx * 100) / 100, Math.round(g.gz * 100) / 100], radius: 3.5, height: 1.2 });
       }
     } else {
-      if (near < 0) return { ok: false, reason: '여기에는 내릴 언덕이 없어요' };
+      if (near < 0) return { ok: false, code: 'noHill', reason: 'no hill here to lower' };
       hills[near].height = Math.round((hills[near].height - 1) * 100) / 100;
       if (hills[near].height < 0.2) hills.splice(near, 1);
     }
@@ -776,7 +777,7 @@ export function createEngine(canvas, opts = {}) {
     };
   }
 
-  // 크기 맞추기
+  // Resize
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -787,7 +788,7 @@ export function createEngine(canvas, opts = {}) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  // 그리기 루프
+  // Render loop
   let last = performance.now(), elapsed = 0;
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);

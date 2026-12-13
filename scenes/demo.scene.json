@@ -77,7 +77,7 @@
     {"id": "tree-24", "part": "tree-basic@1", "at": [4, 28], "rotate": 0, "params": {"height": 3}},
     {"id": "tree-25", "part": "tree-basic@1", "at": [38, 28], "rotate": 0, "params": {"height": 2.8}},
     {"id": "tree-26", "part": "tree-basic@1", "at": [35, 0], "rotate": 0, "params": {"height": 3.5}},
-    {"id": "검사-실패-예시", "part": "test-too-tall@1", "at": [26, 24], "rotate": 0, "params": {}},
+    {"id": "failing-check-example", "part": "test-too-tall@1", "at": [26, 24], "rotate": 0, "params": {}},
     {"id": "signal-1", "part": "traffic-light@1", "at": [17, 12], "rotate": 0, "params": {}},
     {"id": "signal-2", "part": "traffic-light@1", "at": [21, 12], "rotate": 90, "params": {}},
     {"id": "signal-3", "part": "traffic-light@1", "at": [21, 16], "rotate": 180, "params": {}},

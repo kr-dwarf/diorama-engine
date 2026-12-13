@@ -1,0 +1,10 @@
+{
+  "note": "Released parts. Never edit these files; publish name@<next version> instead. Checked by npm test.",
+  "parts": {
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "house-basic@1": "1b5cc62258fd026d0101f19f3d56528f655104d13b8a3ad5e1d344ac104e5f75",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
+  }
+}

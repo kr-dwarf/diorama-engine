@@ -1,6 +1,6 @@
-// 계절 시스템: 봄, 여름, 가을, 겨울. 바뀔 때 'season'을 방송한다.
-// 바닥 색은 엔진이 바꾸고, 나무 잎 색이나 지붕의 눈은 부품이 react로 바꾼다.
-export const SEASONS = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' };
+// Season system: spring, summer, autumn, winter. Broadcasts 'season' when it changes.
+// The engine recolors the ground; parts change their own look (leaves, roof snow) in react.
+export const SEASONS = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
 export const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
 
 export function createSeason(bus, cfg = {}) {

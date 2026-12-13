@@ -1,4 +1,4 @@
-// 신호 버스: 시스템이 상태를 방송하고, 부품과 화면은 듣기만 한다.
+// Signal bus: systems broadcast their state; parts and the UI only listen.
 export function createBus() {
   const subs = new Map();
   const state = {};

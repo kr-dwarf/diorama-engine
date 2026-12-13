@@ -1,7 +1,7 @@
-// 부품: 신호등 (traffic-light@1)
-// 1×1칸. 교차로 모서리에 두면 엔진이 그 교차로를 신호등 교차로로 본다.
-// 가로형 등 두 개: 하나는 +z 쪽을, 하나는 +x 쪽을 본다. 왼쪽부터 빨강, 노랑, 초록.
-// 'traffic' 신호는 부품 기준 방향으로 온다: z는 +z 쪽 등이 보여 줄 색, x는 +x 쪽 등이 보여 줄 색.
+// Part: traffic light (traffic-light@1)
+// 1×1 cell. Placed at a crossing corner, it makes the engine treat that crossing as signalized.
+// Two horizontal heads, one facing +z and one facing +x. Red, yellow, green from the left.
+// 'traffic' arrives in the part's own frame: z is the color for the +z head, x for the +x head.
 export const meta = {
   name: 'traffic-light',
   version: 1,
@@ -31,11 +31,11 @@ function head(ctx, faceX) {
     g.add(lamp);
     lamps[c] = m;
   });
-  // 차양: 등 위에 얇은 판
+  // Visor: a thin plate above the lamps
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.02, 0.08), mat('metal'));
   visor.position.set(0, 0.11, 0.13);
   g.add(visor);
-  // +x를 보게 하려면 y축으로 90도 돌린다 (그러면 왼쪽이 +z, 오른쪽이 -z)
+  // Turn 90 degrees about y to face +x (then the left side is +z, the right -z)
   if (faceX) g.rotation.y = Math.PI / 2;
   return { g, lamps };
 }

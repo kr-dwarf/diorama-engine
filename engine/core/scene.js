@@ -1,5 +1,6 @@
-// 장면 파일 형식(engine 0.4). 바닥 크기와 칸 종류, 언덕, 길, 시계, 계절, 날씨, 신호, 부품 배치, 다니는 것을 담는다.
-// 0.2, 0.3 장면도 그대로 열린다 (없는 것은 기본값: 언덕 없음, 길 없음, 여름, 맑음).
+// Scene file format (engine 0.4): ground size and tile kinds, hills, roads, clock, season, weather,
+// traffic lights, placed parts and movers.
+// 0.2 and 0.3 scenes still open; missing fields get defaults (no hills, no roads, summer, clear).
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water'];
 export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
@@ -82,10 +83,10 @@ const num = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n
 const r2 = v => Math.round(v * 100) / 100;
 const half = v => Math.round(v * 2) / 2;
 
-// 길: 곧은 중심선 { from: [x, z], to: [x, z], width } (폭 1~3칸).
-// 가로(x 방향) 아니면 세로(z 방향)만 된다. 비스듬하면 더 긴 쪽으로 곧게 편다.
-// 중심선은 길이 칸을 꽉 채우도록 맞춘다 (폭 3이면 14.5처럼 칸 가운데, 폭 2면 14처럼 칸 경계).
-// 끝점은 0.5칸 단위. 같은 줄에서 겹치는 길은 하나로 합친다.
+// Roads: straight center lines { from: [x, z], to: [x, z], width } (width 1-3 cells).
+// Only along x or along z. A slanted road is straightened along its longer side.
+// The center line is snapped so the road covers whole cells (width 3: a cell center like 14.5; width 2: a cell edge like 14).
+// Endpoints snap to half cells. Overlapping roads on the same line are merged.
 export function normalizeRoads(list, width, depth) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -102,7 +103,7 @@ export function normalizeRoads(list, width, depth) {
   return mergeRoads(out).slice(0, LIMITS.maxRoads);
 }
 
-// a, b: 길 방향 좌표, c: 가로지르는 방향 좌표, along: 길 방향 바닥 길이, across: 가로지르는 방향 바닥 길이
+// a, b: coordinates along the road; c: coordinate across it; along/across: ground size in each direction
 function snapRoad(axis, a, b, c, w, along, across) {
   let lo = half(Math.max(0, Math.min(a, b))), hi = half(Math.min(along, Math.max(a, b)));
   if (hi - lo < 1) { hi = Math.min(along, lo + 1); lo = Math.max(0, hi - 1); }
@@ -126,7 +127,7 @@ function mergeRoads(roads) {
 
 export const roadAxis = r => (Math.abs(r.to[0] - r.from[0]) >= Math.abs(r.to[1] - r.from[1]) ? 'x' : 'z');
 
-// 칸 종류: [x, z, 가로, 세로] 영역에 종류를 칠한다. 뒤에 적은 것이 위에 덮인다.
+// Tile kinds: paint a kind over [x, z, width, depth]. Later entries paint over earlier ones.
 function normalizeTiles(tiles, width, depth) {
   const out = [{ area: [0, 0, width, depth], type: 'grass' }];
   if (!Array.isArray(tiles)) return out;
@@ -140,7 +141,7 @@ function normalizeTiles(tiles, width, depth) {
   return out;
 }
 
-// 언덕: 'flat' 또는 { hills: [{ at: [x, z], radius, height }] }. 높이는 위로만 (0.2~12).
+// Hills: 'flat' or { hills: [{ at: [x, z], radius, height }] }. Height only goes up (0.2-12).
 function normalizeHeights(h, width, depth) {
   if (!h || typeof h !== 'object' || !Array.isArray(h.hills)) return 'flat';
   const num = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };

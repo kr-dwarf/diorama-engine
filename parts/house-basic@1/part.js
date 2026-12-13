@@ -1,6 +1,6 @@
-// 부품: 기본 집 (house-basic@1)
-// 2×2칸, 1~2층. 저녁과 밤, 그리고 비나 안개로 어두운 날에는 창문에 불이 켜진다.
-// 겨울이나 눈 오는 날에는 지붕에 눈이 쌓인다.
+// Part: basic house (house-basic@1)
+// 2×2 cells, 1-2 floors. Windows light up at dusk, at night, and on dark rainy or foggy days.
+// Snow settles on the roof in winter or while it snows.
 export const meta = {
   name: 'house-basic',
   version: 1,
@@ -29,7 +29,7 @@ export function build(ctx, params) {
   body.receiveShadow = true;
   house.add(body);
 
-  // 박공지붕: 삼각기둥을 옆으로 눕힌다
+  // Gable roof: a triangular prism laid on its side
   const roofH = 0.7;
   const shape = new THREE.Shape();
   shape.moveTo(-W / 2 - 0.12, 0);
@@ -43,20 +43,20 @@ export function build(ctx, params) {
   roof.castShadow = true;
   house.add(roof);
 
-  // 지붕 위 눈: 지붕과 같은 모양을 살짝 크게(앞뒤는 조금 짧게) 만들어 위에 덮고, 평소에는 숨긴다.
-  // 앞뒤 박공 끝에는 원래 지붕 색이 조금 보인다.
+  // Roof snow: the same shape, slightly larger (a bit shorter front to back), laid on top and hidden by default.
+  // A little of the roof color still shows at the gable ends.
   const snowCap = new THREE.Mesh(roofGeo, mat('#f4f7f8'));
   snowCap.scale.set(1.03, 1.06, 0.97);
   snowCap.position.y = bodyH + 0.03;
   snowCap.visible = false;
   house.add(snowCap);
 
-  // 문
+  // Door
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.55, 0.04), mat('door'));
   door.position.set(-0.4, 0.275, D / 2 + 0.01);
   house.add(door);
 
-  // 창문: 낮에는 어둡고 밤에는 켜진다. 재질은 함께 쓰므로 복제해서 쓴다.
+  // Windows: dark by day, lit at night. The material is shared, so it is cloned.
   const winMat = mat('glass').clone();
   const glow = new THREE.Color(ctx.palette.colors.glassLit);
   const winGeo = new THREE.BoxGeometry(0.3, 0.3, 0.04);
@@ -74,7 +74,7 @@ export function build(ctx, params) {
   }
   house.userData.win = winMat;
   house.userData.glow = glow;
-  house.userData.lightsOn = rng() < 0.85; // 어떤 집은 밤에도 불을 안 켠다
+  house.userData.lightsOn = rng() < 0.85; // some houses stay dark at night
   house.userData.snowCap = snowCap;
   house.userData.phase = 'day';
   house.userData.season = 'summer';

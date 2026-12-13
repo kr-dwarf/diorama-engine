@@ -4,34 +4,40 @@
   "triangles": 0,
   "checks": [
     {
-      "label": "금지된 것 없음",
+      "id": "forbidden",
+      "label": "Nothing forbidden",
       "ok": true,
-      "detail": "네트워크, 화면, 전역, 타이머 접근 없음"
+      "detail": "no network, page, global or timer access"
     },
     {
-      "label": "meta와 build를 내보냄",
+      "id": "exports",
+      "label": "Exports meta and build",
       "ok": true,
-      "detail": "있음"
+      "detail": "present"
     },
     {
-      "label": "정해진 것만 내보냄",
+      "id": "onlyAllowed",
+      "label": "Exports only the allowed names",
       "ok": true,
       "detail": "meta, build"
     },
     {
-      "label": "meta 형식",
+      "id": "meta",
+      "label": "meta format",
       "ok": true,
-      "detail": "test-too-tall@1, 1×1칸, 높이 3 이하"
+      "detail": "test-too-tall@1, 1×1 cells, height <= 3"
     },
     {
-      "label": "격리 실행",
+      "id": "sandbox",
+      "label": "Sandbox run",
       "ok": false,
-      "detail": "기본값: 높이 5.00 > 3"
+      "detail": "default: height 5.00 > 3"
     },
     {
-      "label": "걸린 시간",
+      "id": "time",
+      "label": "Time taken",
       "ok": true,
-      "detail": "1.5ms (500ms 이하)"
+      "detail": "2.3ms (limit 500ms)"
     }
   ]
 }

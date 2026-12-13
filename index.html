@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>디오라마 엔진 v0.4</title>
-<meta name="claude:search" content="디오라마 엔진 v0.4: a×b 격자 바닥에 언덕과 길을 놓고, 검사를 통과한 부품(나무, 집, 가로등, 신호등)과 길을 따라 다니는 버스로 만든 작은 동네. 낮밤, 사계절, 비·눈·안개 날씨, 신호">
+<title>Diorama Engine v0.5</title>
+<meta name="claude:search" content="Diorama Engine v0.5 (디오라마 엔진): an a×b grid with hills and roads, checked parts (trees, houses, lamps, traffic lights) and buses that drive the roads. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -12,115 +12,123 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="view" aria-label="디오라마 장면"></canvas>
+  <canvas id="view" data-i18n-aria="aria.view" aria-label="Diorama scene"></canvas>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="loading">장면 불러오는 중…</div>
+  <div id="loading" data-i18n="loading">Loading scene…</div>
 </div>
 
-<aside id="panel" aria-label="조작판">
-  <button id="grab" class="grab" aria-label="조작판 접기/펴기"><span></span></button>
+<aside id="panel" data-i18n-aria="aria.panel" aria-label="Controls">
+  <button id="grab" class="grab" data-i18n-aria="aria.grab" aria-label="Fold or unfold the controls"><span></span></button>
 
   <section class="row time">
-    <button id="play" class="icon" aria-label="시간 재생">
+    <button id="play" class="icon" aria-label="Play time">
       <svg id="ico-play" viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
       <svg id="ico-pause" class="off" viewBox="0 0 24 24" width="20" height="20"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
     </button>
-    <div class="clock"><strong id="hm">13:50</strong><span id="phase" class="pill">낮</span></div>
-    <input id="slider" type="range" min="0" max="24" step="0.0167" value="13.83" aria-label="하루 중 시간">
+    <div class="clock"><strong id="hm">13:50</strong><span id="phase" class="pill">Day</span></div>
+    <input id="slider" type="range" min="0" max="24" step="0.0167" value="13.83" data-i18n-aria="aria.slider" aria-label="Time of day">
   </section>
 
   <section class="row env">
-    <div class="chips small" role="radiogroup" aria-label="계절">
-      <button class="chip" data-season="spring" role="radio" aria-checked="false">봄</button>
-      <button class="chip on" data-season="summer" role="radio" aria-checked="true">여름</button>
-      <button class="chip" data-season="autumn" role="radio" aria-checked="false">가을</button>
-      <button class="chip" data-season="winter" role="radio" aria-checked="false">겨울</button>
+    <div class="chips small" role="radiogroup" data-i18n-aria="aria.season" aria-label="Season">
+      <button class="chip" data-season="spring" role="radio" aria-checked="false" data-i18n="season.spring">Spring</button>
+      <button class="chip on" data-season="summer" role="radio" aria-checked="true" data-i18n="season.summer">Summer</button>
+      <button class="chip" data-season="autumn" role="radio" aria-checked="false" data-i18n="season.autumn">Autumn</button>
+      <button class="chip" data-season="winter" role="radio" aria-checked="false" data-i18n="season.winter">Winter</button>
     </div>
-    <div class="chips small" role="radiogroup" aria-label="날씨">
-      <button class="chip on" data-weather="clear" role="radio" aria-checked="true">맑음</button>
-      <button class="chip" data-weather="cloudy" role="radio" aria-checked="false">흐림</button>
-      <button class="chip" data-weather="rain" role="radio" aria-checked="false">비</button>
-      <button class="chip" data-weather="snow" role="radio" aria-checked="false">눈</button>
-      <button class="chip" data-weather="fog" role="radio" aria-checked="false">안개</button>
+    <div class="chips small" role="radiogroup" data-i18n-aria="aria.weather" aria-label="Weather">
+      <button class="chip on" data-weather="clear" role="radio" aria-checked="true" data-i18n="weather.clear">Clear</button>
+      <button class="chip" data-weather="cloudy" role="radio" aria-checked="false" data-i18n="weather.cloudy">Cloudy</button>
+      <button class="chip" data-weather="rain" role="radio" aria-checked="false" data-i18n="weather.rain">Rain</button>
+      <button class="chip" data-weather="snow" role="radio" aria-checked="false" data-i18n="weather.snow">Snow</button>
+      <button class="chip" data-weather="fog" role="radio" aria-checked="false" data-i18n="weather.fog">Fog</button>
     </div>
   </section>
 
-  <section class="row tools" role="radiogroup" aria-label="도구">
-    <button class="seg on" data-tool="look" role="radio" aria-checked="true">둘러보기</button>
-    <button class="seg" data-tool="place" role="radio" aria-checked="false">놓기</button>
-    <button class="seg" data-tool="erase" role="radio" aria-checked="false">지우기</button>
-    <button class="seg" data-tool="hill" role="radio" aria-checked="false">언덕</button>
-    <button class="seg" data-tool="road" role="radio" aria-checked="false">길</button>
+  <section class="row tools" role="radiogroup" data-i18n-aria="aria.tools" aria-label="Tools">
+    <button class="seg on" data-tool="look" role="radio" aria-checked="true" data-i18n="tool.look">Look</button>
+    <button class="seg" data-tool="place" role="radio" aria-checked="false" data-i18n="tool.place">Place</button>
+    <button class="seg" data-tool="erase" role="radio" aria-checked="false" data-i18n="tool.erase">Erase</button>
+    <button class="seg" data-tool="hill" role="radio" aria-checked="false" data-i18n="tool.hill">Hill</button>
+    <button class="seg" data-tool="road" role="radio" aria-checked="false" data-i18n="tool.road">Road</button>
   </section>
 
   <section class="row picker" id="picker" hidden>
-    <div class="chips" role="radiogroup" aria-label="놓을 부품">
-      <button class="chip on" data-part="tree-basic@1" role="radio" aria-checked="true">나무</button>
-      <button class="chip" data-part="house-basic@1" role="radio" aria-checked="false">집</button>
-      <button class="chip" data-part="streetlamp@1" role="radio" aria-checked="false">가로등</button>
-      <button class="chip" data-part="traffic-light@1" role="radio" aria-checked="false">신호등</button>
-      <button class="chip" data-part="bus-basic@1" role="radio" aria-checked="false">버스</button>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place">
+      <button class="chip on" data-part="tree-basic@1" role="radio" aria-checked="true" data-i18n="part.tree-basic@1">Tree</button>
+      <button class="chip" data-part="house-basic@1" role="radio" aria-checked="false" data-i18n="part.house-basic@1">House</button>
+      <button class="chip" data-part="streetlamp@1" role="radio" aria-checked="false" data-i18n="part.streetlamp@1">Lamp</button>
+      <button class="chip" data-part="traffic-light@1" role="radio" aria-checked="false" data-i18n="part.traffic-light@1">Signal</button>
+      <button class="chip" data-part="bus-basic@1" role="radio" aria-checked="false" data-i18n="part.bus-basic@1">Bus</button>
     </div>
-    <button id="rotate" class="btn" aria-label="놓을 방향 돌리기">↻ <span id="rot">0°</span></button>
+    <button id="rotate" class="btn" data-i18n-aria="aria.rotate" aria-label="Rotate placement">↻ <span id="rot">0°</span></button>
   </section>
 
   <section class="row picker" id="hillbar" hidden>
-    <div class="chips" role="radiogroup" aria-label="언덕 도구">
-      <button class="chip on" data-hill="1" role="radio" aria-checked="true">올리기</button>
-      <button class="chip" data-hill="-1" role="radio" aria-checked="false">내리기</button>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.hillTool" aria-label="Hill tool">
+      <button class="chip on" data-hill="1" role="radio" aria-checked="true" data-i18n="hill.up">Raise</button>
+      <button class="chip" data-hill="-1" role="radio" aria-checked="false" data-i18n="hill.down">Lower</button>
     </div>
-    <button id="flatten" class="btn">평평하게</button>
+    <button id="flatten" class="btn" data-i18n="flatten">Flatten</button>
   </section>
 
   <section class="row picker" id="erasebar" hidden>
-    <div class="chips" role="radiogroup" aria-label="길 지우는 범위">
-      <button class="chip on" data-erasew="cell" role="radio" aria-checked="true">길 한 칸</button>
-      <button class="chip" data-erasew="segment" role="radio" aria-checked="false">교차로 사이</button>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.eraseRange" aria-label="Road erase range">
+      <button class="chip on" data-erasew="cell" role="radio" aria-checked="true" data-i18n="erase.cell">One road cell</button>
+      <button class="chip" data-erasew="segment" role="radio" aria-checked="false" data-i18n="erase.segment">Between crossings</button>
     </div>
-    <span class="muted" style="font-size:13px">누른 것 하나만 지워요</span>
+    <span class="muted" style="font-size:13px" data-i18n="erase.hint">Erases only what you tap</span>
   </section>
 
   <section class="row picker" id="roadbar" hidden>
-    <div class="chips" role="radiogroup" aria-label="길 폭">
-      <button class="chip" data-roadw="1" role="radio" aria-checked="false">좁게</button>
-      <button class="chip on" data-roadw="2" role="radio" aria-checked="true">보통</button>
-      <button class="chip" data-roadw="3" role="radio" aria-checked="false">넓게</button>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.roadWidth" aria-label="Road width">
+      <button class="chip" data-roadw="1" role="radio" aria-checked="false" data-i18n="road.narrow">Narrow</button>
+      <button class="chip on" data-roadw="2" role="radio" aria-checked="true" data-i18n="road.normal">Normal</button>
+      <button class="chip" data-roadw="3" role="radio" aria-checked="false" data-i18n="road.wide">Wide</button>
     </div>
-    <span id="roadstep" class="muted">시작점을 눌러 주세요</span>
+    <span id="roadstep" class="muted">Tap the start point</span>
   </section>
 
   <div class="more">
     <section class="row size">
-      <label>가로 <input id="w" type="number" inputmode="numeric" min="4" max="120" value="40"></label>
+      <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="120" value="40"></label>
       <span class="x">×</span>
-      <label>세로 <input id="d" type="number" inputmode="numeric" min="4" max="120" value="30"></label>
-      <button id="make" class="btn primary">바닥 만들기</button>
+      <label><span data-i18n="size.d">Depth</span> <input id="d" type="number" inputmode="numeric" min="4" max="120" value="30"></label>
+      <button id="make" class="btn primary" data-i18n="make">Make ground</button>
     </section>
-    <p class="hint">새 바닥은 비어 있어요. 4에서 120칸까지 돼요.</p>
+    <p class="hint" data-i18n="size.hint">A new ground is empty. 4 to 120 cells.</p>
 
     <section class="row power">
-      <label for="power">날씨 세기</label>
-      <input id="power" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="날씨 세기">
+      <label for="power" data-i18n="power">Weather strength</label>
+      <input id="power" type="range" min="0" max="1" step="0.05" value="0.6" data-i18n-aria="aria.power" aria-label="Weather strength">
       <span id="power-v" class="muted">60%</span>
     </section>
 
     <section class="row misc">
-      <span id="count" class="muted">부품 0개</span>
-      <label class="check"><input id="grid" type="checkbox" checked> 격자</label>
-      <button id="demo" class="btn">처음 장면</button>
+      <span id="count" class="muted">No parts</span>
+      <label class="check"><input id="grid" type="checkbox" checked> <span data-i18n="grid">Grid</span></label>
+      <button id="lang" class="btn" lang="ko" data-i18n="langButton">한국어</button>
+    </section>
+
+    <section class="row examples">
+      <select id="example" class="btn" data-i18n-aria="aria.example" aria-label="Example scene">
+        <option value="demo" data-i18n="example.demo">Demo town</option>
+        <option value="small-town" data-i18n="example.small-town">Small town</option>
+      </select>
+      <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>
 
     <details>
-      <summary>부품 검사 결과</summary>
+      <summary data-i18n="reports">Part check results</summary>
       <div id="report"></div>
     </details>
 
     <details>
-      <summary>장면 파일 (JSON)</summary>
-      <textarea id="json" spellcheck="false" aria-label="장면 파일"></textarea>
+      <summary data-i18n="sceneFile">Scene file (JSON)</summary>
+      <textarea id="json" spellcheck="false" data-i18n-aria="aria.json" aria-label="Scene file"></textarea>
       <div class="row">
-        <button id="copy" class="btn">복사</button>
-        <button id="open" class="btn">붙여 넣은 장면 열기</button>
+        <button id="copy" class="btn" data-i18n="copy">Copy</button>
+        <button id="open" class="btn" data-i18n="openPasted">Open pasted scene</button>
       </div>
     </details>
   </div>

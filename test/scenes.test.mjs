@@ -1,0 +1,41 @@
+// The example scenes load with every part in place, and buses drive for 3 minutes
+// without bumping into each other or getting stuck.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeEngine, readScene } from './headless.mjs';
+
+for (const name of ['demo', 'small-town']) {
+  test(`scene ${name}`, async () => {
+    const e = makeEngine();
+    const sc = readScene(name);
+    const r = await e.loadScene(sc);
+    assert.equal(r.skipped || 0, 0, 'no part skipped');
+    const out = e.serialize();
+    assert.equal(out.parts.length, sc.parts.length);
+    assert.equal(e.moverCount, sc.movers.length);
+    const broken = e.brokenList().map(b => b.id);
+    const expectBroken = sc.parts.filter(p => p.part.startsWith('test-')).map(p => p.id);
+    assert.deepEqual(broken.sort(), expectBroken.sort(), 'only test parts become gray boxes');
+    assert.ok(e.network.nodes.some(n => n.signal), 'at least one signalized crossing');
+
+    let minSame = Infinity; const still = new Map(); let longest = 0; const moved = new Map(); const last = new Map();
+    for (let i = 0; i < 60 * 180; i++) {
+      e.stepTraffic(1 / 60);
+      const ms = e.moversState();
+      for (const m of ms) {
+        const p = last.get(m.id);
+        if (p) moved.set(m.id, (moved.get(m.id) || 0) + Math.hypot(m.pos.x - p.x, m.pos.z - p.z));
+        last.set(m.id, m.pos);
+        still.set(m.id, m.v < 0.01 ? (still.get(m.id) || 0) + 1 / 60 : 0);
+        longest = Math.max(longest, still.get(m.id));
+      }
+      for (let a = 0; a < ms.length; a++) for (let b = a + 1; b < ms.length; b++) {
+        const A = ms[a].pos, B = ms[b].pos;
+        if (Math.cos(A.heading - B.heading) > 0.9) minSame = Math.min(minSame, Math.hypot(A.x - B.x, A.z - B.z));
+      }
+    }
+    assert.ok(minSame >= 1.5, `buses in the same direction keep their gap (closest ${minSame.toFixed(2)})`);
+    assert.ok(longest < 30, `no bus stops longer than 30 s (longest ${longest.toFixed(1)})`);
+    for (const [id, d] of moved) assert.ok(d > 100, `${id} keeps driving (${d.toFixed(0)} cells)`);
+  });
+}

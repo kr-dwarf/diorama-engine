@@ -1,7 +1,7 @@
-// 신호 시스템: 모든 교차로가 같은 순서로 바뀐다.
-// z 방향 초록 → 노랑 → 모두 빨강 → x 방향 초록 → 노랑 → 모두 빨강 → 처음으로.
-// 'traffic'을 { x, z } 로 방송한다. x는 x 방향(가로)으로 다니는 차의 신호, z는 z 방향(세로).
-// 부품에게는 엔진이 부품이 돌아간 만큼 바꿔서(부품 기준 x, z로) 전한다.
+// Traffic light system: every crossing follows the same cycle.
+// z green -> yellow -> all red -> x green -> yellow -> all red -> repeat.
+// Broadcasts 'traffic' as { x, z }: x is the light for movers along x, z for movers along z.
+// The engine turns it into each part's own frame (by the part's rotation) before passing it on.
 export function createTraffic(bus, cfg = {}) {
   const green = Math.min(60, Math.max(3, Number(cfg.green) || 8));
   const YELLOW = 2, ALLRED = 2;

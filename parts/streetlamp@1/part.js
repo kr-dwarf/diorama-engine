@@ -1,5 +1,5 @@
-// 부품: 가로등 (streetlamp@1)
-// 1×1칸. 새벽, 저녁, 밤, 그리고 안개 낀 날에 불이 켜지고 바닥에 둥근 불빛이 생긴다.
+// Part: street lamp (streetlamp@1)
+// 1×1 cell. Lit at dawn, dusk, night and in fog, with a round pool of light on the ground.
 export const meta = {
   name: 'streetlamp',
   version: 1,
@@ -36,7 +36,7 @@ export function build(ctx, params) {
   bulb.position.set(0.26, h - 0.12, 0);
   lamp.add(bulb);
 
-  // 바닥 불빛: 빛 계산 없이 투명한 원으로 흉내 낸다 (휴대폰에서도 가볍게)
+  // Ground glow: a transparent disc instead of a real light (cheap on phones)
   const poolMat = new THREE.MeshBasicMaterial({ color: ctx.palette.colors.lampGlow, transparent: true, opacity: 0, depthWrite: false });
   const pool = new THREE.Mesh(new THREE.CircleGeometry(0.48, 16), poolMat);
   pool.rotation.x = -Math.PI / 2;

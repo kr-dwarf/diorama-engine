@@ -1,77 +1,117 @@
-# 디오라마 엔진 v0.4
+# Diorama Engine
 
-가로×세로 칸 수만 넣으면 격자 바닥이 생기고, AI가 만든 부품을 검사한 뒤 그 위에 꽂아 넣는 작은 3D 디오라마 엔진.
-엔진이 틀(바닥, 언덕, 길, 시간, 계절, 날씨, 신호, 빛, 검사)을 쥐고, 부품은 정해진 계약대로만 들어온다.
+[한국어](README.ko.md)
 
-## 지금 되는 것
-- a×b 격자 바닥 (4~120칸, 1칸 = 1), 흙 단면과 받침대. 칸 종류: 풀, 길, 흙, 물 (v0.2)
-- 언덕 (v0.3): 언덕 도구로 누를 때마다 1씩 올리거나 내리기, 평평하게. 부품은 언덕 위 칸 한가운데 높이에 앉고, 집처럼 밑이 넓으면 비탈 아래에 흙 받침이 생긴다 (최대 높이 12, 바닥 가장자리 2칸은 평평)
-- 길 (v0.4): 길 도구로 시작점과 끝점을 누르면 가로나 세로로 곧은 길이 생긴다 (폭 1~3칸). 엔진이 교차로를 찾고, 폭 2칸 이상 길에는 가운데 노란 선과 교차로 앞 횡단보도를 그린다. 길 위에는 부품을 놓을 수 없고, 부품이 있는 곳으로는 길을 낼 수 없다
-- 신호 시스템 (v0.4): 모든 교차로가 같은 순서로 바뀐다 (세로 초록 8초 → 노랑 2초 → 모두 빨강 2초 → 가로 초록 8초 → 노랑 2초 → 모두 빨강 2초). 교차로 모서리 2칸 안에 신호등이 있으면 신호등 교차로가 된다
-- 다니는 부품 (v0.4): `kind: 'mover'` 부품은 칸에 박히지 않고 길을 따라 오른쪽 차로로 달린다. 교차로에서 갈 길을 고르고, 막다른 길에서는 돌아 나온다. 빨강과 노랑에 정지선 앞에 서고, 앞차와 간격을 두고, 교차로 안에 다른 방향 차가 있으면 기다린다
-- 시계 시스템: 0~24시, 새벽·낮·저녁·밤 신호, 재생과 슬라이더
-- 계절 시스템 (v0.3): 봄·여름·가을·겨울. 바닥 색이 천천히 바뀌고(겨울은 눈밭), 부품은 `season` 신호로 반응
-- 날씨 시스템 (v0.3): 맑음·흐림·비·눈·안개와 세기. 빗줄기, 눈송이, 안개, 흐리면 해가 약해지고 하늘이 회색으로
-- 하늘과 빛: 시간과 날씨에 따라 해, 달, 하늘색, 그림자가 바뀜
-- 부품 계약과 검사기: 정적 검사 → meta 검사 → 격리 실행 검사(값 3가지 × 난수 3가지, 떠 있는 조각 검사 포함). 실패하면 회색 상자
-- 부품 5개: `tree-basic@1` (봄 벚꽃과 연두, 가을 단풍, 겨울 눈), `house-basic@1` (밤과 비·안개에 창문 불, 겨울과 눈 오는 날 지붕에 눈), `streetlamp@1` (저녁부터, 안개 낀 날에도 불), `traffic-light@1` (가로형 신호등 두 개, `traffic` 신호를 따라 빨강·노랑·초록), `bus-basic@1` (다니는 부품, 파랑·초록·노랑·빨강, 저녁과 비·안개에 전조등과 실내등)
-- 시험용 부품 `test-too-tall@1`: 일부러 높이 제한을 어겨서 검사기가 막는지 보여 준다
-- 놓기 도구에서 부품을 골라 돌려서 놓기 (버스는 가까운 길에 올라간다), 지우기 (누른 것 하나만: 부품 하나, 버스 한 대, 길은 한 칸 또는 교차로 사이 한 구간. 마우스를 올리면 지워질 곳이 빨갛게 보인다)
-- 명령줄 검사 도구 `tools/check-part.mjs`, AI 부품 요청서 `prompts/part-request.md`, 계약 문서 `docs/part-contract.md`
-- 장면 파일(JSON) 복사와 붙여 넣기, 브라우저 자동 저장
+A tiny web 3D diorama engine. Type a grid size (a × b cells) and you get a ground to build on.
+Parts such as trees, houses and buses are small JavaScript files that an AI can write for you.
+The engine checks each part before it goes in, and runs everything around it: time of day,
+seasons, weather, hills, roads, traffic lights and moving buses.
 
-## 돌려 보기
-정적 파일만 있으면 된다. 폴더에서 아무 정적 서버나 띄운다.
+The engine owns the frame. Parts only plug in through one small contract, so a broken or
+misbehaving part turns into a gray box instead of breaking the scene.
+
+Version 0.5. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+
+## Try it
+
 ```
 python3 -m http.server 8765
 ```
-그리고 http://localhost:8765/ 를 연다. `?fresh`를 붙이면 저장된 장면을 무시하고 처음 장면을 연다. `?t=18`처럼 시간을 주면 그 시각에 멈춘 채로 연다. `?season=winter`, `?weather=snow`로 계절과 날씨를 정해 열 수도 있다. 0.2, 0.3 장면 파일도 그대로 열린다 (길과 버스 없이).
 
-## 폴더
+Open http://localhost:8765/ (any static file server works).
+
+- Drag to turn the camera, pinch or scroll to zoom.
+- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground), **Erase** (only what you tap),
+  **Hill** (raise or lower), **Road** (tap a start and an end point).
+- Change the time, season and weather at the top of the panel.
+- The panel can open an example scene, and copy or paste the scene file (JSON).
+- The UI is in English or Korean. It follows the browser language; the language button switches it.
+
+URL options: `?scene=small-town`, `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
+`?season=winter`, `?weather=snow`, `?lang=ko`.
+
+## What it does
+
+- **Ground:** a × b grid, 4 to 120 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water.
+- **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
+- **Roads:** straight roads 1 to 3 cells wide. The engine finds crossings and draws center lines and crosswalks.
+- **Traffic lights:** every crossing runs the same cycle. A crossing with a traffic light next to it is signalized.
+- **Movers:** parts with `kind: 'mover'` (the bus) drive in the right-hand lane, stop on red and yellow,
+  keep their distance and wait while another bus is inside the crossing.
+- **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
+  clear, cloudy, rain, snow and fog with a strength slider.
+- **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
+- **Scene files:** the whole diorama is one JSON file you can copy, paste and share.
+
+## Parts
+
+| Part | Size | What it does |
+|---|---|---|
+| `tree-basic@1` | 2×2 | Blossom in spring, autumn colors, bare and snowy in winter |
+| `house-basic@1` | 2×2 | 1 or 2 floors, windows light up at night and in bad weather, snow on the roof |
+| `streetlamp@1` | 1×1 | On from dusk to dawn and in fog, with a pool of light |
+| `traffic-light@1` | 1×1 | Two heads that follow the traffic cycle |
+| `bus-basic@1` | 1×2 mover | Four colors, headlights and cabin lights at night |
+| `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
+
+The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
+`parts/frozen.json` keeps their fingerprints and `npm test` checks them.
+
+## Make your own part with an AI
+
+1. Paste all of [`prompts/part-request.md`](prompts/part-request.md) into any AI chat and describe your part at the bottom.
+2. Save the answer as `parts/<name>@<version>/part.js`.
+3. Run `node tools/check-part.mjs parts/<name>@<version>/part.js`. If it fails, give the output back to the AI.
+4. When it passes, add it to a scene file. See [`docs/usage.md`](docs/usage.md).
+
+The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract.md).
+
+## Folders
+
 ```
-index.html            화면
-docs/                 부품 계약 문서
-prompts/              AI 부품 요청서
-tools/                부품 검사 명령줄 도구
-app/                  조작판 (엔진을 쓰는 쪽)
-engine/core/          엔진 본체, 신호 버스, 난수, 장면 형식
-engine/ground/        격자 바닥, 언덕, 계절 바닥 색, 길 칸
-engine/roads/         길 그물 (교차로, 구간, 차로)
-engine/systems/       시계, 계절, 날씨, 하늘과 빛, 신호, 다니는 것의 움직임
-engine/validator/     부품 검사기
-engine/palette/       공통 색과 재질
-parts/<이름@버전>/part.js   부품
-scenes/               장면 파일
+index.html            the page
+CHANGELOG.md          what changed in each version
+app/                  the control panel (uses the engine's public API) and UI text
+engine/core/          engine, signal bus, random numbers, scene format
+engine/ground/        grid, hills, seasonal ground colors, road cells
+engine/roads/         road network (crossings, edges, lanes)
+engine/systems/       clock, season, weather, sky and light, traffic lights, movers
+engine/validator/     part validator
+engine/palette/       shared colors and materials
+parts/<name@ver>/     parts
+scenes/               example scenes (demo, small-town)
+docs/                 usage guide and part contract
+prompts/              the part request to give an AI
+tools/                part checker and part freezer
+test/                 tests (npm test, Node 18+)
 vendor/               Three.js 0.170.0 (MIT)
 ```
 
-## 부품 계약
-```js
-export const meta = {
-  name: 'tree-basic', version: 1,
-  footprint: [2, 2],      // 차지하는 칸
-  maxHeight: 6,           // 이보다 높으면 탈락
-  budget: 1500,           // 삼각형 수 (최대 4000)
-  params: { height: { type: 'number', min: 2, max: 5, default: 3.2 } },
-  listens: ['dayPhase', 'season'],  // time, dayPhase, season, weather, traffic 중에서
-  // kind: 'mover', speed: 2.2,      // 다니는 부품일 때만 (footprint는 2×4칸 이하, 앞이 +z)
-};
-export function build(ctx, params) { /* ctx.THREE, ctx.mat(이름), ctx.rng() 로만 만든다 */ }
-export function react(obj, state) { /* 들은 신호에 반응 */ }
-export function tick(obj, dt, t) { /* 매 프레임 (선택) */ }
+## Tests
+
 ```
-부품 안에서는 import, 네트워크, 화면, 전역, 타이머, 저장소를 쓸 수 없다. 칸 중심이 (0, 0, 0)이고, 칸 밖이나 땅 밑으로 나가면 탈락한다.
+npm test
+```
 
-## AI로 부품 만들기
-1. `prompts/part-request.md` 전체를 AI에게 붙여 넣고 맨 아래에 만들 부품을 적는다.
-2. 받은 파일을 `parts/<이름>@<버전>/part.js`로 저장한다.
-3. `node tools/check-part.mjs parts/<이름>@<버전>/part.js`로 검사한다. 떨어지면 결과를 AI에게 돌려준다.
-4. 통과하면 장면 파일 `parts`에 `"part": "<이름>@<버전>"`으로 넣는다. 다니는 부품은 `movers`에 `{"id", "part", "at": [x, z]}`로 넣으면 가까운 길에 올라간다.
+Runs the validator on every part, checks frozen parts, opens both example scenes without a browser
+and drives the buses for three minutes, and tests road erasing.
 
-## 다음 단계
-v0.5 공개 준비.
-그 뒤에 해 볼 것: 더 디테일한 부품 여러 개, 놓인 모형을 고치는 기능, 쓰는 사람이 자기 부품을 직접 추가하는 기능.
-기본 부품(`*@1`)은 v0.5 공개 전까지 같은 버전 안에서 고칠 수 있다. 공개 뒤에는 바꿀 때 버전을 올린다.
+## Roadmap
 
-## 라이선스
-MIT. `vendor/` 안의 Three.js는 Three.js 저자들의 MIT 라이선스를 따른다 (`vendor/THREE-LICENSE`).
+Version 0.5 is the first public release. Next, one version at a time:
+
+1. **Terrain generator:** mountains from a few numbers (size, spread, number of peaks), plus sea and shoreline.
+2. **Ships and planes:** ships on water routes, planes on air routes.
+3. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
+4. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
+5. **People:** design and save people who walk, and pick up and put down things.
+6. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
+   the same seed replays it exactly, and frames are exported as video. Real-world-style models (cars and more)
+   look like their kind without brand names or logos.
+
+Along the way: a survey of other diorama, city-builder and miniature-scene tools for ideas,
+editing a placed model, adding your own parts from the page, and a UI/UX overhaul once the features pile up.
+
+## License
+
+MIT. Three.js in `vendor/` is under its own MIT license (`vendor/THREE-LICENSE`).

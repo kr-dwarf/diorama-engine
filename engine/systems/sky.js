@@ -1,5 +1,5 @@
-// 하늘과 빛: 시계의 시간으로 해, 달, 하늘색, 안개를 정한다. 부품은 이걸 건드리지 않는다.
-// 날씨가 흐리면 해가 약해지고 하늘이 회색으로, 안개가 끼면 먼 곳이 흐려진다.
+// Sky and light: the clock time sets the sun, moon, sky color and fog. Parts never touch this.
+// Clouds dim the sun and gray the sky; fog blurs the distance.
 const SKY = [
   [0, '#0c1230'], [4.6, '#111a3e'], [5.6, '#3c3f6e'], [6.4, '#eea47d'], [7.6, '#a9d6f2'],
   [12, '#8ecdf2'], [16.4, '#a9d6f2'], [17.6, '#f29b6c'], [18.5, '#5b4a7c'], [19.4, '#1b1e45'], [24, '#0c1230'],
@@ -55,7 +55,7 @@ export function createSky(THREE, scene) {
   scene.add(moon, moon.target);
 
   let span = 40;
-  // 날씨: 구름 양(0~1)과 안개 양(0~1). 목표값으로 천천히 다가간다.
+  // Weather: cloud amount (0-1) and fog amount (0-1), easing toward their targets.
   let cloud = 0, mist = 0, cloudTo = 0, mistTo = 0;
   const grey = new THREE.Color();
 
@@ -77,12 +77,12 @@ export function createSky(THREE, scene) {
       const k = Math.min(1, dt * 1.5);
       cloud += (cloudTo - cloud) * k;
       mist += (mistTo - mist) * k;
-      const dayU = (t - 6) / 12; // 6시 0, 18시 1
+      const dayU = (t - 6) / 12; // 0 at 06:00, 1 at 18:00
       const az = Math.PI * dayU;
       const R = span * 1.4;
       const elev = Math.sin(Math.PI * Math.min(1, Math.max(0, dayU)));
       sun.position.set(Math.cos(az) * R, Math.max(0.08, elev) * R + 2, -R * 0.35);
-      const nightU = ((t + 6) % 24) / 12; // 18시 0, 6시 1
+      const nightU = ((t + 6) % 24) / 12; // 0 at 18:00, 1 at 06:00
       const maz = Math.PI * nightU;
       moon.position.set(Math.cos(maz) * R, Math.max(0.15, Math.sin(Math.PI * Math.min(1, nightU))) * R, R * 0.4);
 
@@ -92,7 +92,7 @@ export function createSky(THREE, scene) {
       moon.intensity = lerpNum(MOON_POWER, t);
       hemi.intensity = lerpNum(HEMI_POWER, t) * (1 - 0.15 * cloud);
       lerpColor(skyKeys, t, background);
-      // 흐리면 하늘색을 같은 밝기의 회색 쪽으로, 안개면 조금 더 밝은 회색으로
+      // Clouds pull the sky toward a gray of the same brightness; fog toward a lighter gray
       const lum = background.r * 0.3 + background.g * 0.55 + background.b * 0.15;
       grey.setRGB(lum * 0.95, lum * 0.98, lum * 1.04);
       background.lerp(grey, 0.8 * Math.max(cloud, mist));

@@ -1,11 +1,11 @@
-// 길 그물: 장면의 길(곧은 선분)들로 교차로와 구간을 만든다.
-// 길 하나 = { from: [x, z], to: [x, z], width }. 가로(x 방향) 아니면 세로(z 방향)만 된다.
-// 좌표는 칸 단위 연속값이고, 중심선이다. 폭 3인 가로길이 z 13~15칸을 덮으면 중심선 z는 14.5.
-// 우측통행: 다니는 것(버스 등)은 진행 방향 오른쪽 차로(폭의 1/4만큼 오른쪽)를 달린다.
+// Road network: turns the scene roads (straight segments) into nodes and edges.
+// A road is { from: [x, z], to: [x, z], width }, running along x or along z only.
+// Coordinates are continuous cell units for the center line: a width-3 road covering z cells 13-15 has center z 14.5.
+// Right-hand traffic: movers drive in the lane to the right of travel (offset by a quarter of the width).
 
 const EPS = 1e-6;
 
-// 길이 덮는 칸들 [x, z] 목록
+// Cells [x, z] covered by a road
 export function roadCells(r, w, d) {
   const out = [];
   const half = r.width / 2;
@@ -21,7 +21,7 @@ export function roadCells(r, w, d) {
   return out;
 }
 
-// 그물 만들기: 노드(끝점과 교차점)와 구간(edge)
+// Build the network: nodes (endpoints and crossings) and edges
 export function buildNetwork(roads) {
   const nodes = [];
   const keyOf = (x, z) => `${Math.round(x * 100)},${Math.round(z * 100)}`;
@@ -32,7 +32,7 @@ export function buildNetwork(roads) {
     return byKey.get(k);
   }
   const H = roads.filter(r => r.axis === 'x'), V = roads.filter(r => r.axis === 'z');
-  // 길마다 그 위에 놓인 점들(끝점 + 교차점)을 모은다
+  // Collect the points on each road (endpoints plus crossings)
   const stops = new Map(roads.map(r => [r, []]));
   const drop = new Set();
   for (const r of roads) {
@@ -42,16 +42,16 @@ export function buildNetwork(roads) {
     const hx0 = Math.min(h.from[0], h.to[0]), hx1 = Math.max(h.from[0], h.to[0]);
     const vz0 = Math.min(v.from[1], v.to[1]), vz1 = Math.max(v.from[1], v.to[1]);
     const x = v.from[0], z = h.from[1];
-    // 끝이 상대 길의 폭 안에 들어오면 이어진 것으로 본다 (T자, ㄱ자 길)
+    // An end inside the other road's width counts as connected (T and L junctions)
     if (x >= hx0 - v.width / 2 - EPS && x <= hx1 + v.width / 2 + EPS && z >= vz0 - h.width / 2 - EPS && z <= vz1 + h.width / 2 + EPS) {
       stops.get(h).push([x, z]);
       stops.get(v).push([x, z]);
-      // 상대 길 폭 안에서 끝나는 끝점은 교차점으로 당긴다 (교차로 한가운데서 막다른 길이 생기지 않게)
+      // Pull such an endpoint onto the crossing point (so no dead end starts inside a crossing)
       for (const p of [h.from, h.to]) if (Math.abs(p[0] - x) <= v.width / 2 + EPS && Math.abs(p[0] - x) > EPS) drop.add(p);
       for (const p of [v.from, v.to]) if (Math.abs(p[1] - z) <= h.width / 2 + EPS && Math.abs(p[1] - z) > EPS) drop.add(p);
       const n = node(x, z);
       n.cross = true;
-      n.crossWidth.x = Math.max(n.crossWidth.x, h.width); // x 방향 길의 폭 (z 방향으로 달리는 차가 건너는 폭)
+      n.crossWidth.x = Math.max(n.crossWidth.x, h.width); // width of the x-direction road (what a z-direction mover crosses)
       n.crossWidth.z = Math.max(n.crossWidth.z, v.width);
     }
   }
@@ -65,7 +65,7 @@ export function buildNetwork(roads) {
       const a = node(uniq[i][0], uniq[i][1]), b = node(uniq[i + 1][0], uniq[i + 1][1]);
       const len = Math.hypot(b.x - a.x, b.z - a.z);
       if (len < EPS) continue;
-      // 양쪽 방향을 따로 둔다
+      // Keep both directions as separate edges
       for (const [p, q] of [[a, b], [b, a]]) {
         const e = { id: edges.length, from: p, to: q, len, axis: r.axis, width: r.width, dx: (q.x - p.x) / len, dz: (q.z - p.z) / len, road: r };
         edges.push(e);
@@ -77,13 +77,13 @@ export function buildNetwork(roads) {
   return { nodes, edges };
 }
 
-// 진행 방향 오른쪽 차로 위의 점
+// Point in the lane to the right of travel
 export function lanePoint(e, t) {
   const off = e.width / 4;
   return { x: e.from.x + e.dx * t - e.dz * off, z: e.from.z + e.dz * t + e.dx * off };
 }
 
-// 어떤 점에서 가장 가까운 구간과 그 위치
+// Nearest edge to a point, and the position along it
 export function nearestEdge(net, gx, gz) {
   let best = null, bd = Infinity;
   for (const e of net.edges) {
@@ -95,7 +95,7 @@ export function nearestEdge(net, gx, gz) {
   return best;
 }
 
-// 어떤 칸이 덮는 길 (없으면 null)
+// Road covering a cell (or null)
 export function roadAtCell(roads, x, z, w, d) {
   for (const r of roads) if (roadCells(r, w, d).some(([cx, cz]) => cx === x && cz === z)) return r;
   return null;

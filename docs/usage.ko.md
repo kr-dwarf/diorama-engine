@@ -1,0 +1,140 @@
+# 디오라마 엔진 사용법
+
+[English](usage.md)
+
+## 1. 띄우기
+
+정적 파일뿐이다. 프로젝트 폴더에서:
+
+```
+python3 -m http.server 8765      # 또는: npm start
+```
+
+http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file://`) 열면 브라우저가 모듈 불러오기를 막아서 안 된다.
+
+주소 옵션 (함께 쓸 수 있다, 예: `?scene=small-town&season=winter&t=19`):
+
+| 옵션 | 하는 일 |
+|---|---|
+| `?scene=demo`, `?scene=small-town` | 예제 장면 열기 |
+| `?fresh` | 이 브라우저에 저장된 장면을 무시하고 처음 동네 열기 |
+| `?t=18` | 시계를 18시에 맞추고 멈춰 둠 |
+| `?season=winter` | spring, summer, autumn, winter |
+| `?weather=snow` | clear, cloudy, rain, snow, fog |
+| `?lang=ko` | 한국어 화면 (`?lang=en`은 영어) |
+
+장면은 바뀔 때마다 브라우저에 저장된다.
+
+## 2. 조작판
+
+- **시계:** 재생과 멈춤, 또는 슬라이더 끌기. 옆 표시가 새벽, 낮, 저녁, 밤을 보여 준다.
+- **계절과 날씨** 칩. 날씨 세기는 아래쪽 슬라이더.
+- **둘러보기:** 끌어서 돌리고, 두 손가락이나 휠로 확대.
+- **놓기:** 부품을 고르고 ↻로 돌린 뒤 바닥을 누른다. 버스는 가까운 길에 올라간다.
+- **지우기:** 한 번에 하나만: 부품 하나, 버스 한 대, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
+- **언덕:** 누를 때마다 바닥이 1씩 올라간다(내리기도 된다). **평평하게**는 언덕을 모두 없앤다.
+- **길:** 시작점과 끝점을 누른다. 가로나 세로로, 폭 1~3칸.
+- **바닥 만들기:** 적은 크기(한 변 4~120칸)의 빈 바닥.
+- **예제:** 처음 동네나 작은 마을 열기.
+- **장면 파일 (JSON):** 지금 장면 복사, 또는 붙여 넣어 열기.
+- **부품 검사 결과:** 쓰고 있는 부품마다 검사기가 본 것.
+
+휴대폰에서는 조작판이 접혀 있고, 손잡이를 누르면 펴진다.
+
+## 3. 장면 파일
+
+장면은 JSON 객체 하나다. 모든 항목은 빼도 되고, 빠진 것은 기본값이 된다.
+
+```json
+{
+  "engine": "0.4",
+  "seed": 7,
+  "ground": {
+    "width": 28, "depth": 24,
+    "heights": { "hills": [{ "at": [8.5, 17], "radius": 3, "height": 1.4 }] },
+    "tiles": [{ "area": [25, 0, 3, 3], "type": "water" }],
+    "roads": [{ "from": [4, 12], "to": [24, 12], "width": 2 }]
+  },
+  "systems": {
+    "clock": { "start": "07:30", "speed": 1200 },
+    "season": { "current": "spring" },
+    "weather": { "type": "clear", "intensity": 0.6 },
+    "traffic": { "green": 8 }
+  },
+  "parts": [
+    { "id": "house-1", "part": "house-basic@1", "at": [5, 9], "rotate": 0, "params": { "floors": 1, "roof": 0 } }
+  ],
+  "movers": [
+    { "id": "bus-1", "part": "bus-basic@1", "at": [8, 4], "params": { "color": 0 } }
+  ]
+}
+```
+
+| 항목 | 뜻 |
+|---|---|
+| `engine` | 장면 형식 버전. 0.2, 0.3, 0.4 모두 열린다 |
+| `seed` | 모든 무작위를 정한다. 같은 파일은 늘 같은 모습 |
+| `ground.width`, `ground.depth` | 격자 크기(칸), 4~120 |
+| `ground.heights` | `"flat"` 또는 `{ "hills": [{ "at": [x, z], "radius", "height" }] }`. 언덕 64개, 높이 12까지. 가장자리 2칸은 평평 |
+| `ground.tiles` | `{ "area": [x, z, 가로, 세로], "type" }`, type은 grass, path, soil, water. 뒤에 적은 것이 위에 덮인다 |
+| `ground.roads` | `{ "from": [x, z], "to": [x, z], "width" }`, 폭 1~3, 가로나 세로만. 좌표는 중심선, 길 64개까지 |
+| `systems.clock` | `start`는 "HH:MM", `speed`는 실제 1초에 흐르는 게임 초 (1200이면 하루가 72초) |
+| `systems.season.current` | spring, summer, autumn, winter |
+| `systems.weather` | `type` (clear, cloudy, rain, snow, fog)과 `intensity` 0~1 |
+| `systems.traffic.green` | 한 방향 초록 시간(초), 3~60. 노랑 2초와 모두 빨강 2초는 고정 |
+| `parts[]` | `id`, `part` (이름@버전), `at` (왼쪽 아래 모서리 칸), `rotate` (0, 90, 180, 270), `params` |
+| `movers[]` | `id`, `part`, `at` (길 근처 아무 점, 가장 가까운 차로로 붙는다), `params`, `speed`(선택) |
+
+칸 (x, z)는 0부터 센 x번째 열, z번째 줄의 칸이다. `[5, 9]`에 놓인 2×2 부품은 5~6열, 9~10줄을 차지한다.
+
+길은 칸을 꽉 채운다. 폭 2 길의 중심선은 칸 경계(12처럼), 폭 3 길은 칸 가운데(14.5처럼)에 있다. 엔진이 어긋난 길은 맞추고 겹친 길은 합친다.
+
+부품은 서로나 길과 겹칠 수 없다. 겹친 부품이 있는 장면은 그 부품을 빼고 몇 개를 뺐는지 알려 준다.
+
+## 4. 작은 마을 예제
+
+`scenes/small-town.scene.json`은 28×24 바닥에 모든 기능을 보여 준다.
+
+- 순환 도로와 큰길, 가로지르는 길 (모두 폭 2칸)
+- 가운데 신호등 교차로 하나와 그 모서리의 신호등 네 개
+- 큰길을 보는 집 여덟 채, 구역 안과 도로 바깥의 나무, 가로등
+- 한 구역 나무 밑의 작은 언덕과 구석의 연못
+- 네 가지 색 버스 네 대
+- 봄 아침. 눈 오는 저녁은 `?scene=small-town&season=winter&t=19`.
+
+조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
+
+## 5. 부품 추가하기
+
+1. 손으로, 또는 [`prompts/part-request.ko.md`](../prompts/part-request.ko.md)로 AI에게 부품을 만든다.
+2. `parts/<이름>@<버전>/part.js`로 저장한다 (예: `parts/bench@1/part.js`).
+3. 검사: `node tools/check-part.mjs parts/bench@1/part.js`.
+4. 장면에 넣는다: `{ "id": "bench-1", "part": "bench@1", "at": [10, 6], "rotate": 90 }`. 다니는 부품이면 `movers`에 넣는다. 화면이 부품을 불러와 다시 검사하고 놓는다.
+
+조작판의 놓기 목록은 아직 기본 부품만 보여 준다. 추가한 부품은 장면 파일로 들어오고, 화면에서 고르는 기능은 다음에 할 일이다.
+
+전체 규칙은 [`part-contract.ko.md`](part-contract.ko.md)에 있다.
+
+## 6. 내 페이지에서 엔진 쓰기
+
+```js
+import { createEngine } from './engine/core/engine.js';
+
+const engine = createEngine(document.querySelector('canvas'));
+await engine.loadScene(await (await fetch('scenes/small-town.scene.json')).json());
+engine.setSeason('winter');
+engine.setWeather('snow');
+engine.clock.set(19);            // 19시
+engine.clock.play(true);
+```
+
+페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+
+## 7. 시험
+
+```
+npm test
+```
+
+Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 예제 장면 두 개(브라우저 없이 열고 버스를 3분 달리게 함), 길 지우기를 시험한다.

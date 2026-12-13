@@ -1,6 +1,6 @@
-// 날씨 시스템: 맑음, 흐림, 비, 눈, 안개 + 세기(0~1).
-// 부품에게는 'weather'(종류 이름)만 방송한다. 빗줄기, 눈송이, 안개, 하늘 어둡기는 엔진이 그린다.
-export const WEATHERS = { clear: '맑음', cloudy: '흐림', rain: '비', snow: '눈', fog: '안개' };
+// Weather system: clear, cloudy, rain, snow, fog, plus an intensity (0-1).
+// Parts only hear 'weather' (the kind). The engine draws rain, snow, fog and the darker sky.
+export const WEATHERS = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', snow: 'Snow', fog: 'Fog' };
 export const WEATHER_ORDER = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
 
 export function createWeather(THREE, parent, bus, cfg = {}) {
@@ -8,7 +8,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
   let intensity = clamp01(cfg.intensity ?? 0.6);
   let w = 40, d = 30, top = 16;
 
-  // 빗줄기: 짧은 선분 여러 개. 눈: 둥근 점 여러 개. 둘 다 미리 만들어 두고 보이는 수만 바꾼다.
+  // Rain is many short line segments, snow many round points. Both are built once; only the visible count changes.
   const group = new THREE.Group();
   group.name = 'weather';
   parent.add(group);
@@ -19,17 +19,17 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
     for (const o of [rain, snow]) if (o) { group.remove(o); o.geometry.dispose(); o.material.dispose(); }
     maxRain = Math.min(5000, Math.round(w * d * 2.2));
     maxSnow = Math.min(4000, Math.round(w * d * 1.6));
-    // 비
+    // Rain
     const rp = new Float32Array(maxRain * 6);
-    rainData = new Float32Array(maxRain * 3); // x, y, z (선분 아래쪽 끝)
+    rainData = new Float32Array(maxRain * 3); // x, y, z (bottom end of the streak)
     for (let i = 0; i < maxRain; i++) { rainData[i * 3] = rnd(-w / 2, w / 2); rainData[i * 3 + 1] = rnd(0, top); rainData[i * 3 + 2] = rnd(-d / 2, d / 2); }
     const rg = new THREE.BufferGeometry();
     rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
     rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb8c8d8, transparent: true, opacity: 0.55, depthWrite: false }));
     rain.frustumCulled = false;
-    // 눈
+    // Snow
     const sp = new Float32Array(maxSnow * 3);
-    snowData = new Float32Array(maxSnow * 2); // 흔들림 위상, 떨어지는 속도
+    snowData = new Float32Array(maxSnow * 2); // sway phase, fall speed
     for (let i = 0; i < maxSnow; i++) {
       sp[i * 3] = rnd(-w / 2, w / 2); sp[i * 3 + 1] = rnd(0, top); sp[i * 3 + 2] = rnd(-d / 2, d / 2);
       snowData[i * 2] = rnd(0, Math.PI * 2); snowData[i * 2 + 1] = rnd(0.8, 1.6);
@@ -99,7 +99,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
 function clamp01(v) { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.6; }
 function rnd(a, b) { return a + Math.random() * (b - a); }
 
-// 눈송이용 둥근 점 (가장자리가 부드럽게 흐려진다)
+// Round dot for snowflakes (soft edge)
 function makeDotTexture(THREE) {
   const N = 32, data = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {

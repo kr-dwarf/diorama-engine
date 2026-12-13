@@ -1,4 +1,4 @@
-// 계절마다 바닥 종류별 기본색. 여름은 팔레트 색 그대로.
+// Base color per tile kind for each season. Summer uses the palette colors as they are.
 import { roadCells } from '../roads/roads.js';
 import { roadAxis } from '../core/scene.js';
 const KINDS = ['grass', 'path', 'soil', 'water', 'road'];
@@ -10,24 +10,24 @@ const SEASON_GROUND = {
   winter: { grass: '#eef2f4', path: '#d8dcdd', soil: '#cdd2d4', water: '#a8c6d6', road: '#b9bdc0' },
 };
 
-// 바닥: a×b 격자. 1칸 = 1. 칸 (x, z)의 중심은 월드 좌표 (x+0.5-w/2, 0, z+0.5-d/2).
+// Ground: an a×b grid, 1 cell = 1 unit. Cell (x, z) is centered at world (x+0.5-w/2, 0, z+0.5-d/2).
 export function createGround(THREE, g, rng, palette) {
   const w = g.width, d = g.depth;
   const group = new THREE.Group();
   group.name = 'ground';
 
-  // 윗면: 칸마다 풀색을 살짝 다르게
+  // Top surface: each cell gets a slightly different shade
   const geo = new THREE.PlaneGeometry(w, d, w, d).toNonIndexed();
   geo.rotateX(-Math.PI / 2);
-  // 칸마다 종류를 정한다 (뒤에 적은 영역이 위에 덮인다)
+  // Tile kind per cell (later areas paint over earlier ones)
   const kinds = new Array(w * d).fill('grass');
   for (const t of g.tiles || []) {
     const [ax, az, aw, ad] = t.area;
     for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) kinds[z * w + x] = t.type;
   }
-  // 길은 칸 종류 위에 덮인다
+  // Roads paint over tile kinds
   for (const r of g.roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) kinds[z * w + x] = 'road';
-  // 칸마다 색 흔들림(색조, 채도, 밝기)을 한 번 정해 두고, 계절이 바뀌면 기본색만 바꿔 다시 칠한다.
+  // Per-cell color jitter (hue, saturation, lightness) is fixed once; a season change only swaps base colors and repaints.
   const jit = new Float32Array(w * d * 3);
   for (let i = 0; i < w * d; i++) {
     const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
@@ -49,7 +49,7 @@ export function createGround(THREE, g, rng, palette) {
     return out;
   }
   const colors = new Float32Array(w * d * 6 * 3);
-  // PlaneGeometry는 칸을 윗줄부터(z가 작은 쪽부터) 왼쪽→오른쪽 순서로 만든다. 칸 하나 = 삼각형 2개 = 꼭짓점 6개.
+  // PlaneGeometry lays cells out row by row from low z, left to right. One cell = 2 triangles = 6 vertices.
   function paint(cells) {
     let k = 0;
     for (let i = 0; i < w * d; i++) for (let v = 0; v < 6; v++) { colors[k++] = cells[i * 3]; colors[k++] = cells[i * 3 + 1]; colors[k++] = cells[i * 3 + 2]; }
@@ -59,7 +59,7 @@ export function createGround(THREE, g, rng, palette) {
   paint(shown);
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  // 높이: 언덕 목록으로 꼭짓점의 y를 정한다. 가장자리 2칸 안에서는 0으로 가라앉는다.
+  // Height: hills set each vertex y. Within 2 cells of the edge the ground eases back to 0.
   let hills = [];
   function heightAt(gx, gz) {
     if (!hills.length) return 0;
@@ -82,17 +82,17 @@ export function createGround(THREE, g, rng, palette) {
   setHillsData(g.heights);
   function setHillsData(heights) { hills = heights && Array.isArray(heights.hills) ? heights.hills.map(h => ({ ...h, at: [...h.at] })) : []; applyHeights(); }
 
-  // 격자선은 선(Line)이 아니라 밉맵이 있는 반복 텍스처로 그린다.
-  // 멀리서 보면 선이 부드럽게 흐려져서 휴대폰에서 자글자글 깨지지 않는다.
+  // Grid lines are a repeating mipmapped texture, not Line objects,
+  // so they fade smoothly at a distance instead of shimmering on phones.
   const gridTex = makeGridTexture(THREE, w, d);
   const top = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, map: gridTex }));
   top.receiveShadow = true;
   top.name = 'ground-top';
   group.add(top);
 
-  // 흙 단면과 받침대: 디오라마처럼 보이게
-  // 흙 윗면이 풀 윗면과 거의 같은 높이라 휴대폰에서 서로 겹쳐 깜빡였다(z-fighting).
-  // 흙은 윗면을 0.02 아래로 내리고, 깊이도 뒤로 밀어 둔다.
+  // Soil sides and plinth, for the diorama look
+  // The soil top sat almost level with the grass and flickered on phones (z-fighting),
+  // so the soil top is lowered by 0.02 and pushed back in depth.
   const soil = new THREE.Mesh(new THREE.BoxGeometry(w, 0.98, d), palette.mat('soil', { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }));
   soil.position.y = -0.51;
   soil.receiveShadow = true;
@@ -107,7 +107,7 @@ export function createGround(THREE, g, rng, palette) {
     heightAt,
     get hills() { return hills.map(h => ({ ...h, at: [...h.at] })); },
     setHills(list) { setHillsData({ hills: list }); },
-    // 칸 묶음(at에서 fw×fd)을 놓을 높이: 네 모서리와 가운데 중 가장 낮은 곳 (부품이 뜨지 않게)
+    // Seat height for a fw×fd block at `at`: the lowest of its four corners and center (so parts never float)
     baseHeight(at, fw, fd) {
       const pts = [[at[0], at[1]], [at[0] + fw, at[1]], [at[0], at[1] + fd], [at[0] + fw, at[1] + fd], [at[0] + fw / 2, at[1] + fd / 2]];
       return Math.min(...pts.map(([x, z]) => heightAt(x, z)));
@@ -135,7 +135,7 @@ export function createGround(THREE, g, rng, palette) {
       geo.attributes.color.needsUpdate = true;
     },
     setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },
-    // 격자 좌표(연속값, 0~w)를 월드 좌표로
+    // Grid coordinates (continuous, 0..w) to world coordinates
     gridToWorld(gx, gz) { return new THREE.Vector3(gx - w / 2, 0, gz - d / 2); },
     worldToGrid(p) { return { gx: p.x + w / 2, gz: p.z + d / 2 }; },
     dispose() {
@@ -146,7 +146,7 @@ export function createGround(THREE, g, rng, palette) {
   };
 }
 
-// 한 칸짜리 격자 무늬(가장자리만 살짝 어둡게)를 바닥 크기만큼 반복한다.
+// One-cell grid pattern (slightly darker edge), repeated across the ground.
 function makeGridTexture(THREE, w, d) {
   const N = 64, line = 2, data = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
