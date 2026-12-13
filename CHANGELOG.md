@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0 — foundation
+
+- Fixed time step: the world now moves in steps of 1/60 simulated second (at most 8 per frame), whatever the screen's
+  frame rate. Buses, cars, boats and planes are drawn between their last two steps, so motion stays smooth.
+  Part `tick` runs once per step with simulated time. `engine.step(n)` runs n steps at once.
+- Separate random streams: weather, each mover and the shared mover choices each draw from their own stream made from
+  the scene seed, so adding a plane no longer changes how the cars drive. New ids are numbered (`house-basic-3`), not timed.
+- Replays: every edit made through the engine (placing, erasing, roads, hills, terrain, sea, water, time, season,
+  weather, play and speed) is logged with its step. `engine.replayLog()` gives the log and `engine.replay(log, { toStep })`
+  rebuilds the same world step for step. The panel can copy a replay and open one from the scene box.
+- Manifests: `tools/freeze-parts.mjs` writes `manifest.json` beside each released part (sha256, kind, footprint, height,
+  travel, speed, budget, signals, params). The validator refuses a part whose file differs from its manifest before
+  running any of its code, and adds a `manifest` check. `--check` also finds missing or stale manifests.
+- Pins: scene format 0.6 adds `pins`, each part's sha256, written on save. A part whose file differs from its pin
+  becomes a gray box (a mover is left out), and the pin is kept on save. Scenes 0.2 to 0.5 still open.
+- Planes no longer leave the board: they look ahead, turn back early with a tighter bank and keep 6 cells from the edge.
+- Boats no longer get stuck at a shore after dodging another boat: they find a new way from where they are.
+- New tests (8): the time step at 30, 60, 75 and 144 fps, step(900) against 900 single steps, separate streams,
+  numbered ids, a replay round trip, a partial and a broken replay, manifests and pins.
+
 ## 0.8.0 — smooth cars
 
 - Buses and cars now change speed with the Intelligent Driver Model (IDM), still without a physics engine:

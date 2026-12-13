@@ -7,6 +7,9 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
   let type = WEATHER_ORDER.includes(cfg.type) ? cfg.type : 'clear';
   let intensity = clamp01(cfg.intensity ?? 0.6);
   let w = 40, d = 30, top = 16;
+  // Drops and flakes come from the scene's own random stream (setRng), so a replay looks the same
+  let rand = Math.random;
+  const rnd = (a, b) => a + rand() * (b - a);
 
   // Rain is many short line segments, snow many round points. Both are built once; only the visible count changes.
   const group = new THREE.Group();
@@ -81,6 +84,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
   return {
     get type() { return type; },
     get intensity() { return intensity; },
+    setRng(r) { rand = typeof r === 'function' ? r : Math.random; },
     setSize(nw, nd) { w = nw; d = nd; top = Math.max(12, Math.max(w, d) * 0.4); rebuild(); },
     set(next) {
       const before = type;
@@ -97,7 +101,6 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
 }
 
 function clamp01(v) { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.6; }
-function rnd(a, b) { return a + Math.random() * (b - a); }
 
 // Round dot for snowflakes (soft edge)
 function makeDotTexture(THREE) {

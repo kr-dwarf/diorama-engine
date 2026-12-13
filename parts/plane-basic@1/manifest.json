@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "plane-basic@1",
+  "file": "part.js",
+  "sha256": "4213b29957af8bd6533ed79f78bd3f509fb3a177f6bc8466ecfc9aaa32d285c2",
+  "kind": "mover",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1,
+  "travel": "air",
+  "speed": 3.2,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

@@ -18,3 +18,8 @@ export function makeRng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+// One stream per system (or per mover), so adding a plane never changes where a car turns.
+export function streamFor(seed, name) {
+  return makeRng(hashString(`${seed}:${name}`));
+}

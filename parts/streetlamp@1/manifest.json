@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "streetlamp@1",
+  "file": "part.js",
+  "sha256": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.6,
+  "budget": 300,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 1.6,
+      "max": 2.4,
+      "default": 2
+    }
+  }
+}

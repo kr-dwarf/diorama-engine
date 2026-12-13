@@ -180,8 +180,8 @@ export function stepMovers(list, dt, light, rng) {
       m.t -= m.edge.len;
       m.prev = m.edge;
       m.edge = m.next;
-      m.next = m.next2 && m.next2.from === m.edge.to ? m.next2 : pickNext(m.edge, rng);
-      m.next2 = pickNext(m.next, rng);
+      m.next = m.next2 && m.next2.from === m.edge.to ? m.next2 : pickNext(m.edge, m.rng || rng);
+      m.next2 = pickNext(m.next, m.rng || rng);
     }
   }
 }

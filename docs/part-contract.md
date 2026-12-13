@@ -1,4 +1,4 @@
-# Part contract (engine 0.8, scene format 0.5)
+# Part contract (engine 0.9, scene format 0.6)
 
 [한국어](part-contract.ko.md)
 
@@ -12,7 +12,7 @@ between the engine and a part.
 | `meta` | yes | name, version, cells taken, max height, triangle budget, params, signals it listens to |
 | `build(ctx, params)` | yes | makes and returns one 3D object |
 | `react(obj, state)` | no | changes how `obj` looks when a signal it listens to changes |
-| `tick(obj, dt, t)` | no | small per-frame motion only (sway, flicker) |
+| `tick(obj, dt, t)` | no | small motion only (sway, flicker). Runs once per fixed step: `dt` is 1/60 s and `t` the simulated seconds, so it looks the same on every screen and in replays |
 
 Export nothing else, and no `export default`.
 
@@ -113,3 +113,13 @@ The result is printed and saved as `report.json` next to the part.
 Released parts are listed in `parts/frozen.json` with a fingerprint, and `npm test` fails if one changes.
 To change a released part, copy it to a new folder with the next version (`house-basic@2`), change `meta.version`,
 and run `node tools/freeze-parts.mjs` once it is released. Scenes that use `@1` keep looking the same.
+
+## Manifest
+
+`node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
+`maxHeight`, `travel`, `speed`, `draft`, `budget`, `listens` and `params`, read from `meta`. Tools and AIs can read it
+without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
+any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
+parts that are not frozen and manifests that are missing or stale.
+
+Scenes save `pins` (each part's sha256). A part whose file differs from its pin fails the `pin` check and becomes a gray box.

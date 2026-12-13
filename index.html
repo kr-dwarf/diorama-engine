@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.8</title>
-<meta name="claude:search" content="Diorama Engine v0.8 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.9</title>
+<meta name="claude:search" content="Diorama Engine v0.9 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -172,6 +172,7 @@
       <textarea id="json" spellcheck="false" data-i18n-aria="aria.json" aria-label="Scene file"></textarea>
       <div class="row">
         <button id="copy" class="btn" data-i18n="copy">Copy</button>
+        <button id="copyReplay" class="btn" data-i18n="copyReplay">Copy replay</button>
         <button id="open" class="btn" data-i18n="openPasted">Open pasted scene</button>
       </div>
     </details>

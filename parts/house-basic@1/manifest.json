@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "house-basic@1",
+  "file": "part.js",
+  "sha256": "1b5cc62258fd026d0101f19f3d56528f655104d13b8a3ad5e1d344ac104e5f75",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 1,
+      "max": 2,
+      "default": 1
+    },
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

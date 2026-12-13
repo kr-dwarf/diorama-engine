@@ -1,8 +1,8 @@
-// Scene file format (0.5): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
-// clock, season, weather, traffic lights, placed parts and movers.
-// 0.2, 0.3 and 0.4 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear).
+// Scene file format (0.6): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
+// clock, season, weather, traffic lights, placed parts and movers, and pins (the SHA-256 of each part file used).
+// 0.2 to 0.5 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins).
 import { normalizeTerrain } from '../ground/terrain.js';
-export const SCENE_VERSION = '0.5';
+export const SCENE_VERSION = '0.6';
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
 export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
@@ -42,6 +42,7 @@ export function normalizeScene(raw) {
   return {
     engine: SCENE_VERSION,
     seed: clampInt(s.seed, 0, 2 ** 31 - 1, 42),
+    pins: normalizePins(s.pins),
     ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), terrain: normalizeTerrain(g.terrain, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth) },
     systems: {
       clock: {
@@ -79,6 +80,16 @@ export function normalizeScene(raw) {
         return out;
       }),
   };
+}
+
+// Pins: { "name@version": "<64 hex characters>" }. Anything else is dropped.
+export function normalizePins(p) {
+  const out = {};
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
+  for (const [ref, h] of Object.entries(p)) {
+    if (/^[a-z0-9-]+@\d+$/.test(ref) && typeof h === 'string' && /^[0-9a-f]{64}$/.test(h.toLowerCase())) out[ref] = h.toLowerCase();
+  }
+  return out;
 }
 
 const num = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };

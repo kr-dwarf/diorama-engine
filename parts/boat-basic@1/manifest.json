@@ -1,0 +1,34 @@
+{
+  "manifest": 1,
+  "ref": "boat-basic@1",
+  "file": "part.js",
+  "sha256": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.9,
+  "travel": "water",
+  "speed": 1.2,
+  "draft": 0.12,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

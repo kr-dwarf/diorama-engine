@@ -67,7 +67,7 @@ test('terrain is saved and loaded back', async () => {
   const e = makeEngine(); await e.loadScene(flat());
   e.setTerrain({ seed: 9, mountains: [{ at: [10, 10], peaks: 2, height: 9, spread: 5, seed: 9 }], sea: { side: 'around', size: 3 }, water: [[20, 14], [21, 14]] });
   const out = e.serialize();
-  assert.equal(out.engine, '0.5');
+  assert.equal(out.engine, '0.6');
   assert.equal(out.ground.terrain.seed, 9);
   assert.equal(out.ground.terrain.water.length, 2);
   const f = makeEngine(); await f.loadScene(JSON.parse(JSON.stringify(out)));
@@ -92,7 +92,7 @@ test('old 0.4 scenes still load', async () => {
   const e = makeEngine(); const r = await e.loadScene(sc);
   assert.equal(r.skipped || 0, 0);
   assert.equal(e.terrain, null);
-  assert.equal(e.serialize().engine, '0.5');
+  assert.equal(e.serialize().engine, '0.6');
 });
 
 test('numbers out of range are clamped', async () => {

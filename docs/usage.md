@@ -57,7 +57,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 ```json
 {
-  "engine": "0.5",
+  "engine": "0.6",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
@@ -82,13 +82,14 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
   ],
   "movers": [
     { "id": "bus-1", "part": "bus-basic@1", "at": [8, 4], "params": { "color": 0 } }
-  ]
+  ],
+  "pins": { "house-basic@1": "<sha256 of part.js>", "bus-basic@1": "<sha256 of part.js>" }
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `engine` | scene format version. 0.2 to 0.5 all open |
+| `engine` | scene format version. 0.2 to 0.6 all open |
 | `seed` | fixes every random choice, so the same file always looks the same |
 | `ground.width`, `ground.depth` | grid size in cells, 4-120 |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
@@ -101,6 +102,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |
 | `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params` |
 | `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at` |
+| `pins` | `{ "name@version": sha256 }`, written on save. A part whose file no longer matches its pin becomes a gray box (a mover is left out), so a changed part never silently changes your scene |
 
 Cell (x, z) is the cell in column x and row z, counted from 0. A 2×2 part at `[5, 9]` covers cells 5-6 and 9-10.
 
@@ -173,8 +175,25 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
+
+## Replays
+
+The engine runs on a fixed time step (60 steps per simulated second), whatever the screen's frame rate, and every
+system draws from its own random stream made from the scene's `seed` (weather, each mover, the shared mover choices).
+Every edit made through the engine is logged with the step it happened at. **Copy replay** in the panel copies the log;
+paste it into the same box and press **Open pasted scene or replay** to rebuild the world edit by edit.
+
+```js
+const log = engine.replayLog();          // { format: 'diorama-replay', version: 1, base, steps, events }
+await other.replay(log);                 // same world, same buses in the same places
+await other.replay(log, { toStep: 600 }); // stop after 10 simulated seconds
+engine.step(60);                         // run one simulated second right now (tests, video)
+```
+
+`replay` returns `{ ok, applied, failed, ignored, steps }`. Edits it does not know, or with a step that is not a whole number from 0 to 36000 (10 simulated minutes), are counted as `ignored`.
+A log keeps at most 20000 edits; after that it says `full: true` and stops growing.
 
 ## 7. Tests
 
@@ -183,4 +202,4 @@ npm test
 ```
 
 Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, every example scene
-(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes.
+(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pins.

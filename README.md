@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.8. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.9. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -24,7 +24,7 @@ Open http://localhost:8765/ (any static file server works).
 - Tools: **Look**, **Place** (pick a part, rotate it, tap the ground), **Erase** (only what you tap),
   **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - Change the time, season and weather at the top of the panel.
-- The panel can open an example scene, and copy or paste the scene file (JSON).
+- The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
 URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
@@ -47,7 +47,9 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
-- **Scene files:** the whole diorama is one JSON file you can copy, paste and share.
+- **Scene files:** the whole diorama is one JSON file you can copy, paste and share. It pins the exact version of every part it uses.
+- **Replays:** the engine runs on a fixed time step with its own random stream for each system, and logs every edit
+  (placing, erasing, roads, terrain, time, season, weather). A replay rebuilds the same world step for step on any computer.
 
 ## Parts
 
@@ -103,14 +105,14 @@ npm test
 ```
 
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
-and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes.
+and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts.
 
 ## Roadmap
 
-Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes and 0.8 smooth cars.
-Next, one version at a time:
+Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
+0.9 the foundation (marked done below). Next, one version at a time:
 
-1. **Foundation:** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
+1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
    (footprint, edge connectors, behavior tags, color slots, era and style, budget) and part fingerprints pinned in the
    scene file so a changed part never silently changes your scene. Replays, video and people all build on this.

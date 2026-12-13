@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "tree-basic@1",
+  "file": "part.js",
+  "sha256": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 6,
+  "budget": 1500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2,
+      "max": 5,
+      "default": 3.2
+    }
+  }
+}

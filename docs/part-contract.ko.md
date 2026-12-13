@@ -1,4 +1,4 @@
-# 부품 계약 (engine 0.8, 장면 형식 0.5)
+# 부품 계약 (engine 0.9, 장면 형식 0.6)
 
 [English](part-contract.md)
 
@@ -10,7 +10,7 @@
 | `meta` | 예 | 이름, 버전, 차지하는 칸, 최대 높이, 삼각형 예산, 받는 값, 듣는 신호 |
 | `build(ctx, params)` | 예 | 3D 객체 하나를 만들어 돌려준다 |
 | `react(obj, state)` | 아니오 | 들은 신호가 바뀌면 `obj`의 겉모습을 바꾼다 |
-| `tick(obj, dt, t)` | 아니오 | 매 프레임 작은 움직임만 (흔들림, 깜빡임) |
+| `tick(obj, dt, t)` | 아니오 | 작은 움직임만 (흔들림, 깜빡임). 고정 간격마다 한 번 돈다. `dt`는 1/60초, `t`는 가상 시간(초)이라 어느 화면에서나, 재생에서도 똑같이 보인다 |
 
 이 네 가지 말고는 아무것도 내보내지 않는다. `export default`도 쓰지 않는다.
 
@@ -90,3 +90,9 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 공개된 부품은 `parts/frozen.json`에 지문과 함께 적혀 있고, 하나라도 바뀌면 `npm test`가 실패한다.
 공개된 부품을 바꾸려면 다음 버전 폴더(`house-basic@2`)로 복사하고 `meta.version`을 올린 뒤, 공개할 때 `node tools/freeze-parts.mjs`를 돌린다. `@1`을 쓰는 장면은 모습이 그대로 남는다.
+
+## 매니페스트
+
+`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `draft`, `budget`, `listens`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
+
+장면은 `pins`(부품마다 sha256)를 저장한다. 파일이 고정값과 다른 부품은 `pin` 검사에 실패해 회색 상자가 된다.

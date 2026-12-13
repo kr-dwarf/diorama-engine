@@ -4,7 +4,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
-import { makeRng, hashString } from './rng.js';
+import { makeRng, hashString, streamFor } from './rng.js';
+import { createStepper, STEP } from './sim.js';
+import { createJournal, isReplay } from './journal.js';
 import { normalizeScene, normalizeRoads, roadAxis, SCENE_VERSION } from './scene.js';
 import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
@@ -54,7 +56,11 @@ export function createEngine(canvas, opts = {}) {
   const registry = new Map(); // ref -> {ok, mod, report}
   const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
   let ground = null, clock = null, season = null, data = null, occupancy = null;
-  let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, moverRng = Math.random;
+  let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, sharedRng = makeRng(1);
+  // Fixed-step world time and the edit log for replays (see sim.js and journal.js)
+  const stepper = createStepper();
+  const journal = createJournal();
+  const hashes = new Map(); // ref -> sha256 of its part file, once loaded
   const movers = new Map(); // id -> {entry, mod, obj, holder, travel, m (motion state), vis}
   let wgrid = null; // water cells for ships, rebuilt whenever the ground changes
   let skyFloor = 0; // highest ground, planes fly above it
@@ -76,10 +82,20 @@ export function createEngine(canvas, opts = {}) {
       if (!/^[a-z0-9-]+@\d+$/.test(ref)) {
         registry.set(ref, { ok: false, report: { ref, ok: false, checks: [{ id: 'ref', label: 'Part name', ok: false, detail: 'not in name@version form' }] } });
       } else {
-        registry.set(ref, loadPart(THREE, ref, partUrl(ref), makeCtx));
+        registry.set(ref, loadPart(THREE, ref, partUrl(ref), makeCtx).then(r => { if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256); return r; }));
       }
     }
     return await registry.get(ref);
+  }
+
+  // A scene can pin each part to the exact file it was made with (its SHA-256). If the file has changed since,
+  // the part is not used in that scene: it shows as a gray box, and its report says why.
+  function pinned(ref, r) {
+    const want = data && data.pins ? data.pins[ref] : null;
+    const have = hashes.get(ref);
+    if (!want || !have || !r.ok || want === have) return r;
+    const checks = [...r.report.checks, { id: 'pin', label: 'Pinned version', ok: false, detail: `scene expects ${want.slice(0, 12)}..., file is ${have.slice(0, 12)}...` }];
+    return { ok: false, mod: null, report: { ...r.report, ok: false, checks } };
   }
 
   function safeCall(inst, what, fn) {
@@ -385,14 +401,15 @@ export function createEngine(canvas, opts = {}) {
       if (mv.travel === 'water') {
         // Ships stay where they are while there is water under them, otherwise go to water close by
         if (isWaterAt(wgrid, p.x, p.z)) { mv.m.route = []; continue; }
-        if (!seatShip(mv.m, wgrid, p.x, p.z, moverRng)) removeMover(mv.entry.id);
+        if (!seatShip(mv.m, wgrid, p.x, p.z, mv.m.rng)) removeMover(mv.entry.id);
         continue;
       }
       if (mv.travel === 'air') { mv.m.alt = planeAlt(n++); continue; }
       const hit = nearestEdge(net, p.x, p.z);
       if (!hit) { removeMover(mv.entry.id); continue; }
-      seatMover(mv.m, hit, moverRng);
+      seatMover(mv.m, hit, mv.m.rng);
     }
+    for (const mv of movers.values()) mv.p0 = mv.p1 = poseOf(mv);
   }
 
   function addRoad(a, b, width = 2) {
@@ -541,15 +558,17 @@ export function createEngine(canvas, opts = {}) {
     const travel = travelOf(mod);
     const m = { vmax: Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed, len: mod.meta.footprint[1], v: 0, id: entry.id };
     m.style = driverStyle((hashString(`${entry.id}:driver`) % 1000) / 1000);
+    // Each mover draws its turns and routes from its own stream, so other movers never change its choices
+    m.rng = streamFor(data.seed, `mover:${entry.id}`);
     if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
-      seatMover(m, hit, moverRng);
+      seatMover(m, hit, m.rng);
     } else if (travel === 'water') {
-      if (!wgrid || !seatShip(m, wgrid, entry.at[0], entry.at[1], moverRng)) return { ok: false, code: 'needWater', reason: 'place it on the water' };
+      if (!wgrid || !seatShip(m, wgrid, entry.at[0], entry.at[1], m.rng)) return { ok: false, code: 'needWater', reason: 'place it on the water' };
     } else {
       const n = [...movers.values()].filter(o => o.travel === 'air').length;
-      seatPlane(m, entry.at[0], entry.at[1], planeAlt(n), ground.width, ground.depth, moverRng);
+      seatPlane(m, entry.at[0], entry.at[1], planeAlt(n), ground.width, ground.depth, m.rng);
     }
     let obj = null;
     try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
@@ -562,6 +581,7 @@ export function createEngine(canvas, opts = {}) {
     moversGroup.add(holder);
     const mv = { entry, mod, obj, holder, travel, m, vis: null, isMover: true, broken: null, phase: (hashString(entry.id) % 628) / 100 };
     movers.set(entry.id, mv);
+    mv.p0 = mv.p1 = poseOf(mv);
     poseMover(mv, 1, 0);
     const listens = mod.meta.listens || [];
     if (typeof mod.react === 'function' && listens.length) {
@@ -585,8 +605,7 @@ export function createEngine(canvas, opts = {}) {
   // Road movers follow their lane and the curve through turns exactly; the body dips when braking,
   // lifts a little when pulling away and leans out of turns. Ships float on the water and rock a little;
   // planes bank into turns.
-  function poseMover(mv, k, t, dt = 0) {
-    const p = poseOf(mv);
+  function poseMover(mv, k, t, dt = 0, p = poseOf(mv)) {
     const hd = mv.holder;
     if (mv.travel === 'road') {
       const prevH = mv.vis ? mv.vis.h : p.heading;
@@ -626,25 +645,43 @@ export function createEngine(canvas, opts = {}) {
     }
   }
   let moverTime = 0;
-  function moveAll(dt) {
+  // One fixed step of every mover. The pose before and after the step is kept so the screen
+  // can draw movers part way between them (frame rates above or below the step rate stay smooth).
+  function stepAllMovers(dt) {
     if (!movers.size) return;
     moverTime += dt;
     const list = [...movers.values()];
+    for (const mv of list) mv.p0 = mv.p1 || poseOf(mv);
     const by = tr => list.filter(mv => mv.travel === tr).map(mv => mv.m);
-    if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], moverRng); }
-    if (wgrid) stepShips(by('water'), dt, wgrid, moverRng);
-    stepPlanes(by('air'), dt, ground.width, ground.depth, moverRng, (x, z) => ground.heightAt(x, z));
-    const k = 1 - Math.exp(-dt * 10);
-    for (const mv of list) poseMover(mv, k, moverTime, dt);
+    if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
+    if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
+    stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z));
+    for (const mv of list) mv.p1 = poseOf(mv);
   }
-  async function placeMoverAt(ref, g, params = {}) {
+  const lerpAngle = (a, b, f) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * f; };
+  function between(p0, p1, f) {
+    if (!p0 || f >= 1) return p1;
+    const out = { ...p1 };
+    for (const key of ['x', 'z', 'y', 'pitch', 'bank']) if (Number.isFinite(p0[key]) && Number.isFinite(p1[key])) out[key] = p0[key] + (p1[key] - p0[key]) * f;
+    out.heading = lerpAngle(p0.heading, p1.heading, f);
+    return out;
+  }
+  // Draws movers `alpha` of the way from their pose before the last step to their pose after it.
+  function drawMovers(alpha, dt) {
+    if (!movers.size) return;
+    const k = 1 - Math.exp(-dt * 10);
+    const t = moverTime - (1 - alpha) * STEP;
+    for (const mv of movers.values()) poseMover(mv, k, t, dt, between(mv.p0, mv.p1 || poseOf(mv), alpha));
+  }
+  function moveAll(dt) { stepAllMovers(dt); drawMovers(1, dt); }
+  async function placeMoverAt(ref, g, params = {}, id) {
     if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     if (movers.size >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
     const r = await ensurePart(ref);
     if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
-    const entry = { id: newId(ref), part: ref, at: [g.gx, g.gz], params };
+    const entry = { id: freshId(ref, id), part: ref, at: [g.gx, g.gz], params };
     const res = addMover(entry, r.mod);
-    if (res.ok) changed();
+    if (res.ok) { res.id = entry.id; changed(); }
     return res;
   }
   function pickMover(clientX, clientY) {
@@ -661,7 +698,12 @@ export function createEngine(canvas, opts = {}) {
   }
 
   async function loadScene(raw) {
+    holding++;
+    try { return await loadSceneNow(raw); } finally { holding--; }
+  }
+  async function loadSceneNow(raw) {
     const next = normalizeScene(raw);
+    const base = JSON.parse(JSON.stringify(next));
     for (const id of [...instances.keys()]) removeInstance(id);
     for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
@@ -670,7 +712,8 @@ export function createEngine(canvas, opts = {}) {
     ground.setGridVisible(gridVisible);
     world.add(ground.group);
     occupancy = new Array(ground.width * ground.depth).fill(null);
-    moverRng = makeRng(hashString(`${data.seed}:movers`));
+    sharedRng = streamFor(data.seed, 'movers');
+    weather.setRng(streamFor(data.seed, 'weather'));
     rebuildRoads();
     refreshWater();
     traffic = createTraffic(bus, data.systems.traffic);
@@ -687,7 +730,7 @@ export function createEngine(canvas, opts = {}) {
     weather.publish();
     fitCamera();
     const refs = [...new Set(data.parts.map(p => p.part))];
-    const loaded = await Promise.all(refs.map(ensurePart));
+    const loaded = (await Promise.all(refs.map(ensurePart))).map((r, i) => pinned(refs[i], r));
     const byRef = new Map(refs.map((r, i) => [r, loaded[i]]));
     let skipped = 0;
     for (const entry of data.parts) {
@@ -698,7 +741,7 @@ export function createEngine(canvas, opts = {}) {
     data.parts = data.parts.filter(p => instances.has(p.id));
     updateSignals();
     const mrefs = [...new Set(data.movers.map(m => m.part))];
-    const mloaded = await Promise.all(mrefs.map(ensurePart));
+    const mloaded = (await Promise.all(mrefs.map(ensurePart))).map((r, i) => pinned(mrefs[i], r));
     const mByRef = new Map(mrefs.map((r, i) => [r, mloaded[i]]));
     for (const entry of data.movers) {
       const r = mByRef.get(entry.part);
@@ -706,6 +749,10 @@ export function createEngine(canvas, opts = {}) {
       if (!res.ok) skipped++;
     }
     data.movers = data.movers.filter(m => movers.has(m.id));
+    // World time starts at step 0 once everything is in place; the journal starts from the scene as loaded.
+    stepper.reset();
+    moverTime = 0;
+    journal.start(base);
     changed();
     return { skipped, reports: [...refs.map(r => byRef.get(r).report), ...mrefs.filter(r => !byRef.has(r)).map(r => mByRef.get(r).report)] };
   }
@@ -745,25 +792,31 @@ export function createEngine(canvas, opts = {}) {
     return { at: [Math.round(g.gx - fw / 2), Math.round(g.gz - fd / 2)], fw, fd, r };
   }
 
-  let counter = 0;
+  // New ids are the part's name and the next free number (house-basic-3), so the same edits give the same ids.
+  // A mover's id seeds its own random stream and its driving temperament.
   function newId(ref) {
     const base = ref.split('@')[0];
-    let id;
-    do { id = `${base}-${Date.now().toString(36)}${(counter++).toString(36)}`; } while (instances.has(id));
+    let n = 1, id;
+    do { id = `${base}-${n++}`; } while (instances.has(id) || movers.has(id) || (data && data.parts.some(p => p.id === id)));
     return id;
   }
 
-  async function place(ref, g, params = {}, rotate = 0) {
+  // A replay passes the id the part had when it was first placed, so it gets the same id (and the same randomness) again.
+  function freshId(ref, id) {
+    return typeof id === 'string' && /^[a-z0-9-]+$/.test(id) && !instances.has(id) && !movers.has(id) ? id : newId(ref);
+  }
+
+  async function place(ref, g, params = {}, rotate = 0, id) {
     const pre = await ensurePart(ref);
-    if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params);
+    if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params, id);
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
     if (!cellsFree(at, fw, fd)) {
       if (onSea(at, fw, fd)) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
       return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
     }
-    const entry = { id: newId(ref), part: ref, at, rotate, params };
+    const entry = { id: freshId(ref, id), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
-    if (res.ok) { data.parts.push(entry); updateSignals(); changed(); }
+    if (res.ok) { res.id = entry.id; data.parts.push(entry); updateSignals(); changed(); }
     return res;
   }
 
@@ -798,18 +851,26 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // Erase: look for a part first, then a mover, then a road
+  // The tap is turned into what it hit (a part id, a mover id or a road cell); that is what the journal keeps.
   function removeAt(clientX, clientY, roadMode = 'cell') {
     const id = pickPart(clientX, clientY);
-    if (id) {
-      removeInstance(id);
-      data.parts = data.parts.filter(p => p.id !== id);
+    if (id) return api.remove({ kind: 'part', id }) ? 'part' : false;
+    const mid = pickMover(clientX, clientY);
+    if (mid) return api.remove({ kind: 'mover', id: mid }) ? 'mover' : false;
+    const g = pick(clientX, clientY);
+    if (g && api.removeRoadAt(g, roadMode)) return 'road';
+    return false;
+  }
+  function removeThing(target) {
+    const t = target || {};
+    if (t.kind === 'part' && instances.has(t.id)) {
+      removeInstance(t.id);
+      data.parts = data.parts.filter(p => p.id !== t.id);
       updateSignals();
       changed();
-      return 'part';
+      return true;
     }
-    const mid = pickMover(clientX, clientY);
-    if (mid) { removeMover(mid); changed(); return 'mover'; }
-    if (removeRoadAt(pick(clientX, clientY), roadMode)) return 'road';
+    if (t.kind === 'mover' && movers.has(t.id)) { removeMover(t.id); changed(); return true; }
     return false;
   }
 
@@ -926,6 +987,14 @@ export function createEngine(canvas, opts = {}) {
     return { ...setTerrain(t), removed: before - t.water.length };
   }
 
+  // Pins for every part the scene uses: the hash it was pinned to, or the file's hash if it was not pinned yet.
+  function pinsNow() {
+    const pins = {};
+    const refs = [...new Set([...data.parts.map(p => p.part), ...[...movers.values()].map(mv => mv.entry.part)])].sort();
+    for (const ref of refs) { const h = (data.pins && data.pins[ref]) || hashes.get(ref); if (h) pins[ref] = h; }
+    return Object.keys(pins).length ? { pins } : {};
+  }
+
   function serialize() {
     const hills = ground.hills;
     return {
@@ -933,6 +1002,7 @@ export function createEngine(canvas, opts = {}) {
       seed: data.seed,
       ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', ...(data.ground.terrain ? { terrain: data.ground.terrain } : {}), tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })) },
       systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
+      ...pinsNow(),
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
       movers: [...movers.values()].map(mv => {
         const p = poseOf(mv);
@@ -954,6 +1024,27 @@ export function createEngine(canvas, opts = {}) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
+  // The world moves in fixed steps (sim.js). The sky, water shimmer, rain and snow follow the screen's own time.
+  let holding = 0; // while a scene loads or a replay plays, the screen does not move the world
+  function simStep(dt, count) {
+    clock.tick(dt);
+    if (traffic) traffic.tick(dt);
+    stepAllMovers(dt);
+    const now = (count + 1) * dt;
+    for (const inst of [...instances.values(), ...movers.values()]) {
+      if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
+        safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, now));
+      }
+    }
+  }
+  const MAX_RUN = 60 * 60 * 10; // ten minutes of world time in one call
+  function runSteps(n) {
+    if (!clock) return 0;
+    const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n)));
+    if (k) { stepper.run(k, simStep); drawMovers(1, STEP); }
+    return k;
+  }
+
   // Render loop
   let last = performance.now(), elapsed = 0;
   function frame(now) {
@@ -961,17 +1052,11 @@ export function createEngine(canvas, opts = {}) {
     last = now;
     elapsed += dt;
     if (clock) {
-      clock.tick(dt);
+      const alpha = holding ? 1 : stepper.advance(dt, simStep);
       sky.update(clock.time, dt);
       ground.update(dt);
       weather.update(dt, elapsed);
-      if (traffic) traffic.tick(dt);
-      moveAll(dt);
-      for (const inst of [...instances.values(), ...movers.values()]) {
-        if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
-          safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, elapsed));
-        }
-      }
+      drawMovers(alpha, dt);
     }
     controls.update();
     renderer.render(scene, camera);
@@ -979,17 +1064,105 @@ export function createEngine(canvas, opts = {}) {
   }
   requestAnimationFrame(frame);
 
+  // Edits that change the world go through these wrappers, which write them to the journal
+  // with the step they happened at. Replays call the same wrappers, so a replayed journal matches the original.
+  const okRes = r => r !== false && !(r && r.ok === false);
+  const G = g => (g ? [g.gx, g.gz] : null);
+  const P = a => (Array.isArray(a) ? { gx: Number(a[0]), gz: Number(a[1]) } : null);
+  const rec = (op, args) => journal.record(stepper.count, op, args);
+  function logged(op, fn, argsOf) {
+    return (...a) => {
+      const res = fn(...a);
+      if (okRes(res)) rec(op, argsOf(a, res));
+      return res;
+    };
+  }
+  const clockApi = {
+    get time() { return clock ? clock.time : 12; },
+    get playing() { return clock ? clock.playing : false; },
+    get speed() { return clock ? clock.speed : 1; },
+    set(t) { if (!clock) return; clock.set(Number(t)); rec('time', { t: clock.time }); },
+    play(on) { if (!clock) return; const want = on === undefined ? !clock.playing : !!on; clock.play(want); rec('play', { on: want }); },
+    setSpeed(v) { if (!clock) return; clock.setSpeed(v); rec('speed', { v }); },
+    publish(force) { if (clock) clock.publish(force); },
+    toJSON() { return clock ? clock.toJSON() : null; },
+  };
+  const api = {
+    async place(ref, g, params = {}, rotate = 0, id) {
+      const res = await place(ref, g, params, rotate, id);
+      if (res && res.ok) rec('place', { ref, at: G(g), params, rotate, id: res.id });
+      return res;
+    },
+    remove: logged('remove', removeThing, ([t]) => ({ kind: t.kind, id: t.id })),
+    addRoad: logged('road', addRoad, ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
+    removeRoadAt: logged('cutRoad', removeRoadAt, ([g, mode = 'cell']) => ({ g: G(g), mode })),
+    shapeHill: logged('hill', shapeHill, ([g, dir]) => ({ g: G(g), dir })),
+    flatten: logged('flatten', () => { if (ground) setHills([]); }, () => ({})),
+    setTerrain: logged('terrain', setTerrain, ([spec]) => ({ spec })),
+    addMountain: logged('mountain', addMountain, ([g, opts = {}]) => ({ g: G(g), opts })),
+    removeMountainAt: logged('unmountain', removeMountainAt, ([g]) => ({ g: G(g) })),
+    clearMountains: logged('clearMountains', clearMountains, () => ({})),
+    setSea: logged('sea', setSea, ([sea]) => ({ sea })),
+    paintWater: logged('water', paintWater, ([g, on = true, brush = 1]) => ({ g: G(g), on, brush })),
+    setSeason: logged('season', name => { if (season) { season.set(name); changed(); } }, ([name]) => ({ name })),
+    setWeather: logged('weather', type => { weather.set(type); changed(); }, ([type]) => ({ type })),
+    setWeatherIntensity: logged('weatherPower', v => { weather.setIntensity(v); sky.setWeather(weather.type, weather.intensity); changed(); }, ([v]) => ({ v })),
+  };
+  const REPLAY_OPS = {
+    place: a => api.place(a.ref, P(a.at), a.params || {}, a.rotate || 0, a.id),
+    remove: a => api.remove(a),
+    road: a => api.addRoad(P(a.a), P(a.b), a.width),
+    cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
+    hill: a => api.shapeHill(P(a.g), a.dir),
+    flatten: () => api.flatten(),
+    terrain: a => api.setTerrain(a.spec),
+    mountain: a => api.addMountain(P(a.g), a.opts || {}),
+    unmountain: a => api.removeMountainAt(P(a.g)),
+    clearMountains: () => api.clearMountains(),
+    sea: a => api.setSea(a.sea || {}),
+    water: a => api.paintWater(P(a.g), a.on, a.brush),
+    season: a => api.setSeason(a.name),
+    weather: a => api.setWeather(a.type),
+    weatherPower: a => api.setWeatherIntensity(a.v),
+    time: a => clockApi.set(a.t),
+    play: a => clockApi.play(a.on),
+    speed: a => clockApi.setSpeed(a.v),
+  };
+  // Plays a replay file: loads its scene, then applies each edit at the step it was made, without waiting
+  // for the screen. Afterwards the world keeps running live from where the replay ended.
+  async function replay(log, opts = {}) {
+    if (!isReplay(log)) return { ok: false, code: 'notReplay', reason: 'not a replay file' };
+    holding++;
+    try {
+      const loaded = await loadSceneNow(log.base);
+      const stop = Number.isInteger(opts.toStep) ? Math.max(0, Math.min(MAX_RUN, opts.toStep)) : MAX_RUN;
+      const evs = log.events
+        .filter(e => e && REPLAY_OPS[e.op] && Number.isInteger(e.step) && e.step >= 0 && e.step <= MAX_RUN)
+        .sort((a, b) => a.step - b.step);
+      const due = evs.filter(e => e.step <= stop);
+      const refs = [...new Set(evs.filter(e => e.op === 'place' && e.args && typeof e.args.ref === 'string').map(e => e.args.ref))];
+      await Promise.all(refs.map(ensurePart));
+      let failed = 0;
+      for (const e of due) {
+        if (e.step > stepper.count) runSteps(e.step - stepper.count);
+        const r = await REPLAY_OPS[e.op](e.args || {});
+        if (!okRes(r)) failed++;
+      }
+      const want = Number.isInteger(opts.toStep) ? stop : Number.isInteger(log.steps) ? Math.min(MAX_RUN, log.steps) : stepper.count;
+      if (want > stepper.count) runSteps(want - stepper.count);
+      return { ok: true, applied: due.length - failed, failed, ignored: log.events.length - evs.length, waiting: evs.length - due.length, skipped: loaded.skipped, steps: stepper.count };
+    } finally { holding--; }
+  }
+
   return {
     THREE, renderer, scene, camera, controls, bus,
-    get clock() { return clock; },
+    get clock() { return clock ? clockApi : null; },
     get season() { return season ? season.current : 'summer'; },
     get weather() { return weather.toJSON(); },
-    setSeason(name) { if (season) { season.set(name); changed(); } },
-    setWeather(type) { weather.set(type); changed(); },
-    setWeatherIntensity(v) { weather.setIntensity(v); sky.setWeather(weather.type, weather.intensity); changed(); },
-    shapeHill, setTerrain, addMountain, removeMountainAt, clearMountains, setSea, paintWater,
+    setSeason: api.setSeason, setWeather: api.setWeather, setWeatherIntensity: api.setWeatherIntensity,
+    shapeHill: api.shapeHill, setTerrain: api.setTerrain, addMountain: api.addMountain, removeMountainAt: api.removeMountainAt,
+    clearMountains: api.clearMountains, setSea: api.setSea, paintWater: api.paintWater, flatten: api.flatten,
     get terrain() { return data ? data.ground.terrain : null; },
-    flatten() { if (ground) setHills([]); },
     get ground() { return ground; },
     get count() { return instances.size; },
     get moverCount() { return movers.size; },
@@ -999,9 +1172,17 @@ export function createEngine(canvas, opts = {}) {
     moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
-    addRoad, removeRoadAt, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
+    // Fixed-step world time: step(n) runs n steps of STEP seconds; stepCount is how many have run since the scene loaded.
+    step(n = 1) { return runSteps(n); },
+    get stepCount() { return stepper.count; },
+    get stepSeconds() { return STEP; },
+    // Replays: replayLog() is the scene as loaded plus every edit since, with its step; replay(log) plays one back.
+    replayLog() { return journal.toJSON({ engine: SCENE_VERSION, seed: data ? data.seed : 0, step: STEP, steps: stepper.count, full: journal.full || undefined }); },
+    replay,
+    get pins() { return data ? pinsNow().pins || {} : {}; },
+    addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),
-    loadScene, place, removeAt, pick, showPreview,
+    loadScene, place: api.place, removeAt, pick, showPreview,
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     hidePreview() { preview.visible = false; },
     setGridVisible(v) { gridVisible = v; if (ground) ground.setGridVisible(v); },

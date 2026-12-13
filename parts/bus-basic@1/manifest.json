@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "bus-basic@1",
+  "file": "part.js",
+  "sha256": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.2,
+  "travel": "road",
+  "speed": 2.2,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

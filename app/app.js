@@ -4,6 +4,7 @@ import { formatHM, LIMITS } from '../engine/core/scene.js';
 import { SEASONS } from '../engine/systems/season.js';
 import { WEATHERS } from '../engine/systems/weather.js';
 import { createI18n } from './i18n.js';
+import { isReplay } from '../engine/core/journal.js';
 
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
@@ -268,9 +269,28 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text); toast(t('toast.copied')); }
   catch { $('json').select(); toast(t('toast.copyManual')); }
 };
+$('copyReplay').onclick = async () => {
+  const text = JSON.stringify(engine.replayLog());
+  $('json').value = text;
+  try { await navigator.clipboard.writeText(text); toast(t('toast.replayCopied', engine.replayLog().events.length)); }
+  catch { $('json').select(); toast(t('toast.copyManual')); }
+};
+// The same box opens a scene or a replay; a replay rebuilds the world edit by edit
 $('open').onclick = async () => {
-  try { await openScene(JSON.parse($('json').value)); toast(t('toast.opened')); }
-  catch (e) { toast(t('toast.openFail', e.message)); }
+  let data;
+  try { data = JSON.parse($('json').value); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  try {
+    if (isReplay(data)) {
+      const r = await engine.replay(data);
+      if (!r.ok) { toast(t('toast.replayFail')); return; }
+      $('w').value = engine.ground.width;
+      $('d').value = engine.ground.depth;
+      showPower(engine.weather.intensity);
+      showTerrain();
+      renderReports();
+      toast(t('toast.replayed', r.applied, r.failed + r.ignored));
+    } else { await openScene(data); toast(t('toast.opened')); }
+  } catch (e) { toast(t('toast.openFail', e.message)); }
 };
 
 // Part check results

@@ -8,7 +8,7 @@ const SHIP_TURN = 0.9;   // rad/s at full speed
 const SHIP_ACCEL = 0.6;  // cells/s²
 const SHIP_GAP = 0.8;    // clear water kept to the ship ahead (cells)
 const PLANE_TURN = 0.55; // rad/s
-const PLANE_MARGIN = 3;  // cells kept from the board edge for turn points
+const PLANE_MARGIN = 6;  // cells kept from the board edge for turn points (about one turning circle)
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -78,7 +78,7 @@ function clearLine(grid, a, b, wide) {
 }
 
 // A new route from (x, z) to a point of open water some way off. Returns a list of [x, z] turn points.
-export function shipRoute(grid, x, z, rng, away = null) {
+export function shipRoute(grid, x, z, rng, away = null, pull = true) {
   const start = cellOf(grid, x, z);
   if (start < 0 || !grid.water[start]) return [];
   const { dist, prev, order } = bfs(grid, start);
@@ -98,6 +98,8 @@ export function shipRoute(grid, x, z, rng, away = null) {
   for (let i = goal; i >= 0 && i !== start; i = prev[i]) cells.push(i);
   cells.reverse();
   const pts = cells.map(i => [(i % grid.w) + 0.5, ((i / grid.w) | 0) + 0.5]);
+  // A ship wedged against the shore takes the plain cell-by-cell path (no shortcuts across the corner)
+  if (!pull) return [[(start % grid.w) + 0.5, ((start / grid.w) | 0) + 0.5], ...pts];
   // Pull the string: skip turn points that can be seen past
   const out = [];
   let from = [x, z], k = 0;
@@ -123,7 +125,7 @@ export function stepShips(list, dt, grid, rng) {
   if (dt <= 0) return;
   for (const s of list) {
     if (!s.route || !s.route.length) {
-      s.route = shipRoute(grid, s.x, s.z, rng);
+      s.route = shipRoute(grid, s.x, s.z, s.rng || rng);
       if (!s.route.length) { s.v = 0; continue; }
     }
     let [tx, tz] = s.route[0];
@@ -163,7 +165,7 @@ export function stepShips(list, dt, grid, rng) {
     const dodge = want + Math.max(-1.1, Math.min(1.1, bias));
     if (bias && probe(dodge, reach) && probe(dodge, reach * 0.6)) want = dodge;
     if (!probe(s.h, reach + 0.4)) slow = Math.min(slow, 0.3);
-    if (held) { s.wait += dt; if (s.wait > 3) { s.route = shipRoute(grid, s.x, s.z, rng, [held.x, held.z]); s.wait = 0; } }
+    if (held) { s.wait += dt; if (s.wait > 3) { s.route = shipRoute(grid, s.x, s.z, s.rng || rng, [held.x, held.z]); s.wait = 0; } }
     else s.wait = 0;
     const dh = wrap(want - s.h);
     const turn = SHIP_TURN * (0.5 + 0.5 * s.v / s.vmax);
@@ -178,10 +180,13 @@ export function stepShips(list, dt, grid, rng) {
     else {
       // Bow at the shore: stop and turn in place toward the route; after a while pick a new route
       s.v = 0; s.stuck = (s.stuck || 0) + dt;
+      // Pushed off its line (by dodging another ship) so that land now lies between it and its next turn point:
+      // take the plain cell-by-cell way from here
+      if (s.route.length && !clearLine(grid, [s.x, s.z], s.route[0], false)) s.route = shipRoute(grid, s.x, s.z, s.rng || rng, null, false);
       // Still wedged after a moment: back off slowly while turning
       const bx = s.x - Math.sin(s.h) * 0.3 * dt, bz = s.z - Math.cos(s.h) * 0.3 * dt;
       if (s.stuck > 1 && isWaterAt(grid, bx, bz) && isWaterAt(grid, bx - Math.sin(s.h) * bow, bz - Math.cos(s.h) * bow)) { s.x = bx; s.z = bz; }
-      if (s.stuck > 4) { s.route = shipRoute(grid, s.x, s.z, rng); s.stuck = 0; }
+      if (s.stuck > 2) { s.route = shipRoute(grid, s.x, s.z, s.rng || rng, null, false); s.stuck = 0; }
       continue;
     }
     s.stuck = 0;
@@ -203,18 +208,47 @@ function newTurnPoint(p, w, d, rng) {
 export function seatPlane(p, x, z, alt, w, d, rng) {
   p.x = Math.min(w, Math.max(0, x)); p.z = Math.min(d, Math.max(0, z));
   p.alt = alt; p.y = alt; p.v = p.vmax; p.bank = 0; p.pitch = 0;
-  if (!Number.isFinite(p.h)) p.h = rng() * Math.PI * 2;
   newTurnPoint(p, w, d, rng);
+  // A new plane starts out pointing at its first turn point, so one placed near an edge never starts by leaving
+  if (!Number.isFinite(p.h)) p.h = Math.atan2(p.tx - p.x, p.tz - p.z);
+}
+// How far past the board edge a plane would get on a half circle turning one way (sign 1: right, -1: left)
+function arcOver(p, sign, w, d) {
+  const R = p.v / (PLANE_TURN * 1.8), a = Math.PI / 12;
+  let x = p.x, z = p.z, h = p.h, worst = 0;
+  for (let i = 0; i < 12; i++) {
+    h += sign * a;
+    x += Math.sin(h - sign * a / 2) * R * a;
+    z += Math.cos(h - sign * a / 2) * R * a;
+    worst = Math.max(worst, -x, -z, x - w, z - d);
+  }
+  return worst;
 }
 export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0) {
   if (dt <= 0) return;
   for (const p of list) {
     p.timer += dt;
-    const out = p.x < 0 || p.z < 0 || p.x > w || p.z > d;
-    if (out) { p.tx = w / 2; p.tz = d / 2; }
-    else if (Math.hypot(p.tx - p.x, p.tz - p.z) < 2 || p.timer > 25) newTurnPoint(p, w, d, rng);
-    const dh = wrap(Math.atan2(p.tx - p.x, p.tz - p.z) - p.h);
-    const omega = Math.max(-PLANE_TURN, Math.min(PLANE_TURN, dh * 1.5));
+    // Look a turning circle ahead: if that point is off the board, turn toward the inside of the edge it crosses
+    // (the way that stops the plane getting closer to the edge soonest), then pick a fresh turn point once back.
+    const R = 1.3 * p.v / PLANE_TURN, ax = p.x + Math.sin(p.h) * R, az = p.z + Math.cos(p.h) * R;
+    const nx = (ax < 0) - (ax > w), nz = (az < 0) - (az > d);
+    let dh;
+    if (nx || nz) {
+      // Turn hard, the way whose half circle stays closest to the board (chosen once, kept until back inside)
+      if (!p.escape) p.escape = arcOver(p, 1, w, d) <= arcOver(p, -1, w, d) ? 1 : -1;
+      dh = p.escape * Math.PI;
+      p.retarget = true;
+    } else {
+      p.escape = 0;
+      if (p.retarget || Math.hypot(p.tx - p.x, p.tz - p.z) < 2 || p.timer > 25) { p.retarget = false; newTurnPoint(p, w, d, p.rng || rng); }
+      dh = wrap(Math.atan2(p.tx - p.x, p.tz - p.z) - p.h);
+    }
+    // A target almost straight behind keeps the turn going the way it already goes (no left-right dithering)
+    if (Math.abs(dh) > 2.6 && p.turn) dh = Math.sign(p.turn) * Math.abs(dh);
+    // Turning back from an edge, a plane banks harder (a tighter circle) so it stays over the board
+    const maxTurn = p.escape ? PLANE_TURN * 1.8 : PLANE_TURN;
+    const omega = Math.max(-maxTurn, Math.min(maxTurn, dh * 1.5));
+    p.turn = omega;
     p.h = wrap(p.h + omega * dt);
     p.v += (p.vmax - p.v) * Math.min(1, dt);
     p.x += Math.sin(p.h) * p.v * dt;
@@ -225,7 +259,7 @@ export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0) {
     p.y += vy * dt;
     // Bank into the turn (a left turn rolls the left wing down) and lift the nose when climbing
     const k = 1 - Math.exp(-dt * 3);
-    p.bank += (-omega * 1.1 - p.bank) * k;
+    p.bank += (Math.max(-0.8, Math.min(0.8, -omega * 1.1)) - p.bank) * k;
     p.pitch += (-Math.atan2(vy, p.v) - p.pitch) * k;
   }
 }

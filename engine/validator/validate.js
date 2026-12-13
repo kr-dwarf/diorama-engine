@@ -1,11 +1,37 @@
 // Validator: a part file is checked twice before it can enter a scene.
 // 1) Static check: read the code without running it and look for forbidden things.
 // 2) Sandbox run: build it off-scene and measure size, height, triangles and signal reactions.
+import { sha256Hex } from '../core/hash.js';
+
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air']; // where a mover goes: buses on roads, ships on water, planes in the air
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick'];
+// Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
+// so a tool or a pack can read what a part is without running it. Written by tools/freeze-parts.mjs;
+// sha256 is the exact part.js it describes. A part without a manifest still loads (it is just not released yet).
+export const MANIFEST_VERSION = 1;
+export function manifestFromMeta(meta, sha256) {
+  const kind = meta.kind === undefined ? 'static' : meta.kind;
+  const m = { manifest: MANIFEST_VERSION, ref: `${meta.name}@${meta.version}`, file: 'part.js', sha256, kind, footprint: [...meta.footprint], maxHeight: meta.maxHeight };
+  if (kind === 'mover') { m.travel = meta.travel || 'road'; m.speed = meta.speed; if (meta.draft !== undefined) m.draft = meta.draft; }
+  m.budget = meta.budget || DEFAULT_BUDGET;
+  m.listens = [...(meta.listens || [])];
+  m.params = JSON.parse(JSON.stringify(meta.params || {}));
+  return m;
+}
+// Compares a manifest with the part's own meta and file hash. Returns a list of differences.
+export function manifestDiff(man, meta, sha256) {
+  if (!man || typeof man !== 'object') return ['not a JSON object'];
+  const want = manifestFromMeta(meta, sha256);
+  const out = [];
+  for (const k of Object.keys(want)) {
+    if (k === 'sha256' && !sha256) continue;
+    if (JSON.stringify(man[k]) !== JSON.stringify(want[k])) out.push(k);
+  }
+  return out;
+}
 
 const FORBIDDEN = [
   ['import (loading other files)', /\bimport\b/],
@@ -171,6 +197,18 @@ export async function loadPart(THREE, ref, url, makeCtx) {
     report.checks.push({ id: 'read', label: 'Read file', ok: false, detail: String(e.message || e) });
     return { ok: false, report };
   }
+  // The file's hash, and its manifest if it has one. A released part whose file no longer matches
+  // its manifest is not run at all.
+  report.sha256 = await sha256Hex(src);
+  let man = null;
+  try {
+    const mres = await fetch(url.replace(/part\.js$/, 'manifest.json'));
+    if (mres.ok) man = JSON.parse(await mres.text());
+  } catch { man = { broken: true }; }
+  if (man && man.sha256 && report.sha256 && man.sha256 !== report.sha256) {
+    report.checks.push({ id: 'manifest', label: 'Manifest', ok: false, detail: 'part.js changed after its manifest was written' });
+    return { ok: false, report };
+  }
   const s = staticCheck(src);
   report.checks.push(...s.checks);
   if (!s.ok) return { ok: false, report };
@@ -188,6 +226,11 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   if (mod.meta.name !== expected[0] || String(mod.meta.version) !== expected[1]) {
     report.checks.push({ id: 'ref', label: 'name@version matches', ok: false, detail: `folder is ${ref}, meta is ${mod.meta.name}@${mod.meta.version}` });
     return { ok: false, report };
+  }
+  if (man) {
+    const diff = manifestDiff(man, mod.meta, report.sha256);
+    report.checks.push({ id: 'manifest', label: 'Manifest', ok: !diff.length, detail: diff.length ? `does not match part.js: ${diff.join(', ')}` : `matches part.js${report.sha256 ? ` (sha256 ${report.sha256.slice(0, 12)}...)` : ''}` });
+    if (diff.length) return { ok: false, report };
   }
   const rc = runtimeCheck(THREE, mod, makeCtx);
   report.checks.push(...rc.checks);

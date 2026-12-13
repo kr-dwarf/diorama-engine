@@ -51,7 +51,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 ```json
 {
-  "engine": "0.5",
+  "engine": "0.6",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
@@ -76,13 +76,14 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
   ],
   "movers": [
     { "id": "bus-1", "part": "bus-basic@1", "at": [8, 4], "params": { "color": 0 } }
-  ]
+  ],
+  "pins": { "house-basic@1": "<part.js의 sha256>", "bus-basic@1": "<part.js의 sha256>" }
 }
 ```
 
 | 항목 | 뜻 |
 |---|---|
-| `engine` | 장면 형식 버전. 0.2부터 0.5까지 모두 열린다 |
+| `engine` | 장면 형식 버전. 0.2부터 0.6까지 모두 열린다 |
 | `seed` | 모든 무작위를 정한다. 같은 파일은 늘 같은 모습 |
 | `ground.width`, `ground.depth` | 격자 크기(칸), 4~120 |
 | `ground.heights` | `"flat"` 또는 `{ "hills": [{ "at": [x, z], "radius", "height" }] }`. 언덕 64개, 높이 12까지. 가장자리 2칸은 평평 |
@@ -95,6 +96,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 | `systems.traffic.green` | 한 방향 초록 시간(초), 3~60. 노랑 2초와 모두 빨강 2초는 고정 |
 | `parts[]` | `id`, `part` (이름@버전), `at` (왼쪽 아래 모서리 칸), `rotate` (0, 90, 180, 270), `params` |
 | `movers[]` | `id`, `part`, `at`, `params`, `speed`(선택). 버스는 `at`에서 가장 가까운 차로로 붙고, 배는 `at`(또는 바로 옆 물)에서, 비행기는 `at` 위에서 시작한다 |
+| `pins` | `{ "이름@버전": sha256 }`, 저장할 때 적힌다. 파일이 고정값과 달라진 부품은 회색 상자가 되고(탈것은 빠진다), 그래서 부품이 바뀌어도 내 장면이 몰래 바뀌지 않는다 |
 
 칸 (x, z)는 0부터 센 x번째 열, z번째 줄의 칸이다. `[5, 9]`에 놓인 2×2 부품은 5~6열, 9~10줄을 차지한다.
 
@@ -161,7 +163,22 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+
+## 재생
+
+엔진은 화면 프레임 수와 상관없이 고정 간격(가상 1초에 60걸음)으로 돌고, 시스템마다 장면의 `seed`에서 만든 따로 된 난수(날씨, 탈것마다 하나, 탈것 공용)를 쓴다.
+엔진을 거친 편집은 모두 몇 번째 걸음에 일어났는지와 함께 기록된다. 조작판의 **재생 기록 복사**로 기록을 복사하고, 같은 칸에 붙여 넣고 **붙여 넣은 장면·재생 열기**를 누르면 편집을 하나씩 다시 해서 같은 세계를 만든다.
+
+```js
+const log = engine.replayLog();          // { format: 'diorama-replay', version: 1, base, steps, events }
+await other.replay(log);                 // 같은 세계, 같은 자리의 같은 버스
+await other.replay(log, { toStep: 600 }); // 가상 10초에서 멈춤
+engine.step(60);                         // 지금 가상 1초를 바로 돌림 (시험, 영상)
+```
+
+`replay`는 `{ ok, applied, failed, ignored, steps }`를 돌려준다. 모르는 편집이나, 걸음이 0부터 36000(가상 10분) 사이의 정수가 아닌 편집은 `ignored`로 센다.
+기록은 편집 20000개까지 남고, 넘으면 `full: true`가 되고 더 늘지 않는다.
 
 ## 7. 시험
 
@@ -169,4 +186,4 @@ engine.clock.play(true);
 npm test
 ```
 
-Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 모든 예제 장면(브라우저 없이 열고 버스, 승용차, 배를 3분 움직임), 길 지우기, 지형, 부드러운 주행, 배와 비행기를 시험한다.
+Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 모든 예제 장면(브라우저 없이 열고 버스, 승용차, 배를 3분 움직임), 길 지우기, 지형, 부드러운 주행, 배와 비행기, 고정 간격 시간, 재생, 매니페스트와 부품 고정을 시험한다.
