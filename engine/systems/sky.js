@@ -55,6 +55,19 @@ export function createSky(THREE, scene) {
   scene.add(moon, moon.target);
 
   let span = 40;
+  // Where the sun's shadows are drawn (0.28). One shadow map covers a square around this point. A small ground fits
+  // in it whole; on a big ground the square follows what the camera looks at and shrinks as the camera comes closer,
+  // so shadows stay sharp up close. The square only changes in steps and snaps to the map's own pixels, so shadows
+  // do not shimmer while the camera moves.
+  const SHADOW_FOLLOW_FROM = 120;
+  let fx = 0, fz = 0, half = 30;
+  function setShadowBox(h) {
+    if (h === half) return;
+    half = h;
+    const cam = sun.shadow.camera;
+    cam.left = -h; cam.right = h; cam.top = h; cam.bottom = -h;
+    cam.updateProjectionMatrix();
+  }
   // Weather: cloud amount (0-1) and fog amount (0-1), easing toward their targets.
   let cloud = 0, mist = 0, cloudTo = 0, mistTo = 0;
   const grey = new THREE.Color();
@@ -62,12 +75,24 @@ export function createSky(THREE, scene) {
   return {
     setSize(w, d) {
       span = Math.max(w, d);
-      const half = span * 0.75;
       const cam = sun.shadow.camera;
-      cam.left = -half; cam.right = half; cam.top = half; cam.bottom = -half;
       cam.near = 0.5; cam.far = span * 4;
-      cam.updateProjectionMatrix();
+      half = -1; fx = fz = 0;
+      setShadowBox(span * 0.75);
     },
+    // x, z: the point the camera looks at (world units); dist: how far the camera is from it
+    setShadowFocus(x, z, dist) {
+      if (span <= SHADOW_FOLLOW_FROM || !Number.isFinite(dist)) return;
+      const whole = span * 0.75;
+      let h = Math.max(30, dist * 0.9 + 10);
+      h = Math.min(whole, 30 * Math.pow(1.25, Math.round(Math.log(h / 30) / Math.log(1.25))));
+      if (h >= whole) { setShadowBox(whole); fx = fz = 0; return; }
+      setShadowBox(h);
+      const texel = (2 * h) / sun.shadow.mapSize.x;
+      fx = Math.round(x / texel) * texel;
+      fz = Math.round(z / texel) * texel;
+    },
+    get shadowBox() { return { x: fx, z: fz, half }; },
     setWeather(type, intensity) {
       const i = Math.min(1, Math.max(0, intensity));
       cloudTo = { clear: 0, cloudy: 0.25 + 0.55 * i, rain: 0.45 + 0.45 * i, snow: 0.35 + 0.4 * i, fog: 0.3 }[type] ?? 0;
@@ -81,7 +106,8 @@ export function createSky(THREE, scene) {
       const az = Math.PI * dayU;
       const R = span * 1.4;
       const elev = Math.sin(Math.PI * Math.min(1, Math.max(0, dayU)));
-      sun.position.set(Math.cos(az) * R, Math.max(0.08, elev) * R + 2, -R * 0.35);
+      sun.position.set(fx + Math.cos(az) * R, Math.max(0.08, elev) * R + 2, fz - R * 0.35);
+      sun.target.position.set(fx, 0, fz);
       const nightU = ((t + 6) % 24) / 12; // 0 at 18:00, 1 at 06:00
       const maz = Math.PI * nightU;
       moon.position.set(Math.cos(maz) * R, Math.max(0.15, Math.sin(Math.PI * Math.min(1, nightU))) * R, R * 0.4);

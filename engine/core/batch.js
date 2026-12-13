@@ -23,7 +23,6 @@ export function batchable(mod) {
 // state(name) -> the current value of a signal. onFail(key, why): a variant broke; the engine draws the copies one by one again.
 export function createBatcher({ group, makeVariant, variantOf, state, onFail }) {
   const batches = new Map();
-  const tmp = new THREE.Matrix4();
 
   function relMatrices(v) {
     v.root.updateMatrixWorld(true);
@@ -53,7 +52,7 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
       if (!obj || !obj.isObject3D) throw new Error('build did not return a 3D object');
       const root = new THREE.Group();
       root.add(obj);
-      const v = { root, obj, pieces: [], base: null, ids: [] };
+      const v = { root, obj, pieces: [], base: null, ids: [], places: new Float32Array(0) };
       root.updateMatrixWorld(true);
       obj.traverse(o => {
         if (!o.isMesh || !o.geometry) return;
@@ -115,6 +114,33 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     }
   }
 
+  // out[k] = places[k] × rel for n copies, written straight into the instance buffer. Big grounds hold thousands of
+  // copies of a swaying tree, and this runs for every swaying piece before every picture, so it avoids Matrix4 calls.
+  // The parts' matrices are affine (last row 0 0 0 1), as Object3D matrices always are.
+  function placeAll(places, r, out, n) {
+    const r0 = r[0], r1 = r[1], r2 = r[2], r4 = r[4], r5 = r[5], r6 = r[6], r8 = r[8], r9 = r[9], r10 = r[10], r12 = r[12], r13 = r[13], r14 = r[14];
+    for (let k = 0, o = 0; k < n; k++, o += 16) {
+      const a0 = places[o], a1 = places[o + 1], a2 = places[o + 2], a4 = places[o + 4], a5 = places[o + 5], a6 = places[o + 6];
+      const a8 = places[o + 8], a9 = places[o + 9], a10 = places[o + 10], a12 = places[o + 12], a13 = places[o + 13], a14 = places[o + 14];
+      out[o] = a0 * r0 + a4 * r1 + a8 * r2;
+      out[o + 1] = a1 * r0 + a5 * r1 + a9 * r2;
+      out[o + 2] = a2 * r0 + a6 * r1 + a10 * r2;
+      out[o + 3] = 0;
+      out[o + 4] = a0 * r4 + a4 * r5 + a8 * r6;
+      out[o + 5] = a1 * r4 + a5 * r5 + a9 * r6;
+      out[o + 6] = a2 * r4 + a6 * r5 + a10 * r6;
+      out[o + 7] = 0;
+      out[o + 8] = a0 * r8 + a4 * r9 + a8 * r10;
+      out[o + 9] = a1 * r8 + a5 * r9 + a9 * r10;
+      out[o + 10] = a2 * r8 + a6 * r9 + a10 * r10;
+      out[o + 11] = 0;
+      out[o + 12] = a0 * r12 + a4 * r13 + a8 * r14 + a12;
+      out[o + 13] = a1 * r12 + a5 * r13 + a9 * r14 + a13;
+      out[o + 14] = a2 * r12 + a6 * r13 + a10 * r14 + a14;
+      out[o + 15] = 1;
+    }
+  }
+
   // Before each picture: copy each variant's pieces to every copy that uses it.
   // Copies only change when a part is added, removed or seated again (dirty); pieces move when a variant's tick moves them.
   function sync() {
@@ -123,6 +149,11 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
       if (b.dirty) {
         for (const v of b.variants) v.ids = [];
         for (const [id, m] of b.members) { m.holder.updateMatrix(); b.variants[m.v].ids.push(id); }
+        // Each copy's place, kept side by side so a swaying piece can be copied fast (0.28)
+        for (const v of b.variants) {
+          if (v.places.length < v.ids.length * 16) v.places = new Float32Array(Math.max(16, v.ids.length) * 16);
+          for (let k = 0; k < v.ids.length; k++) v.places.set(b.members.get(v.ids[k]).holder.matrix.elements, k * 16);
+        }
       }
       for (const v of b.variants) {
         relMatrices(v);
@@ -146,9 +177,7 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
           p.im.visible = p.shown;
           if (b.dirty || p.moved || fresh) {
             p.im.count = n;
-            tmp.fromArray(p.rel);
-            const rel = tmp.clone();
-            for (let k = 0; k < n; k++) p.im.setMatrixAt(k, tmp.multiplyMatrices(b.members.get(v.ids[k]).holder.matrix, rel));
+            placeAll(v.places, p.rel, p.im.instanceMatrix.array, n);
             p.im.instanceMatrix.needsUpdate = true;
             p.im.userData.ids = v.ids;
             p.im.boundingSphere = null;

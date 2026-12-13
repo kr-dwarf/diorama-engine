@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.27. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.28. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -150,7 +150,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 
 ## What it does
 
-- **Ground:** a × b grid, 4 to 200 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water, sand.
+- **Ground:** a × b grid, 4 to 400 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water, sand.
 - **Terrain:** mountains from a few numbers (peaks, height, spread), one more with each tap; a sea on an edge or all around
   for an island, with wavy shores and sand beaches; water you put down cell by cell; rock and snow on high peaks.
 - **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
@@ -289,15 +289,15 @@ Runs the validator on every part, checks frozen parts, opens every example scene
 and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
 and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
 (script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
-(200 x 200, repeated parts drawn together), and packs and parts made in the page
+(up to 400 x 400, repeated parts drawn together, shadows that follow the view), and packs and parts made in the page
 (pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted),
 and editing placed parts with undo and redo (settings, turning, moving, replays).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor and 0.27 more things to carry and a Windows launcher. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher and 0.28 grounds up to 400 x 400. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part

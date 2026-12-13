@@ -23,7 +23,7 @@ function city(size, trees, houses) {
 }
 
 const ms = (t0) => Math.round(performance.now() - t0);
-const rows = [[120, 600, 120, true], [200, 1500, 300, true], [200, 3000, 400, true], [200, 3000, 400, false]];
+const rows = [[120, 600, 120, true], [200, 1500, 300, true], [200, 3000, 400, true], [200, 3000, 400, false], [300, 6000, 900, true], [400, 10000, 1600, true]];
 for (const [size, trees, houses, batch] of rows) {
   const e = makeEngine({ batch });
   const s = city(size, trees, houses);

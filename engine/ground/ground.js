@@ -61,7 +61,7 @@ export function createGround(THREE, g, rng, palette) {
     for (let i = 0; i < w * d; i++) for (let v = 0; v < 6; v++) { colors[k++] = cells[i * 3]; colors[k++] = cells[i * 3 + 1]; colors[k++] = cells[i * 3 + 2]; }
   }
   let season = 'summer';
-  let shown = cellColors(season), from = shown, to = shown, blend = 1;
+  let shown = cellColors(season), from = shown, to = shown, blend = 1, mixed = null, sinceRepaint = 0;
   paint(shown);
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
@@ -246,18 +246,27 @@ export function createGround(THREE, g, rng, palette) {
     setSeason(next, instant = false) {
       if (!SEASON_GROUND[next] || next === season) return;
       season = next;
-      from = shown; to = cellColors(next); blend = instant ? 1 : 0;
+      from = shown === mixed ? shown.slice() : shown; to = cellColors(next); blend = instant ? 1 : 0;
       seaMat.color.set(SEA_COLOR[next]); waterSide.material.color.set(SEA_COLOR[next]);
       if (instant) { shown = to; paint(shown); geo.attributes.color.needsUpdate = true; }
     },
     update(dt) {
       if (blend >= 1) return;
       blend = Math.min(1, blend + dt / 1.2);
+      // A big ground (over 200 x 200 cells) repaints its colors 20 times a second during the change, not every picture
+      if (w * d > 40000 && blend < 1) { sinceRepaint += dt; if (sinceRepaint < 0.05) return; }
+      sinceRepaint = 0;
       const u = blend * blend * (3 - 2 * blend);
-      const cur = new Float32Array(from.length);
-      for (let i = 0; i < cur.length; i++) cur[i] = from[i] + (to[i] - from[i]) * u;
-      shown = blend >= 1 ? to : cur;
-      paint(shown);
+      // One pass that mixes each cell and writes its six corners, into buffers made once (0.28: big grounds)
+      if (!mixed) mixed = new Float32Array(from.length);
+      let k = 0;
+      for (let i = 0; i < w * d; i++) {
+        const j = i * 3;
+        const r = from[j] + (to[j] - from[j]) * u, gg = from[j + 1] + (to[j + 1] - from[j + 1]) * u, bb = from[j + 2] + (to[j + 2] - from[j + 2]) * u;
+        mixed[j] = r; mixed[j + 1] = gg; mixed[j + 2] = bb;
+        for (let v = 0; v < 6; v++) { colors[k++] = r; colors[k++] = gg; colors[k++] = bb; }
+      }
+      shown = blend >= 1 ? to : mixed;
       geo.attributes.color.needsUpdate = true;
     },
     setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },

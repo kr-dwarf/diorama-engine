@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.28.0 — grounds up to 400 x 400
+
+- Grounds go up to 400 x 400 cells (were 200 x 200). Bigger sizes in a scene file are cut to 400; the scene format does
+  not change. The size boxes and their hint say so, with a note that over 200 can be slow on a phone.
+- Swaying forests are much cheaper to draw: copies drawn together are now placed in one tight loop straight into the
+  instance buffer. In the CPU timing (`tools/bench-size.mjs`, no GPU), a step and a picture went from about 2.7 ms to
+  0.8 ms on a 200 x 200 test city with 3,400 parts, and from about 16.4 ms to 2.1 ms on 400 x 400 with 11,600 parts.
+  The copies land exactly where they did before.
+- The ground's season change on a big ground no longer makes new buffers every picture, and on grounds over 200 x 200
+  it repaints 20 times a second during the 1.2 seconds of the change (about 5.8 ms to 1.1 ms a picture at 400 x 400).
+- Shadows on grounds over 120 cells across follow the view: the sun's shadow covers a square around what the camera
+  looks at, which shrinks as the camera comes closer, changes size in steps and snaps to the shadow map's pixels, so
+  shadows stay sharp and steady up close. Zoomed out, the whole ground is covered as before. Small grounds are unchanged.
+  Video recording does the same from each shot's camera.
+- `tools/bench-size.mjs` times 300 x 300 and 400 x 400 too.
+
 ## 0.27.0 — more things to carry, and a Windows launcher
 
 - People carry more: now and then flowers instead of a shopping bag, often a fish home after a full spell at the pier,

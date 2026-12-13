@@ -1593,6 +1593,7 @@ export function createEngine(canvas, opts = {}) {
     }
     easeCamera(dt);
     controls.update();
+    sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     batcher.sync();
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
@@ -2033,6 +2034,7 @@ export function createEngine(canvas, opts = {}) {
           camera.fov = cam.fov || 35;
           camera.updateProjectionMatrix();
           camera.lookAt(toWorldV(cam.look, look));
+          sky.setShadowFocus(look.x, look.z, camera.position.distanceTo(look));
         }
         batcher.sync();
         renderer.render(scene, camera);

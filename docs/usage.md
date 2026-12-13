@@ -71,7 +71,7 @@ Your scene is saved in the browser after every change.
   Cells under parts and roads stay dry.
   Parts, roads and buses that end up in the water are removed, and so are boats left with no water close by.
   The panel says how many.
-- **Make ground:** a new empty ground of the size you type (4 to 200 cells per side).
+- **Make ground:** a new empty ground of the size you type (4 to 400 cells per side; over 200 can be slow on a phone).
 - **Person (Place):** pick skin, hair, hair style, top, bottom and hat, or **Random**. **Save this look** keeps up to
   12 looks in this browser; pick one from **Saved looks** to place it again. Tap open ground to place the person.
   People find their nearest house as home and go about their day by themselves.
@@ -132,7 +132,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 |---|---|
 | `engine` | scene format version. 0.2 to 0.8 all open |
 | `seed` | fixes every random choice, so the same file always looks the same |
-| `ground.width`, `ground.depth` | grid size in cells, 4-200 (bigger is cut to 200) |
+| `ground.width`, `ground.depth` | grid size in cells, 4-400 (bigger is cut to 400; 0.28) |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
 | `ground.terrain` | mountains, sea and painted water (see below). Leave it out for flat land |
 | `ground.tiles` | `{ "area": [x, z, width, depth], "type" }` with type grass, path, soil, water or sand. Later entries paint over earlier ones |
@@ -327,13 +327,15 @@ const { blob, ext } = await recordVideo(engine, script, { format: 'webm', onProg
 
 ## Big grounds
 
-A ground can be up to 200 x 200 cells. Once a scene holds 32 copies of the same part with the same settings (a forest
+A ground can be up to 400 x 400 cells (200 x 200 before 0.28). Once a scene holds 32 copies of the same part with the same settings (a forest
 of `tree-basic@1` at one height, say), the engine draws them together: it builds six look-alike variants and draws
 every copy from them, so thousands of trees cost a few dozen draw calls. The scene file stays the same. Copies of one
 variant sway and change with the seasons together. `engine.drawStats()` shows what the next picture holds, and
 `node tools/bench-size.mjs` times big test cities without a browser (CPU only: how smooth it runs on a phone depends on
-the phone's graphics and has to be tried there). Shadows are spread over the whole ground, so they are softer on a
-200-cell ground than on a small one.
+the phone's graphics and has to be tried there). On a ground up to 120 cells across, the sun's shadows cover the whole
+ground. On a bigger one they cover a square around what the camera looks at, which shrinks as the camera comes closer,
+so shadows stay sharp up close; zoomed right out, the square covers the whole ground again (0.28).
+Grounds over 200 cells across can be slow on a phone; a computer handles 400 x 400 with ten thousand trees.
 
 ## 7. Tests
 

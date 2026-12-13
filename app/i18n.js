@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.27',
+  title: 'Diorama Engine v0.28',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -102,7 +102,7 @@ const en = {
   'road.narrow': 'Narrow', 'road.normal': 'Normal', 'road.wide': 'Wide',
   'road.start': 'Tap the start point', 'road.end': 'Tap the end point',
   'size.w': 'Width', 'size.d': 'Depth', make: 'Make ground',
-  'size.hint': 'A new ground is empty. 4 to 200 cells.',
+  'size.hint': 'A new ground is empty. 4 to 400 cells. Over 200 can be slow on a phone.',
   power: 'Weather strength',
   grid: 'Grid', details: 'Details',
   openExample: 'Open example',
@@ -235,7 +235,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.27',
+  title: '디오라마 엔진 v0.28',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -329,7 +329,7 @@ const ko = {
   'road.narrow': '좁게', 'road.normal': '보통', 'road.wide': '넓게',
   'road.start': '시작점을 눌러 주세요', 'road.end': '끝점을 눌러 주세요',
   'size.w': '가로', 'size.d': '세로', make: '바닥 만들기',
-  'size.hint': '새 바닥은 비어 있어요. 4에서 200칸까지 돼요.',
+  'size.hint': '새 바닥은 비어 있어요. 4에서 400칸까지 돼요. 200칸이 넘으면 휴대폰에서는 느릴 수 있어요.',
   power: '날씨 세기',
   grid: '격자', details: '디테일',
   openExample: '예제 열기',
