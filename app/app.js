@@ -14,7 +14,7 @@ import { createThumbs } from './thumbs.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'railway-town', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'railway-town', 'steam-valley', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
@@ -226,7 +226,7 @@ document.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { brush
 document.querySelectorAll('[data-erasew]').forEach(b => b.onclick = () => { eraseMode = b.dataset.erasew; markChips('erasew', eraseMode); });
 
 // Road width
-document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = b.dataset.roadw === 'rail' ? 'rail' : Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = ['rail', 'rail2'].includes(b.dataset.roadw) ? b.dataset.roadw : Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 
 // Part to place: chosen in the pack picker (parts-ui.js)
 
@@ -527,12 +527,12 @@ canvas.addEventListener('pointerup', async e => {
       engine.showRoadPreview(g, g, roadW);
       setRoadStep(t('road.end'));
     } else {
-      const rail = roadW === 'rail';
-      const res = rail ? engine.addRail(roadStart, g) : engine.addRoad(roadStart, g, roadW);
+      const rail = roadW === 'rail', rail2 = roadW === 'rail2';
+      const res = rail2 ? engine.addDoubleRail(roadStart, g) : rail ? engine.addRail(roadStart, g) : engine.addRoad(roadStart, g, roadW);
       roadStart = null;
       engine.hideRoadPreview();
       setRoadStep(t('road.start'));
-      toast(res.ok ? t(rail ? 'toast.railMade' : 'toast.roadMade') : i18n.reason(res));
+      toast(res.ok ? t(rail2 ? 'toast.rail2Made' : rail ? 'toast.railMade' : 'toast.roadMade') : i18n.reason(res));
     }
   } else if (tool === 'hill') {
     const res = engine.shapeHill(engine.pick(e.clientX, e.clientY), hillDir);

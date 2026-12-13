@@ -14,6 +14,9 @@ const V_TURN = 0.9;   // speed through a corner (cells/s)
 const DWELL = 4;      // seconds at a station
 const END_WAIT = 2.5; // seconds at a dead end before going back
 const CLOSE_AHEAD = 7; // a crossing closes when a train head is this close (cells)
+const SIGNAL_GAP = 0.35; // a train stops this far before a junction when its signal is red
+const RED_GIVE_UP = 6;   // seconds at a red signal, with the trains in the way stuck too, before a train turns back
+export const BRIDGE_MAX = 8; // the longest stretch of water a rail bridge can span (cells)
 
 export const railAxis = r => (Math.abs(r.to[0] - r.from[0]) >= Math.abs(r.to[1] - r.from[1]) ? 'x' : 'z');
 export const railsWithAxis = rails => rails.map(r => ({ from: [...r.from], to: [...r.to], width: 1, axis: railAxis(r) }));
@@ -128,6 +131,7 @@ function advance(m, d) {
     if (!f) break;
     m.prevAxis = e.axis; m.turnOdo = e.axis !== f.axis ? 0 : m.turnOdo;
     m.edge = f; m.t = 0; m.hist.push({ edge: f, t0: 0, t1: 0 });
+    m.cleared = null; m.red = null;
     m.next = pickNextRail(f, m.rng);
   }
   return d - left;
@@ -140,6 +144,7 @@ export function seatTrain(m, net, x, z, dir = null) {
   m.edge = hit.edge; m.t = hit.t; m.v = 0; m.a = 0;
   m.hist = [{ edge: m.edge, t0: m.t, t1: m.t }];
   m.dwell = 0; m.wait = 0; m.served = null; m.odo = 0; m.turnOdo = 99; m.blocked = 0;
+  m.cleared = null; m.red = null; m.claim = null; m.redWait = 0;
   m.next = pickNextRail(m.edge, m.rng);
   // Build the path behind the head: back along the track as far as the train is long
   let need = m.len, e = m.edge, t = m.t;
@@ -199,6 +204,102 @@ function turnBack(m) {
   m.flip = !m.flip;
   m.served = null; // the same station again on the way back
   m.v = 0; m.a = 0; m.blocked = 0; m.turnOdo = 0;
+  m.cleared = null; m.red = null; m.claim = null; m.redWait = 0;
+}
+
+// Is there room to drive back the other way? (not when the line behind ends in less than a cell and a half).
+// Works on a copy, so the train itself is left as it is.
+function canBackUp(m) {
+  const c = { ...m, hist: m.hist.map(s => ({ ...s })), rng: () => 0.5 };
+  turnBack(c);
+  const blk = blockOf(c.edge);
+  const room = deadEnd(blk) ? blk.reduce((a, e) => a + e.len, 0) - c.t : Infinity;
+  return room > 1.5;
+}
+
+// Signals (0.32). A junction is a node where a train can go more than one way. The track from a junction up to the
+// next junction (or the end of the line) is one block. Before a train runs into a junction it looks at the blocks
+// it could take: a block with a train coming the other way (or promised to one) is closed. It takes a free block
+// (its own pick first, then straight on, then any), or one where trains only run its way, and promises that block
+// to itself. With no open block the signal stays red and it waits before the junction. So on a line with a second
+// track beside it, two trains going opposite ways take a track each and pass.
+export const isJunctionEnd = e => outsOf(e).length >= 2;
+const deadEnd = blk => blk.length > 0 && outsOf(blk[blk.length - 1]).length === 0;
+export function blockOf(f) {
+  const out = [];
+  let e = f, n = 0;
+  while (e && n++ < 400 && !out.includes(e)) {
+    out.push(e);
+    const o = outsOf(e);
+    if (o.length !== 1) break;
+    e = o[0];
+  }
+  return out;
+}
+// 'free', 'follow' (only trains going the same way) or 'against'. others: [{ m, pts }]. by: the trains coming the
+// other way are added to this list when it is given.
+export function blockState(f, me, others, by = null) {
+  const blk = blockOf(f);
+  const fwd = new Set(blk), rev = new Set(blk.map(e => e.reverse).filter(Boolean));
+  let st = 'free';
+  const against = o => { if (by && !by.includes(o)) by.push(o); st = 'against'; };
+  for (const { m: o, pts } of others) {
+    if (o === me) continue;
+    let hit = false;
+    // A train going toward the end of the line will come back: following it would leave the two face to face
+    const back = !!o.endWait || deadEnd(blk) || (o.claim && deadEnd(o.claim));
+    if (o.claim) for (const c of o.claim) { if (rev.has(c) || (fwd.has(c) && back)) { against(o); hit = true; break; } if (fwd.has(c) && st === 'free') st = 'follow'; }
+    if (hit) { if (!by) return st; continue; }
+    scan: for (const p of pts) {
+      for (const e of blk) {
+        const along = (p.x - e.from.x) * e.dx + (p.z - e.from.z) * e.dz;
+        if (along < 0.1 || along > e.len - 0.1) continue;
+        if (Math.abs((p.x - e.from.x) * e.dz - (p.z - e.from.z) * e.dx) > 0.3) continue;
+        if (back || p.dx * e.dx + p.dz * e.dz <= 0) { against(o); if (!by) return st; break scan; }
+        if (st === 'free') st = 'follow';
+        break;
+      }
+    }
+  }
+  return st;
+}
+// The block to take at the end of e, or null (red). by: filled with the trains in the way when it is red.
+function chooseAtSignal(m, e, others, by = null) {
+  const outs = outsOf(e);
+  const straight = outs.find(o => o.dx === e.dx && o.dz === e.dz);
+  const order = [m.next && m.next.from === e.to ? m.next : null, straight, ...outs].filter((o, i, a) => o && a.indexOf(o) === i);
+  let follow = null;
+  for (const o of order) {
+    const st = blockState(o, m, others);
+    if (st === 'free') return o;
+    if (st === 'follow' && !follow) follow = o;
+  }
+  if (follow) return follow;
+  if (by) for (const o of order) blockState(o, m, others, by);
+  return null;
+}
+// Signal posts: one before each junction on every track that runs into it. [{ edge, x, z }] (the post stands beside
+// the track, half a cell before the junction, on the train's right)
+export function railSignals(net) {
+  const out = [];
+  for (const e of net.edges) {
+    if (!isJunctionEnd(e) || e.len < 1) continue;
+    const t = e.len - 0.6;
+    out.push({ edge: e, x: e.from.x + e.dx * t - e.dz * 0.42, z: e.from.z + e.dz * t + e.dx * 0.42, heading: Math.atan2(e.dx, e.dz) });
+  }
+  return out;
+}
+// Signal lamps for drawing (trains decide by themselves): green when a train there has been let through, or when a
+// train coming now would find a free block; red while a train waits there or every block ahead has a train in it.
+export function signalStates(signals, list) {
+  const others = list.map(m => ({ m, pts: trainPoints(m) }));
+  const ghost = {};
+  return signals.map(sg => {
+    const e = sg.edge;
+    if (list.some(m => m.red === e)) return false;
+    if (list.some(m => m.edge === e && m.cleared === e)) return true;
+    return outsOf(e).some(o => blockState(o, ghost, others) === 'free');
+  });
 }
 
 // Stops: [{ id, x, z, axis }] (a station's middle, projected onto the rails beside it)
@@ -233,6 +334,7 @@ function endAhead(m) {
 export function stepTrains(list, dt, ctx) {
   if (dt <= 0) return;
   const pts = new Map(list.map(m => [m, trainPoints(m)]));
+  const others = list.map(m => ({ m, pts: pts.get(m) }));
   for (const m of list) {
     m.odo = m.odo || 0;
     if (m.served && m.odo - (m.servedOdo || 0) > m.len + 3) m.served = null;
@@ -247,13 +349,21 @@ export function stepTrains(list, dt, ctx) {
     // A station
     const st = stopAhead(m, ctx.stops || []);
     if (st.d < room) room = st.d;
+    // A junction ahead: wait at a red signal, or take the block that is open
+    const toEnd = m.edge.len - m.t;
+    if (isJunctionEnd(m.edge) && m.cleared !== m.edge && toEnd <= m.v * m.v / (2 * B) + 2) {
+      const by = [];
+      const f = chooseAtSignal(m, m.edge, others, by);
+      if (f) { m.next = f; m.cleared = m.edge; m.claim = blockOf(f); m.red = null; m.redWait = 0; m.redBy = null; }
+      else { m.red = m.edge; m.redBy = by; room = Math.min(room, Math.max(0, toEnd - SIGNAL_GAP)); }
+    }
     // Another train ahead on the same line
     let trainAhead = false;
     for (const [o, op] of pts) {
       if (o === m) continue;
       for (const p of op) {
         const s = (p.x - head.x) * dx + (p.z - head.z) * dz, lat = Math.abs((p.x - head.x) * dz - (p.z - head.z) * dx);
-        if (s > 0.05 && lat < 0.6 && s - 1.2 < room) { room = Math.max(0, s - 1.2); trainAhead = true; }
+        if (s > 0.05 && lat < 0.6 && s - 1.2 < room) { room = Math.max(0, s - 1.2); trainAhead = o; }
       }
     }
     // A level crossing with a car still on it, ahead and not yet reached
@@ -280,12 +390,22 @@ export function stepTrains(list, dt, ctx) {
     if (m.v < 0.02) {
       if (st.id && st.d - moved < 0.06) { m.dwell = DWELL; m.served = st.id; m.servedOdo = m.odo; m.stopsMade = (m.stopsMade || 0) + 1; continue; }
       if (end - moved < 0.06) { m.dwell = END_WAIT; m.endWait = true; continue; }
-      if (trainAhead) {
-        m.blocked = (m.blocked || 0) + dt;
-        // Face to face on one line: the one that waited long enough turns back
-        if (m.blocked > 3 + (m.patience || 0)) { m.blocked = 0; turnBack(m); }
+      if (m.red) {
+        // Give up only when every train in the way is stuck as well (waiting at a red signal or behind a train):
+        // then nobody would ever move, so this one goes back the way it came
+        const stuck = (m.redBy || []).every(o => o.red || (o.blocked || 0) > 0);
+        m.redWait = stuck ? (m.redWait || 0) + dt : 0;
+        if (m.redWait > RED_GIVE_UP + (m.patience || 0) * 2) { turnBack(m); }
+        continue;
       }
-    } else m.blocked = 0;
+      if (trainAhead) {
+        // Only while the train in front stands still too: one that is moving will clear the way (0.32)
+        m.blocked = trainAhead.v > 0.05 || trainAhead.dwell > 0 ? 0 : (m.blocked || 0) + dt;
+        // Face to face on one line: the one that waited long enough turns back
+        // (unless it has no room to back into: then it waits and the other one goes back)
+        if (m.blocked > 3 + (m.patience || 0) && canBackUp(m)) { m.blocked = 0; turnBack(m); }
+      }
+    } else { m.blocked = 0; if (!m.red) m.redWait = 0; }
   }
 }
 
@@ -342,4 +462,75 @@ export function stationStops(parts, net) {
     if (best) out.push(best);
   }
   return out;
+}
+
+// Bridges (0.32). A rail may cross water when both its ends are on land and no stretch of water along it is longer
+// than BRIDGE_MAX cells. The water stretches of one rail: [{ i0, i1 }] (first and last water cell, counted along
+// the rail's axis), or null when the rail cannot be laid there.
+export function railWaterRuns(r, w, d, isWater) {
+  const ax = railAxis(r);
+  const cells = railCellsOf(r, w, d).slice().sort((a, b) => (ax === 'x' ? a[0] - b[0] : a[1] - b[1]));
+  if (!cells.length) return [];
+  const wet = cells.map(([x, z]) => isWater(x, z));
+  if (wet[0] || wet[wet.length - 1]) return null;
+  const runs = [];
+  for (let k = 0; k < cells.length; k++) {
+    if (!wet[k]) continue;
+    let e = k;
+    while (e + 1 < cells.length && wet[e + 1]) e++;
+    if (e - k + 1 > BRIDGE_MAX) return null;
+    const at = c => (ax === 'x' ? c[0] : c[1]);
+    runs.push({ i0: at(cells[k]), i1: at(cells[e]) });
+    k = e;
+  }
+  return runs;
+}
+
+// Bridge spans: [{ axis, c (the center line across), a0, a1 (bank cell centers along), y0, y1 (track height on the
+// banks), clear (lowest deck height: the water surface and a little room) }]
+export function railBridges(rails, w, d, ground) {
+  const out = [];
+  for (const r of rails) {
+    const runs = railWaterRuns(r, w, d, ground.isWater);
+    if (!runs || !runs.length) continue;
+    const axis = railAxis(r), c = axis === 'x' ? r.from[1] : r.from[0];
+    const pt = a => (axis === 'x' ? [a, c] : [c, a]);
+    for (const { i0, i1 } of runs) {
+      const a0 = i0 - 0.5, a1 = i1 + 1.5;
+      const mid = pt((a0 + a1) / 2);
+      out.push({ axis, c, a0, a1, y0: ground.heightAt(...pt(a0)), y1: ground.heightAt(...pt(a1)), clear: ground.waterLevelAt(...mid) + 0.3 });
+    }
+  }
+  return out;
+}
+
+// Height of the track at a point: the ground, or the deck where a bridge spans the water. The deck runs straight
+// from bank to bank and rises over the water where that line would be too low.
+export function bridgeDeckAt(b, a) {
+  const f = Math.max(0, Math.min(1, (a - b.a0) / (b.a1 - b.a0)));
+  const line = b.y0 + (b.y1 - b.y0) * f;
+  const ramp = Math.max(0, Math.min(1, (a - b.a0) / 0.8, (b.a1 - a) / 0.8));
+  return line + Math.max(0, b.clear - line) * ramp;
+}
+export function trackHeight(bridges, heightAt) {
+  if (!bridges.length) return heightAt;
+  return (x, z) => {
+    for (const b of bridges) {
+      const along = b.axis === 'x' ? x : z, across = b.axis === 'x' ? z : x;
+      if (Math.abs(across - b.c) <= 0.55 && along >= b.a0 && along <= b.a1) return Math.max(heightAt(x, z), bridgeDeckAt(b, along));
+    }
+    return heightAt(x, z);
+  };
+}
+
+// Double track (0.32): the rail drawn, a second one beside it (side +1 or -1: across the axis) and a crossover
+// at each end, so trains going opposite ways can pass. r: a normalized rail.
+export function doubleTrack(r, side) {
+  const axis = railAxis(r);
+  if (axis === 'x') {
+    const z = r.from[1], z2 = z + side, x0 = Math.min(r.from[0], r.to[0]), x1 = Math.max(r.from[0], r.to[0]);
+    return { main: r, second: { from: [x0, z2], to: [x1, z2] }, links: [{ from: [x0, z], to: [x0, z2] }, { from: [x1, z], to: [x1, z2] }] };
+  }
+  const x = r.from[0], x2 = x + side, z0 = Math.min(r.from[1], r.to[1]), z1 = Math.max(r.from[1], r.to[1]);
+  return { main: r, second: { from: [x2, z0], to: [x2, z1] }, links: [{ from: [x, z0], to: [x2, z0] }, { from: [x, z1], to: [x2, z1] }] };
 }

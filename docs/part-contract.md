@@ -103,6 +103,8 @@ To bend through corners car by car, give each car its own child group with `user
 `userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them
 along the track behind the head with a small gap. A train with no such children moves as one stiff piece. A static
 part with `railStop: true` is a station: trains stop beside it. See `train@1`, `diesel-train@1` and `rail-station@1`.
+From 0.32 the engine also stops a train at a red junction signal and runs it over bridges; a train part needs nothing
+new for this. See `steam-train@1` and `old-station@1` (its platform is on its own -x side).
 
 ## ctx (tools from the engine)
 

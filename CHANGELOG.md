@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.32.0 — signals, double track, bridges, and a steam railway
+
+- **Signals.** Every rail junction now has a signal post beside the track (red and green lamps). The track from one
+  junction to the next junction or the end of the line is one block. Before a train runs into a junction it looks at
+  the blocks it could take: a block with a train coming the other way, or one promised to such a train, shows red. A
+  train takes a free block first, follows a train going its way if it must, and otherwise stops at the red signal
+  just before the junction and waits. A train that has waited a long time at red only turns back when the trains
+  that hold it are stuck too, and a train never turns back into a stub too short to hold it.
+- **Double track.** The Road tool has a new **Double rail** chip: drag along an existing straight rail and the engine
+  lays a second line one cell to its side (right of the drag, else left) with links at both ends, so trains coming
+  from opposite ends can pass each other there. It needs at least 3 cells along the rail and room beside it; it is one
+  step to undo.
+- **Bridges.** Rails may now cross water: both ends must be on land and the water stretch may be at most 8 cells. The
+  track rises on a short ramp to a plank deck on piers with steel girders on both sides, and trains run over it.
+  Boats keep out of rail cells. A rail that would end in water is still refused.
+- New pack **Steam railway** (early 1900s) with three parts: a steam locomotive with a tender and 1 to 3 wooden or
+  painted coaches (smoke puffs harder when it pulls away), an old wooden station with a side platform, a name board
+  and lamps (people can sit on its bench; it is a train stop), and a water tower that drips in the rain and holds
+  snow in winter. A new example, **Steam valley**, has a line across a river bridge, a passing loop, the old
+  station, a village and two steam trains on an autumn morning.
+- Scene format: no new keys. A double track is saved as ordinary rails.
+- Engine: `addDoubleRail(a, b)` (codes `doubleShort`, `doubleNoRoom`), `signalsState()` (each signal's place, heading
+  and whether it is green), `bridges`, `trackHeightAt(x, z)`. `addRail` now refuses with `railOnWater` only when a
+  rail ends in water or crosses more than 8 cells of it.
+
 ## 0.31.0 — trains and rails, and a lighter picture on laptops
 
 - **Rails.** The Road tool has a new **Rail** chip: tap a start and an end point to lay a straight track one cell wide

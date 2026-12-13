@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "water-tower@1",
+  "file": "part.js",
+  "sha256": "e0962409b24572a393d1bdc4ef933f4d20295fc4be246655d6f44b270b606b84",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.6,
+  "budget": 1400,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

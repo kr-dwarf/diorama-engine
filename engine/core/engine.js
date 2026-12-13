@@ -26,7 +26,7 @@ import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
-import { buildRailNetwork, railCellsOf, railAxis, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops } from '../rails/rails.js';
+import { buildRailNetwork, railCellsOf, railAxis, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, doubleTrack, BRIDGE_MAX } from '../rails/rails.js';
 import { createRailDecor } from '../rails/decor.js';
 
 // Mouse and touch feel of the camera (0.29)
@@ -123,6 +123,8 @@ export function createEngine(canvas, opts = {}) {
   // Rails (0.31): cells, network, level crossings (with the ones closed now) and station stops
   let shadowDirty = true, shadowTick = 0; // see shadowsDue (0.31)
   let railNet = { nodes: [], edges: [] }, railGrid = null, crossings = [], closedNow = new Set(), railStops = [], railStopsDirty = true;
+  // Signals and bridges (0.32): signal posts before junctions (green or red now), bridge spans, the track height
+  let signals = [], signalsNow = [], signalClock = 0, bridges = [], trackY = (x, z) => ground.heightAt(x, z);
   const railDecor = createRailDecor(THREE);
   // Fixed-step world time and the edit log for replays (see sim.js and journal.js)
   const stepper = createStepper();
@@ -582,7 +584,11 @@ export function createEngine(canvas, opts = {}) {
     crossings = levelCrossings(rails, roadList);
     closedNow = new Set();
     railStopsDirty = true;
-    if (rails.length) railDecor.build(world, rails, crossings, ground, (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < ground.width && z < ground.depth && roadGrid[z * ground.width + x]));
+    signals = railSignals(railNet);
+    signalsNow = signals.map(() => true);
+    bridges = railBridges(rails, ground.width, ground.depth, ground);
+    trackY = trackHeight(bridges, (x, z) => ground.heightAt(x, z));
+    if (rails.length) railDecor.build(world, rails, crossings, ground, (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < ground.width && z < ground.depth && roadGrid[z * ground.width + x]), { trackY, bridges, signals });
     else railDecor.dispose(world);
   }
   function stopsNow() {
@@ -696,7 +702,7 @@ export function createEngine(canvas, opts = {}) {
     const [r] = normalizeRails([{ from: [a.gx, a.gz], to: [b.gx, b.gz] }], ground.width, ground.depth);
     if (!r) return { ok: false, code: 'badRail', reason: 'cannot lay rails there' };
     const cells = railCellsOf(r, ground.width, ground.depth);
-    if (cells.some(([x, z]) => ground.isWater(x, z))) return { ok: false, code: 'railOnWater', reason: 'rails cannot go into the water' };
+    if (!railFitsWater(r)) return { ok: false, code: 'railOnWater', reason: `rails cross water only on a bridge: both ends on land, at most ${BRIDGE_MAX} cells of water` };
     if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, code: 'railBlocked', reason: 'a part is in the way of the rails' };
     if (railOverRoad(r, roadsWithAxis(), ground.width, ground.depth)) return { ok: false, code: 'railAlongRoad', reason: 'rails can cross a road but not run along it' };
     const rails = data.ground.rails || [];
@@ -705,6 +711,44 @@ export function createEngine(canvas, opts = {}) {
     rebuildGround();
     changed();
     return { ok: true, rail: r };
+  }
+  const railFitsWater = r => !!railWaterRuns(r, ground.width, ground.depth, ground.isWater);
+  // Double track (0.32): the rail drawn (if it is not there yet), a second rail beside it and a crossover at each
+  // end. The second rail goes on the right of the way it was drawn, or on the left when the right has no room.
+  function doublePlan(a, b) {
+    if (!a || !b || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    const [r] = normalizeRails([{ from: [a.gx, a.gz], to: [b.gx, b.gz] }], ground.width, ground.depth);
+    if (!r) return { ok: false, code: 'badRail', reason: 'cannot lay rails there' };
+    const ax = railAxis(r), i = ax === 'x' ? 0 : 1;
+    if (Math.abs(r.to[i] - r.from[i]) < 3) return { ok: false, code: 'doubleShort', reason: 'double track needs at least 4 cells' };
+    const fwd = ax === 'x' ? Math.sign(b.gx - a.gx) || 1 : Math.sign(b.gz - a.gz) || 1;
+    const right = ax === 'x' ? fwd : -fwd; // on screen, the right of a line drawn east is south (+z)
+    const roads = roadsWithAxis();
+    let why = null;
+    for (const side of [right, -right]) {
+      const plan = doubleTrack(r, side);
+      const c2 = plan.second.from[1 - i];
+      if (c2 < 0.5 || c2 > (ax === 'x' ? ground.depth : ground.width) - 0.5) { why = why || 'doubleNoRoom'; continue; }
+      const parts = [plan.main, plan.second, ...plan.links];
+      const secondCells = railCellsOf(plan.second, ground.width, ground.depth);
+      if (secondCells.some(([x, z]) => railGrid && railGrid[z * ground.width + x])) { why = why || 'doubleNoRoom'; continue; }
+      if (parts.some(p => !railFitsWater(p))) { why = 'railOnWater'; continue; }
+      if (parts.some(p => railCellsOf(p, ground.width, ground.depth).some(([x, z]) => occupancy[z * ground.width + x]))) { why = why === 'railOnWater' ? why : 'railBlocked'; continue; }
+      if (parts.some(p => railOverRoad(p, roads, ground.width, ground.depth))) { why = why || 'railAlongRoad'; continue; }
+      return { ok: true, plan, parts };
+    }
+    const reasons = { doubleNoRoom: 'no room beside the rail for a second track', railOnWater: `rails cross water only on a bridge: both ends on land, at most ${BRIDGE_MAX} cells of water`, railBlocked: 'a part is in the way of the rails', railAlongRoad: 'rails can cross a road but not run along it' };
+    return { ok: false, code: why, reason: reasons[why] };
+  }
+  function addDoubleRail(a, b) {
+    const p = doublePlan(a, b);
+    if (!p.ok) return p;
+    const rails = data.ground.rails || [];
+    if (rails.length + p.parts.length > LIMITS.maxRails) return { ok: false, code: 'maxRails', reason: `at most ${LIMITS.maxRails} rails` };
+    data.ground.rails = normalizeRails([...rails, ...p.parts], ground.width, ground.depth);
+    rebuildGround();
+    changed();
+    return { ok: true, rails: p.parts.map(q => ({ from: [...q.from], to: [...q.to] })) };
   }
   // Erasing rails: the tapped cell only, or ('segment') the whole straight rail
   function railCutPlan(g, mode = 'cell') {
@@ -861,13 +905,27 @@ export function createEngine(canvas, opts = {}) {
   // width 'rail' (0.31) shows rails instead: one cell wide, red over water, parts or along a road
   function showRoadPreview(a, g, width = 2) {
     if (!a || !g) { roadPreview.visible = false; return; }
+    if (width === 'rail2') {
+      // Double track: the box covers both rails; red when it cannot be laid
+      const p = doublePlan(a, g);
+      const [r] = normalizeRails([{ from: [a.gx, a.gz], to: [g.gx, g.gz] }], ground.width, ground.depth);
+      if (!r) { roadPreview.visible = false; return; }
+      const cells = (p.ok ? [p.plan.main, p.plan.second] : [r]).flatMap(q => railCellsOf(q, ground.width, ground.depth));
+      const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
+      roadPreview.scale.set(x1 - x0, 1, z1 - z0);
+      roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
+      roadPreviewMat.color.set(p.ok ? 0x2f9e44 : 0xe03131);
+      roadPreview.visible = true;
+      return;
+    }
     const isRail = width === 'rail';
     const [r] = isRail ? normalizeRails([{ from: [a.gx, a.gz], to: [g.gx, g.gz] }], ground.width, ground.depth) : normalizeRoads([{ from: [a.gx, a.gz], to: [g.gx, g.gz], width }], ground.width, ground.depth);
     if (!r) { roadPreview.visible = false; return; }
     const cells = isRail ? railCellsOf(r, ground.width, ground.depth) : roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
     const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
-    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x] || (isRail && ground.isWater(x, z))) || (isRail && railOverRoad(r, roadsWithAxis(), ground.width, ground.depth));
+    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x]) || (isRail && !railFitsWater(r)) || (isRail && railOverRoad(r, roadsWithAxis(), ground.width, ground.depth));
     roadPreview.scale.set(x1 - x0, 1, z1 - z0);
     roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
     roadPreviewMat.color.set(blocked ? 0xe03131 : 0x2f9e44);
@@ -917,7 +975,8 @@ export function createEngine(canvas, opts = {}) {
   }
   const personList = () => [...movers.values()].filter(mv => mv.travel === 'foot');
   function refreshWater() {
-    wgrid = waterGrid(ground.width, ground.depth, ground.isWater);
+    // Boats keep out from under rail bridges (0.32)
+    wgrid = waterGrid(ground.width, ground.depth, (x, z) => ground.isWater(x, z) && !(railGrid && railGrid[z * ground.width + x]));
     let top = 0;
     for (let z = 0; z <= ground.depth; z += 2) for (let x = 0; x <= ground.width; x += 2) top = Math.max(top, ground.heightAt(x, z));
     skyFloor = top;
@@ -1038,7 +1097,7 @@ export function createEngine(canvas, opts = {}) {
       const off = ground.gridToWorld(0, 0);
       c1.forEach((q1, i) => {
         const q = between(c0[i], q1, f), car = mv.cars.list[i].obj;
-        car.position.set(q.x + off.x, ground.heightAt(q.x, q.z), q.z + off.z);
+        car.position.set(q.x + off.x, trackY(q.x, q.z), q.z + off.z);
         car.rotation.set(0, q.heading, 0);
       });
       const mid = c1[Math.floor(c1.length / 2)];
@@ -1115,6 +1174,9 @@ export function createEngine(canvas, opts = {}) {
       const blocked = crossings.length ? crossings.filter(c => roads.some(mv => { const p = mv.p0; return Math.abs(p.x - c.x) < (c.railAxis === 'x' ? c.roadHalf : 0.75) && Math.abs(p.z - c.z) < (c.railAxis === 'z' ? c.roadHalf : 0.75); })) : [];
       stepTrains(trains.map(mv => mv.m), dt, { stops: stopsNow(), blocked });
       for (const mv of trains) mv.c1 = carPoses(mv.m, mv.cars.lengths);
+      // Signal lamps, a few times a second
+      signalClock -= dt;
+      if (signals.length && signalClock <= 0) { signalClock = 0.25; signalsNow = signalStates(signals, trains.map(mv => mv.m)); }
     }
     if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
     if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
@@ -1137,7 +1199,7 @@ export function createEngine(canvas, opts = {}) {
   }
   // Draws movers `alpha` of the way from their pose before the last step to their pose after it.
   function drawMovers(alpha, dt) {
-    if (crossings.length) railDecor.update(closedNow, dt, moverTime);
+    if (crossings.length || signals.length) railDecor.update(closedNow, dt, moverTime, signalsNow);
     if (!movers.size) return;
     const k = 1 - Math.exp(-dt * 10);
     const t = moverTime - (1 - alpha) * STEP;
@@ -1568,7 +1630,7 @@ export function createEngine(canvas, opts = {}) {
     const keep = data.ground.roads.filter(r => !roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([x, z]) => ground.isWater(x, z)));
     removedRoads = data.ground.roads.length - keep.length;
     data.ground.roads = keep;
-    data.ground.rails = (data.ground.rails || []).filter(r => !railCellsOf(r, ground.width, ground.depth).some(([x, z]) => ground.isWater(x, z)));
+    data.ground.rails = (data.ground.rails || []).filter(r => railFitsWater(r));
     rebuildGround();
     for (const inst of instances.values()) seat(inst);
     updateSignals();
@@ -2108,6 +2170,7 @@ export function createEngine(canvas, opts = {}) {
     addRoad: logged('road', landStep(addRoad), ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
     removeRoadAt: logged('cutRoad', landStep(removeRoadAt), ([g, mode = 'cell']) => ({ g: G(g), mode })),
     addRail: logged('rail', landStep(addRail), ([a, b]) => ({ a: G(a), b: G(b) })),
+    addDoubleRail: logged('rail2', landStep(addDoubleRail), ([a, b]) => ({ a: G(a), b: G(b) })),
     removeRailAt: logged('cutRail', landStep(removeRailAt), ([g, mode = 'cell']) => ({ g: G(g), mode })),
     shapeHill: logged('hill', landStep(shapeHill), ([g, dir]) => ({ g: G(g), dir })),
     flatten: logged('flatten', landStep(() => { if (ground) setHills([]); }), () => ({})),
@@ -2129,6 +2192,7 @@ export function createEngine(canvas, opts = {}) {
     road: a => api.addRoad(P(a.a), P(a.b), a.width),
     cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
     rail: a => api.addRail(P(a.a), P(a.b)),
+    rail2: a => api.addDoubleRail(P(a.a), P(a.b)),
     cutRail: a => api.removeRailAt(P(a.g), a.mode),
     hill: a => api.shapeHill(P(a.g), a.dir),
     flatten: () => api.flatten(),
@@ -2318,6 +2382,9 @@ export function createEngine(canvas, opts = {}) {
     // Rails (0.31): the rail lines, the level crossings (closed: a train near) and the trains on them
     get rails() { return data ? (data.ground.rails || []).map(r => ({ from: [...r.from], to: [...r.to] })) : []; },
     get railNetwork() { return railNet; },
+    signalsState() { return signals.map((sg, i) => ({ x: sg.x, z: sg.z, green: !!signalsNow[i] })); },
+    get bridges() { return bridges.map(b => ({ ...b })); },
+    trackHeightAt(x, z) { return trackY(x, z); },
     crossingsState() { return crossings.map(c => ({ x: c.x, z: c.z, railAxis: c.railAxis, closed: closedNow.has(c) })); },
     trainsState() { return [...movers.values()].filter(mv => mv.travel === 'rail').map(mv => ({ id: mv.entry.id, part: mv.entry.part, v: mv.m.v, len: mv.m.len, cars: mv.cars.lengths.length, head: trainHead(mv.m), stopped: mv.m.dwell > 0, stops: mv.m.stopsMade || 0, reversed: !!mv.m.flip, cars3: (mv.c1 || []).map(c => ({ x: c.x, z: c.z, heading: c.heading })) })); },
     get stationStops() { return stopsNow().map(s => ({ ...s })); },
@@ -2342,7 +2409,7 @@ export function createEngine(canvas, opts = {}) {
     setLight, get light() { return light; }, keepViewOnGround: keepTargetOnGround,
     frameMs() { const n = Math.min(frameN, frameTimes.length); if (n < 10) return 0; const a = [...frameTimes.slice(0, n)].sort((x, y) => x - y); return a[n >> 1]; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
-    addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, addRail: api.addRail, removeRailAt: api.removeRailAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
+    addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, addRail: api.addRail, addDoubleRail: api.addDoubleRail, removeRailAt: api.removeRailAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place: api.place, removeAt, pick, showPreview,
     // Editing what is placed (0.17)

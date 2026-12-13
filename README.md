@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.31. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.32. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -137,7 +137,7 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
   The camera buttons at the bottom left and the **arrow keys**, **+**, **−** and **Home** do the same.
 - On a phone or tablet: drag with one finger to turn, use two fingers to move and pinch to zoom.
 - Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, paint its colors, turn it, move it or remove it), the **undo and redo** arrows in the header (Ctrl+Z, Ctrl+Shift+Z), **Erase** (only what you tap),
-  **Hill** (raise or lower), **Road** (tap a start and an end point; the **Rail** chip lays train tracks instead), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
+  **Hill** (raise or lower), **Road** (tap a start and an end point; the **Rail** chip lays train tracks instead, and **Double rail** adds a passing loop beside a straight rail), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
   examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
   which ones you left open. On a computer the arrow in the panel's header folds the lower sections away.
@@ -305,7 +305,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s)
+scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
 tools/                part checker, part freezer, a timer for big grounds and serve.py (the launcher's server)
@@ -334,7 +334,7 @@ and the seaside town and near-future city (their scenes, the lighthouse beam, th
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, and 0.31 trains, rails, stations and level crossings with a lighter picture on laptops. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, and 0.32 junction signals, double track, bridges and a steam railway pack. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -353,7 +353,15 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
    frame by frame at a fixed step and exports video. Follow cameras, build timelapses from the event log, GIFs,
    and scenes with their camera in a link.
 5. **UI/UX overhaul** once the features pile up.
-6. **One-step start on Windows (later):** install once, then open it in Chrome with one step (a start script that runs
+6. **Two tracks together, after 0.32:** each version takes one step on both.
+   - **Architecture sets:** bundles of buildings and props that belong together (a street of shops, a farmstead, a
+     temple yard, a station square and so on), placed as one set and then edited piece by piece.
+   - **Stability, speed and structure:** fewer draw calls and less work per picture, steady memory on long runs,
+     and a cleaner way for sets to declare their parts, their layout and what they connect to, so adding a set does
+     not touch the engine.
+   - **Bigger ground only after that:** grounds larger than 400 x 400 wait until the stability track shows that
+     big worlds stay smooth on an ordinary laptop.
+7. **One-step start on Windows (later):** install once, then open it in Chrome with one step (a start script that runs
    the local server and opens the page), so nobody has to type server commands. The engine keeps growing in the
    browser until then.
 
@@ -363,7 +371,7 @@ token-gated data or platform-bound sharing, and unlocks or scores switched on by
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
 can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
-today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village; 0.30 added the seaside town and the near-future city; 0.31 added the railway. Packs keep
+today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village; 0.30 added the seaside town and the near-future city; 0.31 added the railway; 0.32 added the steam railway. Packs keep
 growing one at a time.
 
 Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo

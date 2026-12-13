@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "old-station@1",
+  "file": "part.js",
+  "sha256": "3d4cc36defc253240421444a8392de6c92cd8dd265d7e3ab67c1199e356adca5",
+  "kind": "static",
+  "footprint": [
+    3,
+    6
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "sit"
+  ],
+  "budget": 2200,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
