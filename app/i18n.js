@@ -1,16 +1,23 @@
 // UI text in English and Korean. English is the default; Korean is picked for Korean browsers,
 // by ?lang=ko, or with the language button (the choice is remembered).
 // Elements in index.html name their text with data-i18n (text), data-i18n-aria (aria-label)
-// and data-i18n-ph (placeholder).
+// data-i18n-title (tooltip) and data-i18n-ph (placeholder).
 
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.18',
+  title: 'Diorama Engine v0.19',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
   'aria.grab': 'Fold or unfold the controls',
+  'aria.undo': 'Undo (Ctrl+Z)',
+  'aria.redo': 'Redo (Ctrl+Shift+Z)',
+  'hist.place': 'placing',
+  'hist.remove': 'erasing',
+  'hist.edit': 'the change',
+  'toast.undone': what => `Undid ${what}`,
+  'toast.redone': what => `Redid ${what}`,
   'aria.play': 'Play time',
   'aria.pause': 'Pause time',
   'aria.slider': 'Time of day',
@@ -205,11 +212,18 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.18',
+  title: '디오라마 엔진 v0.19',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
   'aria.grab': '조작판 접기/펴기',
+  'aria.undo': '되돌리기 (Ctrl+Z)',
+  'aria.redo': '다시 하기 (Ctrl+Shift+Z)',
+  'hist.place': '놓기',
+  'hist.remove': '지우기',
+  'hist.edit': '고치기',
+  'toast.undone': what => `${what}를 되돌렸어요`,
+  'toast.redone': what => `${what}를 다시 했어요`,
   'aria.play': '시간 재생',
   'aria.pause': '시간 멈춤',
   'aria.slider': '하루 중 시간',
@@ -474,6 +488,7 @@ export function createI18n(lang = pickLang()) {
     document.title = t('title');
     root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    root.querySelectorAll('[data-i18n-title]').forEach(el => { el.setAttribute('title', t(el.dataset.i18nTitle)); });
     root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
   }
   function set(lang2) {

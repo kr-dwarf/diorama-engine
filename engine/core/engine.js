@@ -896,6 +896,7 @@ export function createEngine(canvas, opts = {}) {
       registry.delete(ref);
     }
     select(null);
+    undoStack = []; redoStack = [];
     for (const id of [...instances.keys()]) removeInstance(id);
     for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
@@ -955,6 +956,7 @@ export function createEngine(canvas, opts = {}) {
     moverTime = 0;
     journal.start(base);
     detailsDirty = true;
+    historyChanged();
     changed();
     return { skipped, reports: [...refs.map(r => byRef.get(r).report), ...mrefs.filter(r => !byRef.has(r)).map(r => mByRef.get(r).report)] };
   }
@@ -1493,31 +1495,120 @@ export function createEngine(canvas, opts = {}) {
     publish(force) { if (clock) clock.publish(force); },
     toJSON() { return clock ? clock.toJSON() : null; },
   };
+  // Undo and redo (0.19): placing, erasing, changing and moving parts and movers, one step at a time.
+  // Each step is undone by doing its opposite through the same wrappers as everything else, so the
+  // journal simply gets ordinary place/remove/edit entries and replays stay the same. Changes to the
+  // land, roads or water start the history over, so undo never skips past them.
+  const UNDO_MAX = 100;
+  let undoStack = [], redoStack = [], stepping = false, historyBusy = Promise.resolve();
+  const historyListeners = new Set();
+  const historyChanged = () => historyListeners.forEach(fn => { try { fn(); } catch { /* a listener's fault stays its own */ } });
+  function remember(step) {
+    if (stepping) return;
+    undoStack.push(step);
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+    redoStack = [];
+    historyChanged();
+  }
+  function forgetHistory() {
+    if (!undoStack.length && !redoStack.length) return;
+    undoStack = []; redoStack = [];
+    historyChanged();
+  }
+  // What it takes to put a thing back exactly as it is now
+  function snapshotOf(target) {
+    const t = target || {};
+    if (t.kind === 'part') {
+      const inst = instances.get(t.id);
+      if (!inst) return null;
+      const e = inst.entry;
+      return { kind: 'part', id: e.id, ref: e.part, g: { gx: e.at[0] + inst.fw / 2, gz: e.at[1] + inst.fd / 2 }, at: [...e.at], rotate: e.rotate || 0, params: describe(t).params };
+    }
+    if (t.kind === 'mover') {
+      const mv = movers.get(t.id);
+      if (!mv) return null;
+      const p = poseOf(mv);
+      return { kind: 'mover', id: mv.entry.id, ref: mv.entry.part, g: { gx: p.x, gz: p.z }, rotate: 0, params: describe(t).params };
+    }
+    return null;
+  }
+  const putBack = s => api.place(s.ref, s.g, s.params, s.rotate, s.id);
+  const takeAway = s => api.remove({ kind: s.kind, id: s.id });
+  const editTo = (s, v) => api.edit({ kind: s.kind, id: s.id }, s.kind === 'part' ? { params: v.params, rotate: v.rotate, at: v.at } : { params: v.params });
+  const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before) };
+  const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after) };
+  function stepOver(from, to, how) {
+    const run = async () => {
+      const step = from().pop();
+      if (!step) return { ok: false, code: 'nothing', reason: 'nothing to undo' };
+      stepping = true;
+      let res;
+      try { res = await how[step.op](step); } catch (e) { res = { ok: false, code: 'failed', reason: String(e && e.message || e) }; } finally { stepping = false; }
+      // A step that can no longer be done is dropped rather than tried again
+      if (okRes(res)) {
+        if (step.op === 'place' && res && typeof res.id === 'string') step.thing.id = res.id;
+        to().push(step);
+      }
+      historyChanged();
+      return okRes(res) ? { ok: true, op: step.op, kind: step.thing.kind, id: step.thing.id } : { ...(res && typeof res === 'object' ? res : {}), ok: false, op: step.op };
+    };
+    const p = historyBusy.then(run, run);
+    historyBusy = p.catch(() => {});
+    return p;
+  }
+  const undo = () => stepOver(() => undoStack, () => redoStack, UNDO);
+  const redo = () => stepOver(() => redoStack, () => undoStack, REDO);
+  const historyApi = {
+    undo, redo,
+    get canUndo() { return undoStack.length > 0; },
+    get canRedo() { return redoStack.length > 0; },
+    // what the next undo or redo would do: 'place', 'remove' or 'edit'
+    get nextUndo() { return undoStack.length ? undoStack[undoStack.length - 1].op : null; },
+    get nextRedo() { return redoStack.length ? redoStack[redoStack.length - 1].op : null; },
+    get size() { return { undo: undoStack.length, redo: redoStack.length }; },
+    clear: forgetHistory,
+    onChange(fn) { historyListeners.add(fn); return () => historyListeners.delete(fn); },
+  };
+  const resets = fn => (...a) => { const r = fn(...a); if (okRes(r)) forgetHistory(); return r; };
+
   const api = {
     async place(ref, g, params = {}, rotate = 0, id) {
       const res = await place(ref, g, params, rotate, id);
-      if (res && res.ok) rec('place', { ref, at: G(g), params, rotate, id: res.id });
+      if (res && res.ok) {
+        rec('place', { ref, at: G(g), params, rotate, id: res.id });
+        const kind = instances.has(res.id) ? 'part' : 'mover';
+        const thing = snapshotOf({ kind, id: res.id });
+        if (thing) { if (kind === 'mover') thing.g = { gx: g.gx, gz: g.gz }; remember({ op: 'place', thing }); }
+      }
       return res;
     },
-    remove: logged('remove', removeThing, ([t]) => ({ kind: t.kind, id: t.id })),
+    remove(target) {
+      const thing = snapshotOf(target);
+      const res = removeThing(target);
+      if (okRes(res)) { rec('remove', { kind: target.kind, id: target.id }); if (thing) remember({ op: 'remove', thing }); }
+      return res;
+    },
     async edit(target, change = {}) {
+      const before = snapshotOf(target);
       const res = await editThing(target, change);
       if (res && res.ok && !res.same) {
+        const after = snapshotOf(target);
+        if (before && after) remember({ op: 'edit', thing: { kind: before.kind, id: before.id }, before, after });
         const c = change || {};
         rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}), ...(res.moved ? { at: res.at } : {}) });
       }
       return res;
     },
-    addRoad: logged('road', addRoad, ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
-    removeRoadAt: logged('cutRoad', removeRoadAt, ([g, mode = 'cell']) => ({ g: G(g), mode })),
-    shapeHill: logged('hill', shapeHill, ([g, dir]) => ({ g: G(g), dir })),
-    flatten: logged('flatten', () => { if (ground) setHills([]); }, () => ({})),
-    setTerrain: logged('terrain', setTerrain, ([spec]) => ({ spec })),
-    addMountain: logged('mountain', addMountain, ([g, opts = {}]) => ({ g: G(g), opts })),
-    removeMountainAt: logged('unmountain', removeMountainAt, ([g]) => ({ g: G(g) })),
-    clearMountains: logged('clearMountains', clearMountains, () => ({})),
-    setSea: logged('sea', setSea, ([sea]) => ({ sea })),
-    paintWater: logged('water', paintWater, ([g, on = true, brush = 1]) => ({ g: G(g), on, brush })),
+    addRoad: logged('road', resets(addRoad), ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
+    removeRoadAt: logged('cutRoad', resets(removeRoadAt), ([g, mode = 'cell']) => ({ g: G(g), mode })),
+    shapeHill: logged('hill', resets(shapeHill), ([g, dir]) => ({ g: G(g), dir })),
+    flatten: logged('flatten', () => { if (ground) { setHills([]); forgetHistory(); } }, () => ({})),
+    setTerrain: logged('terrain', resets(setTerrain), ([spec]) => ({ spec })),
+    addMountain: logged('mountain', resets(addMountain), ([g, opts = {}]) => ({ g: G(g), opts })),
+    removeMountainAt: logged('unmountain', resets(removeMountainAt), ([g]) => ({ g: G(g) })),
+    clearMountains: logged('clearMountains', resets(clearMountains), () => ({})),
+    setSea: logged('sea', resets(setSea), ([sea]) => ({ sea })),
+    paintWater: logged('water', resets(paintWater), ([g, on = true, brush = 1]) => ({ g: G(g), on, brush })),
     setSeason: logged('season', name => { if (season) { season.set(name); changed(); } }, ([name]) => ({ name })),
     setWeather: logged('weather', type => { weather.set(type); changed(); }, ([type]) => ({ type })),
     setWeatherIntensity: logged('weatherPower', v => { weather.setIntensity(v); sky.setWeather(weather.type, weather.intensity); changed(); }, ([v]) => ({ v })),
@@ -1776,5 +1867,6 @@ export function createEngine(canvas, opts = {}) {
     batchedIds() { return [...instances.values()].filter(i => i.batch).map(i => i.entry.id); },
     serialize, fitCamera,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    history: historyApi, undo, redo,
   };
 }

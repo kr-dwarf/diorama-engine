@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.19.0 — undo and redo
+
+- Two arrows in the panel's header undo and redo placing, erasing, changing and moving parts and vehicles, one step at
+  a time (up to 100 steps). Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (Cmd on a Mac); the keys are left alone while
+  you type in a text box. A short note says what was undone or redone. A new action after an undo clears what could
+  be redone.
+- An erased part comes back in the same cells, turned the same way, with its settings and id. An erased vehicle comes
+  back where it was when it was erased.
+- Changing the land, roads or water, and opening or making a scene, starts the history over, so undo never skips past
+  those changes. Season, weather and the clock are not part of the history.
+- Engine API: `undo()` and `redo()` (they run one after another even if pressed quickly) and `history` with
+  `canUndo`, `canRedo`, `nextUndo`, `nextRedo`, `size`, `clear()` and `onChange(fn)`. Each undo or redo is done
+  through the ordinary place, remove and edit calls, so the edit log keeps those and replays rebuild the same world.
+- The scene format and the replay format do not change.
+
 ## 0.18.0 — moving placed parts
 
 - The Edit tool's card has **Move**. Press it, then tap the ground where the part should go: it lands centered on that

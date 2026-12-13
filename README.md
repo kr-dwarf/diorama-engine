@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.18. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.19. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -21,7 +21,7 @@ python3 -m http.server 8765
 Open http://localhost:8765/ (any static file server works).
 
 - Drag to turn the camera, pinch or scroll to zoom.
-- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, turn it, move it or remove it), **Erase** (only what you tap),
+- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, turn it, move it or remove it), the **undo and redo** arrows in the header (Ctrl+Z, Ctrl+Shift+Z), **Erase** (only what you tap),
   **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
   examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
@@ -169,13 +169,14 @@ and moves the buses, cars and boats for three minutes, and tests road erasing, t
 and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
 (script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
 (200 x 200, repeated parts drawn together), and packs and parts made in the page
-(pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted).
+(pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted),
+and editing placed parts with undo and redo (settings, turning, moving, replays).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts and 0.18 moving them. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them and 0.19 undo and redo. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -204,7 +205,8 @@ can fill in whatever else they want with an AI, so each scene becomes its own sa
 today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city. Packs keep
 growing one at a time.
 
-Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot).
+Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo
+and redo of placing, erasing, changing and moving; undo for land, roads and water may follow).
 
 ## License
 

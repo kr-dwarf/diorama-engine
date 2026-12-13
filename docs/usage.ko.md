@@ -37,6 +37,9 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
   칩이나 막대로 나오고, 바꾸면 바로 보인다. **90° 돌리기**는 부품을 가운데를 중심으로 돌린다(탈것은 안 돌린다). 돌린 모양이
   자리에 안 맞으면 그대로 둔다. **옮기기**를 누르고 옮길 자리의 땅을 누르면 그리로 간다(마우스를 올리면 초록이나 빨강으로 보인다).
   값과 방향은 그대로이고, 다른 부품이 있거나 길, 바다인 자리는 안 된다. 다시 누르면 옮기기를 멈춘다. **이것 지우기**는 지우고, **다 했어요**는 고르기를 끝낸다. 바꾼 것은 장면에 저장되고 재생에도 남는다.
+- **되돌리기와 다시 하기:** 위쪽의 두 화살표나 Ctrl+Z, Ctrl+Shift+Z(Ctrl+Y도 된다, Mac은 Cmd)로 부품과 탈것을 놓기, 지우기,
+  고치기, 옮기기를 한 단계씩 되돌리고 다시 한다(100단계까지). 땅, 길, 물을 바꾸거나 다른 장면을 열면 기록이 새로 시작되어,
+  되돌리기가 그것을 건너뛰지 않는다. 되돌리기와 다시 하기는 그것이 하는 보통 편집으로 재생에 남는다.
 - **지우기:** 한 번에 하나만: 부품 하나, 버스·승용차·배·비행기·사람 하나, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
 - **언덕:** 누를 때마다 바닥이 1씩 올라간다(내리기도 된다). **평평하게**는 언덕을 모두 없앤다.
 - **길:** 시작점과 끝점을 누른다. 가로나 세로로, 폭 1~3칸.
@@ -208,7 +211,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `undo()`와 `redo()`(`history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`와 함께), `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 재생
 

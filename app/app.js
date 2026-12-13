@@ -702,6 +702,32 @@ engine.onChange(() => {
   repTimer = setTimeout(renderReports, 300);
 });
 
+// Undo and redo (0.19): the two arrows in the header, or Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y (Cmd on a Mac).
+// They step back and forward through placing, erasing, changing and moving.
+function showHistory() {
+  $('undo').disabled = !engine.history.canUndo;
+  $('redo').disabled = !engine.history.canRedo;
+}
+async function stepHistory(back) {
+  if (back ? !engine.history.canUndo : !engine.history.canRedo) return;
+  const res = await (back ? engine.undo() : engine.redo());
+  if (res.ok) toast(t(back ? 'toast.undone' : 'toast.redone', t('hist.' + res.op)));
+  else if (res.code !== 'nothing') toast(i18n.reason(res));
+  if (editing && engine.describe(editing)) showEdit();
+}
+engine.history.onChange(showHistory);
+showHistory();
+$('undo').onclick = () => stepHistory(true);
+$('redo').onclick = () => stepHistory(false);
+const typing = el => !!el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
+  || (el.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes(el.type)));
+document.addEventListener('keydown', ev => {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || typing(ev.target)) return;
+  const k = (ev.key || '').toLowerCase();
+  if (k === 'z') { ev.preventDefault(); stepHistory(!ev.shiftKey); }
+  else if (k === 'y') { ev.preventDefault(); stepHistory(false); }
+});
+
 // Fold the panel: on phones the handle at the top, elsewhere the button in the header.
 // Folded, the panel keeps the clock, the tools and the tool's own settings.
 function fold(on) {
