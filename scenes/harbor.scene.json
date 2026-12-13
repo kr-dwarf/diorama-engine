@@ -1,0 +1,508 @@
+{
+  "engine": "0.6",
+  "seed": 12,
+  "ground": {
+    "width": 36,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "terrain": {
+      "seed": 5,
+      "mountains": [
+        {
+          "at": [
+            30,
+            4
+          ],
+          "peaks": 2,
+          "height": 5,
+          "spread": 4,
+          "seed": 5
+        }
+      ],
+      "sea": {
+        "side": "south",
+        "size": 6
+      },
+      "water": []
+    },
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          36,
+          28
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          2,
+          12
+        ],
+        "to": [
+          30,
+          12
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          16,
+          3
+        ],
+        "to": [
+          16,
+          12
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          2,
+          4
+        ],
+        "to": [
+          16,
+          4
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "08:30",
+      "speed": 600
+    },
+    "season": {
+      "current": "autumn"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.6
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "plane-basic@1": "4213b29957af8bd6533ed79f78bd3f509fb3a177f6bc8466ecfc9aaa32d285c2",
+    "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a"
+  },
+  "parts": [
+    {
+      "id": "house-basic-1",
+      "part": "house-basic@2",
+      "at": [
+        2,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-2",
+      "part": "house-basic@2",
+      "at": [
+        6,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-3",
+      "part": "house-basic@2",
+      "at": [
+        10,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-4",
+      "part": "house-basic@2",
+      "at": [
+        18,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-5",
+      "part": "house-basic@2",
+      "at": [
+        22,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 1,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-6",
+      "part": "house-basic@2",
+      "at": [
+        26,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 2,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-7",
+      "part": "house-basic@2",
+      "at": [
+        3,
+        13
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-8",
+      "part": "house-basic@2",
+      "at": [
+        7,
+        13
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 1,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-9",
+      "part": "house-basic@2",
+      "at": [
+        19,
+        13
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 2,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-10",
+      "part": "house-basic@2",
+      "at": [
+        23,
+        13
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "bus-stop-1",
+      "part": "bus-stop@1",
+      "at": [
+        11,
+        14
+      ],
+      "rotate": 180,
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        14,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "wood": 0
+      }
+    },
+    {
+      "id": "postbox-1",
+      "part": "postbox@1",
+      "at": [
+        18,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-1",
+      "part": "streetlamp@1",
+      "at": [
+        6,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2
+      }
+    },
+    {
+      "id": "streetlamp-2",
+      "part": "streetlamp@1",
+      "at": [
+        14,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2
+      }
+    },
+    {
+      "id": "streetlamp-3",
+      "part": "streetlamp@1",
+      "at": [
+        22,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2
+      }
+    },
+    {
+      "id": "streetlamp-4",
+      "part": "streetlamp@1",
+      "at": [
+        30,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2
+      }
+    },
+    {
+      "id": "traffic-light-1",
+      "part": "traffic-light@1",
+      "at": [
+        18,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        1,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        12,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        28,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-4",
+      "part": "tree-basic@1",
+      "at": [
+        31,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-5",
+      "part": "tree-basic@1",
+      "at": [
+        11,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-6",
+      "part": "tree-basic@1",
+      "at": [
+        26,
+        0
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    }
+  ],
+  "movers": [
+    {
+      "id": "bus-basic-1",
+      "part": "bus-basic@1",
+      "at": [
+        8,
+        12.5
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "truck-basic-1",
+      "part": "truck-basic@1",
+      "at": [
+        22,
+        12.5
+      ],
+      "params": {
+        "color": 4,
+        "cab": 0
+      }
+    },
+    {
+      "id": "truck-basic-2",
+      "part": "truck-basic@1",
+      "at": [
+        15.5,
+        6
+      ],
+      "params": {
+        "color": 2,
+        "cab": 1
+      }
+    },
+    {
+      "id": "car-basic-1",
+      "part": "car-basic@1",
+      "at": [
+        26,
+        12.5
+      ],
+      "params": {
+        "color": 3,
+        "style": 0
+      }
+    },
+    {
+      "id": "car-basic-2",
+      "part": "car-basic@1",
+      "at": [
+        6,
+        4.5
+      ],
+      "params": {
+        "color": 0,
+        "style": 1
+      }
+    },
+    {
+      "id": "boat-basic-1",
+      "part": "boat-basic@1",
+      "at": [
+        10,
+        25
+      ],
+      "params": {
+        "style": 0,
+        "color": 1
+      }
+    },
+    {
+      "id": "boat-basic-2",
+      "part": "boat-basic@1",
+      "at": [
+        26,
+        25
+      ],
+      "params": {
+        "style": 1,
+        "color": 2
+      }
+    },
+    {
+      "id": "plane-basic-1",
+      "part": "plane-basic@1",
+      "at": [
+        18,
+        18
+      ],
+      "params": {
+        "color": 0
+      }
+    }
+  ]
+}

@@ -16,7 +16,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 | 옵션 | 하는 일 |
 |---|---|
-| `?scene=demo`, `?scene=small-town`, `?scene=island` | 예제 장면 열기 |
+| `?scene=demo`, `?scene=small-town`, `?scene=island`, `?scene=harbor` | 예제 장면 열기 |
+| `?details=0` | 자동 디테일을 끈 채로 시작 |
 | `?fresh` | 이 브라우저에 저장된 장면을 무시하고 처음 동네 열기 |
 | `?t=18` | 시계를 18시에 맞추고 멈춰 둠 |
 | `?season=winter` | spring, summer, autumn, winter |
@@ -39,7 +40,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **물:** 누를 때마다 물이 놓인다(1×1, 2×2, 3×3칸). 연못이나 강을 만든다. **물 지우기**로 다시 땅이 된다. 부품과 길 자리는 비켜 간다.
   물에 잠긴 부품, 길, 버스와 근처에 물이 없어진 배는 빠지고, 몇 개가 빠졌는지 알려 준다.
 - **바닥 만들기:** 적은 크기(한 변 4~120칸)의 빈 바닥.
-- **예제:** 처음 동네, 작은 마을, 섬마을 열기.
+- **예제:** 처음 동네, 작은 마을, 섬마을, 항구 거리 열기.
+- **디테일:** 자동 디테일(웅덩이, 눈 더미, 부두, 꽃밭, 빨랫줄)을 켜고 끈다. 겉모습만 바뀐다.
 - **장면 파일 (JSON):** 지금 장면 복사, 또는 붙여 넣어 열기.
 - **부품 검사 결과:** 쓰고 있는 부품마다 검사기가 본 것.
 
@@ -136,6 +138,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 `scenes/island.scene.json`은 40×32 섬이다. 북서쪽에 눈 덮인 봉우리 셋, 사방 모래사장, 남동쪽 순환 길에 집 열한 채, 연못, 버스 두 대, 바다의 배 세 척, 비행기 한 대가 있다. 땅은 `ground.terrain`만으로 만들었다.
 저녁은 `?scene=island&t=19`.
 
+`scenes/harbor.scene.json`은 36×28 항구 거리다. 남쪽 바다를 따라 큰길이 있고, 양쪽에 굴뚝 있는 집, 버스 정류장, 벤치, 우체통, 버스 한 대, 트럭 두 대, 승용차 두 대, 배 두 척, 비행기 한 대가 있다. 자동 디테일을 켜면 부두, 꽃밭, 집 사이 빨랫줄이 생긴다. 굴뚝 연기와 눈 더미는 `?scene=harbor&season=winter&t=18`.
+
 조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
 
 ## 5. 부품 추가하기
@@ -163,7 +167,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 재생
 

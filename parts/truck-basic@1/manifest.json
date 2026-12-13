@@ -1,0 +1,33 @@
+{
+  "manifest": 1,
+  "ref": "truck-basic@1",
+  "file": "part.js",
+  "sha256": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.15,
+  "travel": "road",
+  "speed": 2,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 0
+    },
+    "cab": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

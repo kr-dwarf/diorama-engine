@@ -17,7 +17,8 @@ URL options, which can be combined (`?scene=small-town&season=winter&t=19`):
 
 | Option | Effect |
 |---|---|
-| `?scene=demo`, `?scene=small-town`, `?scene=island` | open an example scene |
+| `?scene=demo`, `?scene=small-town`, `?scene=island`, `?scene=harbor` | open an example scene |
+| `?details=0` | start with auto details off |
 | `?fresh` | ignore the scene saved in this browser and open the demo |
 | `?t=18` | set the clock to 18:00 and keep it stopped |
 | `?season=winter` | spring, summer, autumn, winter |
@@ -45,7 +46,8 @@ Your scene is saved in the browser after every change.
   Parts, roads and buses that end up in the water are removed, and so are boats left with no water close by.
   The panel says how many.
 - **Make ground:** a new empty ground of the size you type (4 to 120 cells per side).
-- **Examples:** open the demo town, the small town or the island village.
+- **Examples:** open the demo town, the small town, the island village or the harbor street.
+- **Details:** switch the auto details (puddles, snow banks, piers, flower beds, washing lines) on or off. It only changes the look.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
 - **Part check results:** what the validator found for every part in use.
 
@@ -144,7 +146,11 @@ The hills you raise by hand stay separate and sit on top. Parts, roads and hills
 a village of eleven houses on a road loop in the south-east, a pond, two buses, three boats on the sea and a plane. It uses only `ground.terrain` for the land.
 Try `?scene=island&t=19` for the evening.
 
-Open either from the panel's example list, or copy one as a starting point for your own scene.
+`scenes/harbor.scene.json` is a 36×28 harbor street: a main street along a southern sea, houses with chimneys on both sides,
+a bus stop, a bench, a post box, a bus, two trucks, two cars, two boats and a plane. With auto details on it gets piers,
+flower beds and washing lines between the houses. Try `?scene=harbor&season=winter&t=18` for smoking chimneys and snow banks.
+
+Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
 ## 5. Add a part
 
@@ -175,7 +181,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays

@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.9. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.10. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -27,7 +27,7 @@ Open http://localhost:8765/ (any static file server works).
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
-URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
+URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=0` (no auto details), `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
 `?season=winter`, `?weather=snow`, `?lang=ko`.
 
 ## What it does
@@ -50,6 +50,10 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 - **Scene files:** the whole diorama is one JSON file you can copy, paste and share. It pins the exact version of every part it uses.
 - **Replays:** the engine runs on a fixed time step with its own random stream for each system, and logs every edit
   (placing, erasing, roads, terrain, time, season, weather). A replay rebuilds the same world step for step on any computer.
+- **Auto details:** the engine reads the world and adds small things by itself: puddles on roads and paths when it rains,
+  snow banks along roads in winter, short piers where land meets open water, flower beds beside houses and washing lines
+  between houses that stand close together. They are only for looks (they take no cells and are not saved), come from
+  the scene seed so the same scene always gets the same details, and can be switched off with **Details**.
 
 ## Parts
 
@@ -63,6 +67,11 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 | `car-basic@1` | 1×1 mover | Small generic car (sedan or hatchback, no brand), six colors, head and tail lights at night |
 | `boat-basic@1` | 1×2 mover (water) | Fishing boat or sailboat, four colors, rocks on the water, lamp at night |
 | `plane-basic@1` | 2×2 mover (air) | Small propeller plane, four colors, spinning propeller, wingtip lights and a blinking tail light |
+| `house-basic@2` | 2×2 | Like @1, plus a brick chimney that smokes when it is cold, a door step, a porch light and window sills |
+| `bench@1` | 1×1 | Wooden bench on iron legs, snow on the seat in winter |
+| `postbox@1` | 1×1 | Generic red post box (no logo), snow on top in winter |
+| `bus-stop@1` | 2×1 | Shelter with a glass back, bench and sign pole; roof light at night |
+| `truck-basic@1` | 1×2 mover | Generic box truck (no brand or lettering), five box colors, two cab colors, head and tail lights |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
@@ -110,13 +119,14 @@ and moves the buses, cars and boats for three minutes, and tests road erasing, t
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation (marked done below). Next, one version at a time:
+0.9 the foundation and 0.10 the first detailed parts and auto details. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
    (footprint, edge connectors, behavior tags, color slots, era and style, budget) and part fingerprints pinned in the
    scene file so a changed part never silently changes your scene. Replays, video and people all build on this.
-2. **Detailed parts and auto-detail:** chimneys and other real-world props, more kinds of vehicles, the pack format,
+2. **Detailed parts and auto-detail (0.10 did chimneys, a bench, post box, bus stop and truck, and puddles, snow banks,
+   piers, flower beds and washing lines; still to come: the rest below):** chimneys and other real-world props, more kinds of vehicles, the pack format,
    adding AI-made parts from the page, and details that read their surroundings (yards in enclosed cells, washing
    lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
    Real-world-style vehicles look like their kind without brand names or logos.

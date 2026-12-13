@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.9</title>
-<meta name="claude:search" content="Diorama Engine v0.9 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.10</title>
+<meta name="claude:search" content="Diorama Engine v0.10 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops and trucks; auto details (puddles, snow banks, piers, flower beds, washing lines). Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -58,11 +58,15 @@
   <section class="row picker" id="picker" hidden>
     <div class="chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place">
       <button class="chip on" data-part="tree-basic@1" role="radio" aria-checked="true" data-i18n="part.tree-basic@1">Tree</button>
-      <button class="chip" data-part="house-basic@1" role="radio" aria-checked="false" data-i18n="part.house-basic@1">House</button>
+      <button class="chip" data-part="house-basic@2" role="radio" aria-checked="false" data-i18n="part.house-basic@2">House</button>
       <button class="chip" data-part="streetlamp@1" role="radio" aria-checked="false" data-i18n="part.streetlamp@1">Lamp</button>
       <button class="chip" data-part="traffic-light@1" role="radio" aria-checked="false" data-i18n="part.traffic-light@1">Signal</button>
+      <button class="chip" data-part="bench@1" role="radio" aria-checked="false" data-i18n="part.bench@1">Bench</button>
+      <button class="chip" data-part="postbox@1" role="radio" aria-checked="false" data-i18n="part.postbox@1">Post box</button>
+      <button class="chip" data-part="bus-stop@1" role="radio" aria-checked="false" data-i18n="part.bus-stop@1">Bus stop</button>
       <button class="chip" data-part="bus-basic@1" role="radio" aria-checked="false" data-i18n="part.bus-basic@1">Bus</button>
       <button class="chip" data-part="car-basic@1" role="radio" aria-checked="false" data-i18n="part.car-basic@1">Car</button>
+      <button class="chip" data-part="truck-basic@1" role="radio" aria-checked="false" data-i18n="part.truck-basic@1">Truck</button>
       <button class="chip" data-part="boat-basic@1" role="radio" aria-checked="false" data-i18n="part.boat-basic@1">Boat</button>
       <button class="chip" data-part="plane-basic@1" role="radio" aria-checked="false" data-i18n="part.plane-basic@1">Plane</button>
     </div>
@@ -150,6 +154,7 @@
     <section class="row misc">
       <span id="count" class="muted">No parts</span>
       <label class="check"><input id="grid" type="checkbox" checked> <span data-i18n="grid">Grid</span></label>
+      <label class="check"><input id="details" type="checkbox" checked> <span data-i18n="details">Details</span></label>
       <button id="lang" class="btn" lang="ko" data-i18n="langButton">한국어</button>
     </section>
 
@@ -158,6 +163,7 @@
         <option value="demo" data-i18n="example.demo">Demo town</option>
         <option value="small-town" data-i18n="example.small-town">Small town</option>
         <option value="island" data-i18n="example.island">Island village</option>
+        <option value="harbor" data-i18n="example.harbor">Harbor street</option>
       </select>
       <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>

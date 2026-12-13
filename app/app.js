@@ -9,16 +9,21 @@ import { isReplay } from '../engine/core/journal.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor'];
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
+  'house-basic@2': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3), chimney: Math.random() < 0.7 ? 1 : 0 }) },
+  'bench@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
+  'postbox@1': { params: () => ({}) },
+  'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
   'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
   'car-basic@1': { mover: 'carDrives', params: () => ({ color: Math.floor(Math.random() * 6), style: Math.random() < 0.4 ? 1 : 0 }) },
   'boat-basic@1': { mover: 'boatSails', params: () => ({ style: Math.random() < 0.4 ? 1 : 0, color: Math.floor(Math.random() * 4) }) },
   'plane-basic@1': { mover: 'planeFlies', params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  'truck-basic@1': { mover: 'truckDrives', params: () => ({ color: Math.floor(Math.random() * 5), cab: Math.random() < 0.6 ? 0 : 1 }) },
 };
 let current = 'tree-basic@1';
 let rotate = 0;
@@ -238,6 +243,7 @@ $('make').onclick = async () => {
 };
 
 $('grid').onchange = e => engine.setGridVisible(e.target.checked);
+$('details').onchange = e => engine.setDetails(e.target.checked);
 
 // Example scenes (scenes/<name>.scene.json)
 async function loadExample(name) {
@@ -376,6 +382,7 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
   if (SEASONS[params.get('season')]) engine.setSeason(params.get('season'));
   if (WEATHERS[params.get('weather')]) engine.setWeather(params.get('weather'));
   if (params.has('t')) engine.clock.set(Number(params.get('t')));
+  if (params.get('details') === '0') { engine.setDetails(false); $('details').checked = false; }
   else engine.clock.play(true);
   $('loading').remove();
   window.__ready = true;

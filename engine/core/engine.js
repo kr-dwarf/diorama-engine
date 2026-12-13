@@ -19,6 +19,7 @@ import { createClock } from '../systems/clock.js';
 import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
+import { planDetails, createDetails } from '../systems/details.js';
 import { LIMITS } from './scene.js';
 import { loadPart } from '../validator/validate.js';
 
@@ -66,7 +67,14 @@ export function createEngine(canvas, opts = {}) {
   let skyFloor = 0; // highest ground, planes fly above it
   let gridVisible = true;
   const listeners = new Set();
-  const changed = () => listeners.forEach(fn => fn());
+  // Auto details (puddles, snow banks, piers, flower beds, washing lines): only for looks, planned again after each change
+  const details = createDetails(THREE, palette);
+  world.add(details.group);
+  let detailsOn = opts.details !== false, detailsDirty = true;
+  bus.on('season', v => details.react({ season: v }));
+  bus.on('weather', v => details.react({ weather: v }));
+  bus.on('dayPhase', v => details.react({ phase: v }));
+  const changed = () => { detailsDirty = true; listeners.forEach(fn => fn()); };
 
   // Toolbox handed to parts: THREE, the palette, and a random source fixed per part.
   function makeCtx(key) {
@@ -753,6 +761,7 @@ export function createEngine(canvas, opts = {}) {
     stepper.reset();
     moverTime = 0;
     journal.start(base);
+    detailsDirty = true;
     changed();
     return { skipped, reports: [...refs.map(r => byRef.get(r).report), ...mrefs.filter(r => !byRef.has(r)).map(r => mByRef.get(r).report)] };
   }
@@ -1042,7 +1051,28 @@ export function createEngine(canvas, opts = {}) {
     if (!clock) return 0;
     const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n)));
     if (k) { stepper.run(k, simStep); drawMovers(1, STEP); }
+    refreshDetails();
     return k;
+  }
+
+  function detailsWorld() {
+    const w = ground.width;
+    return {
+      seed: data.seed | 0, w, d: ground.depth,
+      kindAt: (x, z) => ground.kindAt(x, z),
+      isWater: (x, z) => ground.isWater(x, z),
+      isRoad: (x, z) => !!(roadGrid && roadGrid[z * w + x]),
+      isTaken: (x, z) => !!occupancy[z * w + x],
+      houses: [...instances.values()].filter(i => i.mod && !i.broken && /^house/.test(i.mod.meta.name)).map(i => ({ id: i.entry.id, at: [...i.entry.at], fw: i.fw, fd: i.fd })),
+    };
+  }
+  function refreshDetails() {
+    if (!detailsDirty || !ground || !data || !occupancy) return;
+    detailsDirty = false;
+    details.group.visible = detailsOn;
+    if (!detailsOn) { details.clear(); return; }
+    details.build(planDetails(detailsWorld()), { heightAt: ground.heightAt, waterLevelAt: ground.waterLevelAt, w: ground.width, d: ground.depth });
+    details.react({ intensity: weather.intensity });
   }
 
   // Render loop
@@ -1057,6 +1087,7 @@ export function createEngine(canvas, opts = {}) {
       ground.update(dt);
       weather.update(dt, elapsed);
       drawMovers(alpha, dt);
+      refreshDetails();
     }
     controls.update();
     renderer.render(scene, camera);
@@ -1186,6 +1217,11 @@ export function createEngine(canvas, opts = {}) {
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     hidePreview() { preview.visible = false; },
     setGridVisible(v) { gridVisible = v; if (ground) ground.setGridVisible(v); },
+    // Auto details on or off (a view setting, like the grid; not saved in the scene)
+    setDetails(on) { detailsOn = !!on; detailsDirty = true; refreshDetails(); },
+    get detailsOn() { return detailsOn; },
+    detailsState() { refreshDetails(); return details.counts(); },
+    detailsPlan() { return ground && data ? planDetails(detailsWorld()) : null; },
     get gridVisible() { return gridVisible; },
     reports() { return Promise.all([...registry.values()]).then(rs => rs.map(r => r.report)); },
     brokenList() { return [...instances.values()].filter(i => i.broken).map(i => ({ id: i.entry.id, why: i.broken })); },

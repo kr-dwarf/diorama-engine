@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0 — detailed parts and auto details
+
+- Auto details: the engine reads the world and adds small things by itself. Puddles on roads, paths and grass by a road
+  when it rains (stronger rain, deeper puddles); snow banks along roads in winter or heavy snow; short piers where land
+  meets water that stays open for 3 cells; flower beds beside houses (flowers in spring and summer); and washing lines
+  between two houses that face each other across 1 to 3 free cells (only by day and in dry weather).
+  Details are only for looks: they take no cells, are not saved, and never change how anything moves. Each one comes
+  from a hash of the scene seed and its cell, so the same scene always gets the same details and an edit only changes
+  the details next to it. Piers stay inside the first water cell, where ships do not sail.
+- `engine.setDetails(on)`, `engine.detailsState()` and `engine.detailsPlan()`; a **Details** switch in the panel and `?details=0`.
+- New parts: `house-basic@2` (a brick chimney that smokes in winter, in snow and on autumn evenings, a door step,
+  a porch light and window sills; `@1` stays as it was), `bench@1`, `postbox@1`, `bus-stop@1` and the mover
+  `truck-basic@1` (a generic box truck). None has a brand, logo or lettering. The panel's House button now places `@2`.
+- New example `harbor`: a main street along the sea with chimneys, a bus stop, a bench, a post box, trucks and boats.
+- New tests (9): details are the same every time, switching them off changes nothing in the world, they make way for
+  parts and follow new roads, an edit only changes nearby details, piers and washing lines are where they should be,
+  they show with the season, weather and time, limits on a big board, and the chimney smoke stays under its height limit.
+  The example scene test now also runs the harbor for three minutes.
+
 ## 0.9.0 — foundation
 
 - Fixed time step: the world now moves in steps of 1/60 simulated second (at most 8 per frame), whatever the screen's
