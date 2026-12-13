@@ -8,7 +8,7 @@ import { isReplay } from '../engine/core/journal.js';
 import { checkScript, presetScript, frameCount } from '../engine/video/script.js';
 import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/recorder.js';
 import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
-import { createPartsUI } from './parts-ui.js';
+import { createPartsUI, setName } from './parts-ui.js';
 import { createThumbs } from './thumbs.js';
 
 const $ = id => document.getElementById(id);
@@ -73,7 +73,7 @@ const weakDevice = (() => { const mem = navigator.deviceMemory, cores = navigato
 const engine = createEngine($('view'), { preserveDrawingBuffer: true, light: lightSaved === 'on' || (!lightSaved && weakDevice) });
 window.__engine = engine; // for debugging
 const thumbs = createThumbs(engine);
-const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, thumbs, onPick: ref => { current = ref; showLookbar(); } });
+const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, thumbs, onPick: ref => { current = ref; if (!setName(ref)) engine.hideSetPreview(); showLookbar(); } });
 parts.current = current;
 const partName = ref => parts.name(ref);
 
@@ -173,7 +173,7 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   engine.hideErasePreview();
   roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
   setRowStart(null);
-  if (tool !== 'place') engine.hidePreview();
+  if (tool !== 'place') { engine.hidePreview(); engine.hideSetPreview(); }
   if (tool === 'place') toast(t('toast.place', partName(current)));
   if (tool === 'erase') toast(t('toast.erase'));
   if (tool === 'edit') { showEdit(); toast(t('toast.edit')); }
@@ -439,7 +439,8 @@ let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', e => {
   if (tool === 'place' && e.pointerType === 'mouse' && !down) {
-    if (placeMode === 'row' && rowStart) engine.showRowPreview(current, rowStart, engine.pick(e.clientX, e.clientY), rotate, rowGap);
+    if (setName(current)) engine.showSetPreview(setName(current), engine.pick(e.clientX, e.clientY), rotate);
+    else if (placeMode === 'row' && rowStart) engine.showRowPreview(current, rowStart, engine.pick(e.clientX, e.clientY), rotate, rowGap);
     else engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
   }
   if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
@@ -452,13 +453,20 @@ canvas.addEventListener('pointermove', e => {
     if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
   }
 });
-canvas.addEventListener('pointerleave', () => { engine.hidePreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideSetPreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
   if (moved > 6 || tool === 'look') return;
-  if (tool === 'place' && placeMode === 'row') {
+  if (tool === 'place' && setName(current)) {
+    // A set (0.33): placed whole, on empty land, as one undo step; a row of sets is not a thing
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    const res = await engine.placeSet(setName(current), g, rotate);
+    toast(res.ok ? t('toast.set', partName(current), res.placed + res.roads) : i18n.reason(res));
+    if (e.pointerType === 'mouse') engine.showSetPreview(setName(current), g, rotate);
+  } else if (tool === 'place' && placeMode === 'row') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
     if (!rowStart) {

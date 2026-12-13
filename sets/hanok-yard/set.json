@@ -1,0 +1,265 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "hanok-yard",
+ "title": {
+  "en": "Hanok yard",
+  "ko": "한옥 마당"
+ },
+ "era": "Joseon",
+ "about": {
+  "en": "A walled yard: a tiled hanok, a thatched house, sauce jars, a well and a pine, with a gate at the front.",
+  "ko": "담장을 두른 마당이에요. 기와 한옥, 초가, 장독대, 우물, 소나무가 있고 앞쪽에 대문이 있어요."
+ },
+ "size": [
+  9,
+  8
+ ],
+ "items": [
+  {
+   "ref": "hanok@1",
+   "at": [
+    1,
+    1
+   ]
+  },
+  {
+   "ref": "choga@1",
+   "at": [
+    5,
+    1
+   ]
+  },
+  {
+   "ref": "jangdokdae@1",
+   "at": [
+    5,
+    4
+   ]
+  },
+  {
+   "ref": "well@1",
+   "at": [
+    2,
+    5
+   ]
+  },
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    6,
+    5
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    1,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    1,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    2,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    3,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "wall-gate@1",
+   "at": [
+    4,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    5,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    6,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    7,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    7
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    1
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    3
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    4
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    5
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    5
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    0,
+    6
+   ]
+  },
+  {
+   "ref": "stone-wall@2",
+   "at": [
+    8,
+    6
+   ]
+  }
+ ]
+}

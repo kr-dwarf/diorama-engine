@@ -236,7 +236,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })`(땅 전체를 한 번에), `copyOf(target)`과 `paste(copy, cell)`(놓인 것을 하나 더), `placeRow(ref, a, b, params, rotate, { gap })`과 `rowPlan(ref, a, b, rotate, gap)`(줄지어 놓기), `describe(target).joins`(담이나 울타리가 어느 쪽과 이어졌는지), `undo()`와 `redo()`(`history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`와 함께), `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지, 우산을 폈으면 `umbrella`; 0.27), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도), `setLight(on)`과 `light`(가볍게 보기; `createEngine(canvas, { light: true })`로도 켠다), `frameMs()`(최근 화면 한 장 그리는 시간의 가운뎃값, ms; 10장 전에는 0), `keepViewOnGround()`(화면을 바닥 위로 되돌림; 0.29), `paintSlots(target)`(놓인 것에서 칠할 수 있는 색, 넓은 면부터), `describe(target).colors`와 `edit(target, { params: { colors } })`(칠하기, `colors: null`이면 원래 색; 0.30), `addRail(a, b)`와 `removeRailAt(cell, mode)`(철길), `rails`, `railNetwork`, `crossingsState()`(건널목마다 차단기가 내려갔는지), `trainsState()`(기차마다 머리 위치, 속도, 칸, 선 횟수), `stationStops`(0.31), `addDoubleRail(a, b)`(곧은 철길 옆에 비켜 가는 선로), `signalsState()`(갈림길 신호마다 초록불인지), `bridges`, `trackHeightAt(x, z)`(0.32). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })`(땅 전체를 한 번에), `copyOf(target)`과 `paste(copy, cell)`(놓인 것을 하나 더), `placeRow(ref, a, b, params, rotate, { gap })`과 `rowPlan(ref, a, b, rotate, gap)`(줄지어 놓기), `describe(target).joins`(담이나 울타리가 어느 쪽과 이어졌는지), `undo()`와 `redo()`(`history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`와 함께), `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지, 우산을 폈으면 `umbrella`; 0.27), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도), `setLight(on)`과 `light`(가볍게 보기; `createEngine(canvas, { light: true })`로도 켠다), `frameMs()`(최근 화면 한 장 그리는 시간의 가운뎃값, ms; 10장 전에는 0), `keepViewOnGround()`(화면을 바닥 위로 되돌림; 0.29), `paintSlots(target)`(놓인 것에서 칠할 수 있는 색, 넓은 면부터), `describe(target).colors`와 `edit(target, { params: { colors } })`(칠하기, `colors: null`이면 원래 색; 0.30), `addRail(a, b)`와 `removeRailAt(cell, mode)`(철길), `rails`, `railNetwork`, `crossingsState()`(건널목마다 차단기가 내려갔는지), `trainsState()`(기차마다 머리 위치, 속도, 칸, 선 횟수), `stationStops`(0.31), `addDoubleRail(a, b)`(곧은 철길 옆에 비켜 가는 선로), `signalsState()`(갈림길 신호마다 초록불인지), `bridges`, `trackHeightAt(x, z)`(0.32), `placeSet(name, cell, rotate)`, `setPlan(name, cell, rotate)`, `loadSet(name)`, `showSetPreview(name, cell, rotate)`, `hideSetPreview()`(세트; `name` 자리에 세트 객체도 된다; 코드 `setNotEmpty`, `setOffGround`, `setHasMover`, `badSet`, `noSet`), `setProfile(on)`과 `profile()`(부분마다 걸린 시간; `createEngine(canvas, { merge: false })`면 안 움직이는 조각을 합치지 않는다; 0.33). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 재생
 
@@ -266,6 +266,24 @@ WebM은 브라우저의 영상 인코더(VP9, 안 되면 VP8)로 만든다. 인�
 ## 큰 바닥
 
 바닥은 한 변 400칸까지 된다(0.28 전에는 200칸). 같은 설정의 부품이 한 장면에 32개 이상이면(예: 같은 높이의 `tree-basic@1` 숲) 엔진이 묶어서 그린다. 닮은 모양 여섯 가지를 만들어 두고 모든 복사본을 그것으로 그려서, 나무 수천 그루가 그리기 몇십 번으로 끝난다. 장면 파일은 그대로다. 같은 가지를 쓰는 나무는 함께 흔들리고 함께 계절이 바뀐다. `engine.drawStats()`로 다음 화면에 무엇이 그려지는지 볼 수 있고, `node tools/bench-size.mjs`는 브라우저 없이 큰 시험 도시의 시간을 잰다(CPU만 잰다. 휴대폰에서 얼마나 부드러운지는 휴대폰 그래픽에 달려 있어 직접 돌려 봐야 한다). 한 변 120칸까지는 해 그림자가 바닥 전체를 덮는다. 그보다 큰 바닥에서는 카메라가 보는 곳 둘레의 네모만 덮고, 카메라가 다가갈수록 네모가 작아져 가까이서도 그림자가 또렷하다. 멀리 빼면 다시 바닥 전체를 덮는다(0.28). 200칸이 넘는 바닥은 휴대폰에서 느릴 수 있고, 컴퓨터는 나무 만 그루가 있는 400×400도 돌린다.
+
+## 세트
+
+세트(0.33)는 `sets/<이름>/set.json` 파일이고 `sets/index.json`에 적는다. 이미 있는 부품 이름을 적고 세트 자기 칸 안에 배치하므로, 세트를 더해도 엔진은 손대지 않는다.
+
+```json
+{ "format": "diorama-set", "version": 1, "name": "bus-corner",
+  "title": { "en": "Bus corner", "ko": "버스 정류장 골목" }, "about": { "en": "...", "ko": "..." }, "era": "today",
+  "size": [9, 6],
+  "items": [ { "ref": "house-basic@2", "at": [0, 0] }, { "ref": "bus-stop@1", "at": [2, 3], "rotate": 0, "params": {} } ],
+  "roads": [ { "from": [0, 5], "to": [9, 5], "width": 2 } ] }
+```
+
+`at`은 부품의 모서리(부품 자체를 `rotate`만큼 돌린 뒤)이고, 세트 모서리에서 x는 오른쪽, z는 앞쪽이다. 24×24칸, 부품 64개, 곧은 길 8개까지 되고, 서 있는 부품만 넣는다(탈것과 사람은 안 된다). 세트 전체가 한 덩어리로 돈다. 빈 땅(부품, 길, 철길, 물이 없는 곳)에만 놓이고, 길을 먼저 깔고 부품을 놓으며, 되돌리기 한 번이면 전부 사라진다. 저장은 보통 부품과 길로 되므로 장면에 세트 파일이 필요 없다. 새 세트는 `node tools/check-set.mjs sets/<이름>/set.json`으로 검사한다. 네 방향으로 돌려 놓아 보고 되돌려 본다.
+
+## 시간이 어디에 드는지
+
+`engine.setProfile(true)`로 엔진 자체 일의 시간을 재기 시작하고, `engine.profile()`이 부분마다 걸린 시간을 준다(`clock`, `movers`, `movers.cars`, `partTicks`, `drawMovers`, `render` 등). `node tools/profile.mjs`는 브라우저 없이 예제 장면 전부와 큰 마을 두 개로 같은 것을 잰다. 0.33에서 재 보니 CPU 일은 작고 그리는 메시 수가 문제였다. 그래서 움직이지 않는 조각을 합쳐 그린다(부품 계약 참고).
 
 ## 7. 시험
 

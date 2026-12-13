@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.33.0 — architecture sets, and still pieces drawn together
+
+The first step on both tracks of the roadmap.
+
+- **Sets.** The Place tool has a new **Sets** chip. A set lays several parts and roads out together and puts them
+  down at once: **Hanok yard** (9 x 8: a tiled hanok, a thatched house, sauce jars, a well and a pine inside a stone
+  wall with a gate) and **Bus corner** (9 x 6: a house, a shop, a corner store, a bus stop, lamps, a bench, a postbox
+  and a tree along a short road). A set turns like a part, goes down only on empty land, shows a green or red box
+  under the pointer, and goes away in one undo. Each piece can be edited on its own afterwards.
+- Set files (`sets/<name>/set.json`, listed in `sets/index.json`) name existing parts, their places and turns in the
+  set's own cells, and straight roads, so adding a set needs no change to the engine. `node tools/check-set.mjs`
+  checks a set in all four turns.
+- **Still pieces drawn together.** A new profiler showed the engine's own work is small (under 0.4 ms a world step
+  even on a 200 x 200 town) and that the cost is the number of meshes drawn: a railway town drew about 900. After a
+  part is built, the engine now tries every signal it listens to and lets it run a little under each; pieces that
+  never moved, hid or changed color are joined into one mesh per material. Vehicles are joined car by car and people
+  with every pose tried, so wheels, sails, lights, arms and what people carry still move. Busy example scenes now
+  draw about half as many meshes (railway town 890 to 581, medieval village 1362 to 568, Joseon village 914 to 348)
+  with exactly the same triangles in the same colors. Loading takes a few hundredths of a second longer.
+- Part contract: `meta.merge = false` keeps a part out of joining, `userData.keep = true` keeps one piece apart.
+- Engine: `placeSet`, `setPlan`, `loadSet`, `showSetPreview`, `hideSetPreview` (codes `setNotEmpty`, `setOffGround`,
+  `setHasMover`, `badSet`, `noSet`; `history.nextUndo` is `'set'`), `setProfile(on)` and `profile()`, and the
+  option `createEngine(canvas, { merge: false })`. `node tools/profile.mjs` times every example scene and two big towns.
+- Scene format: no new keys. A placed set is saved as ordinary parts and roads.
+
 ## 0.32.0 — signals, double track, bridges, and a steam railway
 
 - **Signals.** Every rail junction now has a signal post beside the track (red and green lamps). The track from one

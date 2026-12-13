@@ -6,18 +6,24 @@
 // My parts: copy a request for any AI, paste the code it gives back, check it, add it. The code is kept in
 // this browser and goes into saved scenes. A scene that brings someone else's code is never run without asking.
 import { normalizePack, randomParams } from '../engine/core/pack.js';
+import { normalizeSet } from '../engine/core/set.js';
 import { peekRef, MY_PART } from '../engine/validator/validate.js';
 
 const MY_KEY = 'diorama-engine-my-parts';
 const MY_MAX = 16;
 const MINE = 'mine';
 const RECENT = 'recent';
+// Sets (0.33): a whole group of parts placed at once; in the picker a set is chosen as 'set:<name>'
+const SETS = 'sets';
+export const SET_REF = /^set:([a-z0-9-]{1,32})$/;
+export const setName = ref => { const m = SET_REF.exec(ref || ''); return m ? m[1] : null; };
 const RECENT_KEY = 'diorama-engine-recent';
 const RECENT_MAX = 8;
 
 export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = null }) {
   const { t } = i18n;
   let packs = [];
+  let setList = [];
   let packName = 'today';
   let mine = []; // [{ ref, src }]
   let current = null;
@@ -40,6 +46,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   }
   // A part was placed: it goes to the front of Recent
   function used(ref) {
+    if (setName(ref)) return; // Recent holds parts only
     const before = recent.length;
     recent = [ref, ...recent.filter(r => r !== ref)].slice(0, RECENT_MAX);
     try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch { /* the list still works until the page closes */ }
@@ -56,6 +63,12 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
         try { packs.push(normalizePack(await (await fetch(`packs/${n}/pack.json`)).json())); } catch (e) { console.warn(`pack ${n}:`, e.message); }
       }
     } catch (e) { console.warn('packs:', e); }
+    try {
+      const idx = await (await fetch('sets/index.json')).json();
+      for (const n of (idx.sets || []).slice(0, 32)) {
+        try { setList.push(normalizeSet(await (await fetch(`sets/${n}/set.json`)).json())); } catch (e) { console.warn(`set ${n}:`, e.message); }
+      }
+    } catch (e) { console.warn('sets:', e); }
     if (!packs.length) packs.push({ name: 'today', title: { en: 'Parts', ko: 'Parts' }, about: { en: '', ko: '' }, style: '', parts: Object.keys(fixed).map(ref => ({ ref })) });
     packName = packs[0].name;
     // My own parts run again here: they are code this person added in this browser
@@ -66,14 +79,17 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
 
   const pack = () => packs.find(p => p.name === packName);
   const lang = () => i18n.lang;
+  const setOf = ref => setList.find(x => x.name === setName(ref));
   function name(ref) {
+    const st = setOf(ref);
+    if (st) return st.title[lang()] || st.name;
     for (const p of packs) { const e = p.parts.find(x => x.ref === ref); if (e && e.names) return e.names[lang()] || e.names.en; }
     const k = 'part.' + ref, v = t(k);
     if (v !== k) return v;
     return ref.replace(/^my-/, '').replace(/@\d+$/, '').replace(/-/g, ' ');
   }
   const known = ref => packs.some(p => p.parts.some(e => e.ref === ref)) || mine.some(m => m.ref === ref);
-  const refsOf = n => (n === MINE ? mine.map(m => m.ref) : n === RECENT ? recent.filter(known) : (packs.find(p => p.name === n) || { parts: [] }).parts.map(e => e.ref));
+  const refsOf = n => (n === SETS ? setList.map(x => 'set:' + x.name) : n === MINE ? mine.map(m => m.ref) : n === RECENT ? recent.filter(known) : (packs.find(p => p.name === n) || { parts: [] }).parts.map(e => e.ref));
   const allRefs = () => [...new Set([...packs.flatMap(p => p.parts.map(e => e.ref)), ...mine.map(m => m.ref)])];
 
   function chip(label, data, value, on) {
@@ -89,12 +105,14 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   function names(ref) {
     const out = [ref.replace(/@\d+$/, '').replace(/-/g, ' '), name(ref)];
     for (const p of packs) { const e = p.parts.find(x => x.ref === ref); if (e && e.names) out.push(...Object.values(e.names)); }
+    const st = setOf(ref);
+    if (st) out.push(st.title.en, st.title.ko, 'set', '세트');
     return out.join(' ').toLowerCase();
   }
   function shown() {
     if (!query) return refsOf(packName);
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return allRefs().filter(ref => { const n = names(ref); return words.every(w => n.includes(w)); });
+    return [...allRefs(), ...refsOf(SETS)].filter(ref => { const n = names(ref); return words.every(w => n.includes(w)); });
   }
   function size(fp) { return Array.isArray(fp) && fp.length === 2 ? `${fp[0]}×${fp[1]}` : ''; }
   function card(ref) {
@@ -128,7 +146,9 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
         pic.replaceChildren(img);
       }
     };
-    if (thumbs) {
+    const st = setOf(ref);
+    if (st) { b.classList.add('set'); sz.textContent = size(st.size); letter.textContent = '▦'; }
+    else if (thumbs) {
       const seen = thumbs.peek(ref);
       if (seen) fill(seen); else thumbs.get(ref).then(fill, () => {});
     }
@@ -140,6 +160,7 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     pc.innerHTML = '';
     if (refsOf(RECENT).length) pc.appendChild(chip(t('pack.recent'), 'pack', RECENT, !query && packName === RECENT));
     for (const p of packs) pc.appendChild(chip(p.title[lang()] || p.name, 'pack', p.name, !query && p.name === packName));
+    if (setList.length) pc.appendChild(chip(t('pack.sets'), 'pack', SETS, !query && packName === SETS));
     pc.appendChild(chip(t('pack.mine'), 'pack', MINE, !query && packName === MINE));
     pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { query = ''; $('part-find').value = ''; choosePack(b.dataset.pack); });
     const list = shown();
@@ -149,13 +170,13 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     const none = $('part-none');
     none.hidden = !(query && !list.length);
     const p = pack();
-    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : packName === RECENT ? t('pack.recentAbout') : (p ? p.about[lang()] : '');
+    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : packName === RECENT ? t('pack.recentAbout') : packName === SETS ? (setOf(current) ? `${t('pack.setsAbout')} ${setOf(current).about[lang()]}` : t('pack.setsAbout')) : (p ? p.about[lang()] : '');
     $('my-del').hidden = !(MY_PART.test(current || '') && mine.some(m => m.ref === current));
     const style = $('my-style');
     const keep = style.value;
     style.innerHTML = '';
     for (const q of packs) { const o = document.createElement('option'); o.value = q.name; o.textContent = q.title[lang()] || q.name; style.appendChild(o); }
-    style.value = keep && packs.some(q => q.name === keep) ? keep : (packName === MINE || packName === RECENT ? packs[0].name : packName);
+    style.value = keep && packs.some(q => q.name === keep) ? keep : (packName === MINE || packName === RECENT || packName === SETS ? packs[0].name : packName);
   }
   function choosePack(n) {
     packName = n;
@@ -173,10 +194,12 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
 
   // Settings for a new copy: the page's own choices for built-in parts, otherwise random within the part's meta
   async function params(ref) {
+    if (setName(ref)) return {};
     if (fixed[ref]) return fixed[ref].params();
     return randomParams(await engine.partMeta(ref));
   }
   async function moverNote(ref) {
+    if (setName(ref)) return '';
     if (fixed[ref] && fixed[ref].mover) return t('toast.' + fixed[ref].mover);
     const m = fixed[ref] ? null : await engine.partMeta(ref);
     return m && m.kind === 'mover' ? t('toast.moverGeneric') : '';

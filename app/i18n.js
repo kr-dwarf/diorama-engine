@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.32',
+  title: 'Diorama Engine v0.33',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -161,6 +161,15 @@ const en = {
   'reason.nothingFits': 'No free spot along that line',
   'reason.nothingCopied': 'Nothing copied yet',
   'hist.row': 'placing a row',
+  'hist.set': 'placing a set',
+  'pack.sets': 'Sets',
+  'pack.setsAbout': 'A set places several parts and roads at once, on empty land. One undo takes it all away.',
+  'toast.set': (name, n) => `Placed ${name} (${n} pieces)`,
+  'reason.setNotEmpty': 'A set goes on empty land. Something is already there',
+  'reason.setOffGround': 'The set does not fit on the ground here',
+  'reason.setHasMover': 'A set holds standing parts and roads only',
+  'reason.badSet': 'This set file has a problem',
+  'reason.noSet': 'That set was not found',
   'edit.done': 'Done',
   'edit.size': (w, d) => `${w}×${d} cells`,
   'edit.vehicle': 'moves on its own',
@@ -265,7 +274,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.32',
+  title: '디오라마 엔진 v0.33',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -418,6 +427,15 @@ const ko = {
   'reason.nothingFits': '그 줄에는 빈 자리가 없어요',
   'reason.nothingCopied': '아직 복사한 게 없어요',
   'hist.row': '줄지어 놓기',
+  'hist.set': '세트 놓기',
+  'pack.sets': '세트',
+  'pack.setsAbout': '세트는 여러 부품과 길을 빈 땅에 한 번에 놓아요. 되돌리기 한 번이면 전부 사라져요.',
+  'toast.set': (name, n) => `${name}을 놓았어요 (${n}개)`,
+  'reason.setNotEmpty': '세트는 빈 땅에만 놓아요. 이미 뭔가 있어요',
+  'reason.setOffGround': '여기서는 세트가 땅 밖으로 나가요',
+  'reason.setHasMover': '세트에는 서 있는 부품과 길만 들어가요',
+  'reason.badSet': '세트 파일에 문제가 있어요',
+  'reason.noSet': '그 세트를 찾지 못했어요',
   'edit.done': '다 했어요',
   'edit.size': (w, d) => `${w}×${d}칸`,
   'edit.vehicle': '스스로 움직여요',

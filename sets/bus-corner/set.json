@@ -1,0 +1,96 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "bus-corner",
+ "title": {
+  "en": "Bus corner",
+  "ko": "버스 정류장 골목"
+ },
+ "era": "today",
+ "about": {
+  "en": "A short street with a house, a shop and a corner store, a bus stop, a lamp, a bench, a postbox and trees.",
+  "ko": "집, 가게, 구멍가게가 있는 짧은 길이에요. 버스 정류장, 가로등, 벤치, 우체통, 나무가 함께 있어요."
+ },
+ "size": [
+  9,
+  6
+ ],
+ "items": [
+  {
+   "ref": "house-basic@2",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "shop-basic@1",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "ref": "corner-store@1",
+   "at": [
+    5,
+    1
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "ref": "bus-stop@1",
+   "at": [
+    2,
+    3
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    5,
+    3
+   ]
+  },
+  {
+   "ref": "postbox@1",
+   "at": [
+    6,
+    3
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    8,
+    3
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    9,
+    5
+   ],
+   "width": 2
+  }
+ ]
+}

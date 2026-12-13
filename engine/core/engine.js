@@ -25,6 +25,8 @@ import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
+import { mergeStill } from './merge.js';
+import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
 import { buildRailNetwork, railCellsOf, railAxis, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, doubleTrack, BRIDGE_MAX } from '../rails/rails.js';
 import { createRailDecor } from '../rails/decor.js';
@@ -37,6 +39,10 @@ export function createEngine(canvas, opts = {}) {
   const renderer = opts.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserveDrawingBuffer });
   // Light mode (0.29) draws fewer pixels, a smaller shadow map and every other frame, for weak laptops
   let light = !!opts.light;
+  // Timing (0.33): when switched on, the engine adds up how long each part of its work takes, so the
+  // slowest part can be found (tools/profile.mjs, or engine.setProfile(true) and engine.profile()).
+  let prof = null;
+  const lap = (key, t0) => { const t = performance.now(); prof[key] = (prof[key] || 0) + (t - t0); return t; };
   const fullRatio = () => Math.min(2, window.devicePixelRatio || 1);
   renderer.setPixelRatio(light ? 1 : fullRatio());
   renderer.shadowMap.enabled = true;
@@ -445,10 +451,16 @@ export function createEngine(canvas, opts = {}) {
     inst.holder = placeHolder(inst, obj);
     // Send the current state once
     const listens = mod.meta.listens || [];
+    let st = null;
     if (typeof mod.react === 'function' && listens.length) {
-      const st = {};
+      st = {};
       for (const s of listens) st[s] = s === 'traffic' ? localTraffic(bus.state.traffic, entry.rotate) : bus.state[s];
       safeCall(inst, 'react', () => mod.react(obj, st));
+    }
+    // Still pieces that share a material are joined into one mesh (0.33)
+    if (opts.merge !== false && !inst.broken) {
+      const r = mergeStill(THREE, obj, { mod, state: st || {}, repaint: () => repaint(inst) });
+      inst.meshes = r.after;
     }
     return { ok: true };
   }
@@ -531,7 +543,13 @@ export function createEngine(canvas, opts = {}) {
     makeVariant: (key, i) => {
       const b = [...instances.values()].find(x => x.key === key);
       const mod = b.mod;
-      return mod.build(makeCtx(`${b.entry.part}#${i}`), paramsFor(mod, b.entry.params));
+      const obj = mod.build(makeCtx(`${b.entry.part}#${i}`), paramsFor(mod, b.entry.params));
+      if (opts.merge !== false && obj && obj.isObject3D) {
+        const st = {};
+        for (const s of mod.meta.listens || []) st[s] = bus.state[s];
+        mergeStill(THREE, obj, { mod, state: st });
+      }
+      return obj;
     },
     variantOf: id => hashString(id),
     state: name => bus.state[name],
@@ -1040,6 +1058,14 @@ export function createEngine(canvas, opts = {}) {
       for (const s of listens) st[s] = bus.state[s];
       safeCall(mv, 'react', () => mod.react(obj, st));
     }
+    // Still pieces of movers join too (0.33): a train car by car, as each car moves by itself, and people with every
+    // pose tried, so arms, legs and things in hand keep moving.
+    if (opts.merge !== false) {
+      const st = {};
+      for (const s of listens) st[s] = bus.state[s];
+      const scopes = cars ? cars.list.map(c => c.obj) : [obj];
+      for (const scope of scopes) mergeStill(THREE, obj, { mod, state: st, repaint: () => repaint(mv), scope });
+    }
     return { ok: true };
   }
   function removeMover(id) {
@@ -1151,6 +1177,7 @@ export function createEngine(canvas, opts = {}) {
     const people = list.filter(mv => mv.travel === 'foot');
     const roads = list.filter(mv => mv.travel === 'road');
     const trains = list.filter(mv => mv.travel === 'rail');
+    let pt = prof ? performance.now() : 0;
     const pctx = people.length || roads.some(mv => mv.m.riders && mv.m.riders.length) ? peopleCtx(dt) : null;
     // Level crossings: closed while a train is on them or coming (cars wait); a car still on one holds the trains
     let closed = [];
@@ -1169,6 +1196,7 @@ export function createEngine(canvas, opts = {}) {
       }
     } else for (const mv of roads) { mv.m.holdAt = Infinity; mv.m.busHold = null; }
     if (closed.length) for (const mv of roads) mv.m.holdAt = Math.min(mv.m.holdAt, crossingHold(mv.m, closed));
+    if (prof) pt = lap('movers.setup', pt);
     if (trains.length) {
       for (const mv of trains) mv.c0 = mv.c1 || carPoses(mv.m, mv.cars.lengths);
       const blocked = crossings.length ? crossings.filter(c => roads.some(mv => { const p = mv.p0; return Math.abs(p.x - c.x) < (c.railAxis === 'x' ? c.roadHalf : 0.75) && Math.abs(p.z - c.z) < (c.railAxis === 'z' ? c.roadHalf : 0.75); })) : [];
@@ -1178,15 +1206,19 @@ export function createEngine(canvas, opts = {}) {
       signalClock -= dt;
       if (signals.length && signalClock <= 0) { signalClock = 0.25; signalsNow = signalStates(signals, trains.map(mv => mv.m)); }
     }
+    if (prof) pt = lap('movers.trains', pt);
     if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
+    if (prof) pt = lap('movers.cars', pt);
     if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
     stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z));
+    if (prof) pt = lap('movers.boatsPlanes', pt);
     if (pctx && people.length) {
       pctx.vehicles = roads.map(mv => { const p = poseOf(mv); return { x: p.x, z: p.z, heading: p.heading, v: mv.m.v }; });
       // Trains: a point every cell along each, so people wait at the track while one goes by
       for (const mv of trains) for (const [i, q] of trainPoints(mv.m).entries()) if (i % 2 === 0) pctx.vehicles.push({ x: q.x, z: q.z, heading: Math.atan2(q.dx, q.dz), v: mv.m.v });
       for (const mv of people) stepPerson(mv.m, dt, pctx);
     }
+    if (prof) pt = lap('movers.people', pt);
     for (const mv of list) mv.p1 = poseOf(mv);
   }
   const lerpAngle = (a, b, f) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * f; };
@@ -1782,22 +1814,28 @@ export function createEngine(canvas, opts = {}) {
   // The world moves in fixed steps (sim.js). The sky, water shimmer, rain and snow follow the screen's own time.
   let holding = 0; // while a scene loads or a replay plays, the screen does not move the world
   function simStep(dt, count) {
+    let t = prof ? performance.now() : 0;
+    if (prof) prof.steps = (prof.steps || 0) + 1;
     clock.tick(dt);
     if (traffic) traffic.tick(dt);
+    if (prof) t = lap('clock', t);
     stepAllMovers(dt);
+    if (prof) t = lap('movers', t);
     const now = (count + 1) * dt;
     batcher.tick(dt, now);
+    if (prof) t = lap('batchTick', t);
     for (const inst of [...instances.values(), ...movers.values()]) {
       if (inst.mod && !inst.broken && !inst.batch && typeof inst.mod.tick === 'function') {
         safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, now));
       }
     }
+    if (prof) lap('partTicks', t);
   }
   const MAX_RUN = 60 * 60 * 10; // ten minutes of world time in one call
   function runSteps(n) {
     if (!clock) return 0;
     const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n)));
-    if (k) { stepper.run(k, simStep); drawMovers(1, STEP); }
+    if (k) { stepper.run(k, simStep); let t = prof ? performance.now() : 0; drawMovers(1, STEP); if (prof) lap('drawMovers', t); }
     refreshDetails();
     return k;
   }
@@ -1871,10 +1909,15 @@ export function createEngine(canvas, opts = {}) {
     elapsed += dt;
     if (clock) {
       const alpha = holding ? 1 : stepper.advance(dt, simStep);
+      let t = prof ? performance.now() : 0;
       sky.update(clock.time, dt);
+      if (prof) t = lap('sky', t);
       ground.update(dt);
+      if (prof) t = lap('ground', t);
       weather.update(dt, elapsed);
+      if (prof) t = lap('weather', t);
       drawMovers(alpha, dt);
+      if (prof) t = lap('drawMovers', t);
       refreshDetails();
       if (sel && sel.kind === 'mover') showSelection();
     }
@@ -1882,9 +1925,12 @@ export function createEngine(canvas, opts = {}) {
     controls.update();
     keepTargetOnGround();
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
+    let tr = prof ? performance.now() : 0;
     batcher.sync();
+    if (prof) tr = lap('batchSync', tr);
     renderer.shadowMap.needsUpdate = shadowsDue();
     renderer.render(scene, camera);
+    if (prof) { lap('render', tr); prof.frames = (prof.frames || 0) + 1; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -2019,9 +2065,9 @@ export function createEngine(canvas, opts = {}) {
     return any ? { ok: true } : { ok: false, code: 'failed', reason: 'none of it could be done' };
   }
   const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before), land: landBack,
-    row: s => runGroup([...s.steps].reverse(), UNDO) };
+    row: s => runGroup([...s.steps].reverse(), UNDO), set: s => runGroup([...s.steps].reverse(), UNDO) };
   const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after), land: s => api.setLand(s.after),
-    row: s => runGroup(s.steps, REDO) };
+    row: s => runGroup(s.steps, REDO), set: s => runGroup(s.steps, REDO) };
   function stepOver(from, to, how) {
     const run = async () => {
       const step = from().pop();
@@ -2138,6 +2184,115 @@ export function createEngine(canvas, opts = {}) {
     return plan;
   }
   function hideRowPreview() { rowAsk++; rowGhosts.visible = false; }
+
+  // Architecture sets (0.33, set.js): a set file names parts and roads laid out together. It goes down only on empty
+  // land (no parts, roads, rails or water under it), so nothing already there is moved or taken away, and the whole
+  // set is one undo step. Its parts and roads are placed and logged one by one, so a saved scene needs no set file.
+  const sets = new Map();
+  function setUrl(name) { return new URL(`sets/${name}/set.json`, document.baseURI).href; }
+  async function loadSet(which) {
+    if (which && typeof which === 'object') {
+      try { return { ok: true, set: normalizeSet(which) }; } catch (e) { return { ok: false, code: 'badSet', reason: String(e.message || e) }; }
+    }
+    if (typeof which !== 'string' || !/^[a-z0-9-]{1,32}$/.test(which)) return { ok: false, code: 'badSet', reason: 'a set name is lowercase letters, digits and -' };
+    if (!sets.has(which)) {
+      sets.set(which, (async () => {
+        try {
+          const res = await fetch(setUrl(which));
+          if (!res.ok) return { ok: false, code: 'noSet', reason: `no set called ${which}` };
+          return { ok: true, set: normalizeSet(await res.json()) };
+        } catch (e) { return { ok: false, code: 'badSet', reason: String(e.message || e) }; }
+      })());
+    }
+    const r = await sets.get(which);
+    if (!r.ok) sets.delete(which);
+    return r;
+  }
+  async function setPlan(which, g, rotate = 0) {
+    if (!ground || !g) return { ok: false, code: 'noGround', reason: 'no ground yet' };
+    const got = await loadSet(which);
+    if (!got.ok) return got;
+    const set = got.set;
+    const turn = ((Math.round((Number(rotate) || 0) / 90) % 4) + 4) % 4 * 90;
+    const [W, D] = setSize(set, turn);
+    const at = [Math.round(g.gx - W / 2), Math.round(g.gz - D / 2)];
+    const items = [], taken = new Set();
+    const claim = (x, z) => { const k = `${x},${z}`; if (taken.has(k) || x < at[0] || z < at[1] || x >= at[0] + W || z >= at[1] + D) return false; taken.add(k); return true; };
+    for (const it of set.items) {
+      const r = await ensurePart(it.ref);
+      if (!r.ok) return { ok: false, code: 'badPart', reason: `${it.ref} did not pass its checks`, ref: it.ref };
+      if (r.mod.meta.kind === 'mover') return { ok: false, code: 'setHasMover', reason: 'a set holds standing parts and roads, not vehicles or people', ref: it.ref };
+      const [lw, ld] = footprintOf(r.mod, it.rotate);
+      const [cx, cz] = setPoint(set, turn, at, it.at[0] + lw / 2, it.at[1] + ld / 2);
+      const rot = (it.rotate + turn) % 360;
+      const [fw, fd] = footprintOf(r.mod, rot);
+      const pa = [Math.round(cx - fw / 2), Math.round(cz - fd / 2)];
+      for (let x = pa[0]; x < pa[0] + fw; x++) for (let z = pa[1]; z < pa[1] + fd; z++) {
+        if (!claim(x, z)) return { ok: false, code: 'badSet', reason: `${it.ref} goes outside the set or over another part`, ref: it.ref };
+      }
+      items.push({ ref: it.ref, g: { gx: pa[0] + fw / 2, gz: pa[1] + fd / 2 }, at: pa, fw, fd, rotate: rot, params: it.params });
+    }
+    const roads = set.roads.map(rd => ({ a: (([gx, gz]) => ({ gx, gz }))(setPoint(set, turn, at, rd.from[0], rd.from[1])), b: (([gx, gz]) => ({ gx, gz }))(setPoint(set, turn, at, rd.to[0], rd.to[1])), width: rd.width }));
+    for (const rd of roads) {
+      const [r] = normalizeRoads([{ from: [rd.a.gx, rd.a.gz], to: [rd.b.gx, rd.b.gz], width: rd.width }], Math.max(ground.width, at[0] + W), Math.max(ground.depth, at[1] + D));
+      if (!r) return { ok: false, code: 'badSet', reason: 'a road of the set cannot be made' };
+      for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, Math.max(ground.width, at[0] + W), Math.max(ground.depth, at[1] + D))) {
+        if (items.some(p => x >= p.at[0] && x < p.at[0] + p.fw && z >= p.at[1] && z < p.at[1] + p.fd)) return { ok: false, code: 'badSet', reason: 'a road of the set runs under one of its parts' };
+      }
+    }
+    const inside = at[0] >= 0 && at[1] >= 0 && at[0] + W <= ground.width && at[1] + D <= ground.depth;
+    const free = inside && cellsFree(at, W, D);
+    let why = null;
+    if (!inside) why = { code: 'setOffGround', reason: 'the set does not fit on the ground here' };
+    else if (!free) {
+      const w = whyNot(at, W, D, null);
+      why = w.code === 'occupied' ? { code: 'setNotEmpty', reason: 'a set goes on empty land: something is already there' } : w;
+    }
+    return { ok: true, set, name: set.name, rotate: turn, at, size: [W, D], items, roads, free, ...(why ? { why } : {}) };
+  }
+  async function placeSet(which, g, rotate = 0) {
+    const plan = await setPlan(which, g, rotate);
+    if (!plan.ok) return plan;
+    if (!plan.free) return { ok: false, ...plan.why };
+    const ids = [];
+    let roadsMade = 0, missed = 0;
+    const group = [];
+    gathering = stepping ? null : group;
+    try {
+      // roads first, so the parts beside them see the road when they are built
+      for (const rd of plan.roads) { const r = api.addRoad(rd.a, rd.b, rd.width); if (r && r.ok) roadsMade++; else missed++; }
+      for (const it of plan.items) {
+        const res = await api.place(it.ref, it.g, { ...it.params }, it.rotate);
+        if (res && res.ok) ids.push(res.id); else missed++;
+      }
+    } finally { gathering = null; }
+    if (group.length) remember({ op: 'set', steps: group });
+    if (!ids.length && !roadsMade) return { ok: false, code: 'nothingFits', reason: 'none of the set could be placed' };
+    return { ok: true, name: plan.name, placed: ids.length, roads: roadsMade, missed, ids, at: plan.at, size: plan.size, rotate: plan.rotate };
+  }
+  // A ghost box over the set's ground, green where it fits and red where it does not
+  let setAsk = 0;
+  async function showSetPreview(which, g, rotate = 0) {
+    const ask = ++setAsk;
+    const plan = g ? await setPlan(which, g, rotate) : null;
+    if (ask !== setAsk) return plan;
+    preview.visible = false;
+    if (!plan || !plan.ok) { rowGhosts.visible = false; return plan; }
+    const marks = [{ at: plan.at, fw: plan.size[0], fd: plan.size[1], ok: plan.free }];
+    while (rowGhosts.children.length < marks.length) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), rowGhostMats[0]); m.renderOrder = 2; rowGhosts.add(m); }
+    rowGhosts.children.forEach((m, i) => {
+      const s = marks[i];
+      m.visible = !!s;
+      if (!s) return;
+      const cx = Math.min(Math.max(s.at[0], 0), ground.width - 1), cz = Math.min(Math.max(s.at[1], 0), ground.depth - 1);
+      m.material = rowGhostMats[s.ok ? 0 : 1];
+      m.scale.set(s.fw, 1, s.fd);
+      m.position.copy(ground.gridToWorld(s.at[0] + s.fw / 2, s.at[1] + s.fd / 2)).setY(ground.topHeight([cx, cz], Math.min(s.fw, ground.width - cx), Math.min(s.fd, ground.depth - cz)) + 0.03);
+    });
+    rowGhosts.visible = true;
+    return plan;
+  }
+  function hideSetPreview() { setAsk++; rowGhosts.visible = false; }
 
   const api = {
     async place(ref, g, params = {}, rotate = 0, id) {
@@ -2450,7 +2605,9 @@ export function createEngine(canvas, opts = {}) {
     brokenList() { return [...instances.values()].filter(i => i.broken).map(i => ({ id: i.entry.id, why: i.broken })); },
     // What the next picture draws: parts drawn one by one, copies drawn together, and meshes in the whole scene
     drawStats() {
+      let t = prof ? performance.now() : 0;
       batcher.sync();
+      if (prof) lap('batchSync', t);
       let meshes = 0, alone = 0;
       scene.traverseVisible(o => { if (o.isMesh) meshes++; });
       for (const i of instances.values()) if (!i.batch) alone++;
@@ -2460,5 +2617,20 @@ export function createEngine(canvas, opts = {}) {
     serialize, fitCamera,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     history: historyApi, undo, redo, copyOf, paste, placeRow, rowPlan, showRowPreview, hideRowPreview,
+    loadSet, setPlan, placeSet, showSetPreview, hideSetPreview,
+    // Timing (0.33): setProfile(true) starts adding up, profile() gives milliseconds per section (total, and per
+    // step or per picture) and setProfile(false) stops. Off by default; it costs nothing when off.
+    setProfile(on) { prof = on ? {} : null; return !!prof; },
+    profile() {
+      if (!prof) return null;
+      const steps = prof.steps || 0, frames = prof.frames || 0, out = { steps, frames, sections: {} };
+      for (const [k, v] of Object.entries(prof)) {
+        if (k === 'steps' || k === 'frames') continue;
+        const perStep = ['clock', 'movers', 'batchTick', 'partTicks'].includes(k) || k.startsWith('movers.');
+        const n = perStep ? steps : (frames || steps);
+        out.sections[k] = { ms: +v.toFixed(3), each: n ? +(v / n).toFixed(4) : 0 };
+      }
+      return out;
+    },
   };
 }

@@ -304,7 +304,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder), `setLight(on)` and `light` (light mode; also `createEngine(canvas, { light: true })`), `frameMs()` (median time of the last pictures in ms, 0 before there are 10) and `keepViewOnGround()` (pull the view back over the board; 0.29), `paintSlots(target)` (the colors of a placed thing that can be painted, biggest surfaces first), `describe(target).colors` and `edit(target, { params: { colors } })` (paint; `colors: null` takes it off; 0.30), `addRail(a, b)` and `removeRailAt(cell, mode)` (rails), `rails`, `railNetwork`, `crossingsState()` (each level crossing and whether its gates are down), `trainsState()` (each train's head, speed, cars and stops) and `stationStops` (0.31), `addDoubleRail(a, b)` (a passing loop beside a straight rail), `signalsState()` (each junction signal and whether it is green), `bridges` and `trackHeightAt(x, z)` (0.32). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder), `setLight(on)` and `light` (light mode; also `createEngine(canvas, { light: true })`), `frameMs()` (median time of the last pictures in ms, 0 before there are 10) and `keepViewOnGround()` (pull the view back over the board; 0.29), `paintSlots(target)` (the colors of a placed thing that can be painted, biggest surfaces first), `describe(target).colors` and `edit(target, { params: { colors } })` (paint; `colors: null` takes it off; 0.30), `addRail(a, b)` and `removeRailAt(cell, mode)` (rails), `rails`, `railNetwork`, `crossingsState()` (each level crossing and whether its gates are down), `trainsState()` (each train's head, speed, cars and stops) and `stationStops` (0.31), `addDoubleRail(a, b)` (a passing loop beside a straight rail), `signalsState()` (each junction signal and whether it is green), `bridges` and `trackHeightAt(x, z)` (0.32), `placeSet(name, cell, rotate)`, `setPlan(name, cell, rotate)`, `loadSet(name)`, `showSetPreview(name, cell, rotate)` and `hideSetPreview()` (sets; `name` may also be a set object; codes `setNotEmpty`, `setOffGround`, `setHasMover`, `badSet`, `noSet`), `setProfile(on)` and `profile()` (time per section; `createEngine(canvas, { merge: false })` turns joining still pieces off; 0.33). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays
@@ -373,6 +373,32 @@ the phone's graphics and has to be tried there). On a ground up to 120 cells acr
 ground. On a bigger one they cover a square around what the camera looks at, which shrinks as the camera comes closer,
 so shadows stay sharp up close; zoomed right out, the square covers the whole ground again (0.28).
 Grounds over 200 cells across can be slow on a phone; a computer handles 400 x 400 with ten thousand trees.
+
+## Sets
+
+A set (0.33) is a file, `sets/<name>/set.json`, listed in `sets/index.json`. It names parts that already exist and
+lays them out in its own cells, so adding one never touches the engine:
+
+```json
+{ "format": "diorama-set", "version": 1, "name": "bus-corner",
+  "title": { "en": "Bus corner", "ko": "버스 정류장 골목" }, "about": { "en": "...", "ko": "..." }, "era": "today",
+  "size": [9, 6],
+  "items": [ { "ref": "house-basic@2", "at": [0, 0] }, { "ref": "bus-stop@1", "at": [2, 3], "rotate": 0, "params": {} } ],
+  "roads": [ { "from": [0, 5], "to": [9, 5], "width": 2 } ] }
+```
+
+`at` is the part's corner (after its own `rotate`), x to the right and z toward the front, from the set's corner. Up
+to 24 x 24 cells, 64 parts and 8 straight roads; standing parts only, no vehicles or people. The whole set turns as
+one. It goes down only on empty land (no parts, roads, rails or water under it), roads first, then the parts, and one
+undo takes it all away. It is saved as ordinary parts and roads, so a scene needs no set file. Check a new set with
+`node tools/check-set.mjs sets/<name>/set.json`: it tries all four turns, places it and undoes it.
+
+## Where the time goes
+
+`engine.setProfile(true)` starts timing the engine's own work and `engine.profile()` gives the time per section
+(`clock`, `movers`, `movers.cars`, `partTicks`, `drawMovers`, `render` and so on). `node tools/profile.mjs` does the
+same without a browser for every example scene and two big towns. In 0.33 that showed the CPU work is small and the
+cost is the number of meshes drawn, so pieces that never move are now joined (see the part contract).
 
 ## 7. Tests
 

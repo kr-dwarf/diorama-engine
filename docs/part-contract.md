@@ -98,6 +98,14 @@ the water. It sits at the land's height, never below the water, with no foundati
 part that does `'fish'` gets its fishing spots from the engine; people walk out from the land behind it on dry days
 between 6:00 and 19:00 and go home when rain or snow starts. See `fishing-pier@1`.
 
+**Pieces drawn together (0.33).** After a part is built, the engine tries every signal value it listens to and lets
+`tick` run a few seconds under each (for a person, every pose and everything it can carry). Pieces whose place, size,
+visibility, color or shape never changed are joined into one mesh per material, so the part draws with far fewer
+meshes and looks the same. Pieces that did change stay apart and keep working. A part that changes its pieces some
+other way (from a timer of its own, or from something the engine does not tell it) can keep a piece apart with
+`userData.keep = true` (also kept: the piece's children and anything inside a `userData.car` group), or stay out
+of joining altogether with `merge: false` in meta. Parts that listen to `traffic` are left as they are.
+
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and
 `userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them
