@@ -21,8 +21,18 @@ function drawn(e) {
     meshes++;
     const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position.count) / 3;
     tris += t;
-    const c = o.material.color ? o.material.color.getHexString() : '-';
-    byColor.set(c, (byColor.get(c) || 0) + t);
+    const C = o.material.vertexColors && g.attributes.color;
+    if (!C || !o.material.color) {
+      const c = o.material.color ? o.material.color.getHexString() : '-';
+      byColor.set(c, (byColor.get(c) || 0) + t);
+    } else {
+      // 0.36: pieces of several colors joined with their colors in the corners
+      for (let k = 0; k < t; k++) {
+        const v = g.index ? g.index.getX(k * 3) : k * 3;
+        const c = o.material.color.clone().multiply(o.material.color.clone().setRGB(C.getX(v), C.getY(v), C.getZ(v))).getHexString();
+        byColor.set(c, (byColor.get(c) || 0) + 1);
+      }
+    }
   });
   return { meshes, tris, byColor };
 }

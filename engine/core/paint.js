@@ -34,12 +34,47 @@ export function withColors(params) {
 const sourceOf = m => (m && m.userData && m.userData.paintSource) || m;
 const hexOf = m => '#' + m.color.getHexString();
 
+// Pieces drawn with a color in each corner (0.35 people, 0.36 joined pieces of several colors): painting changes
+// the corner colors, not the material. The colors as first built are kept with the shape, so a color taken away
+// comes back. Only white materials from the palette, or the engine's own corner-color materials, count.
+function cornered(o, palette) {
+  const m = o.material, g = o.geometry;
+  if (!m || Array.isArray(m) || !m.vertexColors || !m.color || !g || !g.attributes.color || g.attributes.color.itemSize < 3) return false;
+  if (m.color.getHex() !== 0xffffff || m.transparent) return false;
+  return !!(m.userData && m.userData.cornerColors) || palette.isShared(m);
+}
+function cornerBase(g, Color) {
+  if (g.userData.cornerBase) return g.userData.cornerBase;
+  const a = g.attributes.color, c = new Color();
+  const base = new Float32Array(a.count * 3), hex = new Array(a.count);
+  for (let i = 0; i < a.count; i++) {
+    base[i * 3] = a.getX(i); base[i * 3 + 1] = a.getY(i); base[i * 3 + 2] = a.getZ(i);
+    hex[i] = '#' + c.setRGB(base[i * 3], base[i * 3 + 1], base[i * 3 + 2]).getHexString();
+  }
+  return (g.userData.cornerBase = { base, hex });
+}
+function paintCorners(o, want, anyWanted) {
+  const g = o.geometry;
+  if (!anyWanted && !g.userData.cornerBase) return 0; // never painted: nothing to put back
+  const Color = o.material.color.constructor;
+  const { base, hex } = cornerBase(g, Color);
+  const a = g.attributes.color, c = new Color();
+  let n = 0;
+  for (let i = 0; i < a.count; i++) {
+    const to = want[hex[i]];
+    if (to) { c.set(to); a.setXYZ(i, c.r, c.g, c.b); n++; } else a.setXYZ(i, base[i * 3], base[i * 3 + 1], base[i * 3 + 2]);
+  }
+  a.needsUpdate = true;
+  return n ? 1 : 0;
+}
+
 // Point every mesh at its painted (or, when a color was taken away, its original) material
 export function applyColors(obj, colors, palette) {
   if (!obj) return 0;
   const want = colors || {};
   const clones = obj.userData.paintClones || (obj.userData.paintClones = new Map());
   let n = 0;
+  const anyWanted = Object.keys(want).length > 0;
   const swap = m => {
     const src = sourceOf(m);
     if (!src || !src.color || !palette.isShared(src)) return m;
@@ -57,6 +92,7 @@ export function applyColors(obj, colors, palette) {
   };
   obj.traverse(o => {
     if (!o.isMesh || !o.material) return;
+    if (cornered(o, palette)) { n += paintCorners(o, want, anyWanted); return; }
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
   });
   return n;
@@ -75,6 +111,22 @@ export function paintSlots(obj, palette, skip = []) {
     const s = o.getWorldScale ? o.getWorldScale(new o.position.constructor()) : { x: 1, y: 1, z: 1 };
     const dx = (b.max.x - b.min.x) * Math.abs(s.x), dy = (b.max.y - b.min.y) * Math.abs(s.y), dz = (b.max.z - b.min.z) * Math.abs(s.z);
     const area = dx * dy + dy * dz + dx * dz + 1e-4;
+    if (cornered(o, palette)) {
+      // Each corner color, weighed by the surface its triangles cover (half of it, as a box's measure above is)
+      const { hex } = cornerBase(o.geometry, o.material.color.constructor);
+      const g = o.geometry, P = g.attributes.position, tris = g.index ? g.index.count / 3 : P.count / 3;
+      const V = o.position.constructor, A = new V(), B = new V(), C = new V();
+      for (let t = 0; t < tris; t++) {
+        const i0 = g.index ? g.index.getX(t * 3) : t * 3, i1 = g.index ? g.index.getX(t * 3 + 1) : t * 3 + 1, i2 = g.index ? g.index.getX(t * 3 + 2) : t * 3 + 2;
+        const h = hex[i0];
+        if (skip.includes(h)) continue;
+        A.fromBufferAttribute(P, i0).applyMatrix4(o.matrixWorld);
+        B.fromBufferAttribute(P, i1).applyMatrix4(o.matrixWorld).sub(A);
+        C.fromBufferAttribute(P, i2).applyMatrix4(o.matrixWorld).sub(A);
+        weight.set(h, (weight.get(h) || 0) + B.cross(C).length() / 4);
+      }
+      return;
+    }
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const src = sourceOf(m);
       if (!src || !src.color || !palette.isShared(src) || src.transparent) continue;

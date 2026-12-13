@@ -393,8 +393,9 @@ one. It goes down only on empty land (no parts, roads, rails or water under it),
 undo takes it all away. It is saved as ordinary parts and roads, so a scene needs no set file. Check a new set with
 `node tools/check-set.mjs sets/<name>/set.json`: it tries all four turns, places it and undoes it.
 
-The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-square` (0.34) and `alley-1980s`
-(0.35: brick villas, a corner store, coal briquettes, utility poles, a phone booth, a bench and a postbox on a lane).
+The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-square` (0.34), `alley-1980s`
+(0.35: brick villas, a corner store, coal briquettes, utility poles, a phone booth, a bench and a postbox on a lane)
+and `future-block` (0.36: glass towers, an unstaffed kiosk, drone pads, EV chargers, lamps and benches on a wide road).
 
 ## Where the time goes
 
@@ -402,7 +403,8 @@ The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-s
 (`clock`, `movers`, `movers.cars`, `partTicks`, `drawMovers`, `render` and so on). `node tools/profile.mjs` does the
 same without a browser for every example scene and two big towns. In 0.33 that showed the CPU work is small and the
 cost is the number of meshes drawn, so pieces that never move are now joined (see the part contract). Since 0.34
-pieces that only move with their group (a sail, a wheel, a leg) are joined inside that group too.
+pieces that only move with their group (a sail, a wheel, a leg) are joined inside that group too, and since 0.36
+pieces whose plain palette materials differ only in color are joined into one mesh with the colors in its corners.
 
 `node --expose-gc tools/soak.mjs [scene.json] [--minutes N] [--edit]` is the long-run check (0.34). It runs a scene
 (railway town if none is named) for N minutes of running time (30 by default), turning the weather and seasons, and

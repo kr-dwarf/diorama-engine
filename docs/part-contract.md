@@ -116,6 +116,12 @@ material made with `mat('#ffffff', { vertexColors: true })` and a `color` attrib
 piece that moves (the body with its head and hair, each thigh, each shin with its shoe, each arm with its hand), so a
 person draws in 7 meshes and looks exactly as `@1` did.
 
+Colors joined into corners (0.36): the engine now does the same by itself. Pieces whose materials come from `mat()`
+and differ only in color are joined into one mesh with each piece's color in its corners, inside the group that moves
+them. A part needs nothing new for this. Materials it leaves alone: one the part changes in place (its color, glow or
+opacity), a see-through or glowing one, one with a picture or one not made by `mat()`. Painting a joined piece
+changes the colors in its corners, so `paintSlots` and Paint work as before.
+
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and
 `userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them

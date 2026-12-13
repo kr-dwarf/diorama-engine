@@ -459,7 +459,7 @@ export function createEngine(canvas, opts = {}) {
     }
     // Still pieces that share a material are joined into one mesh (0.33)
     if (opts.merge !== false && !inst.broken) {
-      const r = mergeStill(THREE, obj, { mod, state: st || {}, repaint: () => repaint(inst) });
+      const r = mergeStill(THREE, obj, { mod, state: st || {}, repaint: () => repaint(inst), palette });
       inst.meshes = r.after;
     }
     return { ok: true };
@@ -547,7 +547,7 @@ export function createEngine(canvas, opts = {}) {
       if (opts.merge !== false && obj && obj.isObject3D) {
         const st = {};
         for (const s of mod.meta.listens || []) st[s] = bus.state[s];
-        mergeStill(THREE, obj, { mod, state: st });
+        mergeStill(THREE, obj, { mod, state: st, palette });
       }
       return obj;
     },
@@ -1064,7 +1064,7 @@ export function createEngine(canvas, opts = {}) {
       const st = {};
       for (const s of listens) st[s] = bus.state[s];
       const scopes = cars ? cars.list.map(c => c.obj) : [obj];
-      for (const scope of scopes) mergeStill(THREE, obj, { mod, state: st, repaint: () => repaint(mv), scope });
+      for (const scope of scopes) mergeStill(THREE, obj, { mod, state: st, repaint: () => repaint(mv), scope, palette });
     }
     return { ok: true };
   }

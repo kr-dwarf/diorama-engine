@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.36.0 — colors joined into corners for every part, fewer vehicle meshes, and a near-future block
+
+One more step on both tracks of the roadmap.
+
+- **Pieces that differ only in color are joined.** Until now the engine joined still pieces only when they shared a
+  material, so a car's red body, black tyres and grey glass stayed three meshes. Now pieces whose materials come from
+  the palette and differ only in color are joined into one mesh that carries each piece's color in its corners. This
+  works for every part with no change to the part, and only for plain materials that never change (a material a part
+  changes in place, a glowing one, a see-through one or one with a picture stays as it was). The picture is the same:
+  every example scene draws the same triangles in the same colors, also in snow and rain. Busy scenes draw far fewer
+  meshes than in 0.35: 1980s city 562 to 333, near-future city 564 to 400, seaside town 509 to 385, medieval village
+  549 to 438, railway town 523 to 431, harbor 432 to 364, steam valley 618 to 506.
+- **Vehicles in fewer meshes.** The same joining makes a car 5 meshes instead of 7, a bus 4 instead of 7, a steam
+  train about 15 instead of about 31, and a commuter or diesel train 11 instead of 25 or 26. No new vehicle versions
+  were needed, so scenes and packs are unchanged.
+- **Painting fixed for the people of 0.35.** In 0.35 the Paint tool offered only white for `person-basic@2` and
+  `child@2`, and painting it tinted the whole person. Painting now changes the colors in a mesh's corners, so these
+  people (and joined parts) offer the same colors as before and paint exactly like `@1`.
+- **Near-future block set.** The Sets chip has a fifth set: **Near-future block** (10 x 7: three glass towers of
+  different heights, an unstaffed kiosk and two drone pads along the back, three EV chargers, two lamps, benches and
+  a tree, and a wide road at the front). Like the others it uses only checked parts, turns, goes down on empty land
+  and goes away in one undo.
+- Scene format, part contract and engine calls: no changes. `createEngine(canvas, { merge: false })` still turns all
+  joining off.
+
 ## 0.35.0 — people drawn with fewer meshes, and a 1980s alley
 
 One more step on both tracks of the roadmap.

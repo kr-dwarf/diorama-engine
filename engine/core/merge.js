@@ -14,6 +14,11 @@
 // 0.34: a piece that moves only because the group it hangs in moves (a sleeve and a hand in an arm that swings, the
 // body of a boat that rocks) is joined with the other pieces of that group, inside the group, so it still moves with
 // it. A person of fourteen meshes becomes about six.
+// 0.36: pieces whose materials differ only in color are joined too. Their colors go into the corners of the joined
+// mesh (a color for each vertex) and it is drawn with one white material that uses them, so it looks the same. This
+// is only done for the shared palette's plain materials (not see-through, not glowing, no pictures) whose color the
+// part never changed while it was tried. A car of seven colors becomes one or two meshes. Painting still works: it
+// changes the corner colors (see paint.js).
 
 export const PROBE = {
   dayPhase: ['dawn', 'day', 'dusk', 'night'],
@@ -33,7 +38,7 @@ export const POSES = (() => {
 const MIN_GROUP = 2;
 
 // root: what the part's react and tick are given; scope: the piece of it to join (a train's car), root by default.
-export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root } = {}) {
+export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root, palette = null } = {}) {
   if (!root || !mod || !mod.meta || mod.meta.merge === false) return { merged: 0, before: 0, after: 0 };
   const listens = mod.meta.listens || [];
   if (listens.some(s => !PROBE[s])) return { merged: 0, before: 0, after: 0 };
@@ -54,6 +59,19 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     });
   };
   const base = snap();
+  // The look of each material at the start; one that the part changes in place is never baked into corner colors
+  const looks = new Map();
+  const lookOf = m => {
+    const e = m.emissive || m.color;
+    return [m.color.r, m.color.g, m.color.b, e.r, e.g, e.b, m.emissiveIntensity, m.opacity, m.transparent ? 1 : 0, m.visible ? 1 : 0];
+  };
+  const sameLook = (m, l) => {
+    const e = m.emissive || m.color;
+    return l[0] === m.color.r && l[1] === m.color.g && l[2] === m.color.b && l[3] === e.r && l[4] === e.g && l[5] === e.b &&
+      l[6] === m.emissiveIntensity && l[7] === m.opacity && l[8] === (m.transparent ? 1 : 0) && l[9] === (m.visible ? 1 : 0);
+  };
+  if (palette) for (const m of meshes) if (!Array.isArray(m.material) && m.material.color && palette.isShared(m.material) && !looks.has(m.material)) looks.set(m.material, lookOf(m.material));
+  const changedMats = new Set();
   // Everything the trying may move is put back afterwards, so the part looks just as it was built
   const keep = [];
   root.traverse(o => keep.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone(), o.visible, o.material]));
@@ -63,6 +81,7 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   const live = new Set();
   const still = meshes.map(() => 0);
   const compare = () => {
+    for (const [m, l] of looks) if (!changedMats.has(m) && !sameLook(m, l)) changedMats.add(m);
     const now = snap();
     for (let i = 0; i < meshes.length; i++) {
       if (live.has(i)) continue;
@@ -112,6 +131,7 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   if (count !== before) return { merged: 0, before, after: before };
 
   const groups = new Map();
+  const bakeGroups = new Set();
   meshes.forEach((m, i) => {
     if (live.has(i)) return;
     const j = still[i], anchor = chains[i][j];
@@ -124,19 +144,35 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     const g = m.geometry;
     if (!g || !g.isBufferGeometry || !g.attributes.position || g.morphAttributes.position) return;
     if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return;
-    const attrs = Object.keys(g.attributes).sort().join(',');
-    const key = `${anchor.uuid}|${m.material.uuid}|${m.castShadow ? 1 : 0}${m.receiveShadow ? 1 : 0}|${m.renderOrder}|${m.frustumCulled ? 1 : 0}|${attrs}|${g.index ? 'i' : 'n'}`;
-    if (!groups.has(key)) groups.set(key, []);
+    let sig = palette ? bakeSig(m.material, palette, changedMats) : null;
+    const plainAttrs = Object.keys(g.attributes).filter(a => a !== 'color' && a !== 'uv').sort().join(',');
+    if (plainAttrs !== 'normal,position' || g.attributes.position.itemSize !== 3) sig = null;
+    const attrs = sig ? 'plain' : Object.keys(g.attributes).sort().join(',');
+    const key = `${anchor.uuid}|${sig ? 'bake:' + sig : m.material.uuid}|${m.castShadow ? 1 : 0}${m.receiveShadow ? 1 : 0}|${m.renderOrder}|${m.frustumCulled ? 1 : 0}|${attrs}|${g.index ? 'i' : 'n'}`;
+    if (!groups.has(key)) { groups.set(key, []); if (sig) bakeGroups.add(groups.get(key)); }
     groups.get(key).push({ i, anchor, rel: base[i].at[j].rel });
   });
   let merged = 0;
   const done = [];
   for (const list of groups.values()) {
     if (list.length < MIN_GROUP) continue;
-    const geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: meshes[i].geometry, rel })));
-    if (!geo) continue;
     const first = meshes[list[0].i];
-    const one = new THREE.Mesh(geo, first.material);
+    const mats = new Set(list.map(({ i }) => meshes[i].material));
+    let material = first.material, geo;
+    const bake = bakeGroups.has(list);
+    if (bake && mats.size > 1) {
+      // Several colors: each piece's color goes into its corners, drawn with one white material
+      geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: cornerColored(THREE, meshes[i]), rel })));
+      material = bakedMaterial(first.material);
+    } else if (bake && first.material.vertexColors) {
+      geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: cornerColored(THREE, meshes[i]), rel })));
+    } else if (bake) {
+      geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: plainOf(THREE, meshes[i].geometry), rel })));
+    } else {
+      geo = joinGeometries(THREE, list.map(({ i, rel }) => ({ geo: meshes[i].geometry, rel })));
+    }
+    if (!geo) continue;
+    const one = new THREE.Mesh(geo, material);
     one.castShadow = first.castShadow;
     one.receiveShadow = first.receiveShadow;
     one.renderOrder = first.renderOrder;
@@ -153,7 +189,81 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   for (const m of done) if (!inUse.has(m.geometry)) m.geometry.dispose();
   let after = 0;
   scope.traverse(o => { if (o.isMesh) after++; });
+  if (merged && repaint) { try { repaint(); } catch (e) { /* as before */ } }
   return { merged, before, after };
+}
+
+// What a material looks like apart from its color (0.36), or null when its color must not go into corners: only the
+// shared palette's plain materials qualify, and only while nothing changed them
+const sigs = new WeakMap();
+const SKIP_KEYS = new Set(['uuid', 'name', 'color', 'vertexColors', 'userData', 'version']);
+function bakeSig(m, palette, changedMats) {
+  if (!m || Array.isArray(m) || !m.isMeshStandardMaterial || !palette.isShared(m) || changedMats.has(m)) return null;
+  if (sigs.has(m)) return sigs.get(m);
+  let sig = null;
+  const plain = !m.transparent && m.opacity === 1 && m.visible && !m.wireframe && m.alphaTest === 0 &&
+    (!m.emissive || m.emissive.getHex() === 0 || m.emissiveIntensity === 0) &&
+    (!m.vertexColors || m.color.getHex() === 0xffffff) &&
+    !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && !Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') &&
+    !Object.keys(m).some(k => /map$/i.test(k) && m[k]) && !(m.clippingPlanes && m.clippingPlanes.length) &&
+    !(m.defines && Object.keys(m.defines).some(k => k !== 'STANDARD'));
+  if (plain) {
+    const parts = [];
+    for (const k of Object.keys(m).sort()) {
+      if (SKIP_KEYS.has(k) || k.startsWith('_')) continue;
+      const v = m[k];
+      if (v === null || ['number', 'string', 'boolean'].includes(typeof v)) parts.push(`${k}=${v}`);
+      else if (v && v.isColor) parts.push(`${k}=${v.getHexString()}`);
+    }
+    sig = parts.join(';');
+  }
+  sigs.set(m, sig);
+  return sig;
+}
+// The piece's shape alone (position, normal and its triangles), for joining pieces of one plain material
+function plainOf(THREE, g) {
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', g.attributes.position);
+  out.setAttribute('normal', g.attributes.normal);
+  if (g.index) out.setIndex(g.index);
+  return out;
+}
+// One white material, using corner colors, for each kind of plain material
+const baked = new Map();
+function bakedMaterial(like) {
+  const sig = sigs.get(like) || '';
+  let m = baked.get(sig);
+  if (!m) {
+    m = like.clone();
+    m.color.setRGB(1, 1, 1);
+    m.vertexColors = true;
+    m.userData = { cornerColors: true };
+    baked.set(sig, m);
+  }
+  return m;
+}
+// A stand-in geometry with the piece's color in its corners: the material's color, times the corner colors it
+// already had (as first built, before any painting)
+function cornerColored(THREE, mesh) {
+  const g = mesh.geometry, m = mesh.material;
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', g.attributes.position);
+  out.setAttribute('normal', g.attributes.normal);
+  if (g.index) out.setIndex(g.index);
+  const n = g.attributes.position.count;
+  const arr = new Float32Array(n * 3);
+  const own = g.attributes.color;
+  const base = g.userData && g.userData.cornerBase ? g.userData.cornerBase.base : null;
+  const tint = m.color;
+  for (let i = 0; i < n; i++) {
+    let r = 1, gg = 1, b = 1;
+    if (own && m.vertexColors) {
+      if (base) { r = base[i * 3]; gg = base[i * 3 + 1]; b = base[i * 3 + 2]; } else { r = own.getX(i); gg = own.getY(i); b = own.getZ(i); }
+    }
+    arr[i * 3] = r * tint.r; arr[i * 3 + 1] = gg * tint.g; arr[i * 3 + 2] = b * tint.b;
+  }
+  out.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return out;
 }
 
 // One geometry from several, each moved by its matrix (in the part's own frame)
