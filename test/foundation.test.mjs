@@ -125,7 +125,7 @@ test('released parts carry a manifest that matches their file', async () => {
 test('saved scenes pin their parts, and a part that changed is not used', async () => {
   const e = makeEngine(); await e.loadScene(readScene('small-town'));
   const saved = e.serialize();
-  assert.equal(saved.engine, '0.6');
+  assert.equal(saved.engine, '0.7');
   assert.equal(saved.pins['tree-basic@1'], frozen['tree-basic@1']);
   assert.equal(saved.pins['bus-basic@1'], frozen['bus-basic@1']);
   const ok = makeEngine(); await ok.loadScene(saved);

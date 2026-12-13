@@ -1,4 +1,4 @@
-# Part contract (engine 0.10, scene format 0.6)
+# Part contract (engine 0.11, scene format 0.7)
 
 [한국어](part-contract.ko.md)
 
@@ -12,6 +12,7 @@ between the engine and a part.
 | `meta` | yes | name, version, cells taken, max height, triangle budget, params, signals it listens to |
 | `build(ctx, params)` | yes | makes and returns one 3D object |
 | `react(obj, state)` | no | changes how `obj` looks when a signal it listens to changes |
+| `pose(obj, state)` | no | walkers only: sets the limbs for what the person is doing (see People below) |
 | `tick(obj, dt, t)` | no | small motion only (sway, flicker). Runs once per fixed step: `dt` is 1/60 s and `t` the simulated seconds, so it looks the same on every screen and in replays |
 
 Export nothing else, and no `export default`.
@@ -39,7 +40,7 @@ Parts that move by themselves, like the bus, the car, the boat and the plane, ad
 ```js
   kind: 'mover',                // default 'static' (stays in its cells)
   speed: 2.2,                   // cells per second, 0.5-6
-  travel: 'road',               // 'road' (default), 'water' or 'air'
+  travel: 'road',               // 'road' (default), 'water', 'air' or 'foot'
   draft: 0.12,                  // water only: how deep the hull sits below the water line, 0-0.5 (default 0.1)
 ```
 
@@ -51,6 +52,25 @@ Parts that move by themselves, like the bus, the car, the boat and the plane, ad
 - On roads, `speed` is the cruising speed. The engine eases up to it, slows for turns and stops at lights by itself,
   and tilts the body a little when braking, pulling away and turning, so keep the wheels at y = 0 and the body centered.
 - In a scene file movers go in `movers`, not `parts`: `{ "id", "part", "at": [x, z], "params", "speed" (optional) }`.
+  People also keep `"home"`, the id of their house.
+
+## People
+
+A walker is a mover with `travel: 'foot'` and footprint `[1, 1]`. It stands about 0.7 cells tall, its feet at y = 0,
+facing +z. The engine moves it: it picks where to go, finds the way over open ground, waits at the curb and rides the bus.
+The part draws the figure and may export `pose(obj, state)`, called every step while the person is out:
+
+- `state.action`: `'walk'`, `'stand'`, `'sit'`, `'wait'` or `'post'` (putting a letter in the box).
+- `state.phase`: 0 to 2π, how far through a stride (for swinging legs and arms).
+- `state.carry`: `null`, `'letter'` or `'bag'`.
+
+When sitting, the engine lifts the person to the seat; bend the hips and knees so the feet reach the ground.
+The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
+
+A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`
+and `'post'`. Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
+engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
 
 ## ctx (tools from the engine)
 
@@ -117,7 +137,7 @@ and run `node tools/freeze-parts.mjs` once it is released. Scenes that use `@1` 
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `draft`, `budget`, `listens` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `draft`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.

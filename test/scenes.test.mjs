@@ -12,7 +12,7 @@ for (const name of ['demo', 'small-town', 'island', 'harbor']) {
     assert.equal(r.skipped || 0, 0, 'no part skipped');
     const out = e.serialize();
     assert.equal(out.parts.length, sc.parts.length);
-    assert.equal(e.moverCount, sc.movers.length);
+    assert.equal(e.moverCount + e.peopleCount, sc.movers.length);
     const broken = e.brokenList().map(b => b.id);
     const expectBroken = sc.parts.filter(p => p.part.startsWith('test-')).map(p => p.id);
     assert.deepEqual(broken.sort(), expectBroken.sort(), 'only test parts become gray boxes');

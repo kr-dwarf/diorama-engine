@@ -13,6 +13,8 @@
     "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
     "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
-    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a"
+    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9"
   }
 }

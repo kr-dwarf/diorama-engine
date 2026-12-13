@@ -1,0 +1,489 @@
+// People: walkers who live in houses and go out by the clock and the weather. Pure logic, no THREE.
+// Each person has a home (the nearest house when placed), a day window (when they get up and when they come home)
+// and their own random stream. In the window they pick somewhere to go: a shop, a bench, a post box, a bus stop.
+// They walk the grid around parts and water, keep off roads except to cross (crosswalks are cheaper), and wait at
+// the curb while a vehicle is close. Vehicles stop for a person on the road. Buses stop where people wait,
+// take them on board and let them off at another stop. People carry a letter to the post box and come home from
+// the shop with a bag. Rain, snow and fog keep more of them at home; nobody sits on a bench in the rain.
+// All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
+import { lanePoint } from '../roads/roads.js';
+
+export const PEOPLE_LIMIT = 60;
+export const BUS_SEATS = 12;
+// Parts made before 'does' existed: what people can do at them
+export const DEFAULT_DOES = { 'house-basic': ['home'], bench: ['sit'], 'bus-stop': ['wait'], postbox: ['post'] };
+export const doesOf = meta => (meta && Array.isArray(meta.does) ? meta.does : (meta && DEFAULT_DOES[meta.name]) || []);
+export const isBus = meta => !!meta && meta.kind === 'mover' && (meta.travel || 'road') === 'road' && /^bus(-|$)/.test(meta.name);
+
+// Where people stand or sit at a part, in the part's own frame (front = +z, cells centered on 0).
+// face: which way they look, added to the part's front direction. inside: they go in and are not seen.
+const SPOTS = {
+  bench: { sit: [{ x: -0.2, z: 0.03, lift: 0.04, pose: 'sit', face: 0 }, { x: 0.2, z: 0.03, lift: 0.04, pose: 'sit', face: 0 }] },
+  'bus-stop': {
+    wait: [
+      { x: -0.28, z: -0.1, lift: 0.04, pose: 'sit', face: 0 }, { x: 0.28, z: -0.1, lift: 0.04, pose: 'sit', face: 0 },
+      { x: -0.72, z: 0.32, pose: 'wait', face: 0 }, { x: 0.05, z: 0.34, pose: 'wait', face: 0 }, { x: 0.72, z: 0.3, pose: 'wait', face: 0 },
+    ],
+  },
+  postbox: { post: [{ x: 0, z: 0.42, pose: 'post', face: Math.PI }] },
+  'shop-basic': { shop: [{ x: 0.5, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 3 }] },
+  'house-basic': { home: [{ x: -0.4, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
+};
+const GENERIC = { pose: 'stand', face: Math.PI };
+const INSIDE = { home: 99, shop: 3 };
+
+// Local (part frame) -> grid. The part's holder turns by -rotate about the vertical axis.
+function toGrid(pl, x, z) {
+  const c = Math.cos(pl.r), s = Math.sin(pl.r);
+  return { x: pl.cx + x * c - z * s, z: pl.cz + x * s + z * c };
+}
+
+// Places: every working part that people can use. inst: { id, name, does, at, fw, fd, rotate }
+export function buildPlaces(list, walk) {
+  const places = new Map();
+  for (const it of [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    if (!it.does.length) continue;
+    const pl = { id: it.id, name: it.name, does: it.does, cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
+    const own = (x, z) => x >= it.at[0] && x < it.at[0] + it.fw && z >= it.at[1] && z < it.at[1] + it.fd;
+    for (const act of it.does) {
+      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE }];
+      pl.spots[act] = [];
+      for (const d of defs) {
+        let p = toGrid(pl, d.x, d.z);
+        // The access cell: just in front of the spot, outside the part
+        let ac = null;
+        const front = toGrid(pl, d.x, d.z + 0.6 + (d.generic ? Math.max(it.fw, it.fd) / 2 : 0));
+        const fx = Math.floor(front.x), fz = Math.floor(front.z);
+        if (!own(fx, fz) && walk.at(fx, fz) === 1) ac = [fx, fz];
+        if (!ac) {
+          // Any free cell around the part, nearest the spot; off the road if there is one
+          let best = null, bd = Infinity;
+          for (let x = it.at[0] - 1; x <= it.at[0] + it.fw; x++) for (let z = it.at[1] - 1; z <= it.at[1] + it.fd; z++) {
+            if (own(x, z) || !walk.ok(x, z)) continue;
+            const dd = Math.hypot(x + 0.5 - p.x, z + 0.5 - p.z) + (walk.at(x, z) > 1 ? 50 : 0);
+            if (dd < bd) { bd = dd; best = [x, z]; }
+          }
+          ac = best;
+        }
+        if (!ac) continue;
+        if (d.generic) p = { x: ac[0] + 0.5, z: ac[1] + 0.5 };
+        const heading = d.generic ? Math.atan2(pl.cx - p.x, pl.cz - p.z) : -pl.r + d.face;
+        pl.spots[act].push({ x: p.x, z: p.z, heading, lift: d.lift || 0, pose: d.pose, inside: !!d.inside, access: ac });
+      }
+      pl.users[act] = pl.spots[act].map(() => (INSIDE[act] ? [] : null));
+      if (!pl.spots[act].length) delete pl.spots[act];
+    }
+    if (Object.keys(pl.spots).length) places.set(pl.id, pl);
+  }
+  return places;
+}
+
+// Walk grid: 0 = cannot walk, else the cost of stepping into the cell
+export function makeWalk(w, d, cellCost) {
+  const cost = new Float32Array(w * d);
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cost[z * w + x] = cellCost(x, z);
+  return {
+    w, d, cost,
+    at: (x, z) => (x < 0 || z < 0 || x >= w || z >= d ? 0 : cost[z * w + x]),
+    ok(x, z) { return this.at(x, z) > 0; },
+  };
+}
+
+// Cheapest path over the walk grid from a cell to any of the goal cells (8 directions, no corner cutting).
+export function findPath(walk, from, goals) {
+  const { w, d } = walk;
+  const key = (x, z) => z * w + x;
+  const goal = new Set(goals.filter(Boolean).map(g => key(g[0], g[1])));
+  if (!goal.size) return null;
+  const sx = Math.max(0, Math.min(w - 1, from[0])), sz = Math.max(0, Math.min(d - 1, from[1]));
+  const start = key(sx, sz);
+  if (goal.has(start)) return [[sx, sz]];
+  const dist = new Float64Array(w * d).fill(Infinity), prev = new Int32Array(w * d).fill(-1);
+  const heap = [];
+  const push = (k, v) => { heap.push([v, k]); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return top; };
+  dist[start] = 0;
+  push(start, 0);
+  let found = -1;
+  while (heap.length) {
+    const [dv, k] = pop();
+    if (dv > dist[k]) continue;
+    if (goal.has(k)) { found = k; break; }
+    const x = k % w, z = (k - x) / w;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      const nx = x + dx, nz = z + dz;
+      const c = walk.at(nx, nz);
+      if (!c) continue;
+      if (dx && dz && (!walk.at(x + dx, z) || !walk.at(x, z + dz))) continue;
+      const nd = dv + c * (dx && dz ? Math.SQRT2 : 1);
+      const nk = key(nx, nz);
+      if (nd < dist[nk]) { dist[nk] = nd; prev[nk] = k; push(nk, nd); }
+    }
+  }
+  if (found < 0) return null;
+  const out = [];
+  for (let k = found; k >= 0; k = prev[k]) out.push([k % w, (k - (k % w)) / w]);
+  return out.reverse();
+}
+
+// A new person. rng is the person's own stream; it also sets their pace, their day and where on a path they walk.
+export function createPerson(id, at, home, speed, rng) {
+  return {
+    id, home: home || null, x: at[0], z: at[1], heading: rng() * Math.PI * 2,
+    pace: speed * (0.85 + rng() * 0.3), wake: 6.5 + rng() * 2.5, back: 17 + rng() * 4.5,
+    ox: (rng() - 0.5) * 0.36, oz: (rng() - 0.5) * 0.36,
+    state: 'idle', timer: 0, path: null, pi: 0, goal: null, spot: null, carry: null, action: 'stand',
+    phase: 0, curbWait: 0, trips: 0, bus: null, rideTo: null, rideT: 0, visible: true, lift: 0, rng, ver: -1, exitAt: null,
+  };
+}
+
+const rainy = c => (c.weather === 'rain' || c.weather === 'snow' || c.weather === 'fog') && c.intensity >= 0.25;
+const cellOf = p => [Math.floor(p.x), Math.floor(p.z)];
+
+// ctx: { hour, weather, intensity, places, walk, ver, roadAt(x,z), vehicles: [{x,z,heading,v}], buses (count) }
+function freeSpot(pl, act, pid) {
+  const us = pl.users[act];
+  if (!us) return -1;
+  for (let i = 0; i < us.length; i++) {
+    if (Array.isArray(us[i])) { if (us[i].length < (pl.spots[act][i].inside ? (INSIDE[act] || 3) : 1)) return i; }
+    else if (us[i] === null || us[i] === pid) return i;
+  }
+  return -1;
+}
+function reserve(pl, act, i, pid) { const us = pl.users[act]; if (Array.isArray(us[i])) { if (!us[i].includes(pid)) us[i].push(pid); } else us[i] = pid; }
+export function releasePerson(p, places) { release(p, places); }
+function release(p, places) {
+  if (!p.goal) return;
+  const pl = places.get(p.goal.place);
+  if (pl && pl.users[p.goal.act]) {
+    const us = pl.users[p.goal.act], i = p.goal.i;
+    if (Array.isArray(us[i])) { const k = us[i].indexOf(p.id); if (k >= 0) us[i].splice(k, 1); } else if (us[i] === p.id) us[i] = null;
+  }
+}
+
+function nearestHome(p, places) {
+  let best = null, bd = Infinity;
+  for (const pl of places.values()) {
+    if (!pl.spots.home) continue;
+    const dd = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+    if (dd < bd - 1e-9) { bd = dd; best = pl.id; }
+  }
+  return best;
+}
+
+// Walk to spot i of act at place pl. Returns false when there is no way there.
+function goTo(p, pl, act, i, ctx) {
+  const sp = pl.spots[act][i];
+  const start = p.exitAt || cellOf(p);
+  const path = findPath(ctx.walk, start, [sp.access]);
+  if (!path) return false;
+  release(p, ctx.places);
+  reserve(pl, act, i, p.id);
+  p.goal = { place: pl.id, act, i };
+  p.path = path.map(([x, z]) => [x + 0.5 + p.ox, z + 0.5 + p.oz]);
+  if (p.exitAt) p.path.unshift([p.exitAt[0] + 0.5 + p.ox, p.exitAt[1] + 0.5 + p.oz]);
+  p.path.push([sp.x, sp.z]);
+  p.pi = 0;
+  p.state = 'walk';
+  p.action = 'walk';
+  p.visible = true;
+  p.lift = 0;
+  p.exitAt = null;
+  p.ver = ctx.ver;
+  p.curbWait = 0;
+  return true;
+}
+
+function pause(p, s) { p.state = 'pause'; p.timer = s; p.action = 'stand'; p.goal = null; }
+
+// Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
+const awakeAt = (p, ctx) => ctx.hour >= p.wake && ctx.hour + (ctx.lead || 0) < p.back;
+
+// Choose what to do next
+function decide(p, ctx, avoid) {
+  const { places } = ctx;
+  if (!p.home || !places.has(p.home) || !places.get(p.home).spots.home) p.home = nearestHome(p, places);
+  const homePl = p.home ? places.get(p.home) : null;
+  const awake = awakeAt(p, ctx);
+  const goHome = () => homePl && goTo(p, homePl, 'home', 0, ctx);
+  if (!awake) { if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
+  const wet = rainy(ctx);
+  const opts = [];
+  const add = (act, wgt) => { if (wgt > 0 && act !== avoid) opts.push([act, wgt]); };
+  add('shop', 3 * (wet ? 0.6 : 1) * (p.carry === 'bag' ? 0 : 1));
+  add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2);
+  add('post', p.carry === 'letter' ? 12 : 0);
+  add('wait', ctx.buses > 0 && !p.carry ? 2 * (wet ? 0.7 : 1) : 0);
+  if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (p.carry === 'bag' ? 6 : 1));
+  for (let tries = 0; tries < 4 && opts.length; tries++) {
+    const sum = opts.reduce((s, o) => s + o[1], 0);
+    let r = p.rng() * sum, k = 0;
+    while (k < opts.length - 1 && (r -= opts[k][1]) > 0) k++;
+    const [act] = opts.splice(k, 1)[0];
+    if (act === 'home') { if (goHome()) return; continue; }
+    // Places for it with room, nearest first; usually the nearest, sometimes the second or third
+    const cands = [];
+    for (const pl of places.values()) {
+      if (!pl.spots[act] || (p.goal && p.goal.place === pl.id && avoid)) continue;
+      const i = freeSpot(pl, act, p.id);
+      if (i >= 0) cands.push([Math.hypot(pl.cx - p.x, pl.cz - p.z), pl, i]);
+    }
+    cands.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1));
+    if (!cands.length) continue;
+    const pickI = Math.min(cands.length - 1, Math.floor(p.rng() * p.rng() * 3));
+    for (const [, pl, i] of [cands[pickI], ...cands.filter((_, j) => j !== pickI)].slice(0, 3)) if (goTo(p, pl, act, i, ctx)) return;
+  }
+  if (!goHome()) pause(p, 6 + p.rng() * 10);
+}
+
+// Arrived at the spot
+function arrive(p, ctx) {
+  const pl = ctx.places.get(p.goal.place);
+  const sp = pl.spots[p.goal.act][p.goal.i];
+  p.x = sp.x; p.z = sp.z; p.heading = sp.heading; p.lift = sp.lift;
+  p.path = null;
+  p.trips++;
+  p.action = sp.pose;
+  const act = p.goal.act, r = p.rng();
+  if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 10 + r * 20; return; }
+  if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
+  p.state = 'do';
+  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : 6 + r * 6;
+}
+
+// Leave a place: back out to its access cell, then choose again
+function leave(p, ctx, avoid) {
+  const pl = p.goal && ctx.places.get(p.goal.place);
+  const sp = pl && pl.spots[p.goal.act] && pl.spots[p.goal.act][p.goal.i];
+  if (sp) {
+    p.x = sp.x; p.z = sp.z;
+    // People who were inside come out of the door; others step off the bench or away from the box
+    p.exitAt = sp.access;
+  }
+  release(p, ctx.places);
+  p.visible = true;
+  p.lift = 0;
+  p.action = 'stand';
+  p.goal = null;
+  p.state = 'idle';
+  decide(p, ctx, avoid);
+}
+
+// Is it safe to step onto the road at (x, z)? No vehicle close, none coming this way.
+function curbClear(x, z, vehicles, patient) {
+  for (const v of vehicles) {
+    const dx = x - v.x, dz = z - v.z, dd = Math.hypot(dx, dz);
+    if (dd < (patient ? 1.1 : 1.5)) return false;
+    // A moving vehicle close by may be turning toward the crossing, whatever way it faces now
+    if (v.v > 0.2 && dd < (patient ? 1.8 : 2.4)) return false;
+    if (dd < (patient ? 2.2 : 3.4) && v.v > 0.2 && (dx * Math.sin(v.heading) + dz * Math.cos(v.heading)) > 0) return false;
+  }
+  return true;
+}
+
+// One step of one person
+export function stepPerson(p, dt, ctx) {
+  switch (p.state) {
+    case 'ride':
+      p.rideT += dt;
+      return;
+    case 'pause':
+      p.timer -= dt;
+      if (p.timer <= 0) { p.state = 'idle'; decide(p, ctx); }
+      return;
+    case 'idle':
+      decide(p, ctx);
+      return;
+    case 'inside': {
+      const atHome = p.goal && p.goal.act === 'home';
+      if (p.goal && !ctx.places.has(p.goal.place)) { p.goal = null; p.state = 'idle'; p.visible = true; decide(p, ctx); return; }
+      p.timer -= dt;
+      if (p.timer > 0) return;
+      if (atHome) {
+        const awake = awakeAt(p, ctx);
+        const stay = !awake || (rainy(ctx) && p.rng() < 0.5);
+        if (stay) { p.timer = 5 + p.rng() * 10; return; }
+        p.trips = 0;
+        p.carry = p.rng() < 0.3 ? 'letter' : null;
+        leave(p, ctx, 'home');
+      } else {
+        if (!p.carry) p.carry = 'bag';
+        leave(p, ctx, 'shop');
+      }
+      return;
+    }
+    case 'do': {
+      if (!p.goal || !ctx.places.has(p.goal.place)) { release(p, ctx.places); p.goal = null; p.lift = 0; p.state = 'idle'; decide(p, ctx); return; }
+      p.timer -= dt;
+      // Time to go home: get up from the bench or leave the stop early
+      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx))) return;
+      const act = p.goal.act;
+      if (act === 'post') p.carry = null;
+      leave(p, ctx, act);
+      return;
+    }
+    case 'walk': {
+      // The world changed (a part, a road, water): find the way again
+      if (!p.goal || !ctx.places.has(p.goal.place) || !ctx.places.get(p.goal.place).spots[p.goal.act]) { release(p, ctx.places); p.goal = null; p.state = 'idle'; decide(p, ctx); return; }
+      if (p.ver !== ctx.ver) {
+        const pl = ctx.places.get(p.goal.place), g = p.goal;
+        const i = g.i < pl.spots[g.act].length ? g.i : freeSpot(pl, g.act, p.id);
+        release(p, ctx.places);
+        p.goal = null;
+        if (i < 0 || !goTo(p, pl, g.act, i, ctx)) { p.state = 'idle'; decide(p, ctx); }
+        return;
+      }
+      let left = p.pace * dt;
+      while (left > 0 && p.path && p.pi < p.path.length) {
+        const [tx, tz] = p.path[p.pi];
+        // Before stepping onto a road: wait at the curb while a vehicle is close
+        const onRoadNow = ctx.roadAt(Math.floor(p.x), Math.floor(p.z));
+        if (!onRoadNow && ctx.roadAt(Math.floor(tx), Math.floor(tz)) && p.pi < p.path.length - 1) {
+          if (!curbClear(tx, tz, ctx.vehicles, p.curbWait > 8)) { p.curbWait += dt; p.action = 'stand'; return; }
+        }
+        // On the road: stop short of a moving vehicle just ahead and let it go first (a stopped one is holding for them)
+        if (onRoadNow && (p.yieldT || 0) < 6) {
+          const wx = tx - p.x, wz = tz - p.z;
+          if (ctx.vehicles.some(v => { const vx = v.x - p.x, vz = v.z - p.z; return v.v > 0.05 && Math.hypot(vx, vz) < 1.3 && vx * wx + vz * wz > 0; })) { p.yieldT = (p.yieldT || 0) + dt; p.action = 'stand'; return; }
+        }
+        if (!onRoadNow) p.yieldT = 0;
+        p.curbWait = 0;
+        p.action = 'walk';
+        const dx = tx - p.x, dz = tz - p.z, dd = Math.hypot(dx, dz);
+        if (dd > 1e-6) p.heading = Math.atan2(dx, dz);
+        if (dd <= left) { p.x = tx; p.z = tz; left -= dd; p.pi++; }
+        else { p.x += (dx / dd) * left; p.z += (dz / dd) * left; left = 0; }
+      }
+      p.phase = (p.phase + p.pace * dt * 14) % (Math.PI * 2);
+      if (p.pi >= p.path.length) arrive(p, ctx);
+      return;
+    }
+  }
+}
+
+// Where a person is drawn
+export function personPose(p) {
+  return { x: p.x, z: p.z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase };
+}
+
+// Bus stops: where a stop sits beside edge e, as a distance along it (the bus's center stops there), or null.
+export function stopAlong(e, pl) {
+  const s = (pl.cx - e.from.x) * e.dx + (pl.cz - e.from.z) * e.dz;
+  if (s < 0.6 || s > e.len - 0.6) return null;
+  const lane = lanePoint(e, s);
+  const cx = e.from.x + e.dx * s, cz = e.from.z + e.dz * s;
+  const side = (pl.cx - cx) * (lane.x - cx) + (pl.cz - cz) * (lane.z - cz);
+  if (side <= 0) return null;
+  const off = Math.hypot(pl.cx - cx, pl.cz - cz);
+  return off <= e.width / 2 + 1.7 ? s : null;
+}
+
+// Does rider r get off at stop stId? At their own stop after a short ride; after a long ride at any stop
+// (the bus's route may never pass their stop on the right side).
+function wantsOff(r, stId) {
+  if (r.rideTo === stId) return r.rideT >= (r.rideFrom === stId ? 25 : 6);
+  return r.rideT >= (stId === r.rideFrom ? 90 : 40);
+}
+
+// One step of the bus stops. buses: [{ id, m, x, z }]; returns nothing, sets m.busHold (a t on the bus's edge) or null.
+export function stepBuses(buses, people, dt, ctx) {
+  const stops = [...ctx.places.values()].filter(pl => pl.spots.wait);
+  for (const b of buses) {
+    const m = b.m;
+    m.riders = m.riders || [];
+    m.busHold = null;
+    if (m.dwell > 0) {
+      m.dwell -= dt;
+      m.busHold = m.t;
+      if (m.dwell <= 0) { m.lastStop = m.busStop; m.busStop = null; m.busHold = null; }
+      continue;
+    }
+    if (m.lastStop) {
+      const ls = ctx.places.get(m.lastStop);
+      if (!ls || Math.hypot(ls.cx - b.x, ls.cz - b.z) > 4) m.lastStop = null;
+    }
+    let target = null, ts = Infinity;
+    for (const st of stops) {
+      if (st.id === m.lastStop) continue;
+      const s = stopAlong(m.edge, st);
+      if (s === null) continue;
+      const needed = m.busStop === st.id || (s - m.t) >= (m.v * m.v) / (2 * 2.0) + 0.15;
+      if (!needed || s < m.t - 0.15) continue;
+      const waiting = people.some(p => p.state === 'do' && p.goal && p.goal.place === st.id && p.goal.act === 'wait');
+      const off = m.riders.some(id => { const r = ctx.byId.get(id); return r && wantsOff(r, st.id); });
+      if ((waiting && m.riders.length < BUS_SEATS) || off) if (s < ts) { ts = s; target = st; }
+    }
+    if (!target) { m.busStop = null; continue; }
+    m.busStop = target.id;
+    m.busHold = ts;
+    if (Math.abs(m.t - ts) < 0.12 && m.v < 0.05) {
+      // Doors open: riders for this stop get off, people waiting here get on
+      m.dwell = 3;
+      const sp = target.spots.wait[Math.min(2, target.spots.wait.length - 1)];
+      for (const id of [...m.riders]) {
+        const r = ctx.byId.get(id);
+        if (!r || !wantsOff(r, target.id)) continue;
+        m.riders.splice(m.riders.indexOf(id), 1);
+        r.bus = null; r.rideTo = null; r.goal = null;
+        r.x = sp.access[0] + 0.5 + r.ox; r.z = sp.access[1] + 0.5 + r.oz;
+        r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
+        decide(r, ctx, 'wait');
+      }
+      const others = stops.filter(s => s.id !== target.id);
+      for (const p of people) {
+        if (m.riders.length >= BUS_SEATS) break;
+        if (p.state !== 'do' || !p.goal || p.goal.place !== target.id || p.goal.act !== 'wait') continue;
+        release(p, ctx.places);
+        p.goal = null;
+        p.state = 'ride'; p.visible = false; p.bus = b.id; p.rideT = 0; p.rideFrom = target.id;
+        p.rideTo = others.length ? others[Math.floor(p.rng() * others.length)].id : target.id;
+        m.riders.push(p.id);
+      }
+    }
+  }
+}
+
+// A bus was removed, or its rider's stop is gone: riders step off where they are
+export function dropRiders(m, ctx, x, z) {
+  for (const id of m.riders || []) {
+    const r = ctx.byId.get(id);
+    if (!r) continue;
+    const c = nearestWalkable(ctx.walk, x, z);
+    r.bus = null; r.rideTo = null; r.goal = null;
+    r.x = c[0] + 0.5; r.z = c[1] + 0.5; r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
+  }
+  m.riders = [];
+}
+
+export function nearestWalkable(walk, x, z) {
+  const cx = Math.floor(x), cz = Math.floor(z);
+  for (let r = 0; r < 12; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+    if (walk.ok(cx + dx, cz + dz) && walk.at(cx + dx, cz + dz) <= 1) return [cx + dx, cz + dz];
+  }
+  return [Math.max(0, Math.min(walk.w - 1, cx)), Math.max(0, Math.min(walk.d - 1, cz))];
+}
+
+// Vehicles stop for people on the road. For a road mover m (on edge m.edge, its center at m.t),
+// returns the farthest t its center may reach, or Infinity.
+export function pedestrianHold(m, peds) {
+  let hold = Infinity;
+  const look = (e, base) => {
+    if (!e) return;
+    for (const p of peds) {
+      const s = (p.x - e.from.x) * e.dx + (p.z - e.from.z) * e.dz;
+      // A little past each end too: the crossing box where the vehicle turns from one edge onto the next
+      if (s < -1.0 || s > e.len + 1.0) continue;
+      const lat = Math.abs((p.x - e.from.x) * e.dz - (p.z - e.from.z) * e.dx);
+      if (lat > e.width / 2 + 0.25) continue;
+      const at = base + s;
+      // Ahead of the vehicle, or level with its body (someone who stepped up close to a waiting vehicle): stay put
+      if (at < m.t - m.len / 2 || at > m.t + m.len / 2 + 5) continue;
+      hold = Math.min(hold, at - m.len / 2 - 0.45);
+    }
+  };
+  look(m.edge, 0);
+  look(m.next, m.edge.len);
+  return hold;
+}

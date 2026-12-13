@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.10. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.11. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -21,7 +21,7 @@ python3 -m http.server 8765
 Open http://localhost:8765/ (any static file server works).
 
 - Drag to turn the camera, pinch or scroll to zoom.
-- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground), **Erase** (only what you tap),
+- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Erase** (only what you tap),
   **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - Change the time, season and weather at the top of the panel.
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
@@ -44,6 +44,11 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
   is room to leave it, so a queue never blocks it. Each driver is a little calmer or brisker than the next. Boats (`travel: 'water'`) sail over
   the sea and painted water, keep off the shore and steer around each other. Planes (`travel: 'air'`) fly over
   the board at their own height, above the mountains, and bank into turns.
+- **People:** walkers (`travel: 'foot'`) whose look you design: skin, hair, hair style, top, bottom and hat. Each has a
+  home and a day: they leave home in the morning, go to the shop and come back with a bag, sit on benches, post letters,
+  wait at bus stops and ride the bus to another stop, and go home in the evening. Rain, snow and fog keep more of them
+  in. They walk on open ground, prefer crosswalks, wait at the curb for traffic, and vehicles stop for them. Parts say
+  what can be done at them (`meta.does`: home, sit, wait, shop, post). Up to 60 people.
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
@@ -72,6 +77,8 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
 | `postbox@1` | 1×1 | Generic red post box (no logo), snow on top in winter |
 | `bus-stop@1` | 2×1 | Shelter with a glass back, bench and sign pole; roof light at night |
 | `truck-basic@1` | 1×2 mover | Generic box truck (no brand or lettering), five box colors, two cab colors, head and tail lights |
+| `shop-basic@1` | 2×2 | Corner shop with a striped awning and a blank sign (no brand), shop window lit in opening hours after dark; people shop here |
+| `person-basic@1` | 1×1 mover (foot) | A person with a designed look (5 skins, 6 hair colors, 3 hair styles, 8 tops, 5 bottoms, 3 hats) who walks, stands, sits and carries a letter or a bag |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
@@ -114,12 +121,13 @@ npm test
 ```
 
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
-and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts.
+and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
+and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation and 0.10 the first detailed parts and auto details. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, and 0.11 people. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -130,7 +138,8 @@ Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 b
    adding AI-made parts from the page, and details that read their surroundings (yards in enclosed cells, washing
    lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
    Real-world-style vehicles look like their kind without brand names or logos.
-3. **People and destinations:** people you design and save, who walk sidewalks and crosswalks and pick up and put
+3. **People and destinations (0.11 did people with a designed look, a shop, homes, benches, the post box and bus
+   riders, letters and shopping bags; still to come: fishing at the harbor, schools, more things to carry):** people you design and save, who walk sidewalks and crosswalks and pick up and put
    down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
    and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
 4. **Video mode and sharing:** an AI writes a script (cameras, staging, weather and clock), the engine renders it

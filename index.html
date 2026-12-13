@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.10</title>
-<meta name="claude:search" content="Diorama Engine v0.10 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops and trucks; auto details (puddles, snow banks, piers, flower beds, washing lines). Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.11</title>
+<meta name="claude:search" content="Diorama Engine v0.11 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -64,6 +64,8 @@
       <button class="chip" data-part="bench@1" role="radio" aria-checked="false" data-i18n="part.bench@1">Bench</button>
       <button class="chip" data-part="postbox@1" role="radio" aria-checked="false" data-i18n="part.postbox@1">Post box</button>
       <button class="chip" data-part="bus-stop@1" role="radio" aria-checked="false" data-i18n="part.bus-stop@1">Bus stop</button>
+      <button class="chip" data-part="shop-basic@1" role="radio" aria-checked="false" data-i18n="part.shop-basic@1">Shop</button>
+      <button class="chip" data-part="person-basic@1" role="radio" aria-checked="false" data-i18n="part.person-basic@1">Person</button>
       <button class="chip" data-part="bus-basic@1" role="radio" aria-checked="false" data-i18n="part.bus-basic@1">Bus</button>
       <button class="chip" data-part="car-basic@1" role="radio" aria-checked="false" data-i18n="part.car-basic@1">Car</button>
       <button class="chip" data-part="truck-basic@1" role="radio" aria-checked="false" data-i18n="part.truck-basic@1">Truck</button>
@@ -71,6 +73,22 @@
       <button class="chip" data-part="plane-basic@1" role="radio" aria-checked="false" data-i18n="part.plane-basic@1">Plane</button>
     </div>
     <button id="rotate" class="btn" data-i18n-aria="aria.rotate" aria-label="Rotate placement">↻ <span id="rot">0°</span></button>
+  </section>
+
+  <section class="row terrain" id="lookbar" hidden>
+    <div class="tline"><label for="look-skin" data-i18n="look.skin">Skin</label><select id="look-skin" class="btn" data-look="skin"></select></div>
+    <div class="tline"><label for="look-hair" data-i18n="look.hair">Hair</label><select id="look-hair" class="btn" data-look="hair"></select></div>
+    <div class="tline"><label for="look-style" data-i18n="look.style">Hair style</label><select id="look-style" class="btn" data-look="style"></select></div>
+    <div class="tline"><label for="look-top" data-i18n="look.top">Top</label><select id="look-top" class="btn" data-look="top"></select></div>
+    <div class="tline"><label for="look-bottom" data-i18n="look.bottom">Bottom</label><select id="look-bottom" class="btn" data-look="bottom"></select></div>
+    <div class="tline"><label for="look-hat" data-i18n="look.hat">Hat</label><select id="look-hat" class="btn" data-look="hat"></select></div>
+    <div class="tline"><label for="look-saved" data-i18n="look.saved">Saved looks</label><select id="look-saved" class="btn"></select></div>
+    <div class="tline buttons">
+      <button id="look-random" class="btn" data-i18n="look.random">Random</button>
+      <button id="look-save" class="btn" data-i18n="look.save">Save this look</button>
+      <button id="look-forget" class="btn" data-i18n="look.forget">Forget this look</button>
+    </div>
+    <p class="hint muted" data-i18n="look.hint">People walk between homes, the shop, benches, the post box and bus stops on their own.</p>
   </section>
 
   <section class="row picker" id="hillbar" hidden>

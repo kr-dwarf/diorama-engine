@@ -34,7 +34,7 @@ Your scene is saved in the browser after every change.
 - **Look:** drag to orbit, pinch or scroll to zoom.
 - **Place:** pick a part, rotate it with ↻, tap the ground. A bus or car goes onto the nearest road,
   a boat onto the water you tap, and a plane takes off over the spot you tap.
-- **Erase:** removes one thing per tap: a part, a bus, car, boat or plane, or a road (one cell, or the stretch between two crossings).
+- **Erase:** removes one thing per tap: a part, a bus, car, boat, plane or person, or a road (one cell, or the stretch between two crossings).
   With a mouse, what would be erased shows in red.
 - **Hill:** each tap raises (or lowers) the ground by 1. **Flatten** removes all hills.
 - **Road:** tap a start point and an end point. Roads run along x or z, 1 to 3 cells wide.
@@ -46,6 +46,9 @@ Your scene is saved in the browser after every change.
   Parts, roads and buses that end up in the water are removed, and so are boats left with no water close by.
   The panel says how many.
 - **Make ground:** a new empty ground of the size you type (4 to 120 cells per side).
+- **Person (Place):** pick skin, hair, hair style, top, bottom and hat, or **Random**. **Save this look** keeps up to
+  12 looks in this browser; pick one from **Saved looks** to place it again. Tap open ground to place the person.
+  People find their nearest house as home and go about their day by themselves.
 - **Examples:** open the demo town, the small town, the island village or the harbor street.
 - **Details:** switch the auto details (puddles, snow banks, piers, flower beds, washing lines) on or off. It only changes the look.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
@@ -59,7 +62,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 ```json
 {
-  "engine": "0.6",
+  "engine": "0.7",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
@@ -91,7 +94,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 | Field | Meaning |
 |---|---|
-| `engine` | scene format version. 0.2 to 0.6 all open |
+| `engine` | scene format version. 0.2 to 0.7 all open |
 | `seed` | fixes every random choice, so the same file always looks the same |
 | `ground.width`, `ground.depth` | grid size in cells, 4-120 |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
@@ -103,7 +106,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog) and `intensity` 0-1 |
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |
 | `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params` |
-| `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at` |
+| `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at`; a person starts on the open ground nearest `at` and keeps `home` (a house id) |
 | `pins` | `{ "name@version": sha256 }`, written on save. A part whose file no longer matches its pin becomes a gray box (a mover is left out), so a changed part never silently changes your scene |
 
 Cell (x, z) is the cell in column x and row z, counted from 0. A 2×2 part at `[5, 9]` covers cells 5-6 and 9-10.
@@ -147,8 +150,8 @@ a village of eleven houses on a road loop in the south-east, a pond, two buses, 
 Try `?scene=island&t=19` for the evening.
 
 `scenes/harbor.scene.json` is a 36×28 harbor street: a main street along a southern sea, houses with chimneys on both sides,
-a bus stop, a bench, a post box, a bus, two trucks, two cars, two boats and a plane. With auto details on it gets piers,
-flower beds and washing lines between the houses. Try `?scene=harbor&season=winter&t=18` for smoking chimneys and snow banks.
+two bus stops, a bench, a post box, a shop, twelve people, a bus, two trucks, two cars, two boats and a plane. With auto details on it gets piers,
+flower beds and washing lines between the houses. Try `?scene=harbor&season=winter&t=18` for smoking chimneys and snow banks, or `?scene=harbor&t=9` to watch people head out.
 
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
@@ -181,7 +184,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays

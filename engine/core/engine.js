@@ -1,6 +1,6 @@
 // Engine core: render loop, scene loading, signal broadcast, part placement, roads and movers
-// (buses on roads, ships on water, planes in the air).
-// The engine owns the frame; parts plug in only through the contract (meta, build, react, tick).
+// (buses on roads, ships on water, planes in the air, people on foot).
+// The engine owns the frame; parts plug in only through the contract (meta, build, react, tick, pose).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
@@ -20,6 +20,7 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
+import { PEOPLE_LIMIT, doesOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { loadPart } from '../validator/validate.js';
 
@@ -74,7 +75,9 @@ export function createEngine(canvas, opts = {}) {
   bus.on('season', v => details.react({ season: v }));
   bus.on('weather', v => details.react({ weather: v }));
   bus.on('dayPhase', v => details.react({ phase: v }));
-  const changed = () => { detailsDirty = true; listeners.forEach(fn => fn()); };
+  // People: the walk grid and the places people go are worked out again after each change, before the next step
+  let peopleWorld = null, peopleDirty = true, peopleVer = 0;
+  const changed = () => { detailsDirty = true; peopleDirty = true; listeners.forEach(fn => fn()); };
 
   // Toolbox handed to parts: THREE, the palette, and a random source fixed per part.
   function makeCtx(key) {
@@ -552,7 +555,44 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // ── Movers ────────────────────────────────────────────
-  const travelOf = mod => (mod && ['water', 'air'].includes(mod.meta.travel) ? mod.meta.travel : 'road');
+  const travelOf = mod => (mod && ['water', 'air', 'foot'].includes(mod.meta.travel) ? mod.meta.travel : 'road');
+  const countOf = travel => [...movers.values()].filter(mv => (mv.travel === 'foot') === (travel === 'foot')).length;
+  // Crosswalk cells: the white stripes in front of each approach to a crossing (as drawn in buildRoadDecor)
+  function crosswalkCells() {
+    const w = ground.width, set = new Uint8Array(w * ground.depth);
+    for (const n of net.nodes) {
+      if (!n.cross) continue;
+      for (const e of n.edges) {
+        if (e.width < 2) continue;
+        const half = (e.axis === 'x' ? n.crossWidth.z : n.crossWidth.x) / 2, d0 = half + 0.45;
+        if (e.len < d0 + 0.5) continue;
+        for (let off = -e.width / 2 + 0.25; off < e.width / 2; off += 0.5) {
+          const x = Math.floor(n.x + e.dx * d0 - e.dz * off), z = Math.floor(n.z + e.dz * d0 + e.dx * off);
+          if (x >= 0 && z >= 0 && x < w && z < ground.depth) set[z * w + x] = 1;
+        }
+      }
+    }
+    return set;
+  }
+  // Walk grid (water and parts block; roads cost more, crosswalks less) and the places people can go
+  function ensurePeopleWorld() {
+    if (!peopleDirty && peopleWorld) return peopleWorld;
+    peopleDirty = false;
+    const w = ground.width, cw = crosswalkCells();
+    const walk = makeWalk(w, ground.depth, (x, z) => {
+      if (ground.isWater(x, z) || occupancy[z * w + x]) return 0;
+      if (roadGrid && roadGrid[z * w + x]) return cw[z * w + x] ? 2 : 6;
+      return 1;
+    });
+    const list = [...instances.values()].filter(i => i.mod && !i.broken).map(i => ({ id: i.entry.id, name: i.mod.meta.name, does: doesOf(i.mod.meta), at: i.entry.at, fw: i.fw, fd: i.fd, rotate: i.entry.rotate }));
+    const places = buildPlaces(list, walk);
+    // Spots taken by people already there carry over
+    if (peopleWorld) for (const [id, pl] of places) { const old = peopleWorld.places.get(id); if (old) for (const act of Object.keys(pl.users)) if (old.users[act] && old.users[act].length === pl.users[act].length) pl.users[act] = old.users[act].map(u => (Array.isArray(u) ? [...u] : u)); }
+    peopleVer++;
+    peopleWorld = { walk, places, ver: peopleVer };
+    return peopleWorld;
+  }
+  const personList = () => [...movers.values()].filter(mv => mv.travel === 'foot');
   function refreshWater() {
     wgrid = waterGrid(ground.width, ground.depth, ground.isWater);
     let top = 0;
@@ -568,7 +608,14 @@ export function createEngine(canvas, opts = {}) {
     m.style = driverStyle((hashString(`${entry.id}:driver`) % 1000) / 1000);
     // Each mover draws its turns and routes from its own stream, so other movers never change its choices
     m.rng = streamFor(data.seed, `mover:${entry.id}`);
-    if (travel === 'road') {
+    if (travel === 'foot') {
+      if (countOf('foot') >= PEOPLE_LIMIT) return { ok: false, code: 'maxPeople', reason: `at most ${PEOPLE_LIMIT} people` };
+      const pw = ensurePeopleWorld();
+      const c = nearestWalkable(pw.walk, entry.at[0], entry.at[1]);
+      if (!pw.walk.ok(c[0], c[1]) || Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) > 3) return { ok: false, code: 'needGround', reason: 'place a person on open ground' };
+      const at = Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) < 0.75 ? entry.at : [c[0] + 0.5, c[1] + 0.5];
+      Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`)));
+    } else if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
       seatMover(m, hit, m.rng);
@@ -602,12 +649,19 @@ export function createEngine(canvas, opts = {}) {
   function removeMover(id) {
     const mv = movers.get(id);
     if (!mv) return false;
+    // A bus leaves its riders where it was; a person leaves their seat and their bus
+    if (mv.m.riders && mv.m.riders.length && peopleWorld) { const p = poseOf(mv); dropRiders(mv.m, peopleCtx(0), p.x, p.z); }
+    if (mv.travel === 'foot') {
+      if (peopleWorld) releasePerson(mv.m, peopleWorld.places);
+      for (const o of movers.values()) if (o.m.riders) o.m.riders = o.m.riders.filter(r => r !== id);
+    }
     moversGroup.remove(mv.holder);
     mv.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     movers.delete(id);
     return true;
   }
   function poseOf(mv) {
+    if (mv.travel === 'foot') return personPose(mv.m);
     return mv.travel === 'water' ? shipPose(mv.m) : mv.travel === 'air' ? planePose(mv.m) : moverPose(mv.m);
   }
   // Road movers follow their lane and the curve through turns exactly; the body dips when braking,
@@ -641,6 +695,12 @@ export function createEngine(canvas, opts = {}) {
     mv.vis = { x: p.x, z: p.z, h: p.heading };
     hd.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z));
     hd.rotation.y = mv.vis.h;
+    if (mv.travel === 'foot') {
+      hd.visible = p.visible !== false;
+      hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z) + (p.y || 0);
+      if (hd.visible && typeof mv.mod.pose === 'function' && !mv.broken) safeCall(mv, 'pose', () => mv.mod.pose(mv.obj, { action: p.action, phase: p.phase, carry: p.carry }));
+      return;
+    }
     if (mv.travel === 'water') {
       const draft = Number.isFinite(mv.mod.meta.draft) ? mv.mod.meta.draft : 0.1;
       hd.position.y = ground.waterLevelAt(mv.vis.x, mv.vis.z) - draft + 0.025 * Math.sin(t * 1.7 + mv.phase);
@@ -653,6 +713,19 @@ export function createEngine(canvas, opts = {}) {
     }
   }
   let moverTime = 0;
+  // What people need to know this step: the time, the weather, the walk grid and places, roads and buses
+  function peopleCtx(dt) {
+    const pw = ensurePeopleWorld();
+    const people = personList().map(mv => mv.m);
+    const w = ground.width;
+    return {
+      // lead: how many clock hours a short walk takes at this clock speed, so people head home in time
+      dt, hour: clock ? clock.time : 12, lead: clock && clock.playing ? Math.min(2.5, (clock.speed * 15) / 3600) : 0, weather: weather.type, intensity: weather.intensity,
+      places: pw.places, walk: pw.walk, ver: pw.ver, people, byId: new Map(people.map(p => [p.id, p])),
+      roadAt: (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < w && z < ground.depth && roadGrid[z * w + x]),
+      vehicles: [], buses: [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).length,
+    };
+  }
   // One fixed step of every mover. The pose before and after the step is kept so the screen
   // can draw movers part way between them (frame rates above or below the step rate stay smooth).
   function stepAllMovers(dt) {
@@ -661,9 +734,25 @@ export function createEngine(canvas, opts = {}) {
     const list = [...movers.values()];
     for (const mv of list) mv.p0 = mv.p1 || poseOf(mv);
     const by = tr => list.filter(mv => mv.travel === tr).map(mv => mv.m);
+    const people = list.filter(mv => mv.travel === 'foot');
+    const roads = list.filter(mv => mv.travel === 'road');
+    const pctx = people.length || roads.some(mv => mv.m.riders && mv.m.riders.length) ? peopleCtx(dt) : null;
+    if (pctx) {
+      // Buses stop where people wait or riders get off; every vehicle stops for a person on the road
+      stepBuses(roads.filter(mv => isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, m: mv.m, x: mv.p0.x, z: mv.p0.z })), pctx.people, dt, pctx);
+      const peds = pctx.people.filter(p => p.visible && p.state === 'walk' && pctx.roadAt(Math.floor(p.x), Math.floor(p.z)));
+      for (const mv of roads) {
+        const h = peds.length ? pedestrianHold(mv.m, peds) : Infinity;
+        mv.m.holdAt = Math.min(h, Number.isFinite(mv.m.busHold) ? mv.m.busHold : Infinity);
+      }
+    } else for (const mv of roads) { mv.m.holdAt = Infinity; mv.m.busHold = null; }
     if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
     if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
     stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z));
+    if (pctx && people.length) {
+      pctx.vehicles = roads.map(mv => { const p = poseOf(mv); return { x: p.x, z: p.z, heading: p.heading, v: mv.m.v }; });
+      for (const mv of people) stepPerson(mv.m, dt, pctx);
+    }
     for (const mv of list) mv.p1 = poseOf(mv);
   }
   const lerpAngle = (a, b, f) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * f; };
@@ -684,9 +773,9 @@ export function createEngine(canvas, opts = {}) {
   function moveAll(dt) { stepAllMovers(dt); drawMovers(1, dt); }
   async function placeMoverAt(ref, g, params = {}, id) {
     if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
-    if (movers.size >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
     const r = await ensurePart(ref);
     if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
+    if (travelOf(r.mod) !== 'foot' && countOf('road') >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
     const entry = { id: freshId(ref, id), part: ref, at: [g.gx, g.gz], params };
     const res = addMover(entry, r.mod);
     if (res.ok) { res.id = entry.id; changed(); }
@@ -696,12 +785,15 @@ export function createEngine(canvas, opts = {}) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObject(moversGroup, true)[0];
-    if (hit) { let o = hit.object; while (o && !o.userData.moverId) o = o.parent; if (o) return o.userData.moverId; }
+    for (const hit of ray.intersectObject(moversGroup, true)) {
+      let o = hit.object;
+      while (o && !o.userData.moverId) o = o.parent;
+      if (o && o.visible) return o.userData.moverId;
+    }
     const g = pick(clientX, clientY);
     if (!g) return null;
     let best = null, bd = 1.2;
-    for (const mv of movers.values()) { const dd = Math.hypot(mv.vis.x - g.gx, mv.vis.z - g.gz); if (dd < bd) { bd = dd; best = mv.entry.id; } }
+    for (const mv of movers.values()) { if (!mv.holder.visible) continue; const dd = Math.hypot(mv.vis.x - g.gx, mv.vis.z - g.gz); if (dd < bd) { bd = dd; best = mv.entry.id; } }
     return best;
   }
 
@@ -720,6 +812,8 @@ export function createEngine(canvas, opts = {}) {
     ground.setGridVisible(gridVisible);
     world.add(ground.group);
     occupancy = new Array(ground.width * ground.depth).fill(null);
+    peopleWorld = null;
+    peopleDirty = true;
     sharedRng = streamFor(data.seed, 'movers');
     weather.setRng(streamFor(data.seed, 'weather'));
     rebuildRoads();
@@ -833,7 +927,12 @@ export function createEngine(canvas, opts = {}) {
     if (!g) { preview.visible = false; return; }
     const pre = await ensurePart(ref);
     if (pre.ok && pre.mod.meta.kind === 'mover' && travelOf(pre.mod) !== 'road') {
-      const okHere = travelOf(pre.mod) === 'air' || (wgrid && !!nearestWater(wgrid, g.gx, g.gz, 1));
+      const tr = travelOf(pre.mod);
+      let okHere = tr === 'air' || (tr === 'water' && wgrid && !!nearestWater(wgrid, g.gx, g.gz, 1));
+      if (tr === 'foot') {
+        const pw = ensurePeopleWorld(), c = nearestWalkable(pw.walk, g.gx, g.gz);
+        okHere = pw.walk.ok(c[0], c[1]) && Math.hypot(c[0] + 0.5 - g.gx, c[1] + 0.5 - g.gz) <= 3;
+      }
       preview.scale.set(1, 1, 1);
       preview.position.copy(ground.gridToWorld(g.gx, g.gz)).setY(Math.max(ground.heightAt(g.gx, g.gz), 0) + 0.05);
       previewMat.color.set(okHere ? 0x2f9e44 : 0xe03131);
@@ -1017,6 +1116,7 @@ export function createEngine(canvas, opts = {}) {
         const p = poseOf(mv);
         const o = { id: mv.entry.id, part: mv.entry.part, at: [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100], params: mv.entry.params };
         if (Number.isFinite(mv.entry.speed)) o.speed = mv.entry.speed;
+        if (mv.travel === 'foot' && mv.m.home) o.home = mv.m.home;
         return o;
       }),
     };
@@ -1196,11 +1296,21 @@ export function createEngine(canvas, opts = {}) {
     get terrain() { return data ? data.ground.terrain : null; },
     get ground() { return ground; },
     get count() { return instances.size; },
-    get moverCount() { return movers.size; },
+    get moverCount() { return countOf('road'); },
+    get peopleCount() { return countOf('foot'); },
+    // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
+    peopleState() {
+      return personList().map(mv => { const p = mv.m; return { id: p.id, home: p.home, state: p.state, action: p.action, carry: p.carry, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
+    },
+    // Buses and their riders
+    busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
+    // Places people can go: part id, what can be done there and how many are using it
+    placesState() { if (!ground || !data) return []; return [...ensurePeopleWorld().places.values()].map(pl => ({ id: pl.id, does: [...pl.does], spots: Object.fromEntries(Object.entries(pl.spots).map(([a, l]) => [a, l.map(sp => ({ x: sp.x, z: sp.z, access: [...sp.access] }))])), using: Object.fromEntries(Object.entries(pl.users).map(([a, us]) => [a, us.reduce((n, u) => n + (Array.isArray(u) ? u.length : u ? 1 : 0), 0)])) })); },
+    walkable(x, z) { return ground ? ensurePeopleWorld().walk.at(Math.floor(x), Math.floor(z)) : 0; },
     get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv) })); },
+    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     // Fixed-step world time: step(n) runs n steps of STEP seconds; stepCount is how many have run since the scene loaded.

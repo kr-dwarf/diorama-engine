@@ -1,10 +1,10 @@
-// Scene file format (0.6): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
-// clock, season, weather, traffic lights, placed parts and movers, and pins (the SHA-256 of each part file used).
-// 0.2 to 0.5 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins).
+// Scene file format (0.7): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
+// clock, season, weather, traffic lights, placed parts, movers and people (with their home), and pins (the SHA-256 of each part file used).
+// 0.2 to 0.6 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins).
 import { normalizeTerrain } from '../ground/terrain.js';
-export const SCENE_VERSION = '0.6';
+export const SCENE_VERSION = '0.7';
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
-export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40 };
+export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40, maxPeople: 60 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHER_NAMES = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
 
@@ -67,7 +67,7 @@ export function normalizeScene(raw) {
       })),
     movers: movers
       .filter(m => m && typeof m.part === 'string' && Array.isArray(m.at))
-      .slice(0, LIMITS.maxMovers)
+      .slice(0, LIMITS.maxMovers + LIMITS.maxPeople)
       .map((m, i) => {
         const sp = Number(m.speed);
         const out = {
@@ -77,6 +77,8 @@ export function normalizeScene(raw) {
           params: m.params && typeof m.params === 'object' ? { ...m.params } : {},
         };
         if (Number.isFinite(sp)) out.speed = Math.round(Math.min(6, Math.max(0.5, sp)) * 10) / 10;
+        // A person's home: the id of a house part (format 0.7)
+        if (typeof m.home === 'string' && /^[a-z0-9-]+$/.test(m.home)) out.home = m.home;
         return out;
       }),
   };

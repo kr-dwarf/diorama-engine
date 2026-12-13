@@ -5,9 +5,11 @@ import { sha256Hex } from '../core/hash.js';
 
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
-export const TRAVELS = ['road', 'water', 'air']; // where a mover goes: buses on roads, ships on water, planes in the air
+export const TRAVELS = ['road', 'water', 'air', 'foot']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot
+// What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter
+export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
-const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick'];
+const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
 // so a tool or a pack can read what a part is without running it. Written by tools/freeze-parts.mjs;
 // sha256 is the exact part.js it describes. A part without a manifest still loads (it is just not released yet).
@@ -16,6 +18,7 @@ export function manifestFromMeta(meta, sha256) {
   const kind = meta.kind === undefined ? 'static' : meta.kind;
   const m = { manifest: MANIFEST_VERSION, ref: `${meta.name}@${meta.version}`, file: 'part.js', sha256, kind, footprint: [...meta.footprint], maxHeight: meta.maxHeight };
   if (kind === 'mover') { m.travel = meta.travel || 'road'; m.speed = meta.speed; if (meta.draft !== undefined) m.draft = meta.draft; }
+  if (Array.isArray(meta.does) && meta.does.length) m.does = [...meta.does];
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
   m.params = JSON.parse(JSON.stringify(meta.params || {}));
@@ -93,7 +96,9 @@ export function metaCheck(meta) {
     if (Array.isArray(fp) && (fp[0] > 2 || fp[1] > 4)) errs.push('a mover footprint is at most 2×4 cells');
     if (meta.travel !== undefined && !TRAVELS.includes(meta.travel)) errs.push(`travel: ${TRAVELS.join(', ')}`);
     if (meta.draft !== undefined && !(typeof meta.draft === 'number' && meta.draft >= 0 && meta.draft <= 0.5)) errs.push('draft: 0-0.5 (how deep a ship sits in the water)');
+    if (meta.travel === 'foot' && Array.isArray(fp) && (fp[0] !== 1 || fp[1] !== 1)) errs.push('a person (travel foot) is 1×1 cell');
   }
+  if (meta.does !== undefined && (!Array.isArray(meta.does) || !meta.does.length || meta.does.some(a => !ACTIVITIES.includes(a)) || new Set(meta.does).size !== meta.does.length || kind === 'mover')) errs.push(`does: a list of ${ACTIVITIES.join(', ')} (static parts only)`);
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 
@@ -169,6 +174,17 @@ export function runtimeCheck(THREE, mod, makeCtx) {
         mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' } });
       }
       if (typeof mod.tick === 'function') for (let i = 0; i < 10; i++) mod.tick(obj, 1 / 60, i / 60);
+      // People: every pose, holding each thing, must stay inside the cell and under the height limit
+      if (typeof mod.pose === 'function') {
+        for (const action of ['walk', 'stand', 'sit', 'wait', 'post']) for (const carry of [null, 'letter', 'bag']) for (const phase of [0, 1.6, 3.1, 4.7]) {
+          mod.pose(obj, { action, phase, carry });
+          obj.updateMatrixWorld(true);
+          const pb = new THREE.Box3().setFromObject(obj, true);
+          if (pb.min.x < -fw / 2 - eps || pb.max.x > fw / 2 + eps || pb.min.z < -fd / 2 - eps || pb.max.z > fd / 2 + eps) throw new Error(`pose ${action}: goes outside its cell`);
+          if (pb.max.y > m.maxHeight + eps) throw new Error(`pose ${action}: height ${pb.max.y.toFixed(2)} > ${m.maxHeight}`);
+        }
+        mod.pose(obj, { action: 'stand', phase: 0, carry: null });
+      }
       obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     }
     checks.push({ id: 'fits', label: 'Fits its cells', ok: true, detail: `largest ${worstW.toFixed(2)}×${worstD.toFixed(2)} (allowed ${fw}×${fd})` });

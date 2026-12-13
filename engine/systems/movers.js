@@ -122,6 +122,8 @@ export function stepMovers(list, dt, light, rng) {
       }
     }
     const committed = m.commit === e;
+    // Held by the engine: a bus at its stop, or a person on the road ahead (m.holdAt is a t on this edge)
+    if (Number.isFinite(m.holdAt)) stopAt(m.holdAt);
     // Signal: stop at the stop line on yellow and red, unless committed
     if (e.to.cross && e.to.signal && !committed && light(e.axis) !== 'green') {
       const st = stopT(e, m.len);

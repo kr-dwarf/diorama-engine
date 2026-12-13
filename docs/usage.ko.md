@@ -32,7 +32,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **계절과 날씨** 칩. 날씨 세기는 아래쪽 슬라이더.
 - **둘러보기:** 끌어서 돌리고, 두 손가락이나 휠로 확대.
 - **놓기:** 부품을 고르고 ↻로 돌린 뒤 바닥을 누른다. 버스와 승용차는 가까운 길에, 배는 누른 물 위에 올라가고, 비행기는 누른 곳 위에서 날기 시작한다.
-- **지우기:** 한 번에 하나만: 부품 하나, 버스·승용차·배·비행기 하나, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
+- **지우기:** 한 번에 하나만: 부품 하나, 버스·승용차·배·비행기·사람 하나, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
 - **언덕:** 누를 때마다 바닥이 1씩 올라간다(내리기도 된다). **평평하게**는 언덕을 모두 없앤다.
 - **길:** 시작점과 끝점을 누른다. 가로나 세로로, 폭 1~3칸.
 - **지형:** 봉우리 수(1~8), 높이(0.5~12), 퍼짐(2~40)을 정하고 바닥을 누를 때마다 그 숫자대로 산이 하나씩 더 생긴다(16개까지).
@@ -40,6 +40,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **물:** 누를 때마다 물이 놓인다(1×1, 2×2, 3×3칸). 연못이나 강을 만든다. **물 지우기**로 다시 땅이 된다. 부품과 길 자리는 비켜 간다.
   물에 잠긴 부품, 길, 버스와 근처에 물이 없어진 배는 빠지고, 몇 개가 빠졌는지 알려 준다.
 - **바닥 만들기:** 적은 크기(한 변 4~120칸)의 빈 바닥.
+- **사람 (놓기):** 피부, 머리색, 머리 모양, 윗옷, 아랫옷, 모자를 고르거나 **아무렇게나**를 누른다. **이 모습 저장**은 이 브라우저에 모습을 12개까지 담아 두고, **저장한 모습**에서 골라 다시 놓을 수 있다. 빈 땅을 누르면 사람이 놓인다. 사람은 가장 가까운 집을 자기 집으로 삼고 스스로 하루를 보낸다.
 - **예제:** 처음 동네, 작은 마을, 섬마을, 항구 거리 열기.
 - **디테일:** 자동 디테일(웅덩이, 눈 더미, 부두, 꽃밭, 빨랫줄)을 켜고 끈다. 겉모습만 바뀐다.
 - **장면 파일 (JSON):** 지금 장면 복사, 또는 붙여 넣어 열기.
@@ -53,7 +54,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 ```json
 {
-  "engine": "0.6",
+  "engine": "0.7",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
@@ -85,7 +86,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 | 항목 | 뜻 |
 |---|---|
-| `engine` | 장면 형식 버전. 0.2부터 0.6까지 모두 열린다 |
+| `engine` | 장면 형식 버전. 0.2부터 0.7까지 모두 열린다 |
 | `seed` | 모든 무작위를 정한다. 같은 파일은 늘 같은 모습 |
 | `ground.width`, `ground.depth` | 격자 크기(칸), 4~120 |
 | `ground.heights` | `"flat"` 또는 `{ "hills": [{ "at": [x, z], "radius", "height" }] }`. 언덕 64개, 높이 12까지. 가장자리 2칸은 평평 |
@@ -97,7 +98,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog)과 `intensity` 0~1 |
 | `systems.traffic.green` | 한 방향 초록 시간(초), 3~60. 노랑 2초와 모두 빨강 2초는 고정 |
 | `parts[]` | `id`, `part` (이름@버전), `at` (왼쪽 아래 모서리 칸), `rotate` (0, 90, 180, 270), `params` |
-| `movers[]` | `id`, `part`, `at`, `params`, `speed`(선택). 버스는 `at`에서 가장 가까운 차로로 붙고, 배는 `at`(또는 바로 옆 물)에서, 비행기는 `at` 위에서 시작한다 |
+| `movers[]` | `id`, `part`, `at`, `params`, `speed`(선택). 버스는 `at`에서 가장 가까운 차로로 붙고, 배는 `at`(또는 바로 옆 물)에서, 비행기는 `at` 위에서 시작한다. 사람은 `at`에서 가장 가까운 빈 땅에서 시작하고 `home`(집 id)을 지닌다 |
 | `pins` | `{ "이름@버전": sha256 }`, 저장할 때 적힌다. 파일이 고정값과 달라진 부품은 회색 상자가 되고(탈것은 빠진다), 그래서 부품이 바뀌어도 내 장면이 몰래 바뀌지 않는다 |
 
 칸 (x, z)는 0부터 센 x번째 열, z번째 줄의 칸이다. `[5, 9]`에 놓인 2×2 부품은 5~6열, 9~10줄을 차지한다.
@@ -138,7 +139,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 `scenes/island.scene.json`은 40×32 섬이다. 북서쪽에 눈 덮인 봉우리 셋, 사방 모래사장, 남동쪽 순환 길에 집 열한 채, 연못, 버스 두 대, 바다의 배 세 척, 비행기 한 대가 있다. 땅은 `ground.terrain`만으로 만들었다.
 저녁은 `?scene=island&t=19`.
 
-`scenes/harbor.scene.json`은 36×28 항구 거리다. 남쪽 바다를 따라 큰길이 있고, 양쪽에 굴뚝 있는 집, 버스 정류장, 벤치, 우체통, 버스 한 대, 트럭 두 대, 승용차 두 대, 배 두 척, 비행기 한 대가 있다. 자동 디테일을 켜면 부두, 꽃밭, 집 사이 빨랫줄이 생긴다. 굴뚝 연기와 눈 더미는 `?scene=harbor&season=winter&t=18`.
+`scenes/harbor.scene.json`은 36×28 항구 거리다. 남쪽 바다를 따라 큰길이 있고, 양쪽에 굴뚝 있는 집, 버스 정류장 두 곳, 벤치, 우체통, 가게, 사람 열두 명, 버스 한 대, 트럭 두 대, 승용차 두 대, 배 두 척, 비행기 한 대가 있다. 자동 디테일을 켜면 부두, 꽃밭, 집 사이 빨랫줄이 생긴다. 굴뚝 연기와 눈 더미는 `?scene=harbor&season=winter&t=18`, 사람들이 집을 나서는 모습은 `?scene=harbor&t=9`.
 
 조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
 
@@ -167,7 +168,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `moversState()`(버스, 승용차, 배, 비행기가 지금 어디 있는지), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()`(디테일 종류마다 몇 개이고 보이는지), `detailsPlan()`(어디에 놓이는지), `peopleCount`, `peopleState()`(사람마다 어디서 무엇을 하고 무엇을 들었는지), `busState()`(버스마다 승객과 정류장), `placesState()`(사람이 갈 수 있는 곳과 쓰는 사람 수), `walkable(x, z)`(0 막힘, 1 빈 땅, 2 횡단보도, 6 차도). 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 재생
 

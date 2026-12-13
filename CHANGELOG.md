@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.11.0 — people and destinations
+
+- People: `person-basic@1`, a walker (`travel: 'foot'`) whose look is six params (skin, hair, hair style, top, bottom,
+  hat). Its hips and knees bend, so the same figure walks, stands, sits and posts a letter, and it can hold a letter
+  or a shopping bag. Parts may now export `pose(obj, state)` for this.
+- Each person has a home (the nearest house) and a day: they get up between 6:30 and 9, go to the shop and come back
+  with a bag, sit on benches, take a letter to the post box, wait at bus stops and ride the bus to another stop, and
+  go home between 17:00 and 21:30. Rain, snow and fog keep more of them in, and nobody sits out in the rain.
+  With a fast clock they set off for home early enough to get there. Up to 60 people.
+- Walking: a path over open ground (8 directions, no corner cutting) that prefers crosswalks to the open road and goes
+  around water and parts. People wait at the curb while a vehicle is close, and stop short of a moving vehicle.
+  Every road vehicle stops for a person on the road ahead or level with it, including in the crossing box.
+- Buses stop where people wait or riders want to get off, wait 3 seconds with the doors open, take up to 12 riders
+  and let them off at another stop (after a long ride, at any stop). Removing a bus lets its riders off on open ground;
+  removing a bench, stop or shop sends the people using it elsewhere.
+- `shop-basic@1`: a corner shop with a striped awning, a blank sign and a window that lights up in opening hours
+  after dark. Parts say what people can do at them with `meta.does` (home, sit, wait, shop, post); the validator
+  checks the list, and the manifest includes it.
+- The panel has Person and Shop parts and a person designer: pick each part of the look or a random one, save up to 12
+  looks in the browser and place them again.
+- The harbor example has a shop, a second bus stop and twelve people.
+- `engine.peopleCount`, `peopleState()`, `busState()`, `placesState()` and `walkable(x, z)`. `moverCount` and
+  `moversState()` still list vehicles, boats and planes only.
+- Scene format 0.7: people keep `home`. Files from 0.2 to 0.6 still open.
+
 ## 0.10.0 — detailed parts and auto details
 
 - Auto details: the engine reads the world and adds small things by itself. Puddles on roads, paths and grass by a road

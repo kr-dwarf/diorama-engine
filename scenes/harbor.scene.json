@@ -1,5 +1,5 @@
 {
-  "engine": "0.6",
+  "engine": "0.7",
   "seed": 12,
   "ground": {
     "width": 36,
@@ -96,8 +96,10 @@
     "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
     "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
     "plane-basic@1": "4213b29957af8bd6533ed79f78bd3f509fb3a177f6bc8466ecfc9aaa32d285c2",
     "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
+    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
     "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
     "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
@@ -407,6 +409,31 @@
       "params": {
         "height": 3
       }
+    },
+    {
+      "id": "shop-basic-1",
+      "part": "shop-basic@1",
+      "at": [
+        11,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 0,
+        "awning": 0
+      }
+    },
+    {
+      "id": "bus-stop-2",
+      "part": "bus-stop@1",
+      "at": [
+        24,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 1
+      }
     }
   ],
   "movers": [
@@ -497,12 +524,216 @@
       "id": "plane-basic-1",
       "part": "plane-basic@1",
       "at": [
-        18,
-        18
+        18.04,
+        17.97
       ],
       "params": {
         "color": 0
       }
+    },
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        2.5,
+        9.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 0,
+        "top": 0,
+        "bottom": 0,
+        "hat": 0
+      },
+      "home": "house-basic-1"
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        6.5,
+        9.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 5,
+        "style": 1,
+        "top": 3,
+        "bottom": 2,
+        "hat": 1
+      },
+      "home": "house-basic-2"
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        10.5,
+        8.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 4,
+        "style": 2,
+        "top": 6,
+        "bottom": 4,
+        "hat": 2
+      },
+      "home": "house-basic-3"
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        19.5,
+        9.5
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 3,
+        "style": 0,
+        "top": 1,
+        "bottom": 1,
+        "hat": 0
+      },
+      "home": "house-basic-4"
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        23.5,
+        9.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 1,
+        "top": 4,
+        "bottom": 3,
+        "hat": 1
+      },
+      "home": "house-basic-5"
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        27.5,
+        9.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 1,
+        "style": 2,
+        "top": 7,
+        "bottom": 0,
+        "hat": 2
+      },
+      "home": "house-basic-6"
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        5.5,
+        16.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "top": 2,
+        "bottom": 2,
+        "hat": 0
+      },
+      "home": "house-basic-7"
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        9.5,
+        16.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 5,
+        "style": 1,
+        "top": 5,
+        "bottom": 4,
+        "hat": 1
+      },
+      "home": "house-basic-8"
+    },
+    {
+      "id": "person-basic-9",
+      "part": "person-basic@1",
+      "at": [
+        21.5,
+        16.5
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 4,
+        "style": 2,
+        "top": 0,
+        "bottom": 1,
+        "hat": 2
+      },
+      "home": "house-basic-9"
+    },
+    {
+      "id": "person-basic-10",
+      "part": "person-basic@1",
+      "at": [
+        25.5,
+        16.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 3,
+        "style": 0,
+        "top": 3,
+        "bottom": 3,
+        "hat": 0
+      },
+      "home": "house-basic-10"
+    },
+    {
+      "id": "person-basic-11",
+      "part": "person-basic@1",
+      "at": [
+        14.5,
+        18.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 1,
+        "top": 6,
+        "bottom": 0,
+        "hat": 1
+      },
+      "home": "house-basic-9"
+    },
+    {
+      "id": "person-basic-12",
+      "part": "person-basic@1",
+      "at": [
+        30.5,
+        14.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 1,
+        "style": 2,
+        "top": 1,
+        "bottom": 2,
+        "hat": 2
+      },
+      "home": "house-basic-10"
     }
   ]
 }

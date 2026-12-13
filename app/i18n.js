@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.6',
+  title: 'Diorama Engine v0.11',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -41,6 +41,17 @@ const en = {
   'part.traffic-light@1': 'Signal', 'part.bus-basic@1': 'Bus', 'part.car-basic@1': 'Car',
   'part.boat-basic@1': 'Boat', 'part.plane-basic@1': 'Plane',
   'part.house-basic@2': 'House', 'part.bench@1': 'Bench', 'part.postbox@1': 'Post box', 'part.bus-stop@1': 'Bus stop', 'part.truck-basic@1': 'Truck',
+  'part.shop-basic@1': 'Shop', 'part.person-basic@1': 'Person',
+  'look.skin': 'Skin', 'look.hair': 'Hair', 'look.style': 'Hair style', 'look.top': 'Top', 'look.bottom': 'Bottom', 'look.hat': 'Hat',
+  'look.saved': 'Saved looks', 'look.random': 'Random', 'look.save': 'Save this look', 'look.forget': 'Forget this look',
+  'look.pick': 'Pick a saved look', 'look.noneSaved': 'No saved looks yet', 'look.name': n => `Look ${n}`,
+  'look.hint': 'People walk between homes, the shop, benches, the post box and bus stops on their own.',
+  'opt.skin': ['Very light', 'Light', 'Medium', 'Brown', 'Dark'],
+  'opt.hair': ['Black', 'Dark brown', 'Light brown', 'Blond', 'Gray', 'Red'],
+  'opt.style': ['Short', 'Long', 'Bun'],
+  'opt.top': ['Blue', 'Red', 'Green', 'Yellow', 'White', 'Purple', 'Black', 'Orange'],
+  'opt.bottom': ['Navy', 'Gray', 'Brown', 'Beige', 'Dark green'],
+  'opt.hat': ['None', 'Red cap', 'Blue beanie'],
   'hill.up': 'Raise', 'hill.down': 'Lower', flatten: 'Flatten',
   'erase.cell': 'One road cell', 'erase.segment': 'Between crossings', 'erase.hint': 'Erases only what you tap',
   'road.narrow': 'Narrow', 'road.normal': 'Normal', 'road.wide': 'Wide',
@@ -79,6 +90,9 @@ const en = {
   'toast.boatSails': 'The boat sails around the water',
   'toast.planeFlies': 'The plane flies over the board',
   'toast.truckDrives': 'The truck drives along the road',
+  'toast.personWalks': 'They will go about their day and head home at night',
+  'toast.lookSaved': 'Look saved in this browser',
+  'toast.lookNotSaved': 'This browser could not save the look',
   'toast.nothing': 'Nothing to erase here',
   'toast.roadCell': 'Erased one road cell',
   'toast.roadSegment': 'Erased the road between crossings',
@@ -104,7 +118,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.6',
+  title: '디오라마 엔진 v0.11',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -139,6 +153,17 @@ const ko = {
   'part.traffic-light@1': '신호등', 'part.bus-basic@1': '버스', 'part.car-basic@1': '승용차',
   'part.boat-basic@1': '배', 'part.plane-basic@1': '비행기',
   'part.house-basic@2': '집', 'part.bench@1': '벤치', 'part.postbox@1': '우체통', 'part.bus-stop@1': '버스 정류장', 'part.truck-basic@1': '트럭',
+  'part.shop-basic@1': '가게', 'part.person-basic@1': '사람',
+  'look.skin': '피부', 'look.hair': '머리색', 'look.style': '머리 모양', 'look.top': '윗옷', 'look.bottom': '아랫옷', 'look.hat': '모자',
+  'look.saved': '저장한 모습', 'look.random': '아무렇게나', 'look.save': '이 모습 저장', 'look.forget': '이 모습 지우기',
+  'look.pick': '저장한 모습 고르기', 'look.noneSaved': '아직 저장한 모습이 없어요', 'look.name': n => `모습 ${n}`,
+  'look.hint': '사람들은 집, 가게, 벤치, 우체통, 버스 정류장을 스스로 오가요.',
+  'opt.skin': ['아주 밝음', '밝음', '중간', '갈색', '어두움'],
+  'opt.hair': ['검정', '진갈색', '밝은 갈색', '금발', '회색', '붉은색'],
+  'opt.style': ['짧은 머리', '긴 머리', '올림 머리'],
+  'opt.top': ['파랑', '빨강', '초록', '노랑', '하양', '보라', '검정', '주황'],
+  'opt.bottom': ['남색', '회색', '갈색', '베이지', '짙은 초록'],
+  'opt.hat': ['없음', '빨간 모자', '파란 털모자'],
   'hill.up': '올리기', 'hill.down': '내리기', flatten: '평평하게',
   'erase.cell': '길 한 칸', 'erase.segment': '교차로 사이', 'erase.hint': '누른 것 하나만 지워요',
   'road.narrow': '좁게', 'road.normal': '보통', 'road.wide': '넓게',
@@ -177,6 +202,9 @@ const ko = {
   'toast.boatSails': '배가 물 위를 돌아다녀요',
   'toast.planeFlies': '비행기가 하늘을 날아다녀요',
   'toast.truckDrives': '트럭이 길을 따라 달려요',
+  'toast.personWalks': '이 사람은 하루를 보내고 밤에는 집에 들어가요',
+  'toast.lookSaved': '이 브라우저에 모습을 저장했어요',
+  'toast.lookNotSaved': '이 브라우저에는 모습을 저장하지 못했어요',
   'toast.nothing': '여기에는 지울 게 없어요',
   'toast.roadCell': '길 한 칸을 지웠어요',
   'toast.roadSegment': '교차로 사이 길을 지웠어요',
@@ -212,6 +240,8 @@ const ko = {
   'reason.buildFailed': '부품을 만들지 못했어요',
   'reason.tapRoad': '길을 눌러 주세요',
   'reason.maxMovers': '다니는 것은 40대까지예요',
+  'reason.maxPeople': '사람은 60명까지예요',
+  'reason.needGround': '사람은 빈 땅 가까이에 놓아 주세요',
   'reason.failedChecks': '부품이 검사를 통과하지 못했어요',
   'reason.hillMax': '이 언덕은 더 못 올려요',
   'reason.maxHills': '언덕은 64개까지예요',
@@ -242,7 +272,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

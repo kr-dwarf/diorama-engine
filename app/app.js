@@ -17,6 +17,8 @@ const PARTS = {
   'bench@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'postbox@1': { params: () => ({}) },
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
+  'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
+  'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
   'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
@@ -26,6 +28,19 @@ const PARTS = {
   'truck-basic@1': { mover: 'truckDrives', params: () => ({ color: Math.floor(Math.random() * 5), cab: Math.random() < 0.6 ? 0 : 1 }) },
 };
 let current = 'tree-basic@1';
+
+// A person's look: chosen in the designer, placed as the person's params, and kept in this browser
+const LOOKS_KEY = 'diorama-engine-looks';
+const LOOK_MAX = { skin: 4, hair: 5, style: 2, top: 7, bottom: 4, hat: 2 };
+const randomLook = () => Object.fromEntries(Object.entries(LOOK_MAX).map(([k, n]) => [k, Math.floor(Math.random() * (n + 1))]));
+let look = randomLook();
+function readLooks() {
+  try {
+    const l = JSON.parse(localStorage.getItem(LOOKS_KEY) || '[]');
+    return Array.isArray(l) ? l.filter(x => x && typeof x === 'object').slice(0, 12) : [];
+  } catch { return []; }
+}
+const cleanLook = x => Object.fromEntries(Object.entries(LOOK_MAX).map(([k, n]) => [k, Math.max(0, Math.min(n, Math.round(Number(x[k]) || 0)))]));
 let rotate = 0;
 
 const i18n = createI18n();
@@ -57,6 +72,7 @@ function showLang() {
   if (engine.bus.state.dayPhase) $('phase').textContent = t('phase.' + engine.bus.state.dayPhase);
   $('play').setAttribute('aria-label', t(engine.clock.playing ? 'aria.pause' : 'aria.play'));
   setRoadStep(t(roadStart ? 'road.end' : 'road.start'));
+  fillLookbar();
   updateCount();
   showTerrain();
   renderReports();
@@ -104,6 +120,7 @@ document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   $('erasebar').hidden = tool !== 'erase';
   $('terrainbar').hidden = tool !== 'terrain';
   $('waterbar').hidden = tool !== 'water';
+  showLookbar();
   engine.hideErasePreview();
   roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
   if (tool !== 'place') engine.hidePreview();
@@ -164,7 +181,48 @@ document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW
 document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
   current = b.dataset.part;
   markChips('part', current);
+  showLookbar();
 });
+
+// Person designer
+function showLookbar() { $('lookbar').hidden = !(tool === 'place' && current === 'person-basic@1'); }
+function fillLookbar() {
+  document.querySelectorAll('[data-look]').forEach(sel => {
+    const key = sel.dataset.look, names = t('opt.' + key);
+    sel.innerHTML = '';
+    for (let v = 0; v <= LOOK_MAX[key]; v++) {
+      const o = document.createElement('option');
+      o.value = String(v); o.textContent = Array.isArray(names) && names[v] ? names[v] : String(v + 1);
+      sel.appendChild(o);
+    }
+    sel.value = String(look[key]);
+  });
+  const saved = readLooks(), list = $('look-saved');
+  list.innerHTML = '';
+  const none = document.createElement('option');
+  none.value = ''; none.textContent = t(saved.length ? 'look.pick' : 'look.noneSaved');
+  list.appendChild(none);
+  saved.forEach((l, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = t('look.name', i + 1); list.appendChild(o); });
+  $('look-forget').disabled = !saved.some(l => JSON.stringify(cleanLook(l)) === JSON.stringify(look));
+}
+document.querySelectorAll('[data-look]').forEach(sel => sel.onchange = () => { look[sel.dataset.look] = Number(sel.value); fillLookbar(); });
+$('look-random').onclick = () => { look = randomLook(); fillLookbar(); };
+$('look-saved').onchange = e => {
+  const l = readLooks()[Number(e.target.value)];
+  if (e.target.value !== '' && l) { look = cleanLook(l); fillLookbar(); }
+};
+$('look-save').onclick = () => {
+  const saved = readLooks().filter(l => JSON.stringify(cleanLook(l)) !== JSON.stringify(look));
+  saved.unshift({ ...look });
+  try { localStorage.setItem(LOOKS_KEY, JSON.stringify(saved.slice(0, 12))); toast(t('toast.lookSaved')); }
+  catch { toast(t('toast.lookNotSaved')); }
+  fillLookbar();
+};
+$('look-forget').onclick = () => {
+  const saved = readLooks().filter(l => JSON.stringify(cleanLook(l)) !== JSON.stringify(look));
+  try { localStorage.setItem(LOOKS_KEY, JSON.stringify(saved)); } catch { /* keep going */ }
+  fillLookbar();
+};
 $('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
 // Tap versus drag: moving more than 6px turns the camera instead
