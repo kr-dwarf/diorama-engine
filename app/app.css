@@ -76,6 +76,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .edit-head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; }
 .edit-head strong { font-size: 15px; }
 .edit-head .muted { flex: none; font-size: 13px; }
+.btn[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
 .edit-fields { display: flex; flex-direction: column; gap: 6px; }
 .efield { display: flex; flex-direction: column; gap: 4px; }
 .efield > label { color: var(--muted); font-size: 13px; }

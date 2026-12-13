@@ -38,7 +38,9 @@ Your scene is saved in the browser after every change.
   a boat onto the water you tap, and a plane takes off over the spot you tap.
 - **Edit:** tap a part or a vehicle to select it (a yellow box shows around it). Its card shows each setting the part
   offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Turn 90°** turns a part
-  around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Remove it** erases it and
+  around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Move** lets you tap the ground
+  where the part should go (with a mouse, the spot shows in green or red); it keeps its settings and turn, and a spot
+  that is taken, on a road or in the sea is refused. Press it again to stop moving. **Remove it** erases it and
   **Done** lets it go. Every change is saved with the scene and kept in the replay.
 - **Erase:** removes one thing per tap: a part, a bus, car, boat, plane or person, or a road (one cell, or the stretch between two crossings).
   With a mouse, what would be erased shows in red.

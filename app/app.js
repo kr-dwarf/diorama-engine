@@ -236,9 +236,16 @@ $('look-forget').onclick = () => {
 };
 // Edit tool (0.17): tap something placed, then change its settings, turn it or remove it.
 // Every change goes through engine.edit, so it is saved with the scene and kept in the edit log.
-let editing = null;
+let editing = null, moving = false;
 const ON_OFF = new Set(['chimney', 'cap', 'transformer', 'lamp']);
-function stopEditing() { editing = null; engine.select(null); showEdit(); }
+function stopEditing() { editing = null; setMoving(false); engine.select(null); showEdit(); }
+function setMoving(on) {
+  moving = !!on;
+  if (!moving) engine.hidePreview();
+  $('edit-move').setAttribute('aria-pressed', String(moving));
+  $('edit-move').textContent = t(moving ? 'edit.moveStop' : 'edit.move');
+  $('edit-movehint').hidden = !moving;
+}
 function editChoices(ref, key, s) {
   const n = Math.round(s.max) - Math.round(s.min) + 1;
   if (ref === 'person-basic@1') { const names = t('opt.' + key); if (Array.isArray(names) && names.length === n) return names; }
@@ -251,6 +258,7 @@ function editLabel(key) { const v = t('param.' + key); return v === 'param.' + k
 function showEdit() {
   const d = editing ? engine.describe(editing) : null;
   if (editing && !d) { editing = null; engine.select(null); }
+  if (!d && moving) setMoving(false);
   $('edit-empty').hidden = !!d;
   $('edit-card').hidden = !d;
   if (!d) return;
@@ -304,6 +312,7 @@ function showEdit() {
   }
   const turn = d.kind === 'part' && d.footprint;
   $('edit-turn').hidden = !turn;
+  setMoving(turn && moving);
   if (turn) $('edit-rot-v').textContent = `${d.rotate}°`;
 }
 async function applyEdit(change, note) {
@@ -325,6 +334,12 @@ $('edit-del').onclick = () => {
   stopEditing();
 };
 $('edit-done').onclick = () => stopEditing();
+$('edit-move').onclick = () => {
+  const d = editing && engine.describe(editing);
+  if (!d || d.kind !== 'part') return;
+  setMoving(!moving);
+  if (moving) toast(t('edit.moveHint'));
+};
 
 $('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
@@ -336,6 +351,10 @@ canvas.addEventListener('pointermove', e => {
   if (tool === 'place' && e.pointerType === 'mouse' && !down) engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
   if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
   if (tool === 'erase' && e.pointerType === 'mouse' && !down) engine.showErasePreview(e.clientX, e.clientY, eraseMode);
+  if (tool === 'edit' && moving && editing && e.pointerType === 'mouse' && !down) {
+    const d = engine.describe(editing);
+    if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
+  }
 });
 canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
@@ -351,6 +370,14 @@ canvas.addEventListener('pointerup', async e => {
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+  } else if (tool === 'edit' && moving && editing) {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    const res = await engine.edit(editing, { to: g });
+    if (!res.ok) { toast(i18n.reason(res)); return; }
+    setMoving(false);
+    toast(t('toast.moved'));
+    showEdit();
   } else if (tool === 'edit') {
     const hit = engine.thingAt(e.clientX, e.clientY);
     editing = hit;

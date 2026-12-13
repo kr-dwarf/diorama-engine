@@ -115,3 +115,61 @@ test('a missing target is reported, and select follows what is there', async () 
   await e.loadScene(flat());
   assert.equal(e.selected, null);
 });
+
+test('moving a part keeps its id, settings and turn, and a blocked spot changes nothing', async () => {
+  const e = makeEngine(); await e.loadScene(flat());
+  const v = await e.place('villa@1', { gx: 4, gz: 4 }, { floors: 3 }, 90);
+  const p0 = e.serialize().parts[0];
+  const res = await e.edit({ kind: 'part', id: v.id }, { to: { gx: 10, gz: 10 } });
+  assert.equal(res.ok, true);
+  assert.equal(res.moved, true);
+  const p1 = e.serialize().parts[0];
+  assert.deepEqual(p1.at, [9, 9]);
+  assert.equal(p1.id, v.id);
+  assert.equal(p1.rotate, 90);
+  assert.equal(p1.params.floors, 3);
+  // its old cells are free again
+  assert.equal((await e.place('pine-tree@1', { gx: p0.at[0] + 1, gz: p0.at[1] + 1 })).ok, true);
+  // moving onto another part, off the ground or onto its own spot
+  const tree = e.serialize().parts.find(p => p.part === 'pine-tree@1');
+  const was = JSON.stringify(e.serialize().parts);
+  const t = await e.edit({ kind: 'part', id: v.id }, { to: { gx: tree.at[0] + 1, gz: tree.at[1] + 1 } });
+  assert.equal(t.ok, false);
+  assert.equal(t.code, 'occupied');
+  assert.equal((await e.edit({ kind: 'part', id: v.id }, { at: [13, 13] })).ok, false);
+  assert.equal(JSON.stringify(e.serialize().parts), was, 'nothing changed');
+  // a small step overlapping its own cells is fine
+  assert.equal((await e.edit({ kind: 'part', id: v.id }, { at: [10, 9] })).ok, true);
+  assert.deepEqual(e.serialize().parts.find(p => p.id === v.id).at, [10, 9]);
+  // the same spot changes nothing and adds nothing to the log
+  const n = e.replayLog().events.length;
+  assert.equal((await e.edit({ kind: 'part', id: v.id }, { at: [10, 9] })).same, true);
+  assert.equal(e.replayLog().events.length, n);
+});
+
+test('a part cannot be moved onto a road or into the sea, and moves replay', async () => {
+  const e = makeEngine(); await e.loadScene(readScene('small-town'));
+  const h = await e.place('house-basic@1', { gx: 2, gz: 15 });
+  assert.equal(h.ok, true);
+  const road = e.serialize().ground.roads[0];
+  const r = await e.edit({ kind: 'part', id: h.id }, { to: { gx: road.from[0] + 0.5, gz: road.from[1] + 0.5 } });
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'onRoad');
+  // find a free spot by trying a few
+  let moved = null;
+  for (const [x, z] of [[1, 1], [2, 2], [3, 20], [20, 3], [5, 21]]) {
+    const m = await e.edit({ kind: 'part', id: h.id }, { at: [x, z] });
+    if (m.ok) { moved = [x, z]; break; }
+  }
+  assert.ok(moved, 'found a free spot');
+  e.step(30);
+  const log = JSON.parse(JSON.stringify(e.replayLog()));
+  const ev = log.events.filter(x => x.op === 'edit');
+  assert.equal(ev.length, 1);
+  assert.deepEqual(ev[0].args.at, moved);
+  const f = makeEngine();
+  const res = await f.replay(log);
+  assert.equal(res.ok, true);
+  assert.equal(res.failed, 0);
+  assert.deepEqual(f.serialize(), e.serialize());
+});

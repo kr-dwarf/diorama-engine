@@ -1026,7 +1026,8 @@ export function createEngine(canvas, opts = {}) {
     return res;
   }
 
-  async function showPreview(ref, g, rotate = 0) {
+  // ignoreId: the part being moved, so its own cells count as free
+  async function showPreview(ref, g, rotate = 0, ignoreId) {
     if (!g) { preview.visible = false; return; }
     const pre = await ensurePart(ref);
     if (pre.ok && pre.mod.meta.kind === 'mover' && travelOf(pre.mod) !== 'road') {
@@ -1054,7 +1055,7 @@ export function createEngine(canvas, opts = {}) {
       return;
     }
     const { at, fw, fd } = await anchorFor(ref, g, rotate);
-    const free = cellsFree(at, fw, fd);
+    const free = cellsFree(at, fw, fd, ignoreId);
     preview.scale.set(fw, 1, fd);
     preview.position.copy(ground.gridToWorld(at[0] + fw / 2, at[1] + fd / 2)).setY(ground.topHeight(at, fw, fd) + 0.03);
     previewMat.color.set(free ? 0x2f9e44 : 0xe03131);
@@ -1088,7 +1089,8 @@ export function createEngine(canvas, opts = {}) {
 
   // Editing what is already placed (0.17): change a part's settings or turn it, or change a mover's settings.
   // A part is built again in the same spot; when it turns, the middle of its cells stays put. A mover keeps
-  // going where it was and only its look changes.
+  // going where it was and only its look changes. Moving a part (0.18): give `to` (a grid point, the part is
+  // centered on it, as when placing) or `at` (its corner cell); the part keeps its id, settings and turn.
   function thingAt(clientX, clientY) {
     const id = pickPart(clientX, clientY);
     if (id && instances.has(id)) return { kind: 'part', id };
@@ -1142,8 +1144,16 @@ export function createEngine(canvas, opts = {}) {
     const params = ch.params && typeof ch.params === 'object' ? { ...(old.params || {}), ...ch.params } : { ...(old.params || {}) };
     const [fw, fd] = footprintOf(inst.mod, rotate);
     const cx = old.at[0] + inst.fw / 2, cz = old.at[1] + inst.fd / 2;
-    const at = rotate === old.rotate ? [...old.at] : [Math.round(cx - fw / 2), Math.round(cz - fd / 2)];
-    if (!cellsFree(at, fw, fd, old.id)) return { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+    let at;
+    if (ch.to && Number.isFinite(ch.to.gx) && Number.isFinite(ch.to.gz)) at = [Math.round(ch.to.gx - fw / 2), Math.round(ch.to.gz - fd / 2)];
+    else if (Array.isArray(ch.at) && ch.at.length === 2 && ch.at.every(Number.isFinite)) at = [Math.round(ch.at[0]), Math.round(ch.at[1])];
+    else at = rotate === old.rotate ? [...old.at] : [Math.round(cx - fw / 2), Math.round(cz - fd / 2)];
+    if (!cellsFree(at, fw, fd, old.id)) {
+      if (onSea(at, fw, fd)) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
+      return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+    }
+    const moved = at[0] !== old.at[0] || at[1] !== old.at[1];
+    if (!(ch.params && typeof ch.params === 'object') && rotate === old.rotate && !moved) return { ok: true, same: true, at: [...at], moved };
     const r = await ensurePart(old.part);
     if (!instances.has(old.id)) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
     const entry = { id: old.id, part: old.part, at, rotate, params };
@@ -1154,7 +1164,7 @@ export function createEngine(canvas, opts = {}) {
     if (sel && sel.kind === 'part' && sel.id === old.id) showSelection();
     updateSignals();
     changed();
-    return { ok: true };
+    return { ok: true, at: [...at], moved };
   }
 
   // The outline around the thing being edited
@@ -1494,7 +1504,7 @@ export function createEngine(canvas, opts = {}) {
       const res = await editThing(target, change);
       if (res && res.ok && !res.same) {
         const c = change || {};
-        rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}) });
+        rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}), ...(res.moved ? { at: res.at } : {}) });
       }
       return res;
     },
@@ -1515,7 +1525,7 @@ export function createEngine(canvas, opts = {}) {
   const REPLAY_OPS = {
     place: a => api.place(a.ref, P(a.at), a.params || {}, a.rotate || 0, a.id),
     remove: a => api.remove(a),
-    edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate }),
+    edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate, at: a.at }),
     road: a => api.addRoad(P(a.a), P(a.b), a.width),
     cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
     hill: a => api.shapeHill(P(a.g), a.dir),

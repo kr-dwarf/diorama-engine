@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0 — moving placed parts
+
+- The Edit tool's card has **Move**. Press it, then tap the ground where the part should go: it lands centered on that
+  spot, as when placing, and keeps its id, settings and turn. With a mouse, the spot shows in green or red first. A
+  spot that is taken, off the ground, on a road or in the sea is refused and the part stays where it was. Press
+  **Stop moving** to give up. Vehicles are not moved this way; they keep driving, sailing or flying their own way.
+- Engine API: `edit(target, { to: { gx, gz } })` or `edit(target, { at: [x, z] })` moves a part; the result gives the
+  new corner cell. A move is kept in the edit log with its corner cell, so replays rebuild it. An edit that changes
+  nothing is not logged. `showPreview(ref, g, rotate, ignoreId)` counts the moving part's own cells as free.
+- The scene format does not change.
+
 ## 0.17.0 — editing placed parts
 
 - A new **Edit** tool. Tap a part or a vehicle to select it; a yellow box shows around it (and follows a vehicle as it

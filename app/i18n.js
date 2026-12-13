@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.17',
+  title: 'Diorama Engine v0.18',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -105,6 +105,9 @@ const en = {
   'edit.noSettings': 'This part has nothing to change.',
   'edit.turn': 'Turn 90°',
   'edit.remove': 'Remove it',
+  'edit.move': 'Move', 'edit.moveStop': 'Stop moving',
+  'edit.moveHint': 'Tap the ground where it should go.',
+  'toast.moved': 'Moved',
   'edit.done': 'Done',
   'edit.size': (w, d) => `${w}×${d} cells`,
   'edit.vehicle': 'moves on its own',
@@ -202,7 +205,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.17',
+  title: '디오라마 엔진 v0.18',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -301,6 +304,9 @@ const ko = {
   'edit.noSettings': '이 부품은 바꿀 값이 없어요.',
   'edit.turn': '90° 돌리기',
   'edit.remove': '이것 지우기',
+  'edit.move': '옮기기', 'edit.moveStop': '옮기기 그만',
+  'edit.moveHint': '옮길 자리의 땅을 누르세요.',
+  'toast.moved': '옮겼어요',
   'edit.done': '다 했어요',
   'edit.size': (w, d) => `${w}×${d}칸`,
   'edit.vehicle': '스스로 움직여요',
