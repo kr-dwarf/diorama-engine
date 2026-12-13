@@ -3,14 +3,14 @@
 [한국어](README.ko.md)
 
 A tiny web 3D diorama engine. Type a grid size (a × b cells) and you get a ground to build on.
-Parts such as trees, houses and buses are small JavaScript files that an AI can write for you.
+Parts such as trees, houses, buses, boats and planes are small JavaScript files that an AI can write for you.
 The engine checks each part before it goes in, and runs everything around it: time of day,
-seasons, weather, mountains and sea, hills, roads, traffic lights and moving buses.
+seasons, weather, mountains and sea, hills, roads, traffic lights, buses on the roads, boats on the water and planes in the sky.
 
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.6. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.7. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -38,8 +38,10 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 - **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
 - **Roads:** straight roads 1 to 3 cells wide. The engine finds crossings and draws center lines and crosswalks.
 - **Traffic lights:** every crossing runs the same cycle. A crossing with a traffic light next to it is signalized.
-- **Movers:** parts with `kind: 'mover'` (the bus) drive in the right-hand lane, stop on red and yellow,
-  keep their distance and wait while another bus is inside the crossing.
+- **Movers:** parts with `kind: 'mover'`. The bus drives in the right-hand lane, stops on red and yellow,
+  keeps its distance and waits while another bus is inside the crossing. Boats (`travel: 'water'`) sail over
+  the sea and painted water, keep off the shore and steer around each other. Planes (`travel: 'air'`) fly over
+  the board at their own height, above the mountains, and bank into turns.
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
@@ -54,6 +56,8 @@ URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved 
 | `streetlamp@1` | 1×1 | On from dusk to dawn and in fog, with a pool of light |
 | `traffic-light@1` | 1×1 | Two heads that follow the traffic cycle |
 | `bus-basic@1` | 1×2 mover | Four colors, headlights and cabin lights at night |
+| `boat-basic@1` | 1×2 mover (water) | Fishing boat or sailboat, four colors, rocks on the water, lamp at night |
+| `plane-basic@1` | 2×2 mover (air) | Small propeller plane, four colors, spinning propeller, wingtip lights and a blinking tail light |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
@@ -96,17 +100,17 @@ npm test
 ```
 
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
-and drives the buses for three minutes, and tests road erasing and terrain.
+and moves the buses and boats for three minutes, and tests road erasing, terrain, boats and planes.
 
 ## Roadmap
 
-Version 0.5 was the first public release, and 0.6 added the terrain generator. Next, one version at a time:
+Version 0.5 was the first public release, 0.6 added the terrain generator and 0.7 boats and planes.
+Next, one version at a time:
 
-1. **Ships and planes:** ships on water routes, planes on air routes.
-2. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
-3. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
-4. **People:** design and save people who walk, and pick up and put down things.
-5. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
+1. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
+2. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
+3. **People:** design and save people who walk, and pick up and put down things.
+4. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
    the same seed replays it exactly, and frames are exported as video. Real-world-style models (cars and more)
    look like their kind without brand names or logos.
 

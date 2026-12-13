@@ -31,8 +31,9 @@ Your scene is saved in the browser after every change.
 - **Clock:** play or pause, or drag the slider. The pill shows dawn, day, dusk or night.
 - **Season and weather** chips; the weather strength slider is further down.
 - **Look:** drag to orbit, pinch or scroll to zoom.
-- **Place:** pick a part, rotate it with ↻, tap the ground. A bus goes onto the nearest road.
-- **Erase:** removes one thing per tap: a part, a bus, or a road (one cell, or the stretch between two crossings).
+- **Place:** pick a part, rotate it with ↻, tap the ground. A bus goes onto the nearest road,
+  a boat onto the water you tap, and a plane takes off over the spot you tap.
+- **Erase:** removes one thing per tap: a part, a bus, boat or plane, or a road (one cell, or the stretch between two crossings).
   With a mouse, what would be erased shows in red.
 - **Hill:** each tap raises (or lowers) the ground by 1. **Flatten** removes all hills.
 - **Road:** tap a start point and an end point. Roads run along x or z, 1 to 3 cells wide.
@@ -41,7 +42,8 @@ Your scene is saved in the browser after every change.
   **Remove all mountains** clears them. The sea (none, one edge, or all around for an island) and its width apply at once.
 - **Water:** each tap puts down water (1×1, 2×2 or 3×3 cells) for ponds and rivers; **Remove water** dries it up again.
   Cells under parts and roads stay dry.
-  Parts, roads and buses that end up in the water are removed, and the panel says how many.
+  Parts, roads and buses that end up in the water are removed, and so are boats left with no water close by.
+  The panel says how many.
 - **Make ground:** a new empty ground of the size you type (4 to 120 cells per side).
 - **Examples:** open the demo town, the small town or the island village.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
@@ -98,7 +100,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog) and `intensity` 0-1 |
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |
 | `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params` |
-| `movers[]` | `id`, `part`, `at` (any point near a road; the mover snaps to the nearest lane), `params`, optional `speed` |
+| `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at` |
 
 Cell (x, z) is the cell in column x and row z, counted from 0. A 2×2 part at `[5, 9]` covers cells 5-6 and 9-10.
 
@@ -137,7 +139,7 @@ The hills you raise by hand stay separate and sit on top. Parts, roads and hills
 - a spring morning. Try `?scene=small-town&season=winter&t=19` for a snowy evening.
 
 `scenes/island.scene.json` is a 40×32 island: three snowy peaks in the north-west, a sand beach all around,
-a village of eleven houses on a road loop in the south-east, a pond and two buses. It uses only `ground.terrain` for the land.
+a village of eleven houses on a road loop in the south-east, a pond, two buses, three boats on the sea and a plane. It uses only `ground.terrain` for the land.
 Try `?scene=island&t=19` for the evening.
 
 Open either from the panel's example list, or copy one as a starting point for your own scene.
@@ -171,7 +173,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## 7. Tests
@@ -181,4 +183,4 @@ npm test
 ```
 
 Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, every example scene
-(loaded without a browser, buses driven for three minutes), road erasing and terrain.
+(loaded without a browser, buses and boats moved for three minutes), road erasing, terrain, boats and planes.

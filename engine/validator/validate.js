@@ -3,6 +3,7 @@
 // 2) Sandbox run: build it off-scene and measure size, height, triangles and signal reactions.
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
+export const TRAVELS = ['road', 'water', 'air']; // where a mover goes: buses on roads, ships on water, planes in the air
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick'];
 
@@ -64,8 +65,10 @@ export function metaCheck(meta) {
   if (kind === 'mover') {
     if (typeof meta.speed !== 'number' || !(meta.speed >= 0.5 && meta.speed <= 6)) errs.push('a mover needs speed 0.5-6 (cells/s)');
     if (Array.isArray(fp) && (fp[0] > 2 || fp[1] > 4)) errs.push('a mover footprint is at most 2×4 cells');
+    if (meta.travel !== undefined && !TRAVELS.includes(meta.travel)) errs.push(`travel: ${TRAVELS.join(', ')}`);
+    if (meta.draft !== undefined && !(typeof meta.draft === 'number' && meta.draft >= 0 && meta.draft <= 0.5)) errs.push('draft: 0-0.5 (how deep a ship sits in the water)');
   }
-  return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? 'mover, ' : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
+  return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 
 function paramVariants(meta) {

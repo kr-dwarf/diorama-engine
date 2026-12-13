@@ -14,7 +14,9 @@ const PARTS = {
   'house-basic@1': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
-  'bus-basic@1': { mover: true, params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  'boat-basic@1': { mover: 'boatSails', params: () => ({ style: Math.random() < 0.4 ? 1 : 0, color: Math.floor(Math.random() * 4) }) },
+  'plane-basic@1': { mover: 'planeFlies', params: () => ({ color: Math.floor(Math.random() * 4) }) },
 };
 let current = 'tree-basic@1';
 let rotate = 0;
@@ -179,7 +181,7 @@ canvas.addEventListener('pointerup', async e => {
     const res = await engine.place(current, g, PARTS[current].params(), rotate);
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
-    else if (PARTS[current].mover) toast(t('toast.busRuns'));
+    else if (PARTS[current].mover) toast(t('toast.' + PARTS[current].mover));
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'erase') {
     const what = engine.removeAt(e.clientX, e.clientY, eraseMode);

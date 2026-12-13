@@ -1,0 +1,232 @@
+// Ships and planes. Pure math, no rendering (no THREE).
+// Ships sail over water cells (sea and painted water): they pick a far point of open water, find a path there
+// over the water grid, and steer along it with a limited turn rate. They slow down to keep clear of each other.
+// Planes fly over the whole board at their own height: they steer toward random points inside the board,
+// bank into turns and climb or sink gently. Neither one touches roads, traffic lights or the ground.
+
+const SHIP_TURN = 0.9;   // rad/s at full speed
+const SHIP_ACCEL = 0.6;  // cells/s²
+const SHIP_GAP = 0.8;    // clear water kept to the ship ahead (cells)
+const PLANE_TURN = 0.55; // rad/s
+const PLANE_MARGIN = 3;  // cells kept from the board edge for turn points
+
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+// ── Water grid ─────────────────────────────────────────
+// water[i] = 1 for a water cell. open[i] = 1 when the cell and all 8 around it are water and it is not on
+// the board edge, so a ship's hull stays off the shore while it sails through open cells.
+export function waterGrid(w, d, isWater) {
+  const water = new Uint8Array(w * d), open = new Uint8Array(w * d);
+  let count = 0, openCount = 0;
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) if (isWater(x, z)) { water[z * w + x] = 1; count++; }
+  for (let z = 1; z < d - 1; z++) for (let x = 1; x < w - 1; x++) {
+    let all = 1;
+    for (let dz = -1; dz <= 1 && all; dz++) for (let dx = -1; dx <= 1; dx++) if (!water[(z + dz) * w + x + dx]) { all = 0; break; }
+    if (all) { open[z * w + x] = 1; openCount++; }
+  }
+  return { w, d, water, open, count, openCount };
+}
+
+const cellOf = (grid, x, z) => {
+  const cx = Math.floor(x), cz = Math.floor(z);
+  return cx < 0 || cz < 0 || cx >= grid.w || cz >= grid.d ? -1 : cz * grid.w + cx;
+};
+export function isWaterAt(grid, x, z) { const i = cellOf(grid, x, z); return i >= 0 && grid.water[i] === 1; }
+
+// Nearest water cell centre to (x, z) within r cells, or null
+export function nearestWater(grid, x, z, r = 3) {
+  let best = null, bd = Infinity;
+  const cx = Math.floor(x), cz = Math.floor(z);
+  for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+    const gx = cx + dx, gz = cz + dz;
+    if (gx < 0 || gz < 0 || gx >= grid.w || gz >= grid.d || !grid.water[gz * grid.w + gx]) continue;
+    const dd = Math.hypot(gx + 0.5 - x, gz + 0.5 - z);
+    if (dd < bd) { bd = dd; best = [gx + 0.5, gz + 0.5]; }
+  }
+  return best;
+}
+
+// Breadth-first search over water cells (8 directions, no cutting past a land corner).
+function bfs(grid, start) {
+  const { w, d, water } = grid;
+  const dist = new Int32Array(w * d).fill(-1), prev = new Int32Array(w * d).fill(-1);
+  const q = [start]; dist[start] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h], x = i % w, z = (i / w) | 0;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      const nx = x + dx, nz = z + dz;
+      if (nx < 0 || nz < 0 || nx >= w || nz >= d) continue;
+      const j = nz * w + nx;
+      if (!water[j] || dist[j] >= 0) continue;
+      if (dx && dz && (!water[z * w + nx] || !water[nz * w + x])) continue;
+      dist[j] = dist[i] + 1; prev[j] = i; q.push(j);
+    }
+  }
+  return { dist, prev, order: q };
+}
+
+// Is the straight line a→b over water the whole way? (checked every quarter cell, with a little width)
+function clearLine(grid, a, b, wide) {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4);
+  for (let k = 0; k <= n; k++) {
+    const x = a[0] + (b[0] - a[0]) * k / Math.max(1, n), z = a[1] + (b[1] - a[1]) * k / Math.max(1, n);
+    const i = cellOf(grid, x, z);
+    if (i < 0 || !(wide ? grid.open[i] : grid.water[i])) return false;
+  }
+  return true;
+}
+
+// A new route from (x, z) to a point of open water some way off. Returns a list of [x, z] turn points.
+export function shipRoute(grid, x, z, rng, away = null) {
+  const start = cellOf(grid, x, z);
+  if (start < 0 || !grid.water[start]) return [];
+  const { dist, prev, order } = bfs(grid, start);
+  const useOpen = order.some(i => grid.open[i] && i !== start);
+  const pool = order.filter(i => i !== start && (!useOpen || grid.open[i]));
+  if (!pool.length) return [];
+  const maxD = dist[pool[pool.length - 1]];
+  let far = pool.filter(i => dist[i] >= Math.min(6, maxD) && dist[i] <= 30);
+  if (away) {
+    // Turn back: only goals on the far side from the ship in the way
+    const back = (far.length ? far : pool).filter(i => ((i % grid.w) + 0.5 - x) * (away[0] - x) + (((i / grid.w) | 0) + 0.5 - z) * (away[1] - z) < 0);
+    if (back.length) far = back;
+  }
+  const pickFrom = far.length ? far : pool;
+  const goal = pickFrom[Math.floor(rng() * pickFrom.length) % pickFrom.length];
+  const cells = [];
+  for (let i = goal; i >= 0 && i !== start; i = prev[i]) cells.push(i);
+  cells.reverse();
+  const pts = cells.map(i => [(i % grid.w) + 0.5, ((i / grid.w) | 0) + 0.5]);
+  // Pull the string: skip turn points that can be seen past
+  const out = [];
+  let from = [x, z], k = 0;
+  while (k < pts.length) {
+    let j = pts.length - 1;
+    while (j > k && !clearLine(grid, from, pts[j], useOpen && grid.open[cellOf(grid, from[0], from[1])])) j--;
+    out.push(pts[j]); from = pts[j]; k = j + 1;
+  }
+  return out;
+}
+
+// s: { x, z, h, v, vmax, len, route, wait, id }
+export function seatShip(s, grid, x, z, rng) {
+  const p = isWaterAt(grid, x, z) ? [x, z] : nearestWater(grid, x, z, 3);
+  if (!p) return false;
+  s.x = p[0]; s.z = p[1]; s.v = 0; s.wait = 0;
+  s.route = shipRoute(grid, s.x, s.z, rng);
+  if (!Number.isFinite(s.h)) s.h = s.route.length ? Math.atan2(s.route[0][0] - s.x, s.route[0][1] - s.z) : 0;
+  return true;
+}
+
+export function stepShips(list, dt, grid, rng) {
+  if (dt <= 0) return;
+  for (const s of list) {
+    if (!s.route || !s.route.length) {
+      s.route = shipRoute(grid, s.x, s.z, rng);
+      if (!s.route.length) { s.v = 0; continue; }
+    }
+    let [tx, tz] = s.route[0];
+    if (Math.hypot(tx - s.x, tz - s.z) < 0.6) { s.route.shift(); if (!s.route.length) continue; [tx, tz] = s.route[0]; }
+    let want = Math.atan2(tx - s.x, tz - s.z);
+    // Other ships close in front. Ships meeting head-on both keep to the right and pass; a ship crossing
+    // ahead is steered away from; a ship going the same way is followed at a distance. When two ships
+    // can't pass (a narrow channel), the one with the later id turns back after a few seconds.
+    let slow = 1, bias = 0, held = null;
+    const fx = Math.sin(s.h), fz = Math.cos(s.h);
+    // A ship that has been held up for a long time slips past the others for a few seconds (no jams)
+    s.ghost = Math.max(0, (s.ghost || 0) - dt);
+    if (s.v < 0.05) s.patience = (s.patience || 0) + dt; else s.patience = 0;
+    if (s.patience > 8) { s.ghost = 4; s.patience = 0; }
+    for (const o of list) {
+      if (o === s || s.ghost > 0 || o.ghost > 0) continue;
+      const dx = o.x - s.x, dz = o.z - s.z, dist = Math.hypot(dx, dz) || 0.001;
+      const need = (s.len + o.len) / 2 + SHIP_GAP;
+      if (dist > need * 2.2) continue;
+      const ahead = (dx * fx + dz * fz) / dist;
+      if (ahead < 0.2) continue;
+      const facing = -(dx * Math.sin(o.h) + dz * Math.cos(o.h)) / dist > 0.3;
+      const right = (-dx * fz + dz * fx) / dist; // > 0: the other ship is on our right
+      const close = Math.max(0, Math.min(1, 1 - (dist - need) / (need * 1.2)));
+      bias += (facing ? -1 : right > 0 ? 1 : -1) * 0.9 * close * ahead;
+      // Only a ship in our path (not just near it) makes us stop
+      const along = ahead * dist, inPath = Math.abs(right * dist) < 0.9;
+      if (!inPath) { slow = Math.min(slow, Math.max(0.5, 1 - close)); continue; }
+      const room = Math.max(0, Math.min(1, (along - need) / (need * 0.6)));
+      slow = Math.min(slow, facing ? Math.max(0.25, room) : room);
+      if (along < need) { slow = 0; if (facing && String(s.id) > String(o.id)) held = o; }
+    }
+    // Keep off the shore: steer around other ships only where there is water to do it,
+    // and ease off when the water just ahead runs out
+    const probe = (hh, r) => isWaterAt(grid, s.x + Math.sin(hh) * r, s.z + Math.cos(hh) * r);
+    const reach = s.len / 2 + 0.6;
+    const dodge = want + Math.max(-1.1, Math.min(1.1, bias));
+    if (bias && probe(dodge, reach) && probe(dodge, reach * 0.6)) want = dodge;
+    if (!probe(s.h, reach + 0.4)) slow = Math.min(slow, 0.3);
+    if (held) { s.wait += dt; if (s.wait > 3) { s.route = shipRoute(grid, s.x, s.z, rng, [held.x, held.z]); s.wait = 0; } }
+    else s.wait = 0;
+    const dh = wrap(want - s.h);
+    const turn = SHIP_TURN * (0.5 + 0.5 * s.v / s.vmax);
+    s.h = wrap(s.h + Math.max(-turn * dt, Math.min(turn * dt, dh)));
+    // Slow down for sharp turns and when blocked
+    const target = s.vmax * slow * Math.max(0.2, Math.cos(Math.min(Math.PI / 2, Math.abs(dh))));
+    s.v += Math.max(-SHIP_ACCEL * 2 * dt, Math.min(SHIP_ACCEL * dt, target - s.v));
+    const nx = s.x + Math.sin(s.h) * s.v * dt, nz = s.z + Math.cos(s.h) * s.v * dt;
+    // The bow never leaves the water: if it would, stop and turn in place this step
+    const bow = s.len / 2;
+    if (isWaterAt(grid, nx + Math.sin(s.h) * bow, nz + Math.cos(s.h) * bow) && isWaterAt(grid, nx, nz)) { s.x = nx; s.z = nz; }
+    else {
+      // Bow at the shore: stop and turn in place toward the route; after a while pick a new route
+      s.v = 0; s.stuck = (s.stuck || 0) + dt;
+      // Still wedged after a moment: back off slowly while turning
+      const bx = s.x - Math.sin(s.h) * 0.3 * dt, bz = s.z - Math.cos(s.h) * 0.3 * dt;
+      if (s.stuck > 1 && isWaterAt(grid, bx, bz) && isWaterAt(grid, bx - Math.sin(s.h) * bow, bz - Math.cos(s.h) * bow)) { s.x = bx; s.z = bz; }
+      if (s.stuck > 4) { s.route = shipRoute(grid, s.x, s.z, rng); s.stuck = 0; }
+      continue;
+    }
+    s.stuck = 0;
+  }
+}
+
+export const shipPose = s => ({ x: s.x, z: s.z, heading: s.h });
+
+// ── Planes ─────────────────────────────────────────────
+// p: { x, z, y, h, v, vmax, alt, bank, pitch, tx, tz, timer }
+function newTurnPoint(p, w, d, rng) {
+  const mx = Math.min(PLANE_MARGIN, w / 3), mz = Math.min(PLANE_MARGIN, d / 3);
+  for (let k = 0; k < 12; k++) {
+    const tx = mx + rng() * (w - 2 * mx), tz = mz + rng() * (d - 2 * mz);
+    if (Math.hypot(tx - p.x, tz - p.z) >= Math.min(8, Math.max(w, d) / 3) || k === 11) { p.tx = tx; p.tz = tz; break; }
+  }
+  p.timer = 0;
+}
+export function seatPlane(p, x, z, alt, w, d, rng) {
+  p.x = Math.min(w, Math.max(0, x)); p.z = Math.min(d, Math.max(0, z));
+  p.alt = alt; p.y = alt; p.v = p.vmax; p.bank = 0; p.pitch = 0;
+  if (!Number.isFinite(p.h)) p.h = rng() * Math.PI * 2;
+  newTurnPoint(p, w, d, rng);
+}
+export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0) {
+  if (dt <= 0) return;
+  for (const p of list) {
+    p.timer += dt;
+    const out = p.x < 0 || p.z < 0 || p.x > w || p.z > d;
+    if (out) { p.tx = w / 2; p.tz = d / 2; }
+    else if (Math.hypot(p.tx - p.x, p.tz - p.z) < 2 || p.timer > 25) newTurnPoint(p, w, d, rng);
+    const dh = wrap(Math.atan2(p.tx - p.x, p.tz - p.z) - p.h);
+    const omega = Math.max(-PLANE_TURN, Math.min(PLANE_TURN, dh * 1.5));
+    p.h = wrap(p.h + omega * dt);
+    p.v += (p.vmax - p.v) * Math.min(1, dt);
+    p.x += Math.sin(p.h) * p.v * dt;
+    p.z += Math.cos(p.h) * p.v * dt;
+    // Height: its own cruising height, never closer than 3 cells to the ground below
+    const want = Math.max(p.alt + Math.sin(p.timer * 0.3) * 0.4, floorAt(p.x, p.z) + 3);
+    const vy = Math.max(-0.8, Math.min(0.8, (want - p.y) * 0.8));
+    p.y += vy * dt;
+    // Bank into the turn (a left turn rolls the left wing down) and lift the nose when climbing
+    const k = 1 - Math.exp(-dt * 3);
+    p.bank += (-omega * 1.1 - p.bank) * k;
+    p.pitch += (-Math.atan2(vy, p.v) - p.pitch) * k;
+  }
+}
+export const planePose = p => ({ x: p.x, z: p.z, y: p.y, heading: p.h, bank: p.bank, pitch: p.pitch });

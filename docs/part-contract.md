@@ -1,4 +1,4 @@
-# Part contract (engine 0.6, scene format 0.5)
+# Part contract (engine 0.7, scene format 0.5)
 
 [한국어](part-contract.ko.md)
 
@@ -34,14 +34,19 @@ export const meta = {
 
 ### Movers (kind: 'mover')
 
-Parts that drive along roads, like the bus, add two lines to meta:
+Parts that move by themselves, like the bus, the boat and the plane, add these lines to meta:
 
 ```js
   kind: 'mover',                // default 'static' (stays in its cells)
   speed: 2.2,                   // cells per second, 0.5-6
+  travel: 'road',               // 'road' (default), 'water' or 'air'
+  draft: 0.12,                  // water only: how deep the hull sits below the water line, 0-0.5 (default 0.1)
 ```
 
-- footprint is `[width, length]`, at most 2×4 cells. The front faces +z and the wheels touch the ground (y = 0).
+- `travel: 'road'` drives along roads; `'water'` sails over the sea and painted water (it must be placed on water);
+  `'air'` flies over the board at a height the engine picks, above the highest ground.
+- footprint is `[width, length]`, at most 2×4 cells. The front faces +z and the bottom (wheels, keel) is at y = 0.
+- A mover may have `tick(obj, dt, t)` too, for small motion such as a spinning propeller.
 - The engine decides position, heading, stopping and starting. The part only changes its look (lights etc.).
 - In a scene file movers go in `movers`, not `parts`: `{ "id", "part", "at": [x, z], "params", "speed" (optional) }`.
 

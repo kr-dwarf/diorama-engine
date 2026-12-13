@@ -228,6 +228,8 @@ export function createGround(THREE, g, rng, palette) {
     isWater,
     // Shore distance at a point (below 0 = in the water), or null without water
     shoreAt(gx, gz) { return shore ? shore(gx, gz) : null; },
+    // Height of the water surface at a point: painted water sits a little higher than the sea
+    waterLevelAt(gx, gz) { return pond && pond(gx, gz) < 0 ? POND_LEVEL : SEA_LEVEL; },
     kindAt(x, z) { return shownKinds[z * w + x]; },
     get shownKinds() { return shownKinds; },
     // Seat height for a fw×fd block at `at`: the lowest of its four corners and center (so parts never float)

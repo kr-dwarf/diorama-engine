@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0 — boats and planes
+
+- Movers now say where they go with `travel`: `'road'` (the default, buses), `'water'` or `'air'`.
+- Boats sail over the sea and painted water. Each one picks a far point of open water, finds a way there over the water
+  cells and steers along it. Boats keep off the shore, keep to the right when they meet, follow at a distance,
+  and the later one turns back when two cannot pass in a narrow channel. They rock gently on the water.
+- Planes fly over the board at their own height above the highest ground, two planes never at the same height,
+  climb over mountains, bank into turns and stay over the board.
+- New parts `boat-basic@1` (fishing boat or sailboat, lamp at night, `draft` sets how deep it sits) and
+  `plane-basic@1` (propeller plane with a spinning propeller, wingtip lights and a blinking tail light).
+- A boat can only go on water (`code: "needWater"`). When water goes away, boats move to water close by
+  or are removed, and the panel counts them. Planes stay.
+- Movers can have `tick` too. The `island` example now has three boats and a plane.
+- `npm test` now also checks boats and planes: boats stay on water and keep apart, a boat in a pond stays in it,
+  planes stay over the board and above the ground, the same scene moves the same way every time, saving and loading.
+- The scene format stays 0.5: boats and planes are ordinary `movers` entries.
+
 ## 0.6.0 — terrain
 
 - Mountains from a few numbers (peaks, height, spread). Each tap adds one more, up to 16, and each keeps its own seed,

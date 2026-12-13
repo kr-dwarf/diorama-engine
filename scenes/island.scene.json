@@ -342,6 +342,41 @@
       "params": {
         "color": 2
       }
+    },
+    {
+      "id": "boat-1",
+      "part": "boat-basic@1",
+      "at": [2.5, 12.5],
+      "params": {
+        "style": 0,
+        "color": 0
+      }
+    },
+    {
+      "id": "boat-2",
+      "part": "boat-basic@1",
+      "at": [24.5, 30.5],
+      "params": {
+        "style": 1,
+        "color": 3
+      }
+    },
+    {
+      "id": "boat-3",
+      "part": "boat-basic@1",
+      "at": [37.5, 8.5],
+      "params": {
+        "style": 0,
+        "color": 1
+      }
+    },
+    {
+      "id": "plane-1",
+      "part": "plane-basic@1",
+      "at": [30, 6],
+      "params": {
+        "color": 0
+      }
     }
   ]
 }

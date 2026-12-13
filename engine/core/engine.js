@@ -1,4 +1,5 @@
-// Engine core: render loop, scene loading, signal broadcast, part placement, roads and movers.
+// Engine core: render loop, scene loading, signal broadcast, part placement, roads and movers
+// (buses on roads, ships on water, planes in the air).
 // The engine owns the frame; parts plug in only through the contract (meta, build, react, tick).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -9,6 +10,7 @@ import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
 import { createTraffic } from '../systems/traffic.js';
 import { placeMover as seatMover, stepMovers, moverPose } from '../systems/movers.js';
+import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose } from '../systems/vessels.js';
 import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
 import { createClock } from '../systems/clock.js';
@@ -53,7 +55,9 @@ export function createEngine(canvas, opts = {}) {
   const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
   let ground = null, clock = null, season = null, data = null, occupancy = null;
   let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, moverRng = Math.random;
-  const movers = new Map(); // id -> {entry, mod, obj, holder, m (motion state), vis}
+  const movers = new Map(); // id -> {entry, mod, obj, holder, travel, m (motion state), vis}
+  let wgrid = null; // water cells for ships, rebuilt whenever the ground changes
+  let skyFloor = 0; // highest ground, planes fly above it
   let gridVisible = true;
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -374,8 +378,17 @@ export function createEngine(canvas, opts = {}) {
     ground.setSeason(seasonNow, true);
     world.add(ground.group);
     rebuildRoads();
+    refreshWater();
+    let n = 0;
     for (const mv of [...movers.values()]) {
-      const p = moverPose(mv.m);
+      const p = poseOf(mv);
+      if (mv.travel === 'water') {
+        // Ships stay where they are while there is water under them, otherwise go to water close by
+        if (isWaterAt(wgrid, p.x, p.z)) { mv.m.route = []; continue; }
+        if (!seatShip(mv.m, wgrid, p.x, p.z, moverRng)) removeMover(mv.entry.id);
+        continue;
+      }
+      if (mv.travel === 'air') { mv.m.alt = planeAlt(n++); continue; }
       const hit = nearestEdge(net, p.x, p.z);
       if (!hit) { removeMover(mv.entry.id); continue; }
       seatMover(mv.m, hit, moverRng);
@@ -514,24 +527,41 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // ── Movers ────────────────────────────────────────────
+  const travelOf = mod => (mod && ['water', 'air'].includes(mod.meta.travel) ? mod.meta.travel : 'road');
+  function refreshWater() {
+    wgrid = waterGrid(ground.width, ground.depth, ground.isWater);
+    let top = 0;
+    for (let z = 0; z <= ground.depth; z += 2) for (let x = 0; x <= ground.width; x += 2) top = Math.max(top, ground.heightAt(x, z));
+    skyFloor = top;
+  }
+  // Cruising height for the n-th plane: above the highest ground, planes stacked 1.2 cells apart
+  const planeAlt = n => skyFloor + 3.5 + (n % 5) * 1.2;
   function addMover(entry, mod) {
     if (!mod || mod.meta.kind !== 'mover') return { ok: false, code: 'notMover', reason: 'not a mover part' };
-    const hit = nearestEdge(net, entry.at[0], entry.at[1]);
-    if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
+    const travel = travelOf(mod);
+    const m = { vmax: Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed, len: mod.meta.footprint[1], v: 0, id: entry.id };
+    if (travel === 'road') {
+      const hit = nearestEdge(net, entry.at[0], entry.at[1]);
+      if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
+      seatMover(m, hit, moverRng);
+    } else if (travel === 'water') {
+      if (!wgrid || !seatShip(m, wgrid, entry.at[0], entry.at[1], moverRng)) return { ok: false, code: 'needWater', reason: 'place it on the water' };
+    } else {
+      const n = [...movers.values()].filter(o => o.travel === 'air').length;
+      seatPlane(m, entry.at[0], entry.at[1], planeAlt(n), ground.width, ground.depth, moverRng);
+    }
     let obj = null;
     try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
     if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
     const holder = new THREE.Group();
     holder.name = `mover:${entry.id}`;
     holder.userData.moverId = entry.id;
+    holder.rotation.order = 'YXZ';
     holder.add(obj);
     moversGroup.add(holder);
-    const speed = Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed;
-    const m = { vmax: speed, len: mod.meta.footprint[1], v: 0 };
-    seatMover(m, hit, moverRng);
-    const mv = { entry, mod, obj, holder, m, vis: null, isMover: true, broken: null };
+    const mv = { entry, mod, obj, holder, travel, m, vis: null, isMover: true, broken: null, phase: (hashString(entry.id) % 628) / 100 };
     movers.set(entry.id, mv);
-    poseMover(mv, 1);
+    poseMover(mv, 1, 0);
     const listens = mod.meta.listens || [];
     if (typeof mod.react === 'function' && listens.length) {
       const st = {};
@@ -548,10 +578,14 @@ export function createEngine(canvas, opts = {}) {
     movers.delete(id);
     return true;
   }
-  // The visible pose eases toward the computed one (no jumps at corners or U-turns)
-  function poseMover(mv, k) {
-    const p = moverPose(mv.m);
-    if (!mv.vis || k >= 1) mv.vis = { x: p.x, z: p.z, h: p.heading };
+  function poseOf(mv) {
+    return mv.travel === 'water' ? shipPose(mv.m) : mv.travel === 'air' ? planePose(mv.m) : moverPose(mv.m);
+  }
+  // The visible pose of a bus eases toward the computed one (no jumps at corners or U-turns).
+  // Ships float on the water and rock a little; planes bank into turns.
+  function poseMover(mv, k, t) {
+    const p = poseOf(mv);
+    if (!mv.vis || k >= 1 || mv.travel !== 'road') mv.vis = { x: p.x, z: p.z, h: p.heading };
     else {
       mv.vis.x += (p.x - mv.vis.x) * k;
       mv.vis.z += (p.z - mv.vis.z) * k;
@@ -559,19 +593,34 @@ export function createEngine(canvas, opts = {}) {
       dh = Math.atan2(Math.sin(dh), Math.cos(dh));
       mv.vis.h += dh * k;
     }
-    mv.holder.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z)).setY(ground.heightAt(mv.vis.x, mv.vis.z));
-    mv.holder.rotation.y = mv.vis.h;
+    const hd = mv.holder;
+    hd.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z));
+    hd.rotation.y = mv.vis.h;
+    if (mv.travel === 'water') {
+      const draft = Number.isFinite(mv.mod.meta.draft) ? mv.mod.meta.draft : 0.1;
+      hd.position.y = ground.waterLevelAt(mv.vis.x, mv.vis.z) - draft + 0.025 * Math.sin(t * 1.7 + mv.phase);
+      hd.rotation.x = 0.03 * Math.sin(t * 1.3 + mv.phase * 2);
+      hd.rotation.z = 0.045 * Math.sin(t * 1.1 + mv.phase);
+    } else if (mv.travel === 'air') {
+      hd.position.y = p.y;
+      hd.rotation.x = p.pitch;
+      hd.rotation.z = p.bank;
+    } else hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z);
   }
+  let moverTime = 0;
   function moveAll(dt) {
-    if (!movers.size || !traffic) return;
-    const st = traffic.state;
+    if (!movers.size) return;
+    moverTime += dt;
     const list = [...movers.values()];
-    stepMovers(list.map(mv => mv.m), dt, axis => st[axis], moverRng);
+    const by = tr => list.filter(mv => mv.travel === tr).map(mv => mv.m);
+    if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], moverRng); }
+    if (wgrid) stepShips(by('water'), dt, wgrid, moverRng);
+    stepPlanes(by('air'), dt, ground.width, ground.depth, moverRng, (x, z) => ground.heightAt(x, z));
     const k = 1 - Math.exp(-dt * 10);
-    for (const mv of list) poseMover(mv, k);
+    for (const mv of list) poseMover(mv, k, moverTime);
   }
   async function placeMoverAt(ref, g, params = {}) {
-    if (!g) return { ok: false, code: 'tapRoad', reason: 'tap a road' };
+    if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     if (movers.size >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
     const r = await ensurePart(ref);
     if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
@@ -605,6 +654,7 @@ export function createEngine(canvas, opts = {}) {
     occupancy = new Array(ground.width * ground.depth).fill(null);
     moverRng = makeRng(hashString(`${data.seed}:movers`));
     rebuildRoads();
+    refreshWater();
     traffic = createTraffic(bus, data.systems.traffic);
     traffic.publish();
     sky.setSize(ground.width, ground.depth);
@@ -702,6 +752,14 @@ export function createEngine(canvas, opts = {}) {
   async function showPreview(ref, g, rotate = 0) {
     if (!g) { preview.visible = false; return; }
     const pre = await ensurePart(ref);
+    if (pre.ok && pre.mod.meta.kind === 'mover' && travelOf(pre.mod) !== 'road') {
+      const okHere = travelOf(pre.mod) === 'air' || (wgrid && !!nearestWater(wgrid, g.gx, g.gz, 1));
+      preview.scale.set(1, 1, 1);
+      preview.position.copy(ground.gridToWorld(g.gx, g.gz)).setY(Math.max(ground.heightAt(g.gx, g.gz), 0) + 0.05);
+      previewMat.color.set(okHere ? 0x2f9e44 : 0xe03131);
+      preview.visible = true;
+      return;
+    }
     if (pre.ok && pre.mod.meta.kind === 'mover') {
       const hit = nearestEdge(net, g.gx, g.gz);
       const okHere = hit && hit.dist <= 3;
@@ -859,7 +917,7 @@ export function createEngine(canvas, opts = {}) {
       systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
       movers: [...movers.values()].map(mv => {
-        const p = moverPose(mv.m);
+        const p = poseOf(mv);
         const o = { id: mv.entry.id, part: mv.entry.part, at: [Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100], params: mv.entry.params };
         if (Number.isFinite(mv.entry.speed)) o.speed = mv.entry.speed;
         return o;
@@ -891,7 +949,7 @@ export function createEngine(canvas, opts = {}) {
       weather.update(dt, elapsed);
       if (traffic) traffic.tick(dt);
       moveAll(dt);
-      for (const inst of instances.values()) {
+      for (const inst of [...instances.values(), ...movers.values()]) {
         if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
           safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, elapsed));
         }
@@ -920,7 +978,8 @@ export function createEngine(canvas, opts = {}) {
     get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, edge: mv.m.edge.id, t: mv.m.t, v: mv.m.v, pos: moverPose(mv.m) })); },
+    moversState() { return [...movers.values()].map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, pos: poseOf(mv) })); },
+    get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     addRoad, removeRoadAt, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),

@@ -1,5 +1,5 @@
 // The example scenes load with every part in place, and buses drive for 3 minutes
-// without bumping into each other or getting stuck.
+// without bumping into each other or getting stuck. Boats keep to the water and keep sailing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEngine, readScene } from './headless.mjs';
@@ -27,16 +27,18 @@ for (const name of ['demo', 'small-town', 'island']) {
         const p = last.get(m.id);
         if (p) moved.set(m.id, (moved.get(m.id) || 0) + Math.hypot(m.pos.x - p.x, m.pos.z - p.z));
         last.set(m.id, m.pos);
-        still.set(m.id, m.v < 0.01 ? (still.get(m.id) || 0) + 1 / 60 : 0);
+        still.set(m.id, Math.abs(m.v) < 0.01 ? (still.get(m.id) || 0) + 1 / 60 : 0);
         longest = Math.max(longest, still.get(m.id));
       }
-      for (let a = 0; a < ms.length; a++) for (let b = a + 1; b < ms.length; b++) {
-        const A = ms[a].pos, B = ms[b].pos;
+      for (const m of ms) if (m.travel === 'water') assert.ok(e.ground.isWater(Math.floor(m.pos.x), Math.floor(m.pos.z)), `${m.id} stays on the water`);
+      const road = ms.filter(m => m.travel === 'road');
+      for (let a = 0; a < road.length; a++) for (let b = a + 1; b < road.length; b++) {
+        const A = road[a].pos, B = road[b].pos;
         if (Math.cos(A.heading - B.heading) > 0.9) minSame = Math.min(minSame, Math.hypot(A.x - B.x, A.z - B.z));
       }
     }
     assert.ok(minSame >= 1.5, `buses in the same direction keep their gap (closest ${minSame.toFixed(2)})`);
-    assert.ok(longest < 30, `no bus stops longer than 30 s (longest ${longest.toFixed(1)})`);
-    for (const [id, d] of moved) assert.ok(d > 100, `${id} keeps driving (${d.toFixed(0)} cells)`);
+    assert.ok(longest < 30, `no bus or boat stops longer than 30 s (longest ${longest.toFixed(1)})`);
+    for (const [id, d] of moved) assert.ok(d > (id.startsWith('boat') ? 60 : 100), `${id} keeps moving (${d.toFixed(0)} cells)`);
   });
 }
