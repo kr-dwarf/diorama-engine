@@ -15,7 +15,8 @@ const check = process.argv.includes('--check');
 const file = resolve(root, 'parts/frozen.json');
 const frozen = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { note: '', parts: {} };
 frozen.note = 'Released parts. Never edit these files; publish name@<next version> instead. Checked by npm test.';
-const hash = ref => createHash('sha256').update(readFileSync(resolve(root, 'parts', ref, 'part.js'))).digest('hex');
+// Line endings count as \n, as in the engine (0.25), so a Windows checkout with \r\n line ends hashes the same
+const hash = ref => createHash('sha256').update(readFileSync(resolve(root, 'parts', ref, 'part.js'), 'utf8').replace(/\r\n?/g, '\n')).digest('hex');
 let bad = 0;
 for (const ref of readdirSync(resolve(root, 'parts')).filter(n => n.includes('@') && !n.startsWith('test-')).sort()) {
   const h = hash(ref);

@@ -1,0 +1,9 @@
+# Keep \n line endings everywhere, also in a checkout on Windows. Part files are pinned by their SHA-256
+# (manifest.json, parts/frozen.json); the engine also treats \r\n as \n when hashing, since 0.25.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.webm binary
+*.mp4 binary
+*.woff2 binary

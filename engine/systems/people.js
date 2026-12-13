@@ -5,6 +5,8 @@
 // the curb while a vehicle is close. Vehicles stop for a person on the road. Buses stop where people wait,
 // take them on board and let them off at another stop. People carry a letter to the post box and come home from
 // the shop with a bag. Rain, snow and fog keep more of them at home; nobody sits on a bench in the rain.
+// Children (a part with meta.age 'child', 0.25) walk to the nearest school in the morning, stay inside until
+// school is out in the afternoon and then go about like others; they post no letters and take no bus.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 
@@ -28,9 +30,10 @@ const SPOTS = {
   postbox: { post: [{ x: 0, z: 0.42, pose: 'post', face: Math.PI }] },
   'shop-basic': { shop: [{ x: 0.5, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 3 }] },
   'house-basic': { home: [{ x: -0.4, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
+  school: { school: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };
-const INSIDE = { home: 99, shop: 3 };
+const INSIDE = { home: 99, shop: 3, school: 99 };
 
 // Local (part frame) -> grid. The part's holder turns by -rotate about the vertical axis.
 function toGrid(pl, x, z) {
@@ -128,14 +131,20 @@ export function findPath(walk, from, goals) {
 }
 
 // A new person. rng is the person's own stream; it also sets their pace, their day and where on a path they walk.
-export function createPerson(id, at, home, speed, rng) {
-  return {
+// opts.child: a child gets up a little before 7:30, is home by 18:00 to 19:30 and is let out of school between
+// 14:00 and 16:00 (out). Grown-ups draw exactly what they drew before 0.25.
+export function createPerson(id, at, home, speed, rng, opts = {}) {
+  const child = !!opts.child;
+  const p = {
     id, home: home || null, x: at[0], z: at[1], heading: rng() * Math.PI * 2,
-    pace: speed * (0.85 + rng() * 0.3), wake: 6.5 + rng() * 2.5, back: 17 + rng() * 4.5,
+    pace: speed * (0.85 + rng() * 0.3), wake: child ? 6.9 + rng() * 0.6 : 6.5 + rng() * 2.5, back: child ? 18 + rng() * 1.5 : 17 + rng() * 4.5,
     ox: (rng() - 0.5) * 0.36, oz: (rng() - 0.5) * 0.36,
     state: 'idle', timer: 0, path: null, pi: 0, goal: null, spot: null, carry: null, action: 'stand',
     phase: 0, curbWait: 0, trips: 0, bus: null, rideTo: null, rideT: 0, visible: true, lift: 0, rng, ver: -1, exitAt: null,
+    child,
   };
+  if (child) p.out = 14 + rng() * 2;
+  return p;
 }
 
 const rainy = c => (c.weather === 'rain' || c.weather === 'snow' || c.weather === 'fog') && c.intensity >= 0.25;
@@ -199,6 +208,19 @@ function pause(p, s) { p.state = 'pause'; p.timer = s; p.action = 'stand'; p.goa
 
 // Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
 const awakeAt = (p, ctx) => ctx.hour >= p.wake && ctx.hour + (ctx.lead || 0) < p.back;
+// School time for a child: up, and before they are let out
+const schoolTime = (p, ctx) => p.child && ctx.hour >= p.wake && ctx.hour < p.out;
+
+// The nearest school, or null
+function nearestSchool(p, places) {
+  let best = null, bd = Infinity;
+  for (const pl of places.values()) {
+    if (!pl.spots.school || freeSpot(pl, 'school', p.id) < 0) continue;
+    const dd = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+    if (dd < bd - 1e-9) { bd = dd; best = pl; }
+  }
+  return best;
+}
 
 // Choose what to do next
 function decide(p, ctx, avoid) {
@@ -208,13 +230,17 @@ function decide(p, ctx, avoid) {
   const awake = awakeAt(p, ctx);
   const goHome = () => homePl && goTo(p, homePl, 'home', 0, ctx);
   if (!awake) { if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
+  if (avoid !== 'school' && schoolTime(p, ctx)) {
+    const sc = nearestSchool(p, places);
+    if (sc && goTo(p, sc, 'school', freeSpot(sc, 'school', p.id), ctx)) return;
+  }
   const wet = rainy(ctx);
   const opts = [];
   const add = (act, wgt) => { if (wgt > 0 && act !== avoid) opts.push([act, wgt]); };
   add('shop', 3 * (wet ? 0.6 : 1) * (p.carry === 'bag' ? 0 : 1));
   add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2);
   add('post', p.carry === 'letter' ? 12 : 0);
-  add('wait', ctx.buses > 0 && !p.carry ? 2 * (wet ? 0.7 : 1) : 0);
+  add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) : 0);
   if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (p.carry === 'bag' ? 6 : 1));
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
@@ -248,6 +274,7 @@ function arrive(p, ctx) {
   const act = p.goal.act, r = p.rng();
   if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 10 + r * 20; return; }
   if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
+  if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 5 + r * 5; return; }
   p.state = 'do';
   p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : 6 + r * 6;
 }
@@ -305,8 +332,12 @@ export function stepPerson(p, dt, ctx) {
         const stay = !awake || (rainy(ctx) && p.rng() < 0.5);
         if (stay) { p.timer = 5 + p.rng() * 10; return; }
         p.trips = 0;
-        p.carry = p.rng() < 0.3 ? 'letter' : null;
+        p.carry = !p.child && p.rng() < 0.3 ? 'letter' : null;
         leave(p, ctx, 'home');
+      } else if (p.goal && p.goal.act === 'school') {
+        // In class until school is out (or night falls)
+        if (schoolTime(p, ctx)) { p.timer = 5 + p.rng() * 5; return; }
+        leave(p, ctx, 'school');
       } else {
         if (!p.carry) p.carry = 'bag';
         leave(p, ctx, 'shop');

@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "school@1",
+  "file": "part.js",
+  "sha256": "dcdd02e4095da6a8764861789eea9ff0f53a017810ef0dead4e5d1785c9bf7ee",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 2.4,
+  "does": [
+    "school"
+  ],
+  "budget": 1500,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

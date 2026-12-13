@@ -6,8 +6,8 @@ import { sha256Hex } from '../core/hash.js';
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air', 'foot']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot
-// What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter
-export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post'];
+// What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25)
+export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
@@ -21,6 +21,7 @@ export function manifestFromMeta(meta, sha256) {
   if (Array.isArray(meta.does) && meta.does.length) m.does = [...meta.does];
   if (typeof meta.joins === 'string') m.joins = meta.joins;
   if (meta.walkThrough === true) m.walkThrough = true;
+  if (meta.age === 'child') m.age = 'child';
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
   m.params = JSON.parse(JSON.stringify(meta.params || {}));
@@ -115,6 +116,8 @@ export function metaCheck(meta) {
   if (meta.joins !== undefined && (typeof meta.joins !== 'string' || !/^[a-z0-9-]{1,32}$/.test(meta.joins) || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('joins: a group name (lowercase letters, digits, -) on a 1×1 static part');
   // walkThrough (0.24): people may walk through the part's cells, as through a gate. 1×1 static parts only.
   if (meta.walkThrough !== undefined && (meta.walkThrough !== true || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('walkThrough: true on a 1×1 static part');
+  // age (0.25): 'adult' or 'child', people only (travel foot). Children go to school in the morning.
+  if (meta.age !== undefined && (!['adult', 'child'].includes(meta.age) || kind !== 'mover' || meta.travel !== 'foot')) errs.push("age: 'adult' or 'child' on a person (travel foot)");
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 
@@ -153,7 +156,10 @@ export function floatingPieces(THREE, obj, gap = 0.03) {
   return boxes.filter((_, i) => !seen.has(i)).map(b => `${b.name} (height ${b.box.min.y.toFixed(2)}-${b.box.max.y.toFixed(2)})`);
 }
 
-export function runtimeCheck(THREE, mod, makeCtx) {
+// opts.timeLimit: ms the whole check may take (500). A released part whose file matches its manifest gets 3000,
+// since it passed at 500 when it was frozen and a slower computer opening the page should not lose it (0.25).
+export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
+  const limit = Number.isFinite(opts.timeLimit) ? opts.timeLimit : 500;
   const m = mod.meta;
   const budget = Math.min(m.budget || DEFAULT_BUDGET, DEFAULT_BUDGET);
   const [fw, fd] = m.footprint;
@@ -231,7 +237,7 @@ export function runtimeCheck(THREE, mod, makeCtx) {
     checks.push({ id: 'sandbox', label: 'Sandbox run', ok: false, detail: String(e && e.message || e) });
   }
   const ms = performance.now() - t0;
-  checks.push({ id: 'time', label: 'Time taken', ok: ms < 500, detail: `${ms.toFixed(1)}ms (limit 500ms)` });
+  checks.push({ id: 'time', label: 'Time taken', ok: ms < limit, detail: `${ms.toFixed(1)}ms (limit ${limit}ms)` });
   return { ok: checks.every(c => c.ok), checks, triangles: worstTri };
 }
 
@@ -305,7 +311,7 @@ async function checkAndRun(THREE, ref, src, load, makeCtx, man, report) {
     report.checks.push({ id: 'manifest', label: 'Manifest', ok: !diff.length, detail: diff.length ? `does not match part.js: ${diff.join(', ')}` : `matches part.js${report.sha256 ? ` (sha256 ${report.sha256.slice(0, 12)}...)` : ''}` });
     if (diff.length) return { ok: false, report };
   }
-  const rc = runtimeCheck(THREE, mod, makeCtx);
+  const rc = runtimeCheck(THREE, mod, makeCtx, { timeLimit: man && man.sha256 ? 3000 : 500 });
   report.checks.push(...rc.checks);
   report.triangles = rc.triangles;
   report.ok = report.checks.every(c => c.ok);

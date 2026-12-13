@@ -1,4 +1,4 @@
-# Part contract (engine 0.24, scene format 0.8)
+# Part contract (engine 0.25, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -77,10 +77,14 @@ The part draws the figure and may export `pose(obj, state)`, called every step w
 When sitting, the engine lifts the person to the seat; bend the hips and knees so the feet reach the ground.
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
 
-A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`
-and `'post'`. Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`,
+`'post'` and `'school'` (0.25). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
 it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
 engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
+
+**Children (0.25).** A person can say `age: 'child'` (or `'adult'`, the same as leaving it out). A child walks to the
+nearest part that does `'school'` in the morning, goes in, comes out between 14:00 and 16:00, and then goes about like
+others; children post no letters and take no bus. See `child@1` and `school@1`.
 
 ## ctx (tools from the engine)
 
@@ -134,7 +138,8 @@ variant. Adding or removing meshes after `build` does not show. Movers, parts wi
    its cells, above the ground and under maxHeight; every mesh must touch the ground or another mesh (no floating pieces);
    and it must stay within its triangle budget. Every day phase, 0-24 h, 4 seasons, 5 weathers and 9 light pairs
    (x and z each green, yellow, red) are sent to `react`, and `tick` runs for 10 frames. A joining part is also built for
-  all 16 mixes of `ctx.joins`, with the same limits. Everything must finish within 500 ms.
+  all 16 mixes of `ctx.joins`, with the same limits. Everything must finish within 500 ms. A released part whose file
+  matches its manifest gets 3000 ms when a page opens it, so a slower computer does not turn it into a gray box (0.25).
 
 A part that fails, or throws while running, becomes a gray box and the scene keeps running.
 
@@ -162,7 +167,7 @@ its code under `custom` instead. The forbidden words above also cover `construct
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.

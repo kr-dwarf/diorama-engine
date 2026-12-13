@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.24',
+  title: 'Diorama Engine v0.25',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -47,7 +47,7 @@ const en = {
   'water.hint': 'Tap the ground to put down water, one tap at a time. Parts and roads stay dry.',
   'aria.mountainTool': 'Mountain tool', 'aria.waterTool': 'Water tool', 'aria.brush': 'Brush size',
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
-  'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
+  'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.school@1': 'School', 'part.child@1': 'Child', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
   'part.villa@1': 'Row house', 'part.corner-store@1': 'Corner store', 'part.phone-booth@1': 'Phone booth', 'part.utility-pole@1': 'Utility pole', 'part.briquette-stack@1': 'Briquette stack', 'part.retro-car@1': 'Old sedan',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
@@ -172,6 +172,7 @@ const en = {
   'toast.planeFlies': 'The plane flies over the board',
   'toast.truckDrives': 'The truck drives along the road',
   'toast.personWalks': 'They will go about their day and head home at night',
+  'toast.childWalks': 'In the morning this child walks to the nearest school and comes out in the afternoon',
   'toast.lookSaved': 'Look saved in this browser',
   'toast.lookNotSaved': 'This browser could not save the look',
   'toast.nothing': 'Nothing to erase here',
@@ -190,6 +191,8 @@ const en = {
   'toast.replayFail': 'This replay could not be read',
   'report.pass': 'pass', 'report.fail': 'fail',
   'report.broken': n => `${n} part(s) became gray boxes: `,
+  'warn.broken': (n, names, why) => `${n} kind(s) of part failed their checks and show as gray boxes (${names}). ${why}. The part check results have the details.`,
+  'warn.close': 'Close',
   'count.none': 'No parts',
   count: (label, n) => `${label} ${n}`,
   'count.roads': n => `Roads ${n}`,
@@ -227,7 +230,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.24',
+  title: '디오라마 엔진 v0.25',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -266,7 +269,7 @@ const ko = {
   'water.hint': '바닥을 누를 때마다 물이 놓여요. 부품과 길 자리는 비켜 가요.',
   'aria.mountainTool': '산 도구', 'aria.waterTool': '물 도구', 'aria.brush': '붓 크기',
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
-  'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
+  'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.school@1': '학교', 'part.child@1': '아이', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
   'part.villa@1': '연립주택', 'part.corner-store@1': '구멍가게', 'part.phone-booth@1': '공중전화', 'part.utility-pole@1': '전봇대', 'part.briquette-stack@1': '연탄 더미', 'part.retro-car@1': '옛날 승용차',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
@@ -391,6 +394,7 @@ const ko = {
   'toast.planeFlies': '비행기가 하늘을 날아다녀요',
   'toast.truckDrives': '트럭이 길을 따라 달려요',
   'toast.personWalks': '이 사람은 하루를 보내고 밤에는 집에 들어가요',
+  'toast.childWalks': '이 아이는 아침에 가까운 학교로 걸어가고 오후에 나와요',
   'toast.lookSaved': '이 브라우저에 모습을 저장했어요',
   'toast.lookNotSaved': '이 브라우저에는 모습을 저장하지 못했어요',
   'toast.nothing': '여기에는 지울 게 없어요',
@@ -409,6 +413,8 @@ const ko = {
   'toast.replayFail': '이 재생 기록은 읽을 수 없어요',
   'report.pass': '통과', 'report.fail': '실패',
   'report.broken': n => `회색 상자로 바뀐 부품 ${n}개: `,
+  'warn.broken': (n, names, why) => `부품 ${n}종이 검사를 통과하지 못해 회색 상자로 보여요(${names}). ${why}. 자세한 건 부품 검사 결과에 있어요.`,
+  'warn.close': '닫기',
   'count.none': '부품 0개',
   count: (label, n, unit) => `${label} ${n}${unit}`,
   'count.roads': n => `길 ${n}`,
@@ -488,7 +494,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

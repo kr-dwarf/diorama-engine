@@ -75,6 +75,8 @@ Your scene is saved in the browser after every change.
 - **Person (Place):** pick skin, hair, hair style, top, bottom and hat, or **Random**. **Save this look** keeps up to
   12 looks in this browser; pick one from **Saved looks** to place it again. Tap open ground to place the person.
   People find their nearest house as home and go about their day by themselves.
+- **School and children:** place a **School** and a **Child** (the child uses the same look choices). In the morning
+  each child walks to the nearest school, stays in class, and comes out between 14:00 and 16:00.
 - **Ground and examples** (a folding section): open the demo town, the small town, the island village, the harbor
   street, the Joseon village or the 1980s city, make a new ground, and switch the grid and details.
 - **Details:** switch the auto details (puddles, snow banks, piers, flower beds, washing lines) on or off. It only changes the look.

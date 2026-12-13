@@ -741,7 +741,7 @@ export function createEngine(canvas, opts = {}) {
       const c = nearestWalkable(pw.walk, entry.at[0], entry.at[1]);
       if (!pw.walk.ok(c[0], c[1]) || Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) > 3) return { ok: false, code: 'needGround', reason: 'place a person on open ground' };
       const at = Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) < 0.75 ? entry.at : [c[0] + 0.5, c[1] + 0.5];
-      Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`)));
+      Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`), { child: mod.meta.age === 'child' }));
     } else if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
@@ -1993,7 +1993,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, home: p.home, state: p.state, action: p.action, carry: p.carry, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, home: p.home, state: p.state, action: p.action, carry: p.carry, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
     },
     // Buses and their riders
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },

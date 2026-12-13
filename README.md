@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.24. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.25. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -18,7 +18,9 @@ Version 0.24. Plain static files, no build step, no install. Three.js 0.170.0 is
 python3 -m http.server 8765
 ```
 
-Open http://localhost:8765/ (any static file server works).
+Open http://localhost:8765/ (any static file server works). On Windows, `python -m http.server 8765` or
+`npx serve -l 8765 .` does the same. Double-clicking index.html does not work: browsers do not run modules from a
+file:// address, and the page says so.
 
 - Drag to turn the camera, pinch or scroll to zoom.
 - Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, turn it, move it or remove it), the **undo and redo** arrows in the header (Ctrl+Z, Ctrl+Shift+Z), **Erase** (only what you tap),
@@ -96,7 +98,9 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `bus-stop@1` | 2×1 | Shelter with a glass back, bench and sign pole; roof light at night |
 | `truck-basic@1` | 1×2 mover | Generic box truck (no brand or lettering), five box colors, two cab colors, head and tail lights |
 | `shop-basic@1` | 2×2 | Corner shop with a striped awning and a blank sign (no brand), shop window lit in opening hours after dark; people shop here |
+| `school@1` | 3×2 | Two-storey school with a clock tower, a flag and rows of windows (no name or crest); children walk here in the morning |
 | `person-basic@1` | 1×1 mover (foot) | A person with a designed look (5 skins, 6 hair colors, 3 hair styles, 8 tops, 5 bottoms, 3 hats) who walks, stands, sits and carries a letter or a bag |
+| `child@1` | 1×1 mover (foot) | A child with the same look choices, a backpack and a yellow cap; walks to the nearest school in the morning and comes out in the afternoon |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 
 The Joseon village pack:
@@ -179,7 +183,7 @@ and editing placed parts with undo and redo (settings, turning, moving, replays)
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join and 0.24 gates. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates and 0.25 children who walk to school. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -191,13 +195,16 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
    lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
    Real-world-style vehicles look like their kind without brand names or logos.
 3. **People and destinations (0.11 did people with a designed look, a shop, homes, benches, the post box and bus
-   riders, letters and shopping bags; still to come: fishing at the harbor, schools, more things to carry):** people you design and save, who walk sidewalks and crosswalks and pick up and put
+   riders, letters and shopping bags; 0.25 a school and children who walk to it; still to come: fishing at the harbor, more things to carry):** people you design and save, who walk sidewalks and crosswalks and pick up and put
    down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
    and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
 4. **Video mode and sharing (0.12, done; MP4 and recording in the browser's own screen size may follow):** an AI writes a script (cameras, staging, weather and clock), the engine renders it
    frame by frame at a fixed step and exports video. Follow cameras, build timelapses from the event log, GIFs,
    and scenes with their camera in a link.
 5. **UI/UX overhaul** once the features pile up.
+6. **One-step start on Windows (later):** install once, then open it in Chrome with one step (a start script that runs
+   the local server and opens the page), so nobody has to type server commands. The engine keeps growing in the
+   browser until then.
 
 Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
 token-gated data or platform-bound sharing, and unlocks or scores switched on by default.

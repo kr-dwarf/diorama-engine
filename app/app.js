@@ -30,6 +30,9 @@ const PARTS = {
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
   'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },
+  // Children (0.25) use the same look designer as grown-ups
+  'child@1': { mover: 'childWalks', params: () => ({ ...look }) },
+  'school@1': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
   'streetlamp@1': { params: () => ({}) },
   'traffic-light@1': { params: () => ({}) },
   'bus-basic@1': { mover: 'busRuns', params: () => ({ color: Math.floor(Math.random() * 4) }) },
@@ -43,6 +46,8 @@ let current = 'tree-basic@1';
 // A person's look: chosen in the designer, placed as the person's params, and kept in this browser
 const LOOKS_KEY = 'diorama-engine-looks';
 const LOOK_MAX = { skin: 4, hair: 5, style: 2, top: 7, bottom: 4, hat: 2 };
+// Parts that take a look from the designer: grown-ups and children (0.25)
+const LOOK_PARTS = new Set(['person-basic@1', 'child@1']);
 const randomLook = () => Object.fromEntries(Object.entries(LOOK_MAX).map(([k, n]) => [k, Math.floor(Math.random() * (n + 1))]));
 let look = randomLook();
 function readLooks() {
@@ -218,7 +223,7 @@ document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW
 // Part to place: chosen in the pack picker (parts-ui.js)
 
 // Person designer
-function showLookbar() { $('lookbar').hidden = !(tool === 'place' && current === 'person-basic@1'); }
+function showLookbar() { $('lookbar').hidden = !(tool === 'place' && LOOK_PARTS.has(current)); }
 function fillLookbar() {
   document.querySelectorAll('[data-look]').forEach(sel => {
     const key = sel.dataset.look, names = t('opt.' + key);
@@ -289,7 +294,7 @@ function copyNow() {
 }
 function editChoices(ref, key, s) {
   const n = Math.round(s.max) - Math.round(s.min) + 1;
-  if (ref === 'person-basic@1') { const names = t('opt.' + key); if (Array.isArray(names) && names.length === n) return names; }
+  if (LOOK_PARTS.has(ref)) { const names = t('opt.' + key); if (Array.isArray(names) && names.length === n) return names; }
   if (ON_OFF.has(key) && s.min === 0 && s.max === 1) return [t('edit.off'), t('edit.on')];
   // settings from 0 count from 1 for people (color 1, 2, 3); settings like floors show their own number
   const from = Math.round(s.min) === 0 ? 1 : Math.round(s.min);
@@ -538,7 +543,20 @@ async function openScene(scene) {
   if (r.skipped) toast(t('toast.skipped', r.skipped));
   parts.checkTrust();
   renderReports();
+  showPartWarn();
 }
+// When parts fail their checks, say which and why on the screen, not only as gray boxes (0.25)
+async function showPartWarn() {
+  const reps = (await engine.reports()).filter(r => r && !r.ok);
+  const sc = engine.serialize();
+  const used = new Set([...sc.parts, ...sc.movers].map(x => x.part));
+  const bad = reps.filter(r => used.has(r.ref));
+  if (!bad.length) { $('partwarn').hidden = true; return; }
+  const first = bad[0].checks.find(c => !c.ok);
+  $('partwarn-text').textContent = t('warn.broken', bad.length, bad.slice(0, 3).map(r => partName(r.ref)).join(', '), first ? `${i18n.checkLabel(first)}: ${first.detail}` : '');
+  $('partwarn').hidden = false;
+}
+$('partwarn-close').onclick = () => { $('partwarn').hidden = true; };
 
 // Scene file
 $('copy').onclick = async () => {
@@ -576,7 +594,7 @@ $('open').onclick = async () => {
 function videoWorld() {
   const movers = [
     ...engine.moversState().map(m => ({ id: m.id, travel: m.travel, part: m.part })),
-    ...engine.peopleState().map(p => ({ id: p.id, travel: 'foot', part: 'person-basic@1' })),
+    ...engine.peopleState().map(p => ({ id: p.id, travel: 'foot', part: p.part || 'person-basic@1' })),
   ];
   return { w: engine.ground.width, d: engine.ground.depth, movers, ids: movers.map(m => m.id), hasReplay: engine.replayLog().events.length > 0 };
 }

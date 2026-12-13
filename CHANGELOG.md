@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.25.0 — children who walk to school
+
+- New parts: `school@1` (today's town, 학교), a two-storey school with a clock tower whose hands follow the clock, a
+  plain flag and rows of windows that light up early and late on dark days; and `child@1` (today's town, 아이), a
+  smaller person with the same look choices, a backpack and a yellow cap for hat 1.
+- In the morning each child walks to the nearest school, goes in, and comes out between 14:00 and 16:00, then goes
+  about like others. Children post no letters and take no bus. Grown-ups never go to school.
+- Part contract: a person can say `age: 'child'`, and a static part can offer `'school'` in `does`. `age` goes in the
+  manifest.
+- Parts now work however the folder was copied. Git on Windows often turns line endings into `\r\n`, which changed every
+  part's fingerprint so all of them showed as gray boxes. Line endings now count as `\n` when a part is checked, and
+  the repository's `.gitattributes` keeps them as `\n`. A clone made before this works again after a pull.
+- When a part in the scene fails its checks, a note at the top of the page says how many, which ones, and why.
+- Released parts whose file matches their manifest get 3000 ms for the time check when a page opens them, so a slow
+  computer does not turn them into gray boxes. New and pasted parts still get 500 ms.
+- Opening `index.html` straight from the folder shows how to start a local server instead of a blank page.
+- The scene format does not change.
+
 ## 0.24.0 — gates
 
 - New parts: `wall-gate@1` (Joseon village, 대문), a gate with stone piers, wooden posts, a small tile roof and two
