@@ -8,11 +8,13 @@ import { isReplay } from '../engine/core/journal.js';
 import { checkScript, presetScript, frameCount } from '../engine/video/script.js';
 import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/recorder.js';
 import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
+import { createPartsUI } from './parts-ui.js';
 
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village'];
+// The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
@@ -48,10 +50,12 @@ let rotate = 0;
 
 const i18n = createI18n();
 const { t } = i18n;
-const partName = ref => t('part.' + ref);
 
 const engine = createEngine($('view'), { preserveDrawingBuffer: true });
 window.__engine = engine; // for debugging
+const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, onPick: ref => { current = ref; showLookbar(); } });
+parts.current = current;
+const partName = ref => parts.name(ref);
 
 let toastTimer = 0;
 function toast(msg) {
@@ -118,6 +122,7 @@ document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
   document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   $('picker').hidden = tool !== 'place';
+  $('mybar').hidden = tool !== 'place';
   $('hillbar').hidden = tool !== 'hill';
   $('roadbar').hidden = tool !== 'road';
   $('erasebar').hidden = tool !== 'erase';
@@ -180,12 +185,7 @@ document.querySelectorAll('[data-erasew]').forEach(b => b.onclick = () => { eras
 // Road width
 document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 
-// Part to place, and its rotation
-document.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
-  current = b.dataset.part;
-  markChips('part', current);
-  showLookbar();
-});
+// Part to place: chosen in the pack picker (parts-ui.js)
 
 // Person designer
 function showLookbar() { $('lookbar').hidden = !(tool === 'place' && current === 'person-basic@1'); }
@@ -246,10 +246,10 @@ canvas.addEventListener('pointerup', async e => {
   if (tool === 'place') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
-    const res = await engine.place(current, g, PARTS[current].params(), rotate);
+    const res = await engine.place(current, g, await parts.params(current), rotate);
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
-    else if (PARTS[current].mover) toast(t('toast.' + PARTS[current].mover));
+    else { const note = await parts.moverNote(current); if (note) toast(note); }
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'erase') {
     const what = engine.removeAt(e.clientX, e.clientY, eraseMode);
@@ -326,6 +326,7 @@ async function openScene(scene) {
   showPower(engine.weather.intensity);
   showTerrain();
   if (r.skipped) toast(t('toast.skipped', r.skipped));
+  parts.checkTrust();
   renderReports();
 }
 
@@ -542,14 +543,12 @@ function updateCount() {
   if (!engine.ground) return null;
   const sc = engine.serialize();
   const list = [...sc.parts, ...sc.movers];
-  const parts = Object.keys(PARTS).map(ref => {
-    const n = list.filter(x => x.part === ref).length;
-    return n ? t('count', partName(ref), n, i18n.unit(ref)) : '';
-  }).filter(Boolean);
+  const used = [...new Set(list.map(x => x.part))];
+  const counts = used.map(ref => t('count', partName(ref), list.filter(x => x.part === ref).length, i18n.unit(ref)));
   const broken = engine.brokenList().length;
   const hills = engine.ground.hills.length;
   const roads = sc.ground.roads.length;
-  $('count').textContent = (parts.join(' · ') || t('count.none'))
+  $('count').textContent = (counts.join(' · ') || t('count.none'))
     + (roads ? ` · ${t('count.roads', roads)}` : '')
     + (hills ? ` · ${t('count.hills', hills)}` : '')
     + (sc.ground.terrain && sc.ground.terrain.mountains.length ? ` · ${t('count.mountains', sc.ground.terrain.mountains.length)}` : '')
@@ -574,6 +573,8 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
 // Start: ?scene=<example> opens that example; otherwise the saved scene, or the demo
 (async () => {
   i18n.apply();
+  await parts.load();
+  parts.render();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
   const params = new URLSearchParams(location.search);
@@ -586,7 +587,7 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
     console.error(e);
     await loadExample('demo');
   }
-  await engine.preload(Object.keys(PARTS));
+  await engine.preload(parts.allRefs());
   showLang();
   if (SEASONS[params.get('season')]) engine.setSeason(params.get('season'));
   if (WEATHERS[params.get('weather')]) engine.setWeather(params.get('weather'));

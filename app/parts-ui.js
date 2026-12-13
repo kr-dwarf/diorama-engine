@@ -1,0 +1,259 @@
+// Part packs and parts made in the page (0.14).
+// The picker shows one pack at a time: a town of today, a Joseon village, or "My parts" (made with an AI here).
+// My parts: copy a request for any AI, paste the code it gives back, check it, add it. The code is kept in
+// this browser and goes into saved scenes. A scene that brings someone else's code is never run without asking.
+import { normalizePack, randomParams } from '../engine/core/pack.js';
+import { peekRef, MY_PART } from '../engine/validator/validate.js';
+
+const MY_KEY = 'diorama-engine-my-parts';
+const MY_MAX = 16;
+const MINE = 'mine';
+
+export function createPartsUI({ engine, i18n, toast, $, fixed, onPick }) {
+  const { t } = i18n;
+  let packs = [];
+  let packName = 'today';
+  let mine = []; // [{ ref, src }]
+  let current = null;
+  let promptBase = null;
+  let stored = true;
+
+  function readMine() {
+    try {
+      const l = JSON.parse(localStorage.getItem(MY_KEY) || '[]');
+      return Array.isArray(l) ? l.filter(x => x && typeof x.ref === 'string' && MY_PART.test(x.ref) && typeof x.src === 'string').slice(0, MY_MAX) : [];
+    } catch { return []; }
+  }
+  function writeMine() {
+    try { localStorage.setItem(MY_KEY, JSON.stringify(mine)); stored = true; } catch { stored = false; }
+  }
+
+  async function load() {
+    try {
+      const idx = await (await fetch('packs/index.json')).json();
+      for (const n of (idx.packs || []).slice(0, 16)) {
+        try { packs.push(normalizePack(await (await fetch(`packs/${n}/pack.json`)).json())); } catch (e) { console.warn(`pack ${n}:`, e.message); }
+      }
+    } catch (e) { console.warn('packs:', e); }
+    if (!packs.length) packs.push({ name: 'today', title: { en: 'Parts', ko: 'Parts' }, about: { en: '', ko: '' }, style: '', parts: Object.keys(fixed).map(ref => ({ ref })) });
+    packName = packs[0].name;
+    // My own parts run again here: they are code this person added in this browser
+    mine = readMine();
+    for (const m of mine) await engine.addSource(m.ref, m.src);
+  }
+
+  const pack = () => packs.find(p => p.name === packName);
+  const lang = () => i18n.lang;
+  function name(ref) {
+    for (const p of packs) { const e = p.parts.find(x => x.ref === ref); if (e && e.names) return e.names[lang()] || e.names.en; }
+    const k = 'part.' + ref, v = t(k);
+    if (v !== k) return v;
+    return ref.replace(/^my-/, '').replace(/@\d+$/, '').replace(/-/g, ' ');
+  }
+  const refsOf = n => (n === MINE ? mine.map(m => m.ref) : (packs.find(p => p.name === n) || { parts: [] }).parts.map(e => e.ref));
+  const allRefs = () => [...new Set([...packs.flatMap(p => p.parts.map(e => e.ref)), ...mine.map(m => m.ref)])];
+
+  function chip(label, data, value, on) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (on ? ' on' : '');
+    b.dataset[data] = value;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(on));
+    b.textContent = label;
+    return b;
+  }
+  function render() {
+    const pc = $('pack-chips');
+    pc.innerHTML = '';
+    for (const p of packs) pc.appendChild(chip(p.title[lang()] || p.name, 'pack', p.name, p.name === packName));
+    pc.appendChild(chip(t('pack.mine'), 'pack', MINE, packName === MINE));
+    pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => choosePack(b.dataset.pack));
+    const list = refsOf(packName);
+    const parts = $('part-chips');
+    parts.innerHTML = '';
+    for (const ref of list) parts.appendChild(chip(name(ref), 'part', ref, ref === current));
+    parts.querySelectorAll('[data-part]').forEach(b => b.onclick = () => pick(b.dataset.part));
+    const p = pack();
+    $('pack-about').textContent = packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : (p ? p.about[lang()] : '');
+    $('my-del').hidden = !(MY_PART.test(current || '') && mine.some(m => m.ref === current));
+    const style = $('my-style');
+    const keep = style.value;
+    style.innerHTML = '';
+    for (const q of packs) { const o = document.createElement('option'); o.value = q.name; o.textContent = q.title[lang()] || q.name; style.appendChild(o); }
+    style.value = keep && packs.some(q => q.name === keep) ? keep : (packName === MINE ? packs[0].name : packName);
+  }
+  function choosePack(n) {
+    packName = n;
+    const list = refsOf(n);
+    if (list.length && !list.includes(current)) current = list[0];
+    if (n === MINE && !mine.length) $('my-editor').hidden = false;
+    render();
+    if (list.includes(current)) onPick(current);
+  }
+  function pick(ref) {
+    current = ref;
+    render();
+    onPick(ref);
+  }
+
+  // Settings for a new copy: the page's own choices for built-in parts, otherwise random within the part's meta
+  async function params(ref) {
+    if (fixed[ref]) return fixed[ref].params();
+    return randomParams(await engine.partMeta(ref));
+  }
+  async function moverNote(ref) {
+    if (fixed[ref] && fixed[ref].mover) return t('toast.' + fixed[ref].mover);
+    const m = fixed[ref] ? null : await engine.partMeta(ref);
+    return m && m.kind === 'mover' ? t('toast.moverGeneric') : '';
+  }
+
+  // The AI request: the part rules from prompts/part-request.md, the chosen era and style, and what to make
+  async function request() {
+    if (promptBase === null) {
+      try {
+        const md = await (await fetch('prompts/part-request.md')).text();
+        const body = md.split(/\n---\n/)[1] || md;
+        promptBase = body.split(/\nPart to make:/)[0].trim();
+      } catch { promptBase = ''; }
+    }
+    const p = packs.find(q => q.name === $('my-style').value) || packs[0];
+    const want = $('my-want').value.trim();
+    return [
+      promptBase,
+      '',
+      'This part is made inside the page, so also:',
+      "- Name it my-<short English name> (lowercase letters, digits and -), version 1. For example: name: 'my-pavilion', version: 1.",
+      `- It goes into this kind of scene: ${p && p.style ? p.style : 'a small town'}`,
+      '- Answer with the code only, in one js code block.',
+      '',
+      'Part to make:',
+      want || '(describe the part here: what it is, how many cells, how tall, how it reacts to night, seasons and weather)',
+    ].join('\n');
+  }
+  async function copyRequest() {
+    const text = await request();
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t('my.copied'));
+    } catch {
+      const box = $('my-code');
+      box.value = text;
+      box.focus();
+      box.select();
+      toast(t('my.copyFail'));
+    }
+  }
+
+  function showReport(r, head) {
+    const out = $('my-report');
+    out.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'rep';
+    const h = document.createElement('h4');
+    h.textContent = head;
+    box.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const c of (r && r.checks) || []) {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.className = c.ok ? 'ok' : 'no'; a.textContent = c.ok ? '✓' : '✗';
+      const b = document.createElement('span'); b.textContent = i18n.checkLabel(c);
+      const d = document.createElement('span'); d.textContent = c.detail;
+      li.append(a, b, d); ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    out.appendChild(box);
+  }
+  // Names the pasted code, or says why it cannot be used. Returns { ref, src } or null.
+  function pasted() {
+    const src = $('my-code').value;
+    const ref = peekRef(src);
+    if (!ref) { showReport(null, t('my.noName')); return null; }
+    if (!MY_PART.test(ref)) { showReport(null, t('my.badName', ref)); return null; }
+    return { ref, src };
+  }
+  async function check() {
+    const p = pasted();
+    if (!p) return null;
+    showReport(null, t('my.checking'));
+    const r = await engine.checkSource(p.ref, p.src);
+    showReport(r.report, t(r.ok ? 'my.pass' : 'my.fail', p.ref));
+    return r.ok ? p : null;
+  }
+  function keepMine(ref, src) {
+    const at = mine.findIndex(m => m.ref === ref);
+    if (at >= 0) mine[at] = { ref, src };
+    else if (mine.length >= MY_MAX) return false;
+    else mine.push({ ref, src });
+    writeMine();
+    return true;
+  }
+  async function add() {
+    const p = pasted();
+    if (!p) return;
+    if (!mine.some(m => m.ref === p.ref) && mine.length >= MY_MAX) { toast(t('my.full')); return; }
+    showReport(null, t('my.checking'));
+    const r = await engine.addSource(p.ref, p.src);
+    if (r.inUse) { showReport(r.report, t('my.inUse')); return; }
+    showReport(r.report, t(r.ok ? 'my.pass' : 'my.fail', p.ref));
+    if (!r.ok) return;
+    keepMine(p.ref, p.src);
+    packName = MINE;
+    current = p.ref;
+    render();
+    onPick(p.ref);
+    toast(stored ? t('my.added', name(p.ref)) : t('my.noStore'));
+  }
+  function remove() {
+    if (!MY_PART.test(current || '')) return;
+    if (!engine.removeSource(current)) { toast(t('my.cantDelete')); return; }
+    const gone = current;
+    mine = mine.filter(m => m.ref !== gone);
+    writeMine();
+    toast(t('my.deleted', name(gone)));
+    current = mine.length ? mine[0].ref : null;
+    if (!current) { packName = packs[0].name; current = refsOf(packName)[0]; }
+    render();
+    onPick(current);
+  }
+
+  // A scene came with code nobody here agreed to: say so and let the person choose
+  function checkTrust() {
+    const held = engine.heldSources();
+    const refs = Object.keys(held);
+    $('trustbar').hidden = !refs.length;
+    if (refs.length) $('trust-text').textContent = t('trust.text', refs.length, refs.join(', '));
+  }
+  $('trust-show').onclick = () => {
+    const held = engine.heldSources();
+    $('my-editor').hidden = false;
+    $('my-code').value = Object.entries(held).map(([ref, src]) => `// ===== ${ref} =====\n${src}`).join('\n\n');
+    $('my-code').scrollIntoView({ block: 'nearest' });
+  };
+  $('trust-run').onclick = async () => {
+    const held = engine.heldSources();
+    const reports = await engine.trustSource();
+    let n = 0;
+    for (const r of reports) if (r && r.ok && keepMine(r.ref, held[r.ref])) n++;
+    $('trustbar').hidden = true;
+    render();
+    toast(t('trust.ran', n));
+  };
+  $('trust-skip').onclick = () => { $('trustbar').hidden = true; toast(t('trust.left')); };
+
+  $('my-new').onclick = () => {
+    const ed = $('my-editor');
+    ed.hidden = !ed.hidden;
+    $('my-new').textContent = t(ed.hidden ? 'my.new' : 'my.close');
+  };
+  $('my-prompt').onclick = copyRequest;
+  $('my-check').onclick = check;
+  $('my-add').onclick = add;
+  $('my-del').onclick = remove;
+  i18n.onChange(() => { render(); $('my-new').textContent = t($('my-editor').hidden ? 'my.new' : 'my.close'); checkTrust(); });
+
+  return {
+    load, render, name, params, moverNote, allRefs, checkTrust, request,
+    get current() { return current; },
+    set current(ref) { current = ref; },
+  };
+}

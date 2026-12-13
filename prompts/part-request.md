@@ -5,6 +5,7 @@
 Copy everything below the line into any AI (Claude, GPT, a local model) and change only "Part to make" at the bottom.
 Save the file it gives you as `parts/<name>@<version>/part.js` and check it with `node tools/check-part.mjs`.
 If it fails, paste the check output back to the AI and ask it to fix the part.
+In the page, **Place**, **My parts**, **+ Make a part with AI** builds this request for you (with a `my-` name and the pack's style).
 
 ---
 

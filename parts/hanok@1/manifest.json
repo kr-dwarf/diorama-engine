@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "hanok@1",
+  "file": "part.js",
+  "sha256": "21bdc7774a88d2281f35d103b5228c05f86f7fa77b535b21fd4c8c6e9b57db77",
+  "kind": "static",
+  "footprint": [
+    3,
+    3
+  ],
+  "maxHeight": 2.6,
+  "budget": 2600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    "chimney": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

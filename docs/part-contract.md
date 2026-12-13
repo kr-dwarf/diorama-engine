@@ -1,4 +1,4 @@
-# Part contract (engine 0.13, scene format 0.7)
+# Part contract (engine 0.14, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -140,6 +140,13 @@ The result is printed and saved as `report.json` next to the part.
 Released parts are listed in `parts/frozen.json` with a fingerprint, and `npm test` fails if one changes.
 To change a released part, copy it to a new folder with the next version (`house-basic@2`), change `meta.version`,
 and run `node tools/freeze-parts.mjs` once it is released. Scenes that use `@1` keep looking the same.
+
+## Parts made in the page
+
+A part pasted into the page goes through the same checks. Its `meta.name` must start with `my-` (letters, digits and
+`-` after it), and its code may be up to 60,000 characters. It does not need a manifest or a frozen entry; scenes carry
+its code under `custom` instead. The forbidden words above also cover `constructor`, `prototype`, `__proto__`,
+`Reflect`, `Proxy`, `WebAssembly`, `Worker`, `opener`, `frames`, `cookie` and `with (`.
 
 ## Manifest
 

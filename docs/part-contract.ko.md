@@ -1,4 +1,4 @@
-# 부품 계약 (engine 0.13, 장면 형식 0.7)
+# 부품 계약 (engine 0.14, 장면 형식 0.8)
 
 [English](part-contract.md)
 
@@ -112,6 +112,10 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 공개된 부품은 `parts/frozen.json`에 지문과 함께 적혀 있고, 하나라도 바뀌면 `npm test`가 실패한다.
 공개된 부품을 바꾸려면 다음 버전 폴더(`house-basic@2`)로 복사하고 `meta.version`을 올린 뒤, 공개할 때 `node tools/freeze-parts.mjs`를 돌린다. `@1`을 쓰는 장면은 모습이 그대로 남는다.
+
+## 화면에서 만든 부품
+
+화면에 붙여 넣은 부품도 같은 검사를 받는다. `meta.name`은 `my-`로 시작해야 하고(뒤에는 영문 소문자, 숫자, `-`), 코드는 60,000자까지다. 매니페스트나 고정 목록은 필요 없고, 대신 장면이 `custom`에 코드를 담는다. 위의 금지 단어에 `constructor`, `prototype`, `__proto__`, `Reflect`, `Proxy`, `WebAssembly`, `Worker`, `opener`, `frames`, `cookie`, `with (`도 더해진다.
 
 ## 매니페스트
 

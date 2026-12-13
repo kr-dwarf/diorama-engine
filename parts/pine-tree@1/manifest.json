@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "pine-tree@1",
+  "file": "part.js",
+  "sha256": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 5,
+  "budget": 1600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2.5,
+      "max": 4.5,
+      "default": 3.4
+    }
+  }
+}

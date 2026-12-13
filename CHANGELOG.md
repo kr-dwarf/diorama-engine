@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.14.0 — part packs and parts made in the page
+
+- Part packs (`packs/index.json`, `packs/<name>/pack.json`, format `diorama-pack` version 1, `engine/core/pack.js`):
+  a pack has a title and an about line in English and Korean, style notes for AI requests and a list of parts with
+  their names. Two packs ship: **Today's town** (the 14 parts so far) and **Joseon village**.
+- Joseon village parts, all frozen with manifests: `hanok@1` (3×3 tiled-roof house with upturned eaves, paper doors that
+  glow after dark, a smoking side chimney, snow on the roof), `choga@1` (2×2 thatched house), `stone-wall@1` (1×1, bare or
+  with a tiled cap), `jangdokdae@1` (2×1 crock terrace, 3 to 6 crocks) and `pine-tree@1` (2×2 bent pine). Each reacts to
+  season and weather; the houses also to the time of day.
+- `scenes/joseon-village.scene.json`: a 32×24 village on an autumn evening with 51 parts, hills and a stream.
+- The Place tool picks a pack first, then a part, and shows the pack's about line. Part names come from the packs.
+- Parts made in the page: **My parts**, **+ Make a part with AI** builds a request from `prompts/part-request.md`, the
+  part you describe and the style of a pack, and copies it. Paste the AI's code back, **Check** it with the same
+  validator and **Add to my parts**. Such parts are named `my-<name>@<version>`, kept in this browser (up to 16, 60,000
+  characters each) and run from a `data:` module address.
+- Scene format 0.8 adds `custom`: the code of every `my-` part the scene uses, so a shared scene opens anywhere.
+  Code that came with a scene and is not already one of your parts is held back: those parts are gray boxes and a bar
+  offers to show the code, run it (and keep it) or leave it. Older scenes open as before.
+- More words the static check refuses: `constructor`, `prototype`, `__proto__`, `getPrototypeOf`, `setPrototypeOf`,
+  `Reflect`, `Proxy`, `WebAssembly`, `Worker`, `opener`, `frames`, `cookie` and `with (`.
+- Engine API: `partMeta(ref)`, `checkSource(src)`, `addSource(ref, src)`, `removeSource(ref)`, `trustSource(refs)`,
+  `heldSources()` and `sources()`.
+
 ## 0.13.0 — bigger grounds
 
 - Grounds go up to 200 x 200 cells (were 120 x 120). Bigger sizes in a scene file are cut to 200.

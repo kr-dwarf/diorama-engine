@@ -1,8 +1,10 @@
-// Scene file format (0.7): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
-// clock, season, weather, traffic lights, placed parts, movers and people (with their home), and pins (the SHA-256 of each part file used).
-// 0.2 to 0.6 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins).
+// Scene file format (0.8): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
+// clock, season, weather, traffic lights, placed parts, movers and people (with their home), pins (the SHA-256 of each part file used),
+// and custom (0.8): the code of parts made in the page (my-<name>@<version>), so a saved or shared scene carries them.
+// 0.2 to 0.7 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins, no custom parts).
 import { normalizeTerrain } from '../ground/terrain.js';
-export const SCENE_VERSION = '0.7';
+export const SCENE_VERSION = '0.8';
+export const CUSTOM_LIMITS = { parts: 16, chars: 60000 };
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
 export const LIMITS = { minSize: 4, maxSize: 200, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40, maxPeople: 60 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
@@ -43,6 +45,7 @@ export function normalizeScene(raw) {
     engine: SCENE_VERSION,
     seed: clampInt(s.seed, 0, 2 ** 31 - 1, 42),
     pins: normalizePins(s.pins),
+    custom: normalizeCustom(s.custom),
     ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), terrain: normalizeTerrain(g.terrain, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth) },
     systems: {
       clock: {
@@ -82,6 +85,18 @@ export function normalizeScene(raw) {
         return out;
       }),
   };
+}
+
+// Custom parts: { "my-name@1": "<code>" }. Only my- names, at most 16, each at most 60,000 characters.
+// The engine never runs this code by itself: the page asks the person first (see engine.trustSource).
+export function normalizeCustom(c) {
+  const out = {};
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return out;
+  for (const [ref, src] of Object.entries(c)) {
+    if (Object.keys(out).length >= CUSTOM_LIMITS.parts) break;
+    if (/^my-[a-z0-9-]+@\d+$/.test(ref) && typeof src === 'string' && src.length > 0 && src.length <= CUSTOM_LIMITS.chars) out[ref] = src;
+  }
+  return out;
 }
 
 // Pins: { "name@version": "<64 hex characters>" }. Anything else is dropped.

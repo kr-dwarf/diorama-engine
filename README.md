@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.13. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.14. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -27,7 +27,7 @@ Open http://localhost:8765/ (any static file server works).
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
-URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=0` (no auto details), `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
+URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor` or `?scene=joseon-village`, `?details=0` (no auto details), `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
 `?season=winter`, `?weather=snow`, `?lang=ko`.
 
 ## What it does
@@ -52,6 +52,12 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
+- **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
+  holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine. The Place tool picks a pack, then a part.
+- **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
+  checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
+  inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
+  back as gray boxes until you choose to run it.
 - **Scene files:** the whole diorama is one JSON file you can copy, paste and share. It pins the exact version of every part it uses.
 - **Replays:** the engine runs on a fixed time step with its own random stream for each system, and logs every edit
   (placing, erasing, roads, terrain, time, season, weather). A replay rebuilds the same world step for step on any computer.
@@ -86,10 +92,25 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
 | `person-basic@1` | 1×1 mover (foot) | A person with a designed look (5 skins, 6 hair colors, 3 hair styles, 8 tops, 5 bottoms, 3 hats) who walks, stands, sits and carries a letter or a bag |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 
+The Joseon village pack:
+
+| Part | Size | What it does |
+|---|---|---|
+| `hanok@1` | 3×3 | Tiled-roof house on a stone base with upturned eaves, paper doors that glow after dark, a side chimney that smokes on cold mornings and evenings, snow on the roof |
+| `choga@1` | 2×2 | Thatched house with mud walls, a rope-tied straw roof in three shades, chimney smoke, snow on the roof |
+| `stone-wall@1` | 1×1 | A stone wall cell, bare or with a small tiled cap; snow on top in winter |
+| `jangdokdae@1` | 2×1 | Crock terrace: three to six lidded crocks on a stone stand, snow on the lids |
+| `pine-tree@1` | 2×2 | Bent pine with layered branches, green all year, snow in winter, sways a little |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
 ## Make your own part with an AI
+
+In the page: choose **Place**, then **My parts**, then **+ Make a part with AI**. Describe the part, copy the request,
+paste the AI's answer back, **Check** it and choose **Add to my parts**. It stays in this browser and goes into scenes you save.
+
+As a file:
 
 1. Paste all of [`prompts/part-request.md`](prompts/part-request.md) into any AI chat and describe your part at the bottom.
 2. Save the answer as `parts/<name>@<version>/part.js`.
@@ -103,7 +124,7 @@ The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract
 ```
 index.html            the page
 CHANGELOG.md          what changed in each version
-app/                  the control panel (uses the engine's public API) and UI text
+app/                  the control panel (uses the engine's public API), part picker and UI text
 engine/core/          engine, signal bus, random numbers, scene format, repeated parts drawn together
 engine/video/         video scripts, recorder, GIF and WebM writers, share links
 engine/ground/        grid, hills, seasonal ground colors, road cells
@@ -112,7 +133,8 @@ engine/systems/       clock, season, weather, sky and light, traffic lights, mov
 engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
-scenes/               example scenes (demo, small-town)
+packs/                part packs by era and style (today, joseon)
+scenes/               example scenes (demo, small-town, island, harbor, joseon-village)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
 tools/                part checker, part freezer and a timer for big grounds
@@ -130,20 +152,21 @@ Runs the validator on every part, checks frozen parts, opens every example scene
 and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
 and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
 (script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
-(200 x 200, repeated parts drawn together).
+(200 x 200, repeated parts drawn together), and packs and parts made in the page
+(pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing and 0.13 grounds up to 200 x 200. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 and 0.14 part packs and parts made in the page. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
    (footprint, edge connectors, behavior tags, color slots, era and style, budget) and part fingerprints pinned in the
    scene file so a changed part never silently changes your scene. Replays, video and people all build on this.
 2. **Detailed parts and auto-detail (0.10 did chimneys, a bench, post box, bus stop and truck, and puddles, snow banks,
-   piers, flower beds and washing lines; still to come: the rest below):** chimneys and other real-world props, more kinds of vehicles, the pack format,
-   adding AI-made parts from the page, and details that read their surroundings (yards in enclosed cells, washing
+   piers, flower beds and washing lines; 0.14 did the pack format and adding AI-made parts from the page; still to come:
+   the rest below):** chimneys and other real-world props, more kinds of vehicles, and details that read their surroundings (yards in enclosed cells, washing
    lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
    Real-world-style vehicles look like their kind without brand names or logos.
 3. **People and destinations (0.11 did people with a designed look, a shop, homes, benches, the post box and bus
@@ -160,8 +183,8 @@ token-gated data or platform-bound sharing, and unlocks or scores switched on by
 
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
-can fill in whatever else they want with an AI, so each scene becomes its own sandbox. The pack format and
-adding AI-made parts from the page come with the detailed parts; after that, packs grow one at a time.
+can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
+today's town, the Joseon village and adding AI-made parts from the page; packs now grow one at a time.
 
 Along the way: editing a placed model.
 

@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "jangdokdae@1",
+  "file": "part.js",
+  "sha256": "8700b84cc26b09188ef684040ef3b60958ba6d0544fe6d226220e48d20f78a82",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1,
+  "budget": 2400,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "jars": {
+      "type": "number",
+      "min": 3,
+      "max": 6,
+      "default": 5
+    }
+  }
+}

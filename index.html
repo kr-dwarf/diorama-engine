@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.13</title>
-<meta name="claude:search" content="Diorama Engine v0.13 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.14</title>
+<meta name="claude:search" content="Diorama Engine v0.14 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -62,24 +62,41 @@
     <button class="seg" data-tool="water" role="radio" aria-checked="false" data-i18n="tool.water">Water</button>
   </section>
 
-  <section class="row picker" id="picker" hidden>
-    <div class="chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place">
-      <button class="chip on" data-part="tree-basic@1" role="radio" aria-checked="true" data-i18n="part.tree-basic@1">Tree</button>
-      <button class="chip" data-part="house-basic@2" role="radio" aria-checked="false" data-i18n="part.house-basic@2">House</button>
-      <button class="chip" data-part="streetlamp@1" role="radio" aria-checked="false" data-i18n="part.streetlamp@1">Lamp</button>
-      <button class="chip" data-part="traffic-light@1" role="radio" aria-checked="false" data-i18n="part.traffic-light@1">Signal</button>
-      <button class="chip" data-part="bench@1" role="radio" aria-checked="false" data-i18n="part.bench@1">Bench</button>
-      <button class="chip" data-part="postbox@1" role="radio" aria-checked="false" data-i18n="part.postbox@1">Post box</button>
-      <button class="chip" data-part="bus-stop@1" role="radio" aria-checked="false" data-i18n="part.bus-stop@1">Bus stop</button>
-      <button class="chip" data-part="shop-basic@1" role="radio" aria-checked="false" data-i18n="part.shop-basic@1">Shop</button>
-      <button class="chip" data-part="person-basic@1" role="radio" aria-checked="false" data-i18n="part.person-basic@1">Person</button>
-      <button class="chip" data-part="bus-basic@1" role="radio" aria-checked="false" data-i18n="part.bus-basic@1">Bus</button>
-      <button class="chip" data-part="car-basic@1" role="radio" aria-checked="false" data-i18n="part.car-basic@1">Car</button>
-      <button class="chip" data-part="truck-basic@1" role="radio" aria-checked="false" data-i18n="part.truck-basic@1">Truck</button>
-      <button class="chip" data-part="boat-basic@1" role="radio" aria-checked="false" data-i18n="part.boat-basic@1">Boat</button>
-      <button class="chip" data-part="plane-basic@1" role="radio" aria-checked="false" data-i18n="part.plane-basic@1">Plane</button>
+  <section class="row terrain trust" id="trustbar" hidden>
+    <p id="trust-text" class="hint"></p>
+    <div class="tline buttons">
+      <button id="trust-show" class="btn" data-i18n="trust.show">Show the code</button>
+      <button id="trust-run" class="btn primary" data-i18n="trust.run">Run it</button>
+      <button id="trust-skip" class="btn" data-i18n="trust.skip">Not now</button>
     </div>
+  </section>
+
+  <section class="row picker" id="picker" hidden>
+    <div class="chips small packs" id="pack-chips" role="radiogroup" data-i18n-aria="aria.packPick" aria-label="Part pack"></div>
+    <div class="chips" id="part-chips" role="radiogroup" data-i18n-aria="aria.partPick" aria-label="Part to place"></div>
     <button id="rotate" class="btn" data-i18n-aria="aria.rotate" aria-label="Rotate placement">↻ <span id="rot">0°</span></button>
+  </section>
+
+  <section class="row terrain" id="mybar" hidden>
+    <p id="pack-about" class="hint"></p>
+    <div class="tline buttons">
+      <button id="my-new" class="btn" data-i18n="my.new">+ Make a part with AI</button>
+      <button id="my-del" class="btn" data-i18n="my.delete" hidden>Delete this part</button>
+    </div>
+    <div id="my-editor" class="terrain" hidden>
+      <label for="my-want" class="hint" data-i18n="my.want">What to make</label>
+      <textarea id="my-want" class="short" spellcheck="false" data-i18n-ph="my.wantPh" placeholder="For example: a pavilion, 2×2 cells, tile roof, lanterns that glow at night"></textarea>
+      <div class="tline"><label for="my-style" data-i18n="my.style">Style</label><select id="my-style" class="btn"></select></div>
+      <div class="tline buttons"><button id="my-prompt" class="btn" data-i18n="my.prompt">Copy AI request</button></div>
+      <label for="my-code" class="hint" data-i18n="my.code">Code from the AI</label>
+      <textarea id="my-code" spellcheck="false" data-i18n-ph="my.codePh" placeholder="Paste the code the AI gave you here"></textarea>
+      <div class="tline buttons">
+        <button id="my-check" class="btn" data-i18n="my.check">Check</button>
+        <button id="my-add" class="btn primary" data-i18n="my.add">Add to my parts</button>
+      </div>
+      <div id="my-report"></div>
+      <p class="hint" data-i18n="my.safety">The check catches common mistakes and code that reaches for the page or the network, but it is not a full sandbox. Only add code you trust.</p>
+    </div>
   </section>
 
   <section class="row terrain" id="lookbar" hidden>
@@ -189,6 +206,7 @@
         <option value="small-town" data-i18n="example.small-town">Small town</option>
         <option value="island" data-i18n="example.island">Island village</option>
         <option value="harbor" data-i18n="example.harbor">Harbor street</option>
+        <option value="joseon-village" data-i18n="example.joseon-village">Joseon village</option>
       </select>
       <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>

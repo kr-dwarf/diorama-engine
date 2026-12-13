@@ -53,7 +53,17 @@ const FORBIDDEN = [
   ['navigator', /\bnavigator\b/],
   ['location', /\blocation\b/],
   ['postMessage', /postMessage/],
+  // Ways around the list above (0.14): reaching constructors or the code of built-in objects
+  ['constructor or prototype access', /\bconstructor\b|\bprototype\b|__proto__|\b(get|set)PrototypeOf\b/],
+  ['Reflect or Proxy', /\bReflect\b|\bProxy\b/],
+  ['WebAssembly or workers', /WebAssembly|\bWorker\b/],
+  ['other frames or windows', /\bopener\b|\bframes\b/],
+  ['cookies', /\bcookie\b/],
+  ['with statement', /\bwith\s*\(/],
 ];
+// Parts made in the page (0.14) are named my-<name>@<version>, so they never take a built-in part's name.
+export const MY_PART = /^my-[a-z0-9-]+@\d+$/;
+export const MY_PART_MAX = 60000; // characters of code
 
 function stripComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -225,14 +235,37 @@ export async function loadPart(THREE, ref, url, makeCtx) {
     report.checks.push({ id: 'manifest', label: 'Manifest', ok: false, detail: 'part.js changed after its manifest was written' });
     return { ok: false, report };
   }
+  return checkAndRun(THREE, ref, src, () => import(url), makeCtx, man, report);
+}
+
+// A part given as code (0.14): one an AI wrote and the person pasted into the page.
+// The same checks as a part file, then it runs from a data: address. The checks catch common mistakes
+// and plain attempts to reach the page or the network. They are not a sandbox: only add code you trust.
+export async function loadPartSource(THREE, ref, src, makeCtx) {
+  const report = { ref, ok: false, checks: [], source: true };
+  if (typeof src !== 'string' || !src.trim()) {
+    report.checks.push({ id: 'read', label: 'Read file', ok: false, detail: 'no code' });
+    return { ok: false, report };
+  }
+  if (src.length > MY_PART_MAX) {
+    report.checks.push({ id: 'read', label: 'Read file', ok: false, detail: `the code is ${src.length} characters (at most ${MY_PART_MAX})` });
+    return { ok: false, report };
+  }
+  report.sha256 = await sha256Hex(src);
+  const url = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(src);
+  return checkAndRun(THREE, ref, src, () => import(url), makeCtx, null, report);
+}
+
+async function checkAndRun(THREE, ref, src, load, makeCtx, man, report) {
   const s = staticCheck(src);
   report.checks.push(...s.checks);
   if (!s.ok) return { ok: false, report };
   let mod;
   try {
-    mod = await import(url);
+    mod = await load();
   } catch (e) {
-    report.checks.push({ id: 'load', label: 'Load module', ok: false, detail: String(e.message || e) });
+    const msg = String(e && e.message || e);
+    report.checks.push({ id: 'load', label: 'Load module', ok: false, detail: report.source && /Content Security Policy|CSP|refused/i.test(msg) ? `this page does not allow code from a data: address (${msg})` : msg });
     return { ok: false, report };
   }
   const mc = metaCheck(mod.meta);
@@ -240,7 +273,7 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   if (!mc.ok) return { ok: false, report };
   const expected = ref.split('@');
   if (mod.meta.name !== expected[0] || String(mod.meta.version) !== expected[1]) {
-    report.checks.push({ id: 'ref', label: 'name@version matches', ok: false, detail: `folder is ${ref}, meta is ${mod.meta.name}@${mod.meta.version}` });
+    report.checks.push({ id: 'ref', label: 'name@version matches', ok: false, detail: `expected ${ref}, meta is ${mod.meta.name}@${mod.meta.version}` });
     return { ok: false, report };
   }
   if (man) {
@@ -253,4 +286,13 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   report.triangles = rc.triangles;
   report.ok = report.checks.every(c => c.ok);
   return { ok: report.ok, mod: report.ok ? mod : null, report };
+}
+
+// Reads meta.name and meta.version from code without running it, so a pasted part can be named before it is checked.
+export function peekRef(src) {
+  const code = stripComments(String(src || ''));
+  const block = /export\s+const\s+meta\s*=\s*\{([\s\S]*?)\}\s*;/.exec(code);
+  const name = /\bname\s*:\s*['"]([a-z0-9-]+)['"]/.exec(block ? block[1] : code);
+  const ver = /\bversion\s*:\s*(\d+)/.exec(block ? block[1] : code);
+  return name && ver ? `${name[1]}@${ver[1]}` : null;
 }

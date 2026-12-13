@@ -62,7 +62,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 ```json
 {
-  "engine": "0.7",
+  "engine": "0.8",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
@@ -94,7 +94,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 | Field | Meaning |
 |---|---|
-| `engine` | scene format version. 0.2 to 0.7 all open |
+| `engine` | scene format version. 0.2 to 0.8 all open |
 | `seed` | fixes every random choice, so the same file always looks the same |
 | `ground.width`, `ground.depth` | grid size in cells, 4-200 (bigger is cut to 200) |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
@@ -107,6 +107,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |
 | `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params` |
 | `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at`; a person starts on the open ground nearest `at` and keeps `home` (a house id) |
+| `custom` | `{ "my-name@1": "<part.js code>" }`, parts made in the page, up to 16 and 60,000 characters each, written on save. Code that came with a scene opened from a file or a link runs only after you choose **Run it** |
 | `pins` | `{ "name@version": sha256 }`, written on save. A part whose file no longer matches its pin becomes a gray box (a mover is left out), so a changed part never silently changes your scene |
 
 Cell (x, z) is the cell in column x and row z, counted from 0. A 2×2 part at `[5, 9]` covers cells 5-6 and 9-10.
@@ -153,6 +154,10 @@ Try `?scene=island&t=19` for the evening.
 two bus stops, a bench, a post box, a shop, twelve people, a bus, two trucks, two cars, two boats and a plane. With auto details on it gets piers,
 flower beds and washing lines between the houses. Try `?scene=harbor&season=winter&t=18` for smoking chimneys and snow banks, or `?scene=harbor&t=9` to watch people head out.
 
+`scenes/joseon-village.scene.json` is a 32×24 Joseon-era village on an autumn evening: two tiled-roof houses inside stone walls
+with crock terraces, four thatched houses, pines on the hills and a stream. Try `?scene=joseon-village&season=winter&t=7`
+for snow on the roofs and smoke from the chimneys.
+
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
 ## 5. Add a part
@@ -163,8 +168,45 @@ Open any of them from the panel's example list, or copy one as a starting point 
 4. Put it in a scene: `{ "id": "bench-1", "part": "bench@1", "at": [10, 6], "rotate": 90 }`,
    or under `movers` if it is a mover. The page loads the part, checks it again and places it.
 
-The panel's Place list only shows the built-in parts for now. Parts you add appear through scene files;
-choosing them from the page is planned.
+A part added this way shows in the Place tool once it is listed in a pack (below).
+
+### Make a part in the page
+
+Choose **Place**, then the **My parts** pack, then **+ Make a part with AI**.
+
+1. Describe the part and pick a **Style** to match (the request then includes that pack's style notes).
+2. **Copy AI request** copies the request; give it to any AI. If the page cannot reach the clipboard, the request
+   goes into the code box to copy by hand.
+3. Paste the answer into the code box. **Check** runs the same checks as `tools/check-part.mjs`; **Add to my parts** keeps it.
+
+Such a part must be named `my-<name>` (`meta.name: 'my-pavilion'`, used as `my-pavilion@1`). It is kept in this
+browser (up to 16) and saved inside every scene that uses it, under `custom`. To change one, add it as the next version.
+**Delete this part** deletes it once no part of the scene uses it.
+
+When a scene from a file or a link carries code you did not add, the page does not run it: those parts stay gray
+boxes and a bar asks first. **Show the code** puts it in the code box, **Run it** runs it and keeps it in My parts, **Not now**
+leaves the boxes. Run it only when you trust whoever gave you the scene. The checks catch mistakes and obvious misuse,
+but they are not a sandbox.
+
+The page runs such code from a `data:` address. A page served with a strict Content Security Policy may refuse it; the
+Check result then says so.
+
+### Packs
+
+`packs/index.json` lists the packs in order, and each `packs/<name>/pack.json` looks like this:
+
+```json
+{
+  "format": "diorama-pack", "version": 1, "name": "joseon",
+  "title": { "en": "Joseon village", "ko": "조선 마을" },
+  "about": { "en": "…", "ko": "…" },
+  "style": "Joseon-era Korean village: …",
+  "parts": [{ "ref": "hanok@1", "names": { "en": "Tiled-roof house", "ko": "기와집" } }]
+}
+```
+
+`style` is added to AI requests made for that pack. A part can be in more than one pack. Packs only list parts; the
+parts themselves stay in `parts/`.
 
 The full rules are in [`part-contract.md`](part-contract.md).
 
@@ -259,4 +301,4 @@ npm test
 ```
 
 Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, every example scene
-(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pins, people, video (scripts, camera paths, cues, timelapses, the GIF and WebM writers and share links), and big grounds with repeated parts drawn together.
+(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pins, people, video (scripts, camera paths, cues, timelapses, the GIF and WebM writers and share links), big grounds with repeated parts drawn together, and packs and parts made in the page.

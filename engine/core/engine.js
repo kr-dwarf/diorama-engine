@@ -22,7 +22,7 @@ import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
 import { PEOPLE_LIMIT, doesOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
 import { LIMITS } from './scene.js';
-import { loadPart } from '../validator/validate.js';
+import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
 
 export function createEngine(canvas, opts = {}) {
@@ -94,10 +94,19 @@ export function createEngine(canvas, opts = {}) {
     return new URL(`parts/${ref}/part.js`, document.baseURI).href;
   }
 
+  // Parts made in the page (my-<name>@<version>, 0.14). sources: code the person added or agreed to run.
+  // held: code that came with the loaded scene and has not been agreed to; it is kept for saving but never run.
+  const sources = new Map();
+  const held = new Map();
+  const notRun = (ref, detail) => ({ ok: false, report: { ref, ok: false, checks: [{ id: 'trust', label: 'Code from the scene', ok: false, detail }] } });
   async function ensurePart(ref) {
     if (!registry.has(ref)) {
       if (!/^[a-z0-9-]+@\d+$/.test(ref)) {
         registry.set(ref, { ok: false, report: { ref, ok: false, checks: [{ id: 'ref', label: 'Part name', ok: false, detail: 'not in name@version form' }] } });
+      } else if (MY_PART.test(ref)) {
+        if (held.has(ref)) registry.set(ref, notRun(ref, 'not run: this code came with the scene and has not been agreed to'));
+        else if (sources.has(ref)) registry.set(ref, loadPartSource(THREE, ref, sources.get(ref), makeCtx).then(r => { if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256); return r; }));
+        else registry.set(ref, notRun(ref, 'no code for this part in this browser or in the scene'));
       } else {
         registry.set(ref, loadPart(THREE, ref, partUrl(ref), makeCtx).then(r => { if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256); return r; }));
       }
@@ -878,6 +887,14 @@ export function createEngine(canvas, opts = {}) {
   async function loadSceneNow(raw) {
     const next = normalizeScene(raw);
     const base = JSON.parse(JSON.stringify(next));
+    // Custom code from the scene: run only if it is the very code the person already added or agreed to
+    for (const ref of held.keys()) registry.delete(ref);
+    held.clear();
+    for (const [ref, src] of Object.entries(next.custom)) {
+      if (sources.get(ref) === src) continue;
+      held.set(ref, src);
+      registry.delete(ref);
+    }
     for (const id of [...instances.keys()]) removeInstance(id);
     for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
@@ -1188,6 +1205,52 @@ export function createEngine(canvas, opts = {}) {
     return Object.keys(pins).length ? { pins } : {};
   }
 
+  // The code of every custom part in use, so the saved scene carries it (code held from the scene stays as it came)
+  function customNow() {
+    const used = new Set([...data.parts.map(p => p.part), ...[...movers.values()].map(m => m.entry.part)].filter(r => MY_PART.test(r)));
+    const out = {};
+    for (const ref of [...used].sort()) { const src = held.get(ref) ?? sources.get(ref); if (src) out[ref] = src; }
+    return Object.keys(out).length ? { custom: out } : {};
+  }
+  const refInUse = ref => data && (data.parts.some(p => p.part === ref) || [...movers.values()].some(m => m.entry.part === ref));
+  // Add a part from code. The same name with other code is refused while the scene uses it: give it a new version.
+  async function addSource(ref, src) {
+    if (!MY_PART.test(ref)) return { ok: false, report: { ref, ok: false, checks: [{ id: 'ref', label: 'Part name', ok: false, detail: 'a part made here is named my-<name>@<version>' }] } };
+    if (sources.get(ref) === src && !held.has(ref) && registry.has(ref)) return await registry.get(ref);
+    if (held.get(ref) === src) return (await trustSource([ref]))[0] ? await registry.get(ref) : notRun(ref, 'not run');
+    const clash = held.has(ref) ? held.get(ref) !== src : refInUse(ref) && sources.has(ref) && sources.get(ref) !== src;
+    if (clash) return { ok: false, inUse: true, report: { ref, ok: false, checks: [{ id: 'ref', label: 'Part name', ok: false, detail: 'this scene uses another version of this code: raise the version number' }] } };
+    const r = await loadPartSource(THREE, ref, src, makeCtx);
+    if (!r.ok) return r;
+    sources.set(ref, src);
+    held.delete(ref);
+    hashes.set(ref, r.report.sha256);
+    registry.set(ref, Promise.resolve(r));
+    return r;
+  }
+  // Agree to run code that came with the scene, then load the scene again so its parts appear
+  async function trustSource(refs) {
+    const list = (refs || [...held.keys()]).filter(r => held.has(r));
+    const results = [];
+    for (const ref of list) {
+      const src = held.get(ref);
+      held.delete(ref);
+      registry.delete(ref);
+      sources.set(ref, src);
+      results.push(await ensurePart(ref));
+    }
+    if (list.length && data) await loadScene(serialize());
+    return results.map(r => r.report);
+  }
+  function removeSource(ref) {
+    if (!sources.has(ref) || refInUse(ref)) return false;
+    sources.delete(ref);
+    registry.delete(ref);
+    hashes.delete(ref);
+    return true;
+  }
+  function checkSource(ref, src) { return loadPartSource(THREE, ref, src, makeCtx); }
+
   function serialize() {
     const hills = ground.hills;
     return {
@@ -1196,6 +1259,7 @@ export function createEngine(canvas, opts = {}) {
       ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', ...(data.ground.terrain ? { terrain: data.ground.terrain } : {}), tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })) },
       systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
       ...pinsNow(),
+      ...customNow(),
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
       movers: [...movers.values()].map(mv => {
         const p = poseOf(mv);
@@ -1535,6 +1599,12 @@ export function createEngine(canvas, opts = {}) {
     showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place: api.place, removeAt, pick, showPreview,
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
+    // A part's meta once it has loaded and passed its checks, or null
+    async partMeta(ref) { const r = await ensurePart(ref); return r.ok ? JSON.parse(JSON.stringify(r.mod.meta)) : null; },
+    // Parts made in the page (0.14): check code, add it, agree to run code that came with a scene
+    checkSource, addSource, removeSource, trustSource,
+    heldSources() { return Object.fromEntries(held); },
+    sources() { return Object.fromEntries(sources); },
     hidePreview() { preview.visible = false; },
     setGridVisible(v) { gridVisible = v; if (ground) ground.setGridVisible(v); },
     // Auto details on or off (a view setting, like the grid; not saved in the scene)

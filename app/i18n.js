@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.13',
+  title: 'Diorama Engine v0.14',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -37,6 +37,36 @@ const en = {
   'water.hint': 'Tap the ground to put down water, one tap at a time. Parts and roads stay dry.',
   'aria.mountainTool': 'Mountain tool', 'aria.waterTool': 'Water tool', 'aria.brush': 'Brush size',
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
+  'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
+  'aria.packPick': 'Part pack',
+  'pack.mine': 'My parts',
+  'pack.mineAbout': 'Parts you made with an AI. They are kept in this browser and saved inside your scenes.',
+  'my.new': '+ Make a part with AI', 'my.close': 'Close', 'my.delete': 'Delete this part',
+  'my.want': 'What to make', 'my.wantPh': 'For example: a pavilion, 2×2 cells, tile roof, lanterns that glow at night',
+  'my.style': 'Style', 'my.prompt': 'Copy AI request',
+  'my.code': 'Code from the AI', 'my.codePh': 'Paste the code the AI gave you here',
+  'my.check': 'Check', 'my.add': 'Add to my parts',
+  'my.safety': 'The check catches common mistakes and code that reaches for the page or the network, but it is not a full sandbox. Only add code you trust.',
+  'my.empty': 'No parts of your own yet. Tap "+ Make a part with AI" to make one.',
+  'my.copied': 'Copied the request. Paste it into any AI, then paste its code below',
+  'my.copyFail': 'Copying is blocked here, so the request is in the code box, selected. Copy it from there',
+  'my.noName': 'Could not find meta.name and meta.version in the code',
+  'my.badName': ref => `A part made here must be named my-<name>, like my-pavilion. This code is named ${ref}. Ask the AI to rename it`,
+  'my.checking': 'Checking…',
+  'my.pass': ref => `${ref} passed every check`,
+  'my.fail': ref => `${ref} did not pass. Paste the failed lines back to the AI and ask it to fix the part`,
+  'my.added': name => `Added ${name} to my parts`,
+  'my.inUse': 'This scene uses another version of this part. Raise meta.version (for example to 2) and add it again',
+  'my.full': 'You can keep up to 16 parts of your own',
+  'my.deleted': name => `Deleted ${name}`,
+  'my.cantDelete': 'This part is in the scene. Erase it from the scene first',
+  'my.noStore': 'This browser cannot keep parts, so this one lasts until the page closes',
+  'trust.text': (n, names) => `This scene has ${n} part${n === 1 ? '' : 's'} made by someone with an AI (${names}). Their code has not run: they show as gray boxes. Run it only if you trust where the scene came from.`,
+  'trust.show': 'Show the code', 'trust.run': 'Run it', 'trust.skip': 'Not now',
+  'trust.ran': n => `Ran ${n} part${n === 1 ? '' : 's'} and kept ${n === 1 ? 'it' : 'them'} in my parts`,
+  'trust.left': 'Left as gray boxes. The code stays in the scene file',
+  'toast.moverGeneric': 'It moves on its own',
+  'check.trust': 'Code from the scene',
   'part.tree-basic@1': 'Tree', 'part.house-basic@1': 'House', 'part.streetlamp@1': 'Lamp',
   'part.traffic-light@1': 'Signal', 'part.bus-basic@1': 'Bus', 'part.car-basic@1': 'Car',
   'part.boat-basic@1': 'Boat', 'part.plane-basic@1': 'Plane',
@@ -64,7 +94,7 @@ const en = {
   'example.demo': 'Demo town',
   'example.small-town': 'Small town',
   'example.island': 'Island village',
-  'example.harbor': 'Harbor street',
+  'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -146,7 +176,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.13',
+  title: '디오라마 엔진 v0.14',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -177,6 +207,36 @@ const ko = {
   'water.hint': '바닥을 누를 때마다 물이 놓여요. 부품과 길 자리는 비켜 가요.',
   'aria.mountainTool': '산 도구', 'aria.waterTool': '물 도구', 'aria.brush': '붓 크기',
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
+  'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
+  'aria.packPick': '부품 묶음',
+  'pack.mine': '내 부품',
+  'pack.mineAbout': 'AI로 만든 내 부품이에요. 이 브라우저에 남고, 장면을 저장하면 장면 안에도 들어가요.',
+  'my.new': '+ AI로 부품 만들기', 'my.close': '닫기', 'my.delete': '이 부품 지우기',
+  'my.want': '만들고 싶은 것', 'my.wantPh': '예: 정자, 2×2칸, 기와 지붕, 밤에 켜지는 등불',
+  'my.style': '분위기', 'my.prompt': 'AI 요청문 복사',
+  'my.code': 'AI가 준 코드', 'my.codePh': 'AI가 준 코드를 여기에 붙여 넣으세요',
+  'my.check': '검사', 'my.add': '내 부품에 넣기',
+  'my.safety': '검사는 흔한 실수와 페이지나 인터넷에 손대는 코드를 막지만, 완전한 격리는 아니에요. 믿을 수 있는 코드만 넣으세요.',
+  'my.empty': '아직 내 부품이 없어요. "+ AI로 부품 만들기"를 눌러 만들어 보세요.',
+  'my.copied': '요청문을 복사했어요. 아무 AI에 붙여 넣고, 받은 코드를 아래에 붙여 넣으세요',
+  'my.copyFail': '여기서는 복사가 막혀 있어서, 요청문을 코드 칸에 넣고 골라 두었어요. 거기서 복사해 주세요',
+  'my.noName': '코드에서 meta.name과 meta.version을 찾지 못했어요',
+  'my.badName': ref => `여기서 만든 부품은 이름이 my-로 시작해야 해요 (예: my-pavilion). 지금 이름은 ${ref}예요. AI에게 이름을 바꿔 달라고 해 주세요`,
+  'my.checking': '검사하는 중…',
+  'my.pass': ref => `${ref} 검사를 모두 통과했어요`,
+  'my.fail': ref => `${ref} 검사를 통과하지 못했어요. 실패한 줄을 AI에 붙여 넣고 고쳐 달라고 해 주세요`,
+  'my.added': name => `${name}을(를) 내 부품에 넣었어요`,
+  'my.inUse': '이 장면은 이 부품의 다른 버전을 쓰고 있어요. meta.version을 올려서(예: 2) 다시 넣어 주세요',
+  'my.full': '내 부품은 16개까지 둘 수 있어요',
+  'my.deleted': name => `${name}을(를) 지웠어요`,
+  'my.cantDelete': '이 부품이 장면에 있어요. 먼저 장면에서 지워 주세요',
+  'my.noStore': '이 브라우저는 부품을 저장할 수 없어서, 페이지를 닫을 때까지만 남아요',
+  'trust.text': (n, names) => `이 장면에 다른 사람이 AI로 만든 부품 ${n}개가 들어 있어요 (${names}). 아직 실행하지 않아서 회색 상자로 보여요. 장면을 준 사람을 믿을 수 있을 때만 실행하세요.`,
+  'trust.show': '코드 보기', 'trust.run': '실행하기', 'trust.skip': '나중에',
+  'trust.ran': n => `부품 ${n}개를 실행하고 내 부품에 넣었어요`,
+  'trust.left': '회색 상자로 두었어요. 코드는 장면 파일에 그대로 있어요',
+  'toast.moverGeneric': '알아서 움직여요',
+  'check.trust': '장면에 딸린 코드',
   'part.tree-basic@1': '나무', 'part.house-basic@1': '집', 'part.streetlamp@1': '가로등',
   'part.traffic-light@1': '신호등', 'part.bus-basic@1': '버스', 'part.car-basic@1': '승용차',
   'part.boat-basic@1': '배', 'part.plane-basic@1': '비행기',
@@ -204,7 +264,7 @@ const ko = {
   'example.demo': '처음 동네',
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
-  'example.harbor': '항구 거리',
+  'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -328,7 +388,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {
@@ -356,6 +416,7 @@ export function createI18n(lang = pickLang()) {
     document.title = t('title');
     root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
   }
   function set(lang2) {
     if (!DICTS[lang2]) return;
