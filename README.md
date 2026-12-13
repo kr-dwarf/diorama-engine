@@ -5,12 +5,12 @@
 A tiny web 3D diorama engine. Type a grid size (a × b cells) and you get a ground to build on.
 Parts such as trees, houses and buses are small JavaScript files that an AI can write for you.
 The engine checks each part before it goes in, and runs everything around it: time of day,
-seasons, weather, hills, roads, traffic lights and moving buses.
+seasons, weather, mountains and sea, hills, roads, traffic lights and moving buses.
 
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.5. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.6. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -22,17 +22,19 @@ Open http://localhost:8765/ (any static file server works).
 
 - Drag to turn the camera, pinch or scroll to zoom.
 - Tools: **Look**, **Place** (pick a part, rotate it, tap the ground), **Erase** (only what you tap),
-  **Hill** (raise or lower), **Road** (tap a start and an end point).
+  **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - Change the time, season and weather at the top of the panel.
 - The panel can open an example scene, and copy or paste the scene file (JSON).
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
-URL options: `?scene=small-town`, `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
+URL options: `?scene=small-town` or `?scene=island`, `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
 `?season=winter`, `?weather=snow`, `?lang=ko`.
 
 ## What it does
 
-- **Ground:** a × b grid, 4 to 120 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water.
+- **Ground:** a × b grid, 4 to 120 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water, sand.
+- **Terrain:** mountains from a few numbers (peaks, height, spread), one more with each tap; a sea on an edge or all around
+  for an island, with wavy shores and sand beaches; water you put down cell by cell; rock and snow on high peaks.
 - **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
 - **Roads:** straight roads 1 to 3 cells wide. The engine finds crossings and draws center lines and crosswalks.
 - **Traffic lights:** every crossing runs the same cycle. A crossing with a traffic light next to it is signalized.
@@ -93,21 +95,25 @@ vendor/               Three.js 0.170.0 (MIT)
 npm test
 ```
 
-Runs the validator on every part, checks frozen parts, opens both example scenes without a browser
-and drives the buses for three minutes, and tests road erasing.
+Runs the validator on every part, checks frozen parts, opens every example scene without a browser
+and drives the buses for three minutes, and tests road erasing and terrain.
 
 ## Roadmap
 
-Version 0.5 is the first public release. Next, one version at a time:
+Version 0.5 was the first public release, and 0.6 added the terrain generator. Next, one version at a time:
 
-1. **Terrain generator:** mountains from a few numbers (size, spread, number of peaks), plus sea and shoreline.
-2. **Ships and planes:** ships on water routes, planes on air routes.
-3. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
-4. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
-5. **People:** design and save people who walk, and pick up and put down things.
-6. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
+1. **Ships and planes:** ships on water routes, planes on air routes.
+2. **Smoother cars:** speeding up, braking and turning with easing. Still no physics engine.
+3. **Detailed parts:** chimneys and other real-world props, more kinds of vehicles.
+4. **People:** design and save people who walk, and pick up and put down things.
+5. **Video mode:** an AI writes a script that moves things through a fixed world, cameras follow set paths and shots,
    the same seed replays it exactly, and frames are exported as video. Real-world-style models (cars and more)
    look like their kind without brand names or logos.
+
+**Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
+a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
+can fill in whatever else they want with an AI, so each scene becomes its own sandbox. The pack format and
+adding AI-made parts from the page come with the detailed parts; after that, packs grow one at a time.
 
 Along the way: a survey of other diorama, city-builder and miniature-scene tools for ideas,
 editing a placed model, adding your own parts from the page, and a UI/UX overhaul once the features pile up.

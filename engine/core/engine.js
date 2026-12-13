@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
 import { makeRng, hashString } from './rng.js';
-import { normalizeScene, normalizeRoads, roadAxis } from './scene.js';
+import { normalizeScene, normalizeRoads, roadAxis, SCENE_VERSION } from './scene.js';
+import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
 import { createTraffic } from '../systems/traffic.js';
 import { placeMover as seatMover, stepMovers, moverPose } from '../systems/movers.js';
@@ -111,8 +112,13 @@ export function createEngine(canvas, opts = {}) {
       const o = occupancy[z * ground.width + x];
       if (o && o !== ignoreId) return false;
       if (roadGrid && roadGrid[z * ground.width + x]) return false;
+      if (ground.isWater(x, z)) return false;
     }
     return true;
+  }
+  function onSea(at, fw, fd) {
+    for (let x = Math.max(0, at[0]); x < Math.min(ground.width, at[0] + fw); x++) for (let z = Math.max(0, at[1]); z < Math.min(ground.depth, at[1] + fd); z++) if (ground.isWater(x, z)) return true;
+    return false;
   }
   function onRoad(at, fw, fd) {
     if (!roadGrid) return false;
@@ -363,7 +369,7 @@ export function createEngine(canvas, opts = {}) {
   function rebuildGround() {
     const hills = ground.hills, seasonNow = ground.season;
     world.remove(ground.group); ground.dispose();
-    ground = createGround(THREE, { ...data.ground, heights: hills.length ? { hills } : 'flat' }, makeRng(hashString(`${data.seed}:ground`)), palette);
+    ground = createGround(THREE, { ...data.ground, heights: hills.length ? { hills } : 'flat', terrain: data.ground.terrain }, makeRng(hashString(`${data.seed}:ground`)), palette);
     ground.setGridVisible(gridVisible);
     ground.setSeason(seasonNow, true);
     world.add(ground.group);
@@ -381,6 +387,7 @@ export function createEngine(canvas, opts = {}) {
     const [r] = normalizeRoads([{ from: [a.gx, a.gz], to: [b.gx, b.gz], width }], ground.width, ground.depth);
     if (!r) return { ok: false, code: 'badRoad', reason: 'cannot make that road' };
     const cells = roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
+    if (cells.some(([x, z]) => ground.isWater(x, z))) return { ok: false, code: 'onWater', reason: 'roads cannot go into the water' };
     if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, code: 'roadBlocked', reason: 'a part is in the way of the road' };
     if (data.ground.roads.length >= LIMITS.maxRoads) return { ok: false, code: 'maxRoads', reason: `at most ${LIMITS.maxRoads} roads` };
     data.ground.roads = normalizeRoads([...data.ground.roads, r], ground.width, ground.depth);
@@ -682,7 +689,10 @@ export function createEngine(canvas, opts = {}) {
     const pre = await ensurePart(ref);
     if (pre.ok && pre.mod.meta.kind === 'mover') return placeMoverAt(ref, g, params);
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
-    if (!cellsFree(at, fw, fd)) return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+    if (!cellsFree(at, fw, fd)) {
+      if (onSea(at, fw, fd)) return { ok: false, code: 'onWater', reason: 'parts cannot go in the sea' };
+      return onRoad(at, fw, fd) ? { ok: false, code: 'onRoad', reason: 'parts cannot go on a road' } : { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+    }
     const entry = { id: newId(ref), part: ref, at, rotate, params };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
     if (res.ok) { data.parts.push(entry); updateSignals(); changed(); }
@@ -730,6 +740,7 @@ export function createEngine(canvas, opts = {}) {
   // Raise (dir 1) or lower (dir -1) a hill. A nearby hill grows or shrinks instead of a new one.
   function shapeHill(g, dir) {
     if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    if (ground.isWater(Math.floor(g.gx), Math.floor(g.gz))) return { ok: false, code: 'onWater', reason: 'hills cannot go in the water' };
     const hills = ground.hills;
     let near = -1, best = Infinity;
     hills.forEach((h, i) => { const dd = Math.hypot(h.at[0] - g.gx, h.at[1] - g.gz); if (dd < best) { best = dd; near = i; } });
@@ -760,12 +771,91 @@ export function createEngine(canvas, opts = {}) {
     changed();
   }
 
+  // Generated terrain: mountains, a sea and painted water (see engine/ground/terrain.js).
+  // Parts that end up in the water are removed, and so are roads that would cross it. Movers move to the nearest road left.
+  function setTerrain(spec) {
+    if (!ground) return { ok: false, code: 'noGround', reason: 'no ground yet' };
+    const t = normalizeTerrain(spec, ground.width, ground.depth);
+    data.ground.terrain = t;
+    ground.setTerrain(t);
+    let removedParts = 0, removedRoads = 0;
+    const moversBefore = movers.size;
+    for (const p of [...data.parts]) {
+      const inst = instances.get(p.id);
+      if (inst && onSea(p.at, inst.fw, inst.fd)) { removeInstance(p.id); removedParts++; }
+    }
+    data.parts = data.parts.filter(p => instances.has(p.id));
+    const keep = data.ground.roads.filter(r => !roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([x, z]) => ground.isWater(x, z)));
+    removedRoads = data.ground.roads.length - keep.length;
+    data.ground.roads = keep;
+    rebuildGround();
+    for (const inst of instances.values()) seat(inst);
+    updateSignals();
+    changed();
+    return { ok: true, terrain: t, removedParts, removedRoads, removedMovers: moversBefore - movers.size };
+  }
+  function terrainNow() {
+    const t = data.ground.terrain;
+    return t ? { ...t, mountains: t.mountains.map(m => ({ ...m, at: [...m.at] })), sea: { ...t.sea }, water: t.water.map(c => [...c]) }
+      : { seed: data.seed, mountains: [], sea: { side: 'none', size: 4 }, water: [] };
+  }
+  // Adds one mountain centered on the tapped point, with its own seed so later changes never reshape it.
+  function addMountain(g, opts = {}) {
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    if (ground.isWater(Math.floor(g.gx), Math.floor(g.gz))) return { ok: false, code: 'onWater', reason: 'mountains cannot start in the water' };
+    const t = terrainNow();
+    if (t.mountains.length >= MAX_MOUNTAINS) return { ok: false, code: 'maxMountains', reason: `at most ${MAX_MOUNTAINS} mountains` };
+    const at = [Math.round(g.gx * 2) / 2, Math.round(g.gz * 2) / 2];
+    const seed = opts.seed ?? hashString(`${data.seed}:mountain:${t.mountains.length}:${at[0]}:${at[1]}`) % 2147483647;
+    t.mountains.push({ at, peaks: opts.peaks ?? 3, height: opts.height ?? 6, spread: opts.spread ?? 6, seed });
+    return { ...setTerrain(t), mountains: data.ground.terrain ? data.ground.terrain.mountains.length : 0 };
+  }
+  // Removes the mountain whose center is nearest the tap, if the tap is within its spread.
+  function removeMountainAt(g) {
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    const t = terrainNow();
+    let near = -1, best = Infinity;
+    t.mountains.forEach((m, i) => { const dd = Math.hypot(m.at[0] - g.gx, m.at[1] - g.gz); if (dd <= Math.max(2, m.spread) && dd < best) { best = dd; near = i; } });
+    if (near < 0) return { ok: false, code: 'noMountain', reason: 'no mountain here' };
+    t.mountains.splice(near, 1);
+    return { ...setTerrain(t), mountains: t.mountains.length };
+  }
+  function clearMountains() { const t = terrainNow(); t.mountains = []; return setTerrain(t); }
+  function setSea(sea) { const t = terrainNow(); t.sea = { ...t.sea, ...sea }; return setTerrain(t); }
+  // Paints (on) or dries (off) a brush of water cells around the tapped cell: 1 = that cell, 2 = 2×2, 3 = 3×3 centered.
+  // Cells under parts or roads are left dry.
+  function paintWater(g, on = true, brush = 1) {
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    const cx = Math.floor(g.gx), cz = Math.floor(g.gz), b = Math.max(1, Math.min(3, Math.round(brush)));
+    const o = b === 3 ? -1 : 0, cells = [];
+    for (let z = cz + o; z < cz + o + b; z++) for (let x = cx + o; x < cx + o + b; x++) if (x >= 0 && z >= 0 && x < ground.width && z < ground.depth) cells.push([x, z]);
+    const t = terrainNow();
+    const has = new Set(t.water.map(([x, z]) => z * ground.width + x));
+    if (on) {
+      let blocked = 0, added = 0;
+      for (const [x, z] of cells) {
+        const k = z * ground.width + x;
+        if (has.has(k)) continue;
+        if (occupancy[k] || (roadGrid && roadGrid[k])) { blocked++; continue; }
+        if (t.water.length >= MAX_WATER) return { ok: false, code: 'maxWater', reason: `at most ${MAX_WATER} water cells` };
+        t.water.push([x, z]); has.add(k); added++;
+      }
+      if (!added) return blocked ? { ok: false, code: 'waterBlocked', reason: 'a part or road is in the way' } : { ok: true, added: 0, removedParts: 0, removedRoads: 0, removedMovers: 0 };
+      return { ...setTerrain(t), added, blocked };
+    }
+    const drop = new Set(cells.map(([x, z]) => z * ground.width + x));
+    const before = t.water.length;
+    t.water = t.water.filter(([x, z]) => !drop.has(z * ground.width + x));
+    if (t.water.length === before) return { ok: false, code: 'noWater', reason: 'no painted water here' };
+    return { ...setTerrain(t), removed: before - t.water.length };
+  }
+
   function serialize() {
     const hills = ground.hills;
     return {
-      engine: '0.4',
+      engine: SCENE_VERSION,
       seed: data.seed,
-      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })) },
+      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', ...(data.ground.terrain ? { terrain: data.ground.terrain } : {}), tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })) },
       systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
       parts: data.parts.map(p => ({ id: p.id, part: p.part, at: p.at, rotate: p.rotate, params: p.params })),
       movers: [...movers.values()].map(mv => {
@@ -821,7 +911,8 @@ export function createEngine(canvas, opts = {}) {
     setSeason(name) { if (season) { season.set(name); changed(); } },
     setWeather(type) { weather.set(type); changed(); },
     setWeatherIntensity(v) { weather.setIntensity(v); sky.setWeather(weather.type, weather.intensity); changed(); },
-    shapeHill,
+    shapeHill, setTerrain, addMountain, removeMountainAt, clearMountains, setSea, paintWater,
+    get terrain() { return data ? data.ground.terrain : null; },
     flatten() { if (ground) setHills([]); },
     get ground() { return ground; },
     get count() { return instances.size; },

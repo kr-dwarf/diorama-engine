@@ -1,4 +1,4 @@
-# 부품 계약 (engine 0.5, 장면 형식 0.4)
+# 부품 계약 (engine 0.6, 장면 형식 0.5)
 
 [English](part-contract.md)
 

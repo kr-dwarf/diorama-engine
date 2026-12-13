@@ -17,7 +17,7 @@ URL options, which can be combined (`?scene=small-town&season=winter&t=19`):
 
 | Option | Effect |
 |---|---|
-| `?scene=demo`, `?scene=small-town` | open an example scene |
+| `?scene=demo`, `?scene=small-town`, `?scene=island` | open an example scene |
 | `?fresh` | ignore the scene saved in this browser and open the demo |
 | `?t=18` | set the clock to 18:00 and keep it stopped |
 | `?season=winter` | spring, summer, autumn, winter |
@@ -36,8 +36,14 @@ Your scene is saved in the browser after every change.
   With a mouse, what would be erased shows in red.
 - **Hill:** each tap raises (or lowers) the ground by 1. **Flatten** removes all hills.
 - **Road:** tap a start point and an end point. Roads run along x or z, 1 to 3 cells wide.
+- **Land:** set how many peaks (1-8), how high (0.5-12) and how far they spread (2-40), then every tap on the ground
+  adds one more mountain with those numbers, up to 16. **Remove mountain** removes the one you tap;
+  **Remove all mountains** clears them. The sea (none, one edge, or all around for an island) and its width apply at once.
+- **Water:** each tap puts down water (1×1, 2×2 or 3×3 cells) for ponds and rivers; **Remove water** dries it up again.
+  Cells under parts and roads stay dry.
+  Parts, roads and buses that end up in the water are removed, and the panel says how many.
 - **Make ground:** a new empty ground of the size you type (4 to 120 cells per side).
-- **Examples:** open the demo town or the small town.
+- **Examples:** open the demo town, the small town or the island village.
 - **Scene file (JSON):** copy the current scene, or paste one and open it.
 - **Part check results:** what the validator found for every part in use.
 
@@ -49,10 +55,16 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 ```json
 {
-  "engine": "0.4",
+  "engine": "0.5",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
+    "terrain": {
+      "seed": 3,
+      "mountains": [{ "at": [9, 8], "peaks": 2, "height": 6, "spread": 5, "seed": 3 }],
+      "sea": { "side": "east", "size": 4 },
+      "water": [[3, 20], [4, 20]]
+    },
     "heights": { "hills": [{ "at": [8.5, 17], "radius": 3, "height": 1.4 }] },
     "tiles": [{ "area": [25, 0, 3, 3], "type": "water" }],
     "roads": [{ "from": [4, 12], "to": [24, 12], "width": 2 }]
@@ -74,11 +86,12 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 | Field | Meaning |
 |---|---|
-| `engine` | scene format version. 0.2, 0.3 and 0.4 all open |
+| `engine` | scene format version. 0.2 to 0.5 all open |
 | `seed` | fixes every random choice, so the same file always looks the same |
 | `ground.width`, `ground.depth` | grid size in cells, 4-120 |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
-| `ground.tiles` | `{ "area": [x, z, width, depth], "type" }` with type grass, path, soil or water. Later entries paint over earlier ones |
+| `ground.terrain` | mountains, sea and painted water (see below). Leave it out for flat land |
+| `ground.tiles` | `{ "area": [x, z, width, depth], "type" }` with type grass, path, soil, water or sand. Later entries paint over earlier ones |
 | `ground.roads` | `{ "from": [x, z], "to": [x, z], "width" }`, width 1-3, along x or z only. Coordinates are the center line; up to 64 roads |
 | `systems.clock` | `start` as "HH:MM"; `speed` is game seconds per real second (1200 means a day passes in 72 seconds) |
 | `systems.season.current` | spring, summer, autumn, winter |
@@ -94,7 +107,25 @@ on a cell center (like 14.5). The engine snaps roads that do not line up and mer
 
 Parts cannot overlap each other or roads; a scene that has them leaves those parts out and says how many.
 
-## 4. The small-town example
+### Terrain
+
+`ground.terrain` builds land from a few numbers. The same numbers always give the same land.
+
+| Field | Meaning |
+|---|---|
+| `seed` | shapes the sea's shoreline |
+| `mountains[]` | up to 16 mountains. Each has `at` (`[x, z]`, its center), `peaks`, `height`, `spread` and its own `seed` |
+| `mountains[].peaks` | number of main peaks, 1-8. Each gets a few lower shoulders around it |
+| `mountains[].height` | height of the tallest peak, 0.5-12 cells. Rock shows from 5.5, snow from 8.5 |
+| `mountains[].spread` | how far the mountain spreads, 2-40 cells |
+| `sea.side` | none, north (the z = 0 edge), south, east, west, or around (an island) |
+| `sea.size` | how many cells of sea from the edge. The shore is wavy, with a sand beach and a seabed below the water |
+| `water` | painted water cells `[x, z]`, up to 4000, for ponds and rivers. No beach around them |
+
+The hills you raise by hand stay separate and sit on top. Parts, roads and hills cannot go in water
+(`code: "onWater"`). A sea removes the parts and roads it covers, and buses that lose their road.
+
+## 4. The example scenes
 
 `scenes/small-town.scene.json` shows every feature in a 28×24 ground:
 
@@ -105,7 +136,11 @@ Parts cannot overlap each other or roads; a scene that has them leaves those par
 - four buses of all four colors;
 - a spring morning. Try `?scene=small-town&season=winter&t=19` for a snowy evening.
 
-Open it from the panel's example list, or copy it as a starting point for your own scene.
+`scenes/island.scene.json` is a 40×32 island: three snowy peaks in the north-west, a sand beach all around,
+a village of eleven houses on a road loop in the south-east, a pond and two buses. It uses only `ground.terrain` for the land.
+Try `?scene=island&t=19` for the evening.
+
+Open either from the panel's example list, or copy one as a starting point for your own scene.
 
 ## 5. Add a part
 
@@ -135,7 +170,8 @@ engine.clock.play(true);
 
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
-`serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## 7. Tests
@@ -144,5 +180,5 @@ and `reason` is English text.
 npm test
 ```
 
-Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, both example scenes
-(loaded without a browser, buses driven for three minutes) and road erasing.
+Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, every example scene
+(loaded without a browser, buses driven for three minutes), road erasing and terrain.

@@ -1,7 +1,9 @@
-// Scene file format (engine 0.4): ground size and tile kinds, hills, roads, clock, season, weather,
-// traffic lights, placed parts and movers.
-// 0.2 and 0.3 scenes still open; missing fields get defaults (no hills, no roads, summer, clear).
-export const TILE_TYPES = ['grass', 'path', 'soil', 'water'];
+// Scene file format (0.5): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
+// clock, season, weather, traffic lights, placed parts and movers.
+// 0.2, 0.3 and 0.4 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear).
+import { normalizeTerrain } from '../ground/terrain.js';
+export const SCENE_VERSION = '0.5';
+export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
 export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHER_NAMES = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
@@ -38,9 +40,9 @@ export function normalizeScene(raw) {
   const movers = Array.isArray(s.movers) ? s.movers : [];
   const traffic = sys.traffic || {};
   return {
-    engine: '0.4',
+    engine: SCENE_VERSION,
     seed: clampInt(s.seed, 0, 2 ** 31 - 1, 42),
-    ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth) },
+    ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), terrain: normalizeTerrain(g.terrain, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth) },
     systems: {
       clock: {
         start: typeof clock.start === 'string' ? clock.start : '13:50',

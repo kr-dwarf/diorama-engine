@@ -6,9 +6,9 @@ import { WEATHERS } from '../engine/systems/weather.js';
 import { createI18n } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-// Scene format is unchanged since 0.4, so the saved scene keeps its key.
+// The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town'];
+const EXAMPLES = ['demo', 'small-town', 'island'];
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
@@ -49,6 +49,7 @@ function showLang() {
   $('play').setAttribute('aria-label', t(engine.clock.playing ? 'aria.pause' : 'aria.play'));
   setRoadStep(t(roadStart ? 'road.end' : 'road.start'));
   updateCount();
+  showTerrain();
   renderReports();
 }
 $('lang').onclick = () => i18n.set(i18n.lang === 'ko' ? 'en' : 'ko');
@@ -92,6 +93,8 @@ document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   $('hillbar').hidden = tool !== 'hill';
   $('roadbar').hidden = tool !== 'road';
   $('erasebar').hidden = tool !== 'erase';
+  $('terrainbar').hidden = tool !== 'terrain';
+  $('waterbar').hidden = tool !== 'water';
   engine.hideErasePreview();
   roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
   if (tool !== 'place') engine.hidePreview();
@@ -99,11 +102,48 @@ document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   if (tool === 'erase') toast(t('toast.erase'));
   if (tool === 'road') toast(t('toast.road'));
   if (tool === 'hill') toast(t('toast.hill'));
+  if (tool === 'terrain') { showTerrain(); toast(t(mtnMode === 'add' ? 'toast.terrain' : 'toast.mountainRemove')); }
+  if (tool === 'water') toast(t(waterMode === 'add' ? 'toast.water' : 'toast.waterRemove'));
 });
 
 // Raise and lower hills
 document.querySelectorAll('[data-hill]').forEach(b => b.onclick = () => { hillDir = Number(b.dataset.hill); markChips('hill', b.dataset.hill); });
 $('flatten').onclick = () => { engine.flatten(); toast(t('toast.flat')); };
+
+// Terrain: each tap adds a mountain with the numbers set here (or removes the one tapped). The sea applies at once.
+const TF = ['peaks', 'height', 'spread', 'size'];
+let mtnMode = 'add', waterMode = 'add', brush = 1;
+function showTerrain() {
+  const tr = engine.terrain;
+  if (engine.ground) $('t-size').max = Math.max(1, Math.floor(Math.min(engine.ground.width, engine.ground.depth) / 2) - 2);
+  $('t-side').value = tr ? tr.sea.side : 'none';
+  if (tr) $('t-size').value = tr.sea.size;
+  for (const k of TF) $(`t-${k}-v`).textContent = $(`t-${k}`).value;
+  $('t-size').disabled = $('t-side').value === 'none';
+  const n = tr ? tr.mountains.length : 0;
+  $('t-count').textContent = t('count.mountains', n);
+  $('t-clear').disabled = n === 0;
+}
+function landToast(res, okKey, ...args) {
+  if (!res.ok) { toast(i18n.reason(res)); return; }
+  const gone = (res.removedParts || 0) + (res.removedRoads || 0) + (res.removedMovers || 0);
+  toast(gone ? t('toast.seaCleared', res.removedParts, res.removedRoads, res.removedMovers) : t(okKey, ...args));
+  showTerrain();
+}
+for (const k of TF) $(`t-${k}`).addEventListener('input', () => { $(`t-${k}-v`).textContent = $(`t-${k}`).value; });
+const applySea = () => landToast(engine.setSea({ side: $('t-side').value, size: Number($('t-size').value) }), 'toast.seaMade');
+$('t-side').onchange = applySea;
+$('t-size').addEventListener('change', applySea);
+document.querySelectorAll('[data-mtn]').forEach(b => b.onclick = () => {
+  mtnMode = b.dataset.mtn; markChips('mtn', mtnMode);
+  toast(t(mtnMode === 'add' ? 'toast.terrain' : 'toast.mountainRemove'));
+});
+$('t-clear').onclick = () => landToast(engine.clearMountains(), 'toast.mountainsCleared');
+document.querySelectorAll('[data-wmode]').forEach(b => b.onclick = () => {
+  waterMode = b.dataset.wmode; markChips('wmode', waterMode);
+  toast(t(waterMode === 'add' ? 'toast.water' : 'toast.waterRemove'));
+});
+document.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { brush = Number(b.dataset.brush); markChips('brush', b.dataset.brush); });
 
 // Road erase range
 document.querySelectorAll('[data-erasew]').forEach(b => b.onclick = () => { eraseMode = b.dataset.erasew; markChips('erasew', eraseMode); });
@@ -163,6 +203,19 @@ canvas.addEventListener('pointerup', async e => {
   } else if (tool === 'hill') {
     const res = engine.shapeHill(engine.pick(e.clientX, e.clientY), hillDir);
     if (!res.ok) toast(i18n.reason(res));
+  } else if (tool === 'terrain') {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    if (mtnMode === 'add') {
+      const res = engine.addMountain(g, { peaks: Number($('t-peaks').value), height: Number($('t-height').value), spread: Number($('t-spread').value) });
+      landToast(res, 'toast.mountainAdded', res.mountains);
+    } else landToast(engine.removeMountainAt(g), 'toast.mountainRemoved');
+  } else if (tool === 'water') {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    const res = engine.paintWater(g, waterMode === 'add', brush);
+    if (!res.ok) toast(i18n.reason(res));
+    else if (res.blocked) toast(t('toast.waterSkipped', res.blocked));
   }
 });
 
@@ -200,6 +253,7 @@ async function openScene(scene) {
   $('w').value = engine.ground.width;
   $('d').value = engine.ground.depth;
   showPower(engine.weather.intensity);
+  showTerrain();
   if (r.skipped) toast(t('toast.skipped', r.skipped));
   renderReports();
 }
@@ -261,6 +315,7 @@ function updateCount() {
   $('count').textContent = (parts.join(' · ') || t('count.none'))
     + (roads ? ` · ${t('count.roads', roads)}` : '')
     + (hills ? ` · ${t('count.hills', hills)}` : '')
+    + (sc.ground.terrain && sc.ground.terrain.mountains.length ? ` · ${t('count.mountains', sc.ground.terrain.mountains.length)}` : '')
     + (broken ? ` · ${t('count.broken', broken)}` : '');
   return sc;
 }
@@ -268,6 +323,7 @@ let repTimer = 0;
 engine.onChange(() => {
   const sc = updateCount();
   if (!sc) return;
+  if (tool === 'terrain') showTerrain();
   $('json').value = JSON.stringify(sc, null, 2);
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* keep going without saving */ }
   clearTimeout(repTimer);

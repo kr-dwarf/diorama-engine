@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.5</title>
-<meta name="claude:search" content="Diorama Engine v0.5 (디오라마 엔진): an a×b grid with hills and roads, checked parts (trees, houses, lamps, traffic lights) and buses that drive the roads. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.6</title>
+<meta name="claude:search" content="Diorama Engine v0.6 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights) and buses that drive the roads. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -51,6 +51,8 @@
     <button class="seg" data-tool="erase" role="radio" aria-checked="false" data-i18n="tool.erase">Erase</button>
     <button class="seg" data-tool="hill" role="radio" aria-checked="false" data-i18n="tool.hill">Hill</button>
     <button class="seg" data-tool="road" role="radio" aria-checked="false" data-i18n="tool.road">Road</button>
+    <button class="seg" data-tool="terrain" role="radio" aria-checked="false" data-i18n="tool.terrain">Land</button>
+    <button class="seg" data-tool="water" role="radio" aria-checked="false" data-i18n="tool.water">Water</button>
   </section>
 
   <section class="row picker" id="picker" hidden>
@@ -89,6 +91,44 @@
     <span id="roadstep" class="muted">Tap the start point</span>
   </section>
 
+  <section class="row terrain" id="terrainbar" hidden>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.mountainTool" aria-label="Mountain tool">
+      <button class="chip on" data-mtn="add" role="radio" aria-checked="true" data-i18n="mountain.add">Add mountain</button>
+      <button class="chip" data-mtn="remove" role="radio" aria-checked="false" data-i18n="mountain.remove">Remove mountain</button>
+    </div>
+    <div class="tline"><label for="t-peaks" data-i18n="terrain.peaks">Peaks</label><input id="t-peaks" type="range" min="1" max="8" step="1" value="3"><span id="t-peaks-v" class="muted">3</span></div>
+    <div class="tline"><label for="t-height" data-i18n="terrain.height">Height</label><input id="t-height" type="range" min="0.5" max="12" step="0.5" value="6"><span id="t-height-v" class="muted">6</span></div>
+    <div class="tline"><label for="t-spread" data-i18n="terrain.spread">Spread</label><input id="t-spread" type="range" min="2" max="40" step="1" value="6"><span id="t-spread-v" class="muted">6</span></div>
+    <div class="tline"><label for="t-side" data-i18n="terrain.sea">Sea</label>
+      <select id="t-side" class="btn">
+        <option value="none" data-i18n="sea.none">None</option>
+        <option value="around" data-i18n="sea.around">All around (island)</option>
+        <option value="north" data-i18n="sea.north">North edge</option>
+        <option value="south" data-i18n="sea.south">South edge</option>
+        <option value="east" data-i18n="sea.east">East edge</option>
+        <option value="west" data-i18n="sea.west">West edge</option>
+      </select></div>
+    <div class="tline"><label for="t-size" data-i18n="terrain.seaSize">Sea width</label><input id="t-size" type="range" min="1" max="20" step="1" value="4"><span id="t-size-v" class="muted">4</span></div>
+    <div class="tline buttons">
+      <span id="t-count" class="muted"></span>
+      <button id="t-clear" class="btn" data-i18n="terrain.clear">Remove all mountains</button>
+    </div>
+    <p class="hint" data-i18n="terrain.hint">Each tap on the ground adds a mountain with these numbers.</p>
+  </section>
+
+  <section class="row picker" id="waterbar" hidden>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.waterTool" aria-label="Water tool">
+      <button class="chip on" data-wmode="add" role="radio" aria-checked="true" data-i18n="water.add">Add water</button>
+      <button class="chip" data-wmode="remove" role="radio" aria-checked="false" data-i18n="water.remove">Remove water</button>
+    </div>
+    <div class="chips" role="radiogroup" data-i18n-aria="aria.brush" aria-label="Brush size">
+      <button class="chip on" data-brush="1" role="radio" aria-checked="true">1×1</button>
+      <button class="chip" data-brush="2" role="radio" aria-checked="false">2×2</button>
+      <button class="chip" data-brush="3" role="radio" aria-checked="false">3×3</button>
+    </div>
+    <p class="hint" data-i18n="water.hint">Tap the ground to put down water, one tap at a time. Parts and roads stay dry.</p>
+  </section>
+
   <div class="more">
     <section class="row size">
       <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="120" value="40"></label>
@@ -114,6 +154,7 @@
       <select id="example" class="btn" data-i18n-aria="aria.example" aria-label="Example scene">
         <option value="demo" data-i18n="example.demo">Demo town</option>
         <option value="small-town" data-i18n="example.small-town">Small town</option>
+        <option value="island" data-i18n="example.island">Island village</option>
       </select>
       <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>

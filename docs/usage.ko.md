@@ -16,7 +16,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 | 옵션 | 하는 일 |
 |---|---|
-| `?scene=demo`, `?scene=small-town` | 예제 장면 열기 |
+| `?scene=demo`, `?scene=small-town`, `?scene=island` | 예제 장면 열기 |
 | `?fresh` | 이 브라우저에 저장된 장면을 무시하고 처음 동네 열기 |
 | `?t=18` | 시계를 18시에 맞추고 멈춰 둠 |
 | `?season=winter` | spring, summer, autumn, winter |
@@ -34,8 +34,12 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - **지우기:** 한 번에 하나만: 부품 하나, 버스 한 대, 길 (한 칸, 또는 교차로 사이 한 구간). 마우스를 올리면 지워질 곳이 빨갛게 보인다.
 - **언덕:** 누를 때마다 바닥이 1씩 올라간다(내리기도 된다). **평평하게**는 언덕을 모두 없앤다.
 - **길:** 시작점과 끝점을 누른다. 가로나 세로로, 폭 1~3칸.
+- **지형:** 봉우리 수(1~8), 높이(0.5~12), 퍼짐(2~40)을 정하고 바닥을 누를 때마다 그 숫자대로 산이 하나씩 더 생긴다(16개까지).
+  **산 지우기**는 누른 산을 지우고, **산 모두 지우기**는 다 없앤다. 바다 쪽(없음, 한쪽 끝, 사방이면 섬)과 바다 폭은 바꾸면 바로 보인다.
+- **물:** 누를 때마다 물이 놓인다(1×1, 2×2, 3×3칸). 연못이나 강을 만든다. **물 지우기**로 다시 땅이 된다. 부품과 길 자리는 비켜 간다.
+  물에 잠긴 부품, 길, 버스는 빠지고, 몇 개가 빠졌는지 알려 준다.
 - **바닥 만들기:** 적은 크기(한 변 4~120칸)의 빈 바닥.
-- **예제:** 처음 동네나 작은 마을 열기.
+- **예제:** 처음 동네, 작은 마을, 섬마을 열기.
 - **장면 파일 (JSON):** 지금 장면 복사, 또는 붙여 넣어 열기.
 - **부품 검사 결과:** 쓰고 있는 부품마다 검사기가 본 것.
 
@@ -47,10 +51,16 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 ```json
 {
-  "engine": "0.4",
+  "engine": "0.5",
   "seed": 7,
   "ground": {
     "width": 28, "depth": 24,
+    "terrain": {
+      "seed": 3,
+      "mountains": [{ "at": [9, 8], "peaks": 2, "height": 6, "spread": 5, "seed": 3 }],
+      "sea": { "side": "east", "size": 4 },
+      "water": [[3, 20], [4, 20]]
+    },
     "heights": { "hills": [{ "at": [8.5, 17], "radius": 3, "height": 1.4 }] },
     "tiles": [{ "area": [25, 0, 3, 3], "type": "water" }],
     "roads": [{ "from": [4, 12], "to": [24, 12], "width": 2 }]
@@ -72,11 +82,12 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 | 항목 | 뜻 |
 |---|---|
-| `engine` | 장면 형식 버전. 0.2, 0.3, 0.4 모두 열린다 |
+| `engine` | 장면 형식 버전. 0.2부터 0.5까지 모두 열린다 |
 | `seed` | 모든 무작위를 정한다. 같은 파일은 늘 같은 모습 |
 | `ground.width`, `ground.depth` | 격자 크기(칸), 4~120 |
 | `ground.heights` | `"flat"` 또는 `{ "hills": [{ "at": [x, z], "radius", "height" }] }`. 언덕 64개, 높이 12까지. 가장자리 2칸은 평평 |
-| `ground.tiles` | `{ "area": [x, z, 가로, 세로], "type" }`, type은 grass, path, soil, water. 뒤에 적은 것이 위에 덮인다 |
+| `ground.terrain` | 산, 바다, 직접 놓은 물 (아래 참고). 빼면 평평한 땅 |
+| `ground.tiles` | `{ "area": [x, z, 가로, 세로], "type" }`, type은 grass, path, soil, water, sand. 뒤에 적은 것이 위에 덮인다 |
 | `ground.roads` | `{ "from": [x, z], "to": [x, z], "width" }`, 폭 1~3, 가로나 세로만. 좌표는 중심선, 길 64개까지 |
 | `systems.clock` | `start`는 "HH:MM", `speed`는 실제 1초에 흐르는 게임 초 (1200이면 하루가 72초) |
 | `systems.season.current` | spring, summer, autumn, winter |
@@ -91,7 +102,25 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 부품은 서로나 길과 겹칠 수 없다. 겹친 부품이 있는 장면은 그 부품을 빼고 몇 개를 뺐는지 알려 준다.
 
-## 4. 작은 마을 예제
+### 지형
+
+`ground.terrain`은 숫자 몇 개로 땅을 만든다. 숫자가 같으면 언제나 같은 땅이 나온다.
+
+| 필드 | 뜻 |
+|---|---|
+| `seed` | 바다 물가 모양을 정한다 |
+| `mountains[]` | 산 16개까지. 산마다 `at` (가운데 `[x, z]`), `peaks`, `height`, `spread`, 자기 `seed`가 있다 |
+| `mountains[].peaks` | 큰 봉우리 수, 1~8. 봉우리마다 둘레에 낮은 어깨 봉우리가 붙는다 |
+| `mountains[].height` | 가장 높은 봉우리 높이, 0.5~12칸. 5.5부터 바위, 8.5부터 눈 |
+| `mountains[].spread` | 산이 퍼지는 넓이, 2~40칸 |
+| `sea.side` | none, north (z = 0 쪽 끝), south, east, west, around (섬) |
+| `sea.size` | 끝에서 바다가 몇 칸인지. 물가는 구불구불하고 모래사장과 물 아래 바닥이 생긴다 |
+| `water` | 직접 놓은 물 칸 `[x, z]`, 4000칸까지. 연못이나 강. 둘레에 모래사장은 없다 |
+
+손으로 올린 언덕은 따로 남아 그 위에 얹힌다. 부품, 길, 언덕은 물에 둘 수 없다
+(`code: "onWater"`). 바다를 만들면 잠긴 부품과 길, 길을 잃은 버스가 빠진다.
+
+## 4. 예제 장면
 
 `scenes/small-town.scene.json`은 28×24 바닥에 모든 기능을 보여 준다.
 
@@ -101,6 +130,9 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 - 한 구역 나무 밑의 작은 언덕과 구석의 연못
 - 네 가지 색 버스 네 대
 - 봄 아침. 눈 오는 저녁은 `?scene=small-town&season=winter&t=19`.
+
+`scenes/island.scene.json`은 40×32 섬이다. 북서쪽에 눈 덮인 봉우리 셋, 사방 모래사장, 남동쪽 순환 길에 집 열한 채, 연못, 버스 두 대가 있다. 땅은 `ground.terrain`만으로 만들었다.
+저녁은 `?scene=island&t=19`.
 
 조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
 
@@ -129,7 +161,7 @@ engine.clock.play(true);
 ```
 
 페이지에는 `index.html`과 같은 import map(`three`, `three/addons/`가 `vendor/`를 가리킴)이 있어야 한다.
-그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
+그 밖의 기능: `place(ref, cell, params, rotate)` (`cell = { gx, gz }`), `addRoad(a, b, width)`, `removeAt(화면x, 화면y, mode)`, `shapeHill(cell, dir)`, `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`, `paintWater(cell, on, brush)`, `setTerrain(spec)` (null이면 평평한 땅, 모두 빠진 수를 돌려준다), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`. 실패하면 `{ ok: false, code, reason }`을 돌려준다. `code`는 바뀌지 않는 이름이고 `reason`은 영어 문장이다.
 
 ## 7. 시험
 
@@ -137,4 +169,4 @@ engine.clock.play(true);
 npm test
 ```
 
-Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 예제 장면 두 개(브라우저 없이 열고 버스를 3분 달리게 함), 길 지우기를 시험한다.
+Node 18 이상만 있으면 된다. 모든 부품, 고정된 부품, 모든 예제 장면(브라우저 없이 열고 버스를 3분 달리게 함), 길 지우기, 지형을 시험한다.

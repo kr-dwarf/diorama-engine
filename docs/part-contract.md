@@ -1,4 +1,4 @@
-# Part contract (engine 0.5, scene format 0.4)
+# Part contract (engine 0.6, scene format 0.5)
 
 [한국어](part-contract.ko.md)
 

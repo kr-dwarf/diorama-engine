@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEngine, readScene } from './headless.mjs';
 
-for (const name of ['demo', 'small-town']) {
+for (const name of ['demo', 'small-town', 'island']) {
   test(`scene ${name}`, async () => {
     const e = makeEngine();
     const sc = readScene(name);
@@ -16,7 +16,8 @@ for (const name of ['demo', 'small-town']) {
     const broken = e.brokenList().map(b => b.id);
     const expectBroken = sc.parts.filter(p => p.part.startsWith('test-')).map(p => p.id);
     assert.deepEqual(broken.sort(), expectBroken.sort(), 'only test parts become gray boxes');
-    assert.ok(e.network.nodes.some(n => n.signal), 'at least one signalized crossing');
+    if (sc.parts.some(p => p.part.startsWith('traffic-light')))
+      assert.ok(e.network.nodes.some(n => n.signal), 'at least one signalized crossing');
 
     let minSame = Infinity; const still = new Map(); let longest = 0; const moved = new Map(); const last = new Map();
     for (let i = 0; i < 60 * 180; i++) {

@@ -1,0 +1,347 @@
+{
+  "engine": "0.5",
+  "seed": 21,
+  "ground": {
+    "width": 40,
+    "depth": 32,
+    "cell": 1,
+    "terrain": {
+      "seed": 3,
+      "mountains": [
+        {
+          "at": [10, 10],
+          "peaks": 3,
+          "height": 8,
+          "spread": 6,
+          "seed": 3
+        }
+      ],
+      "sea": {
+        "side": "around",
+        "size": 4
+      },
+      "water": [
+        [31, 25],
+        [32, 25],
+        [33, 25],
+        [31, 26],
+        [32, 26],
+        [33, 26]
+      ]
+    },
+    "tiles": [],
+    "roads": [
+      {
+        "from": [18, 13],
+        "to": [32, 13],
+        "width": 2
+      },
+      {
+        "from": [18, 23],
+        "to": [32, 23],
+        "width": 2
+      },
+      {
+        "from": [18, 13],
+        "to": [18, 23],
+        "width": 2
+      },
+      {
+        "from": [32, 13],
+        "to": [32, 23],
+        "width": 2
+      },
+      {
+        "from": [25, 13],
+        "to": [25, 23],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "16:30",
+      "speed": 1200
+    },
+    "season": {
+      "current": "summer"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "parts": [
+    {
+      "id": "house-1",
+      "part": "house-basic@1",
+      "at": [20, 15],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-2",
+      "part": "house-basic@1",
+      "at": [22, 15],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-3",
+      "part": "house-basic@1",
+      "at": [27, 15],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-4",
+      "part": "house-basic@1",
+      "at": [29, 15],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-5",
+      "part": "house-basic@1",
+      "at": [20, 19],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-6",
+      "part": "house-basic@1",
+      "at": [22, 19],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-7",
+      "part": "house-basic@1",
+      "at": [27, 19],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-8",
+      "part": "house-basic@1",
+      "at": [29, 19],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-9",
+      "part": "house-basic@1",
+      "at": [20, 25],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-10",
+      "part": "house-basic@1",
+      "at": [23, 25],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-11",
+      "part": "house-basic@1",
+      "at": [28, 25],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "tree-12",
+      "part": "tree-basic@1",
+      "at": [6, 18],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-13",
+      "part": "tree-basic@1",
+      "at": [8, 20],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-14",
+      "part": "tree-basic@1",
+      "at": [11, 19],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-15",
+      "part": "tree-basic@1",
+      "at": [14, 17],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-16",
+      "part": "tree-basic@1",
+      "at": [15, 9],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-17",
+      "part": "tree-basic@1",
+      "at": [16, 6],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-18",
+      "part": "tree-basic@1",
+      "at": [7, 24],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-19",
+      "part": "tree-basic@1",
+      "at": [10, 24],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-20",
+      "part": "tree-basic@1",
+      "at": [13, 22],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-21",
+      "part": "tree-basic@1",
+      "at": [21, 8],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-22",
+      "part": "tree-basic@1",
+      "at": [24, 7],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-23",
+      "part": "tree-basic@1",
+      "at": [28, 8],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-24",
+      "part": "tree-basic@1",
+      "at": [33, 9],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-25",
+      "part": "tree-basic@1",
+      "at": [26, 26],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-26",
+      "part": "tree-basic@1",
+      "at": [15, 26],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-27",
+      "part": "streetlamp@1",
+      "at": [19, 11],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-28",
+      "part": "streetlamp@1",
+      "at": [30, 11],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-29",
+      "part": "streetlamp@1",
+      "at": [16, 18],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-30",
+      "part": "streetlamp@1",
+      "at": [33, 18],
+      "rotate": 270,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-31",
+      "part": "streetlamp@1",
+      "at": [23, 21],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "bus-1",
+      "part": "bus-basic@1",
+      "at": [24, 13],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "bus-2",
+      "part": "bus-basic@1",
+      "at": [32, 19],
+      "params": {
+        "color": 2
+      }
+    }
+  ]
+}

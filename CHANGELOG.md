@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 — terrain
+
+- Mountains from a few numbers (peaks, height, spread). Each tap adds one more, up to 16, and each keeps its own seed,
+  so adding or removing one never reshapes the others.
+- A sea on one edge, or all around for an island, with a wavy shoreline, a sand beach and a seabed under see-through water.
+  Rock and snow on high peaks. The ground's sides follow the land down to the seabed.
+- Water you put down yourself, a cell at a time (1×1, 2×2 or 3×3), for ponds and rivers. Parts and roads stay dry.
+- New **Land** tool (add or remove mountains, remove all, sea) and **Water** tool (add or remove water) in the panel.
+- Parts, roads and hills cannot go in water (`code: "onWater"`). A sea removes what it covers and says how many.
+- New example scene `island`: snowy peaks, a beach all around, a village on a road loop, a pond and two buses.
+- New `sand` ground tile. New calls for your own pages: `addMountain`, `removeMountainAt`, `clearMountains`,
+  `setSea`, `paintWater` and `setTerrain`.
+- Scene format 0.5 adds `ground.terrain`. Scenes from 0.2 to 0.4 open unchanged.
+- `npm test` now also checks terrain: same seed, same land; the sea on every side; building in water refused;
+  adding and removing mountains; painting and drying water; terrain saved and loaded back; old scenes still open.
+
 ## 0.5.0 — first public release
 
 - English is now the main language: README, docs, prompts, code comments, check output and engine messages.
