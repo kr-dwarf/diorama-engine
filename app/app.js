@@ -703,7 +703,7 @@ engine.onChange(() => {
 });
 
 // Undo and redo (0.19): the two arrows in the header, or Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y (Cmd on a Mac).
-// They step back and forward through placing, erasing, changing and moving.
+// They step back and forward through placing, erasing, changing and moving, and (0.20) changes to the land.
 function showHistory() {
   $('undo').disabled = !engine.history.canUndo;
   $('redo').disabled = !engine.history.canRedo;

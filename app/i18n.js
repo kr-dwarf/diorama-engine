@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.19',
+  title: 'Diorama Engine v0.20',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -16,6 +16,7 @@ const en = {
   'hist.place': 'placing',
   'hist.remove': 'erasing',
   'hist.edit': 'the change',
+  'hist.land': 'the land change',
   'toast.undone': what => `Undid ${what}`,
   'toast.redone': what => `Redid ${what}`,
   'aria.play': 'Play time',
@@ -212,7 +213,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.19',
+  title: '디오라마 엔진 v0.20',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -222,6 +223,7 @@ const ko = {
   'hist.place': '놓기',
   'hist.remove': '지우기',
   'hist.edit': '고치기',
+  'hist.land': '땅 바꾸기',
   'toast.undone': what => `${what}를 되돌렸어요`,
   'toast.redone': what => `${what}를 다시 했어요`,
   'aria.play': '시간 재생',

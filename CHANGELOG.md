@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.20.0 — undo for the land
+
+- Undo and redo now also cover raising and lowering hills, **Flatten**, drawing and erasing roads, adding and removing
+  mountains, the sea and painted water. Parts, vehicles and land changes share one history, in the order they were made.
+- When a land change took something away (a part under new water or sea, a car or bus whose road was cut), undoing it
+  puts the land back first and then brings those things back with their settings and ids. Redo takes them away again.
+- The land no longer starts the history over; only opening or making a scene does.
+- Engine API: `setLand({ hills, terrain, roads })` sets the whole land at once, with the same rules as any terrain
+  change (parts in water and roads into water go, vehicles move to the nearest road). `history.nextUndo` can now be
+  `'land'`. Undoing or redoing a land change is kept in the edit log as `land`, so replays rebuild it; replays that use
+  it need engine 0.20.
+- The scene format does not change.
+
 ## 0.19.0 — undo and redo
 
 - Two arrows in the panel's header undo and redo placing, erasing, changing and moving parts and vehicles, one step at
