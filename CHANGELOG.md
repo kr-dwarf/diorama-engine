@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 — bigger grounds
+
+- Grounds go up to 200 x 200 cells (were 120 x 120). Bigger sizes in a scene file are cut to 200.
+- Repeated parts are drawn together (`engine/core/batch.js`). Once a scene holds 32 copies of the same part with the
+  same settings, the engine builds six look-alike variants of that part and draws every copy from them, one
+  InstancedMesh per piece. Each copy takes the variant its id picks, so a scene always looks the same. The variants
+  still get `react` and `tick`, so seasons, weather, lights and swaying keep working. A forest of 3,000 trees went from
+  about 22,000 meshes to about 500 in the test city. Movers, parts with `pose` and parts that listen to `traffic` are
+  never batched. If a variant throws, the copies of that kind are drawn one by one again.
+- The scene file does not change: batching is only how copies are drawn.
+- `drawStats()` says how many parts are drawn one by one, how many are drawn together and how many meshes the next
+  picture has. `createEngine(canvas, { batch: false })` turns batching off.
+- `tools/bench-size.mjs` times loading, stepping and getting a picture ready on big grounds (CPU only).
+
 ## 0.12.0 — video and sharing
 
 - Video scripts (`engine/video/script.js`): a JSON file with a size (480x270 to 1920x1080, upright and square too),

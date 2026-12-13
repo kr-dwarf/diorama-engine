@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.12. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.13. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -32,7 +32,7 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
 
 ## What it does
 
-- **Ground:** a × b grid, 4 to 120 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water, sand.
+- **Ground:** a × b grid, 4 to 200 cells per side, with soil sides and a plinth. Tile kinds: grass, path, soil, water, sand.
 - **Terrain:** mountains from a few numbers (peaks, height, spread), one more with each tap; a sea on an edge or all around
   for an island, with wavy shores and sand beaches; water you put down cell by cell; rock and snow on high peaks.
 - **Hills:** raise and lower the ground; parts sit at the right height and houses get a soil footing on slopes.
@@ -104,7 +104,7 @@ The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract
 index.html            the page
 CHANGELOG.md          what changed in each version
 app/                  the control panel (uses the engine's public API) and UI text
-engine/core/          engine, signal bus, random numbers, scene format
+engine/core/          engine, signal bus, random numbers, scene format, repeated parts drawn together
 engine/video/         video scripts, recorder, GIF and WebM writers, share links
 engine/ground/        grid, hills, seasonal ground colors, road cells
 engine/roads/         road network (crossings, edges, lanes)
@@ -115,7 +115,7 @@ parts/<name@ver>/     parts
 scenes/               example scenes (demo, small-town)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
-tools/                part checker and part freezer
+tools/                part checker, part freezer and a timer for big grounds
 test/                 tests (npm test, Node 18+)
 vendor/               Three.js 0.170.0 (MIT)
 ```
@@ -129,12 +129,13 @@ npm test
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
 and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
 and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
-(script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links).
+(script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
+(200 x 200, repeated parts drawn together).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people and 0.12 video and sharing. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing and 0.13 grounds up to 200 x 200. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part

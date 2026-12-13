@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.12',
+  title: 'Diorama Engine v0.13',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -57,7 +57,7 @@ const en = {
   'road.narrow': 'Narrow', 'road.normal': 'Normal', 'road.wide': 'Wide',
   'road.start': 'Tap the start point', 'road.end': 'Tap the end point',
   'size.w': 'Width', 'size.d': 'Depth', make: 'Make ground',
-  'size.hint': 'A new ground is empty. 4 to 120 cells.',
+  'size.hint': 'A new ground is empty. 4 to 200 cells.',
   power: 'Weather strength',
   grid: 'Grid', details: 'Details',
   openExample: 'Open example',
@@ -119,7 +119,7 @@ const en = {
   'video.p.tour': 'Tour around', 'video.p.follow': 'Follow a vehicle', 'video.p.dayToNight': 'Day to night',
   'video.p.timelapse': 'Building timelapse', 'video.p.custom': 'My own script',
   'video.f.webm': 'Video (WebM)', 'video.f.gif': 'GIF',
-  'video.record': 'Record', 'video.addView': 'Add this view', 'video.prompt': 'Copy AI prompt', 'video.save': 'Save file',
+  'video.record': 'Record', 'video.addView': 'Add this view', 'video.prompt': 'Copy AI prompt', 'video.save': 'Save file', 'video.saveBusy': 'A save is already waiting. Try again in a moment.', 'video.saveFail': 'This page cannot save files here. Open it in a browser to save the video.',
   'video.stop': 'Stop', 'video.recording': 'Recording…',
   'video.progress': (i, n) => `Recording frame ${i} of ${n}`,
   'video.restoring': 'Putting your scene back…',
@@ -146,7 +146,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.12',
+  title: '디오라마 엔진 v0.13',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -197,7 +197,7 @@ const ko = {
   'road.narrow': '좁게', 'road.normal': '보통', 'road.wide': '넓게',
   'road.start': '시작점을 눌러 주세요', 'road.end': '끝점을 눌러 주세요',
   'size.w': '가로', 'size.d': '세로', make: '바닥 만들기',
-  'size.hint': '새 바닥은 비어 있어요. 4에서 120칸까지 돼요.',
+  'size.hint': '새 바닥은 비어 있어요. 4에서 200칸까지 돼요.',
   power: '날씨 세기',
   grid: '격자', details: '디테일',
   openExample: '예제 열기',
@@ -259,7 +259,7 @@ const ko = {
   'video.p.tour': '한 바퀴 둘러보기', 'video.p.follow': '탈것 따라가기', 'video.p.dayToNight': '낮에서 밤까지',
   'video.p.timelapse': '만드는 과정 타임랩스', 'video.p.custom': '내 대본',
   'video.f.webm': '영상 (WebM)', 'video.f.gif': 'GIF',
-  'video.record': '녹화', 'video.addView': '지금 화면 넣기', 'video.prompt': 'AI 요청 복사', 'video.save': '파일 저장',
+  'video.record': '녹화', 'video.addView': '지금 화면 넣기', 'video.prompt': 'AI 요청 복사', 'video.save': '파일 저장', 'video.saveBusy': '저장 창이 이미 떠 있어요. 잠시 뒤에 다시 눌러 주세요.', 'video.saveFail': '여기서는 파일을 저장할 수 없어요. 브라우저에서 열어 저장해 주세요.',
   'video.stop': '멈추기', 'video.recording': '녹화하는 중…',
   'video.progress': (i, n) => `${n}장 중 ${i}장째 녹화하는 중`,
   'video.restoring': '장면을 원래대로 돌리는 중…',

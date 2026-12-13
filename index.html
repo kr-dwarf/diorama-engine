@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.12</title>
-<meta name="claude:search" content="Diorama Engine v0.12 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.13</title>
+<meta name="claude:search" content="Diorama Engine v0.13 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -163,12 +163,12 @@
 
   <div class="more">
     <section class="row size">
-      <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="120" value="40"></label>
+      <label><span data-i18n="size.w">Width</span> <input id="w" type="number" inputmode="numeric" min="4" max="200" value="40"></label>
       <span class="x">×</span>
-      <label><span data-i18n="size.d">Depth</span> <input id="d" type="number" inputmode="numeric" min="4" max="120" value="30"></label>
+      <label><span data-i18n="size.d">Depth</span> <input id="d" type="number" inputmode="numeric" min="4" max="200" value="30"></label>
       <button id="make" class="btn primary" data-i18n="make">Make ground</button>
     </section>
-    <p class="hint" data-i18n="size.hint">A new ground is empty. 4 to 120 cells.</p>
+    <p class="hint" data-i18n="size.hint">A new ground is empty. 4 to 200 cells.</p>
 
     <section class="row power">
       <label for="power" data-i18n="power">Weather strength</label>

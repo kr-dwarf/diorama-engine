@@ -1,4 +1,4 @@
-# Part contract (engine 0.12, scene format 0.7)
+# Part contract (engine 0.13, scene format 0.7)
 
 [한국어](part-contract.ko.md)
 
@@ -106,6 +106,13 @@ Weather strength, rain, snow, fog, sky darkness, ground color and hill height ar
 On a hill the engine seats the part at the ground height under the middle of its cells. If a wide base (a house) floats on
 the downhill side, the engine fills a soil footing under it. Parts do not need to know about hills.
 Hidden meshes (like roof snow with `visible = false`) still count for size and height checks.
+
+**Many copies.** When a scene holds 32 or more copies of a part with the same settings, the engine builds six variants
+of it (six calls to `build` with their own `ctx.rng`) and draws every copy from one of them. `react` and `tick` are
+then called on the variants, not on each copy, so keep a part's state in its own object and do not count on each copy
+being built separately. Changes to meshes (position, rotation, scale, visibility, materials) show on every copy of that
+variant. Adding or removing meshes after `build` does not show. Movers, parts with `pose` and parts that listen to
+`traffic` are always drawn one by one.
 
 ## Checks (all must pass before a part enters a scene)
 

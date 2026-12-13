@@ -4,7 +4,7 @@
 import { normalizeTerrain } from '../ground/terrain.js';
 export const SCENE_VERSION = '0.7';
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
-export const LIMITS = { minSize: 4, maxSize: 120, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40, maxPeople: 60 };
+export const LIMITS = { minSize: 4, maxSize: 200, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40, maxPeople: 60 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHER_NAMES = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
 

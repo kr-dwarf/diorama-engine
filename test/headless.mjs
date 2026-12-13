@@ -28,5 +28,5 @@ const canvas = {
 const renderer = { setPixelRatio() {}, shadowMap: {}, setSize() {}, render() {} };
 
 const { createEngine } = await import(pathToFileURL(resolve(root, 'engine/core/engine.js')).href);
-export function makeEngine() { return createEngine(canvas, { renderer }); }
+export function makeEngine(extra = {}) { return createEngine(canvas, { renderer, ...extra }); }
 export function readScene(name) { return JSON.parse(readFileSync(resolve(root, `scenes/${name}.scene.json`), 'utf8')); }

@@ -23,6 +23,7 @@ import { planDetails, createDetails } from '../systems/details.js';
 import { PEOPLE_LIMIT, doesOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { loadPart } from '../validator/validate.js';
+import { createBatcher, batchable, BATCH_FROM } from './batch.js';
 
 export function createEngine(canvas, opts = {}) {
   // opts.renderer lets tests run the engine without WebGL (see test/headless.mjs).
@@ -56,7 +57,12 @@ export function createEngine(canvas, opts = {}) {
   let roadDecor = null;
 
   const registry = new Map(); // ref -> {ok, mod, report}
-  const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken}
+  const instances = new Map(); // id -> {entry, obj, mod, fw, fd, broken, batch}
+  // Repeated parts drawn together (batch.js). keyCounts counts copies of each part with the same settings.
+  const keyCounts = new Map();
+  let loadCounts = null; // while a scene loads: how many copies of each kind it brings
+  const batchOff = new Set();
+  let batcher = null; // made once the parts group and helpers below exist
   let ground = null, clock = null, season = null, data = null, occupancy = null;
   let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, sharedRng = makeRng(1);
   // Fixed-step world time and the edit log for replays (see sim.js and journal.js)
@@ -185,6 +191,7 @@ export function createEngine(canvas, opts = {}) {
   const skirtMat = palette.mat('soil');
   function seat(inst) {
     const h = inst.holder;
+    if (inst.batch && batcher) batcher.markDirty();
     const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
     const y = ground.heightAt(cx, cz);
     h.position.y = y;
@@ -208,15 +215,15 @@ export function createEngine(canvas, opts = {}) {
     h.userData.skirt = skirt;
   }
 
-  function placeHolder(inst, obj) {
+  function placeHolder(inst, obj, base) {
     const holder = new THREE.Group();
     holder.name = `part:${inst.entry.id}`;
     holder.userData.partId = inst.entry.id;
     const c = ground.gridToWorld(inst.entry.at[0] + inst.fw / 2, inst.entry.at[1] + inst.fd / 2);
     holder.position.copy(c);
     holder.rotation.y = -THREE.MathUtils.degToRad(inst.entry.rotate);
-    inst.base = measureBase(obj);
-    holder.add(obj);
+    inst.base = obj ? measureBase(obj) : base;
+    if (obj) holder.add(obj);
     partsGroup.add(holder);
     inst.holder = holder;
     seat(inst);
@@ -243,6 +250,16 @@ export function createEngine(canvas, opts = {}) {
       inst.holder = placeHolder(inst, grayBox(fw, fd));
       return { ok: true, broken: true };
     }
+    const key = batchKey(entry, mod);
+    keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
+    inst.key = key;
+    if (wantBatch(key, mod) && joinBatch(inst)) return { ok: true };
+    return buildAlone(inst);
+  }
+
+  // Draw one copy as its own meshes (the usual way)
+  function buildAlone(inst) {
+    const { entry, mod, fw, fd } = inst;
     let obj = null;
     try {
       obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params));
@@ -266,9 +283,53 @@ export function createEngine(canvas, opts = {}) {
     return { ok: true };
   }
 
+  function batchKey(entry, mod) { return `${entry.part}|${JSON.stringify(paramsFor(mod, entry.params))}`; }
+  function wantBatch(key, mod) {
+    if (opts.batch === false) return false;
+    if (batcher.has(key)) return true;
+    if (batchOff.has(key) || !batchable(mod)) return false;
+    const n = Math.max(keyCounts.get(key) || 0, loadCounts ? loadCounts.get(key) || 0 : 0);
+    if (n < BATCH_FROM) return false;
+    try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
+    // Copies already drawn one by one join the batch too
+    for (const other of instances.values()) {
+      if (other.key !== key || other.batch || other.broken || !other.obj) continue;
+      partsGroup.remove(other.holder);
+      other.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      other.obj = null;
+      joinBatch(other);
+    }
+    return batcher.has(key);
+  }
+  function joinBatch(inst) {
+    if (!batcher.has(inst.key)) return false;
+    const v = batcher.variant(inst.key, inst.entry.id);
+    if (v.base === null) v.base = measureBase(v.obj);
+    inst.batch = inst.key;
+    inst.obj = null;
+    inst.holder = placeHolder(inst, null, v.base);
+    batcher.add(inst.key, inst.entry.id, inst.holder);
+    return true;
+  }
+  // A variant broke: draw every copy of that kind one by one again (each then fails or works on its own)
+  function leaveBatch(key) {
+    batchOff.add(key);
+    const list = [...instances.values()].filter(i => i.batch === key);
+    batcher.dispose(key);
+    for (const inst of list) {
+      partsGroup.remove(inst.holder);
+      inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      inst.batch = null;
+      buildAlone(inst);
+    }
+    changed();
+  }
+
   function removeInstance(id) {
     const inst = instances.get(id);
     if (!inst) return false;
+    if (inst.key) { const n = (keyCounts.get(inst.key) || 1) - 1; if (n > 0) keyCounts.set(inst.key, n); else keyCounts.delete(inst.key); }
+    if (inst.batch) batcher.remove(inst.batch, id);
     partsGroup.remove(inst.holder);
     inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     for (let i = 0; i < occupancy.length; i++) if (occupancy[i] === id) occupancy[i] = null;
@@ -285,12 +346,25 @@ export function createEngine(canvas, opts = {}) {
   // On a signal change, call react only on parts listening to that signal
   bus.on('*', (value, name) => {
     for (const inst of [...instances.values(), ...movers.values()]) {
-      if (!inst.mod || inst.broken || typeof inst.mod.react !== 'function') continue;
+      if (!inst.mod || inst.broken || inst.batch || typeof inst.mod.react !== 'function') continue;
       if (!(inst.mod.meta.listens || []).includes(name)) continue;
       const v = name === 'traffic' && inst.entry.rotate !== undefined ? localTraffic(value, inst.entry.rotate) : value;
       safeCall(inst, 'react', () => inst.mod.react(inst.obj, { [name]: v }));
     }
   });
+
+  batcher = createBatcher({
+    group: partsGroup,
+    makeVariant: (key, i) => {
+      const b = [...instances.values()].find(x => x.key === key);
+      const mod = b.mod;
+      return mod.build(makeCtx(`${b.entry.part}#${i}`), paramsFor(mod, b.entry.params));
+    },
+    variantOf: id => hashString(id),
+    state: name => bus.state[name],
+    onFail: key => { console.warn(`[batch ${key}] a variant failed; drawing copies one by one`); queueMicrotask(() => leaveBatch(key)); },
+  });
+  bus.on('*', (value, name) => { if (name !== 'traffic') batcher.react(name, value); });
 
   // The engine listens to season and weather too: ground color, sky, rain
   bus.on('season', v => { if (ground) ground.setSeason(v); });
@@ -835,11 +909,18 @@ export function createEngine(canvas, opts = {}) {
     const loaded = (await Promise.all(refs.map(ensurePart))).map((r, i) => pinned(refs[i], r));
     const byRef = new Map(refs.map((r, i) => [r, loaded[i]]));
     let skipped = 0;
+    loadCounts = new Map();
     for (const entry of data.parts) {
       const r = byRef.get(entry.part);
-      const res = addInstance(entry, r.ok ? r.mod : null, r.report);
-      if (!res.ok) skipped++;
+      if (r.ok) { const k = batchKey(entry, r.mod); loadCounts.set(k, (loadCounts.get(k) || 0) + 1); }
     }
+    try {
+      for (const entry of data.parts) {
+        const r = byRef.get(entry.part);
+        const res = addInstance(entry, r.ok ? r.mod : null, r.report);
+        if (!res.ok) skipped++;
+      }
+    } finally { loadCounts = null; }
     data.parts = data.parts.filter(p => instances.has(p.id));
     updateSignals();
     const mrefs = [...new Set(data.movers.map(m => m.part))];
@@ -878,6 +959,10 @@ export function createEngine(canvas, opts = {}) {
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObject(partsGroup, true)[0];
     if (hit) {
+      if (hit.object.userData.batch && hit.instanceId !== undefined) {
+        const id = (hit.object.userData.ids || [])[hit.instanceId];
+        if (id && instances.has(id)) return id;
+      }
       let o = hit.object;
       while (o && !o.userData.partId) o = o.parent;
       if (o) return o.userData.partId;
@@ -1141,8 +1226,9 @@ export function createEngine(canvas, opts = {}) {
     if (traffic) traffic.tick(dt);
     stepAllMovers(dt);
     const now = (count + 1) * dt;
+    batcher.tick(dt, now);
     for (const inst of [...instances.values(), ...movers.values()]) {
-      if (inst.mod && !inst.broken && typeof inst.mod.tick === 'function') {
+      if (inst.mod && !inst.broken && !inst.batch && typeof inst.mod.tick === 'function') {
         safeCall(inst, 'tick', () => inst.mod.tick(inst.obj, dt, now));
       }
     }
@@ -1192,6 +1278,7 @@ export function createEngine(canvas, opts = {}) {
       refreshDetails();
     }
     controls.update();
+    batcher.sync();
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
@@ -1383,6 +1470,7 @@ export function createEngine(canvas, opts = {}) {
           camera.updateProjectionMatrix();
           camera.lookAt(toWorldV(cam.look, look));
         }
+        batcher.sync();
         renderer.render(scene, camera);
         const gl = renderer.getContext ? renderer.getContext() : null;
         if (!gl) return null;
@@ -1457,6 +1545,15 @@ export function createEngine(canvas, opts = {}) {
     get gridVisible() { return gridVisible; },
     reports() { return Promise.all([...registry.values()]).then(rs => rs.map(r => r.report)); },
     brokenList() { return [...instances.values()].filter(i => i.broken).map(i => ({ id: i.entry.id, why: i.broken })); },
+    // What the next picture draws: parts drawn one by one, copies drawn together, and meshes in the whole scene
+    drawStats() {
+      batcher.sync();
+      let meshes = 0, alone = 0;
+      scene.traverseVisible(o => { if (o.isMesh) meshes++; });
+      for (const i of instances.values()) if (!i.batch) alone++;
+      return { parts: instances.size, alone, ...batcher.stats(), sceneMeshes: meshes };
+    },
+    batchedIds() { return [...instances.values()].filter(i => i.batch).map(i => i.entry.id); },
     serialize, fitCamera,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };

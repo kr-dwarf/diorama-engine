@@ -468,11 +468,26 @@ $('v-record').onclick = async () => {
   const name = (script.title || 'diorama').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diorama';
   $('v-save').href = videoUrl;
   $('v-save').download = `${name}.${res.ext}`;
+  lastVideo = { blob: res.blob, filename: `${name}.${res.ext}` };
   const mb = (res.blob.size / 1048576).toFixed(1);
   $('v-info').textContent = `${res.seconds.toFixed(1)} s · ${mb} MB`;
   $('v-result').hidden = false;
   toast(stopped ? t('video.stopped', res.frames) : t('video.done', res.seconds.toFixed(1), mb));
 };
+
+// Inside the claude.ai viewer a plain download link does nothing, so the page asks the viewer to save the file there.
+// Anywhere else (a normal web host, a local server) the link downloads as usual.
+let lastVideo = null, saver = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { saver = d; }, () => {});
+$('v-save').addEventListener('click', ev => {
+  if (!saver || !lastVideo) return;
+  ev.preventDefault();
+  saver.save({ filename: lastVideo.filename, data: lastVideo.blob }).catch(e => {
+    if (e && e.code === 'declined') return;
+    if (e && e.code === 'rate_limited') { toast(t('video.saveBusy')); return; }
+    toast(t('video.saveFail'));
+  });
+});
 
 // Share links: the scene and the camera packed after "#s=" (that part of a link never reaches a server)
 $('share').onclick = async () => {
