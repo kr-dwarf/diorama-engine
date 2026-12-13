@@ -895,6 +895,7 @@ export function createEngine(canvas, opts = {}) {
       held.set(ref, src);
       registry.delete(ref);
     }
+    select(null);
     for (const id of [...instances.keys()]) removeInstance(id);
     for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
@@ -1073,6 +1074,7 @@ export function createEngine(canvas, opts = {}) {
   }
   function removeThing(target) {
     const t = target || {};
+    if (sel && sel.id === t.id) select(null);
     if (t.kind === 'part' && instances.has(t.id)) {
       removeInstance(t.id);
       data.parts = data.parts.filter(p => p.id !== t.id);
@@ -1082,6 +1084,115 @@ export function createEngine(canvas, opts = {}) {
     }
     if (t.kind === 'mover' && movers.has(t.id)) { removeMover(t.id); changed(); return true; }
     return false;
+  }
+
+  // Editing what is already placed (0.17): change a part's settings or turn it, or change a mover's settings.
+  // A part is built again in the same spot; when it turns, the middle of its cells stays put. A mover keeps
+  // going where it was and only its look changes.
+  function thingAt(clientX, clientY) {
+    const id = pickPart(clientX, clientY);
+    if (id && instances.has(id)) return { kind: 'part', id };
+    const mid = pickMover(clientX, clientY);
+    return mid ? { kind: 'mover', id: mid } : null;
+  }
+  function describe(target) {
+    const t = target || {};
+    const one = t.kind === 'part' ? instances.get(t.id) : t.kind === 'mover' ? movers.get(t.id) : null;
+    if (!one) return null;
+    const meta = one.mod ? one.mod.meta : null;
+    return {
+      kind: t.kind, id: t.id, part: one.entry.part,
+      settings: meta ? JSON.parse(JSON.stringify(meta.params || {})) : {},
+      params: meta ? paramsFor(one.mod, one.entry.params || {}) : { ...(one.entry.params || {}) },
+      rotate: t.kind === 'part' ? one.entry.rotate : null,
+      footprint: meta ? [...meta.footprint] : [one.fw || 1, one.fd || 1],
+      broken: one.broken || null,
+    };
+  }
+  async function editThing(target, change = {}) {
+    const t = target || {};
+    const ch = change || {};
+    if (t.kind === 'mover') {
+      const mv = movers.get(t.id);
+      if (!mv) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
+      if (!ch.params || typeof ch.params !== 'object') return { ok: true, same: true };
+      const params = { ...(mv.entry.params || {}), ...ch.params };
+      let obj = null;
+      try { obj = mv.mod.build(makeCtx(mv.entry.id), paramsFor(mv.mod, params)); } catch { obj = null; }
+      if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
+      mv.holder.remove(mv.obj);
+      mv.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      mv.holder.add(obj);
+      mv.obj = obj;
+      mv.entry.params = params;
+      const listens = mv.mod.meta.listens || [];
+      if (typeof mv.mod.react === 'function' && listens.length) {
+        const st = {};
+        for (const k of listens) st[k] = bus.state[k];
+        safeCall(mv, 'react', () => mv.mod.react(obj, st));
+      }
+      changed();
+      return { ok: true };
+    }
+    const inst = t.kind === 'part' ? instances.get(t.id) : null;
+    if (!inst) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
+    const old = inst.entry;
+    const rotate = ch.rotate === undefined || ch.rotate === null ? old.rotate : ((Math.round(Number(ch.rotate) / 90) * 90) % 360 + 360) % 360;
+    if (!Number.isFinite(rotate)) return { ok: false, code: 'badRotate', reason: 'turn by 0, 90, 180 or 270 degrees' };
+    const params = ch.params && typeof ch.params === 'object' ? { ...(old.params || {}), ...ch.params } : { ...(old.params || {}) };
+    const [fw, fd] = footprintOf(inst.mod, rotate);
+    const cx = old.at[0] + inst.fw / 2, cz = old.at[1] + inst.fd / 2;
+    const at = rotate === old.rotate ? [...old.at] : [Math.round(cx - fw / 2), Math.round(cz - fd / 2)];
+    if (!cellsFree(at, fw, fd, old.id)) return { ok: false, code: 'occupied', reason: 'cells taken or off the ground' };
+    const r = await ensurePart(old.part);
+    if (!instances.has(old.id)) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
+    const entry = { id: old.id, part: old.part, at, rotate, params };
+    removeInstance(old.id);
+    let res = addInstance(entry, r.ok ? r.mod : null, r.report);
+    if (!res.ok) { addInstance(old, r.ok ? r.mod : null, r.report); return res; }
+    data.parts = data.parts.map(p => (p.id === old.id ? entry : p));
+    if (sel && sel.kind === 'part' && sel.id === old.id) showSelection();
+    updateSignals();
+    changed();
+    return { ok: true };
+  }
+
+  // The outline around the thing being edited
+  const selMat = new THREE.LineBasicMaterial({ color: 0xf2b33d, depthTest: false, transparent: true, opacity: 0.95 });
+  const selBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), selMat);
+  selBox.visible = false;
+  selBox.renderOrder = 3;
+  world.add(selBox);
+  let sel = null, selSize = null;
+  function showSelection() {
+    if (!sel) { selBox.visible = false; return; }
+    if (sel.kind === 'part') {
+      const inst = instances.get(sel.id);
+      if (!inst) { sel = null; selBox.visible = false; return; }
+      const h = Math.max(0.4, inst.mod ? inst.mod.meta.maxHeight || 1 : 1);
+      selBox.scale.set(inst.fw + 0.1, h + 0.1, inst.fd + 0.1);
+      selBox.position.copy(inst.holder.position).setY(inst.holder.position.y + h / 2);
+      selBox.rotation.set(0, 0, 0);
+    } else {
+      const mv = movers.get(sel.id);
+      if (!mv) { sel = null; selBox.visible = false; return; }
+      if (!selSize) {
+        const b = new THREE.Box3().setFromObject(mv.obj);
+        selSize = b.isEmpty() ? new THREE.Vector3(1, 1, 1) : b.getSize(new THREE.Vector3());
+      }
+      selBox.scale.set(selSize.x + 0.1, selSize.y + 0.1, selSize.z + 0.1);
+      selBox.position.copy(mv.holder.position).setY(mv.holder.position.y + selSize.y / 2);
+      selBox.rotation.set(0, mv.holder.rotation.y, 0);
+    }
+    selBox.visible = mv0(sel);
+  }
+  const mv0 = s0 => (s0.kind === 'mover' ? movers.get(s0.id).holder.visible : true);
+  function select(target) {
+    const t = target || null;
+    sel = t && ((t.kind === 'part' && instances.has(t.id)) || (t.kind === 'mover' && movers.has(t.id))) ? { kind: t.kind, id: t.id } : null;
+    selSize = null;
+    showSelection();
+    return !!sel;
   }
 
   // Raise (dir 1) or lower (dir -1) a hill. A nearby hill grows or shrinks instead of a new one.
@@ -1340,6 +1451,7 @@ export function createEngine(canvas, opts = {}) {
       weather.update(dt, elapsed);
       drawMovers(alpha, dt);
       refreshDetails();
+      if (sel && sel.kind === 'mover') showSelection();
     }
     controls.update();
     batcher.sync();
@@ -1378,6 +1490,14 @@ export function createEngine(canvas, opts = {}) {
       return res;
     },
     remove: logged('remove', removeThing, ([t]) => ({ kind: t.kind, id: t.id })),
+    async edit(target, change = {}) {
+      const res = await editThing(target, change);
+      if (res && res.ok && !res.same) {
+        const c = change || {};
+        rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}) });
+      }
+      return res;
+    },
     addRoad: logged('road', addRoad, ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
     removeRoadAt: logged('cutRoad', removeRoadAt, ([g, mode = 'cell']) => ({ g: G(g), mode })),
     shapeHill: logged('hill', shapeHill, ([g, dir]) => ({ g: G(g), dir })),
@@ -1395,6 +1515,7 @@ export function createEngine(canvas, opts = {}) {
   const REPLAY_OPS = {
     place: a => api.place(a.ref, P(a.at), a.params || {}, a.rotate || 0, a.id),
     remove: a => api.remove(a),
+    edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate }),
     road: a => api.addRoad(P(a.a), P(a.b), a.width),
     cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
     hill: a => api.shapeHill(P(a.g), a.dir),
@@ -1598,6 +1719,8 @@ export function createEngine(canvas, opts = {}) {
     addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place: api.place, removeAt, pick, showPreview,
+    // Editing what is placed (0.17)
+    thingAt, describe, edit: api.edit, select, get selected() { return sel ? { ...sel } : null; },
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     // A part's meta once it has loaded and passed its checks, or null
     async partMeta(ref) { const r = await ensurePart(ref); return r.ok ? JSON.parse(JSON.stringify(r.mod.meta)) : null; },

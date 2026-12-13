@@ -36,6 +36,10 @@ Your scene is saved in the browser after every change.
 - **Place:** pick a pack, then a part card (each has a small picture and its size in cells), rotate it with ↻, tap the ground.
   Type in **Find a part** to look through every pack at once by English or Korean name; Esc clears it. A bus or car goes onto the nearest road,
   a boat onto the water you tap, and a plane takes off over the spot you tap.
+- **Edit:** tap a part or a vehicle to select it (a yellow box shows around it). Its card shows each setting the part
+  offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Turn 90°** turns a part
+  around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Remove it** erases it and
+  **Done** lets it go. Every change is saved with the scene and kept in the replay.
 - **Erase:** removes one thing per tap: a part, a bus, car, boat, plane or person, or a road (one cell, or the stretch between two crossings).
   With a mouse, what would be erased shows in red.
 - **Hill:** each tap raises (or lowers) the ground by 1. **Flatten** removes all hills.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.16</title>
-<meta name="claude:search" content="Diorama Engine v0.16 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. A calm control panel with folding sections and a part picker with pictures and search. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.17</title>
+<meta name="claude:search" content="Diorama Engine v0.17 (디오라마 엔진): an a×b grid up to 200×200 cells with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. Part packs by era (a town of today, a Joseon-era Korean village with tiled and thatched houses, stone walls, crock stands and pine trees, a 1980s city street with red-brick row houses, a corner store, phone booths, utility poles, coal briquettes and boxy sedans), and parts you make with any AI right in the page: copy a request, paste the code, check it and place it; scenes carry that code and ask before running someone else's. A calm control panel with folding sections, a part picker with pictures and search, and an Edit tool that changes a placed part's settings or turns it. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -54,6 +54,7 @@
   <section class="tools" role="radiogroup" data-i18n-aria="aria.tools" aria-label="Tools">
     <button class="tool on" data-tool="look" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="tool.look">Look</span></button>
     <button class="tool" data-tool="place" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="tool.place">Place</span></button>
+    <button class="tool" data-tool="edit" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span data-i18n="tool.edit">Edit</span></button>
     <button class="tool" data-tool="erase" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M4.5 15.5l9-9 5 5-8.5 8.5H8z"/><path d="M9 11l5 5"/></svg><span data-i18n="tool.erase">Erase</span></button>
     <button class="tool" data-tool="hill" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c3-6 6-9 9-9s6 3 9 9z"/></svg><span data-i18n="tool.hill">Hill</span></button>
     <button class="tool" data-tool="road" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L5 21M16 3l3 18M12 5v3M12 11v3M12 17v3"/></svg><span data-i18n="tool.road">Road</span></button>
@@ -116,6 +117,23 @@
         <button class="chip" data-hill="-1" role="radio" aria-checked="false" data-i18n="hill.down">Lower</button>
       </div>
       <button id="flatten" class="btn" data-i18n="flatten">Flatten</button>
+    </section>
+
+    <section class="editbox" id="editbar" hidden>
+      <p id="edit-empty" class="hint" data-i18n="edit.empty">Tap a part or a vehicle to change it.</p>
+      <div id="edit-card" hidden>
+        <div class="edit-head"><strong id="edit-name"></strong><span id="edit-size" class="muted"></span></div>
+        <div id="edit-fields" class="edit-fields"></div>
+        <p id="edit-none" class="hint" data-i18n="edit.noSettings" hidden>This part has nothing to change.</p>
+        <div class="row" id="edit-turn">
+          <button id="edit-rot" class="btn" data-i18n="edit.turn">Turn 90°</button>
+          <span id="edit-rot-v" class="muted"></span>
+        </div>
+        <div class="row">
+          <button id="edit-del" class="btn" data-i18n="edit.remove">Remove it</button>
+          <button id="edit-done" class="btn primary" data-i18n="edit.done">Done</button>
+        </div>
+      </div>
     </section>
 
     <section class="row picker" id="erasebar" hidden>

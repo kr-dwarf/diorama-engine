@@ -85,6 +85,7 @@ function showLang() {
   updateCount();
   showTerrain();
   renderReports();
+  if (tool === 'edit') showEdit();
 }
 $('lang').onclick = () => i18n.set(i18n.lang === 'ko' ? 'en' : 'ko');
 i18n.onChange(showLang);
@@ -132,12 +133,15 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   $('erasebar').hidden = tool !== 'erase';
   $('terrainbar').hidden = tool !== 'terrain';
   $('waterbar').hidden = tool !== 'water';
+  $('editbar').hidden = tool !== 'edit';
+  if (tool !== 'edit') stopEditing();
   showLookbar();
   engine.hideErasePreview();
   roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
   if (tool !== 'place') engine.hidePreview();
   if (tool === 'place') toast(t('toast.place', partName(current)));
   if (tool === 'erase') toast(t('toast.erase'));
+  if (tool === 'edit') { showEdit(); toast(t('toast.edit')); }
   if (tool === 'road') toast(t('toast.road'));
   if (tool === 'hill') toast(t('toast.hill'));
   if (tool === 'terrain') { showTerrain(); toast(t(mtnMode === 'add' ? 'toast.terrain' : 'toast.mountainRemove')); }
@@ -230,6 +234,98 @@ $('look-forget').onclick = () => {
   try { localStorage.setItem(LOOKS_KEY, JSON.stringify(saved)); } catch { /* keep going */ }
   fillLookbar();
 };
+// Edit tool (0.17): tap something placed, then change its settings, turn it or remove it.
+// Every change goes through engine.edit, so it is saved with the scene and kept in the edit log.
+let editing = null;
+const ON_OFF = new Set(['chimney', 'cap', 'transformer', 'lamp']);
+function stopEditing() { editing = null; engine.select(null); showEdit(); }
+function editChoices(ref, key, s) {
+  const n = Math.round(s.max) - Math.round(s.min) + 1;
+  if (ref === 'person-basic@1') { const names = t('opt.' + key); if (Array.isArray(names) && names.length === n) return names; }
+  if (ON_OFF.has(key) && s.min === 0 && s.max === 1) return [t('edit.off'), t('edit.on')];
+  // settings from 0 count from 1 for people (color 1, 2, 3); settings like floors show their own number
+  const from = Math.round(s.min) === 0 ? 1 : Math.round(s.min);
+  return Array.from({ length: n }, (_, i) => String(from + i));
+}
+function editLabel(key) { const v = t('param.' + key); return v === 'param.' + key ? key : v; }
+function showEdit() {
+  const d = editing ? engine.describe(editing) : null;
+  if (editing && !d) { editing = null; engine.select(null); }
+  $('edit-empty').hidden = !!d;
+  $('edit-card').hidden = !d;
+  if (!d) return;
+  $('edit-name').textContent = partName(d.part);
+  $('edit-size').textContent = d.kind === 'part' ? t('edit.size', d.footprint[0], d.footprint[1]) : t('edit.vehicle');
+  const box = $('edit-fields');
+  box.innerHTML = '';
+  const keys = Object.keys(d.settings).filter(k => d.settings[k] && d.settings[k].type === 'number');
+  $('edit-none').hidden = keys.length > 0;
+  for (const key of keys) {
+    const s = d.settings[key], v = d.params[key];
+    const field = document.createElement('div');
+    field.className = 'efield';
+    const whole = key !== 'height' && Number.isInteger(s.min) && Number.isInteger(s.max) && s.max - s.min <= 8;
+    if (whole) {
+      const lab = document.createElement('label');
+      lab.textContent = editLabel(key);
+      const chips = document.createElement('div');
+      chips.className = 'chips small';
+      chips.setAttribute('role', 'radiogroup');
+      chips.setAttribute('aria-label', editLabel(key));
+      editChoices(d.part, key, s).forEach((text, i) => {
+        const val = Math.round(s.min) + i, on = Math.round(v) === val;
+        const b = document.createElement('button');
+        b.className = 'chip' + (on ? ' on' : '');
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on));
+        b.textContent = text;
+        b.onclick = () => applyEdit({ params: { [key]: val } });
+        chips.appendChild(b);
+      });
+      field.append(lab, chips);
+    } else {
+      const line = document.createElement('div');
+      line.className = 'tline';
+      const lab = document.createElement('label');
+      lab.textContent = editLabel(key);
+      const range = document.createElement('input');
+      range.type = 'range'; range.min = String(s.min); range.max = String(s.max);
+      range.step = String(Math.max(0.01, Math.round((s.max - s.min) / 20 * 100) / 100));
+      range.value = String(v);
+      range.setAttribute('aria-label', editLabel(key));
+      const out = document.createElement('span');
+      out.className = 'muted';
+      out.textContent = String(Math.round(v * 10) / 10);
+      range.addEventListener('input', () => { out.textContent = String(Math.round(Number(range.value) * 10) / 10); });
+      range.addEventListener('change', () => applyEdit({ params: { [key]: Number(range.value) } }));
+      line.append(lab, range, out);
+      field.append(line);
+    }
+    box.appendChild(field);
+  }
+  const turn = d.kind === 'part' && d.footprint;
+  $('edit-turn').hidden = !turn;
+  if (turn) $('edit-rot-v').textContent = `${d.rotate}°`;
+}
+async function applyEdit(change, note) {
+  if (!editing) return;
+  const res = await engine.edit(editing, change);
+  if (!res.ok) toast(i18n.reason(res));
+  else if (note) toast(note);
+  showEdit();
+}
+$('edit-rot').onclick = () => {
+  const d = editing && engine.describe(editing);
+  if (!d || d.kind !== 'part') return;
+  const to = (d.rotate + 90) % 360;
+  applyEdit({ rotate: to }, t('toast.turned', to));
+};
+$('edit-del').onclick = () => {
+  if (!editing) return;
+  if (engine.remove(editing)) toast(t('toast.removed'));
+  stopEditing();
+};
+$('edit-done').onclick = () => stopEditing();
+
 $('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
 // Tap versus drag: moving more than 6px turns the camera instead
@@ -255,6 +351,11 @@ canvas.addEventListener('pointerup', async e => {
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+  } else if (tool === 'edit') {
+    const hit = engine.thingAt(e.clientX, e.clientY);
+    editing = hit;
+    engine.select(hit);
+    showEdit();
   } else if (tool === 'erase') {
     const what = engine.removeAt(e.clientX, e.clientY, eraseMode);
     if (!what) toast(t('toast.nothing'));
@@ -304,6 +405,7 @@ $('make').onclick = async () => {
   const width = readSize($('w')), depth = readSize($('d'));
   const cur = engine.serialize();
   await engine.loadScene({ ...cur, ground: { width, depth }, parts: [], movers: [] });
+  stopEditing();
   toast(t('toast.made', width, depth));
 };
 
@@ -329,6 +431,7 @@ async function openScene(scene) {
   $('d').value = engine.ground.depth;
   showPower(engine.weather.intensity);
   showTerrain();
+  stopEditing();
   if (r.skipped) toast(t('toast.skipped', r.skipped));
   parts.checkTrust();
   renderReports();
@@ -564,6 +667,8 @@ engine.onChange(() => {
   const sc = updateCount();
   if (!sc) return;
   if (tool === 'terrain') showTerrain();
+  // what was being edited went away (a new scene, or removed some other way)
+  if (editing && !engine.selected) { editing = null; showEdit(); }
   $('json').value = JSON.stringify(sc, null, 2);
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* keep going without saving */ }
   clearTimeout(repTimer);

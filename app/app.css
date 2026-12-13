@@ -58,7 +58,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: grid; place-items: center; cursor: pointer; flex: none; }
 
 /* Tools: icon over label */
-.tools { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; background: var(--seg); border-radius: 14px; padding: 3px; margin: 8px 0; }
+.tools { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: var(--seg); border-radius: 14px; padding: 3px; margin: 8px 0; }
 .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 0;
   border: 0; background: transparent; color: var(--muted); border-radius: 11px; font: inherit; font-size: 12px; cursor: pointer;
   transition: background .15s, color .15s; }
@@ -71,6 +71,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .opts > section { margin: 0; }
 .opts > section + section:not([hidden]) { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
 #lookhint { margin: 0; }
+/* Edit tool (0.17) */
+.editbox .hint { margin: 2px 0 6px; }
+.edit-head { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; }
+.edit-head strong { font-size: 15px; }
+.edit-head .muted { flex: none; font-size: 13px; }
+.edit-fields { display: flex; flex-direction: column; gap: 6px; }
+.efield { display: flex; flex-direction: column; gap: 4px; }
+.efield > label { color: var(--muted); font-size: 13px; }
+.efield .tline label { width: auto; flex: 1; }
 .picker { justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
 .terrain { flex-direction: column; align-items: stretch; gap: 4px; }
 .tline { display: flex; align-items: center; gap: 8px; }

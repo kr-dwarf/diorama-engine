@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.17.0 — editing placed parts
+
+- A new **Edit** tool. Tap a part or a vehicle to select it; a yellow box shows around it (and follows a vehicle as it
+  moves). A card lists every setting the part's `meta.params` offers, as chips for whole numbers and a slider for the
+  rest, with names such as floors, roof, color and height in English and Korean; a change is built at once.
+- **Turn 90°** turns a placed part around the middle of its cells. If the turned part would not fit (another part, a
+  road, water or the edge), it stays as it was. Vehicles keep their way and only change their look.
+- **Remove it** erases the selected thing, and **Done** lets it go.
+- Engine API: `thingAt(x, y)` finds the part or vehicle under a screen point, `describe(target)` gives its part, settings,
+  values and turn, `edit(target, { params, rotate })` changes it in place and keeps its id, and `select(target)` shows
+  the box (`selected` reads it back). Edits are kept in the edit log as `edit`, so replays rebuild them.
+- The scene format does not change.
+
 ## 0.16.0 — a cleaner panel and a part picker with pictures
 
 - The panel is laid out again. Its header holds the title, the language button and, on a computer, an arrow that folds
