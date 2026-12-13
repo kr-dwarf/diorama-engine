@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.12.0 — video and sharing
+
+- Video scripts (`engine/video/script.js`): a JSON file with a size (480x270 to 1920x1080, upright and square too),
+  12 to 60 frames a second, up to 120 seconds, starting settings, camera shots and cues. Cameras: `orbit`, `top`,
+  `fly`, `fixed` and `follow` (chases a mover or a person by id, smoothed, never below the ground). Shots can ease and
+  blend from the previous one. Cues change the clock, speed, season, weather and its strength at a set second.
+  `checkScript` checks a script against the scene and says what is wrong, field by field.
+- Recording: the engine runs the world itself, one frame at a time at its fixed step, and reads each picture
+  (`beginCapture`), so the same scene and script give the same world in every frame on any machine. Cues go through
+  the engine's own edits. Afterwards the scene is put back by replaying it to where it was.
+- WebM: the browser's VideoEncoder (VP9, or VP8) and a small WebM writer with a seek table and cue points. Browsers
+  without VideoEncoder record in real time with MediaRecorder.
+- GIF: a small encoder with a 256-color palette per frame (median cut); at most 30 seconds, 800 pixels on the long side
+  and 15 frames a second.
+- Building timelapse: `source: "replay"` replays the edits made since the scene was opened, spread over the video.
+  The engine has `replaySession(log)` for this; `replay(log)` uses it too.
+- Share links: **Copy share link** packs the scene and the camera (deflate, base64url) after `#s=`; opening such a link
+  opens the scene from that view. Links that unpack to more than 4 MB are turned away.
+- The panel has a Video and sharing section: ready-made scripts (tour, follow, day to night, timelapse), a script box
+  that is checked as you type, WebM or GIF, Record with progress and Stop, Add this view, Copy AI prompt and a preview
+  with Save file. `prompts/video-script.md` is the request to give an AI.
+- `engine.view()`, `setView({ pos, look, fov })`, `track(id)`, `beginCapture({ width, height })`, `replaySession(log)`
+  and `recording`.
+
 ## 0.11.0 — people and destinations
 
 - People: `person-basic@1`, a walker (`travel: 'foot'`) whose look is six params (skin, hair, hair style, top, bottom,

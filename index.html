@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diorama Engine v0.11</title>
-<meta name="claude:search" content="Diorama Engine v0.11 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
+<title>Diorama Engine v0.12</title>
+<meta name="claude:search" content="Diorama Engine v0.12 (디오라마 엔진): an a×b grid with mountains, sea and islands made from a few numbers, hills and roads, checked parts (trees, houses, lamps, traffic lights), buses and cars that drive the roads smoothly (easing into stops and curving through turns), boats that sail the water and planes that fly overhead. Houses with smoking chimneys, benches, post boxes, bus stops, a shop and trucks; people with a look you design, who walk to the shop, sit on benches, post letters, ride the bus and go home at night; auto details (puddles, snow banks, piers, flower beds, washing lines). Video mode: camera scripts an AI can write (orbit, fly, follow, top, fixed), weather and clock cues, WebM and GIF export, building timelapses from the edit log and share links that carry the scene and its camera. Replays that rebuild the same world step for step, parts pinned by fingerprint. Day and night, four seasons, rain, snow and fog, traffic lights. English and Korean UI, example scenes.">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -15,6 +15,13 @@
   <canvas id="view" data-i18n-aria="aria.view" aria-label="Diorama scene"></canvas>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="loading" data-i18n="loading">Loading scene…</div>
+  <div id="rec" hidden role="status" aria-live="polite">
+    <div class="rec-box">
+      <strong id="rec-text" data-i18n="video.recording">Recording…</strong>
+      <progress id="rec-bar" max="1" value="0"></progress>
+      <button id="rec-stop" class="btn" data-i18n="video.stop">Stop</button>
+    </div>
+  </div>
 </div>
 
 <aside id="panel" data-i18n-aria="aria.panel" aria-label="Controls">
@@ -185,6 +192,41 @@
       </select>
       <button id="demo" class="btn" data-i18n="openExample">Open example</button>
     </section>
+
+    <details id="videobox">
+      <summary data-i18n="video.title">Video and sharing</summary>
+      <div class="vbox">
+        <div class="tline"><label for="v-preset" data-i18n="video.preset">Script</label>
+          <select id="v-preset" class="btn">
+            <option value="tour" data-i18n="video.p.tour">Tour around</option>
+            <option value="follow" data-i18n="video.p.follow">Follow a vehicle</option>
+            <option value="dayToNight" data-i18n="video.p.dayToNight">Day to night</option>
+            <option value="timelapse" data-i18n="video.p.timelapse">Building timelapse</option>
+            <option value="custom" data-i18n="video.p.custom">My own script</option>
+          </select></div>
+        <div class="tline"><label for="v-format" data-i18n="video.format">File</label>
+          <select id="v-format" class="btn">
+            <option value="webm" data-i18n="video.f.webm">Video (WebM)</option>
+            <option value="gif" data-i18n="video.f.gif">GIF</option>
+          </select></div>
+        <textarea id="v-script" spellcheck="false" data-i18n-aria="video.scriptBox" aria-label="Video script"></textarea>
+        <p id="v-check" class="hint"></p>
+        <div class="tline buttons">
+          <button id="v-record" class="btn primary" data-i18n="video.record">Record</button>
+          <button id="v-here" class="btn" data-i18n="video.addView">Add this view</button>
+          <button id="v-prompt" class="btn" data-i18n="video.prompt">Copy AI prompt</button>
+        </div>
+        <div id="v-result" hidden>
+          <video id="v-video" controls playsinline muted loop hidden></video>
+          <img id="v-gif" alt="" hidden>
+          <div class="tline buttons"><span id="v-info" class="muted"></span><a id="v-save" class="btn" download data-i18n="video.save">Save file</a></div>
+        </div>
+        <div class="tline buttons">
+          <button id="share" class="btn" data-i18n="share.copy">Copy share link</button>
+        </div>
+        <p class="hint" data-i18n="video.hint">The world runs at a fixed step while recording, so the same script gives the same video. Your scene goes back to how it was afterwards.</p>
+      </div>
+    </details>
 
     <details>
       <summary data-i18n="reports">Part check results</summary>

@@ -5,6 +5,9 @@ import { SEASONS } from '../engine/systems/season.js';
 import { WEATHERS } from '../engine/systems/weather.js';
 import { createI18n } from './i18n.js';
 import { isReplay } from '../engine/core/journal.js';
+import { checkScript, presetScript, frameCount } from '../engine/video/script.js';
+import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/recorder.js';
+import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
 
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
@@ -357,6 +360,138 @@ $('open').onclick = async () => {
   } catch (e) { toast(t('toast.openFail', e.message)); }
 };
 
+
+// Video and sharing
+function videoWorld() {
+  const movers = [
+    ...engine.moversState().map(m => ({ id: m.id, travel: m.travel, part: m.part })),
+    ...engine.peopleState().map(p => ({ id: p.id, travel: 'foot', part: 'person-basic@1' })),
+  ];
+  return { w: engine.ground.width, d: engine.ground.depth, movers, ids: movers.map(m => m.id), hasReplay: engine.replayLog().events.length > 0 };
+}
+function fillScript() {
+  const name = $('v-preset').value;
+  if (name !== 'custom') { const w = videoWorld(); $('v-script').value = JSON.stringify(presetScript(name, w), null, 2); }
+  checkVideo();
+}
+// Reads the script box; shows what will be recorded or what to fix. Gives back the checked script or null.
+function checkVideo() {
+  const out = $('v-check');
+  let raw;
+  try { raw = JSON.parse($('v-script').value); } catch (e) { out.textContent = t('video.notJson', e.message); out.classList.add('bad'); return null; }
+  const w = videoWorld();
+  const r = checkScript(raw, { w: w.w, d: w.d, movers: w.ids, hasReplay: w.hasReplay });
+  if (!r.ok) {
+    out.textContent = r.problems.some(p => p.code === 'noReplay') ? t('video.noEdits') : t('video.bad', r.problems.slice(0, 3).map(p => `${p.path}: ${p.reason}`).join('; '));
+    out.classList.add('bad');
+    return null;
+  }
+  out.classList.remove('bad');
+  const gif = $('v-format').value === 'gif';
+  let text;
+  if (gif) { const g = gifPlan(r.script); text = t('video.okGif', r.script.duration, g.width, g.height, g.fps); }
+  else text = t('video.ok', r.script.duration, r.script.size, frameCount(r.script));
+  if (r.warnings.length) text += ' · ' + t('video.warn', r.warnings[0].reason);
+  if (!gif && !canEncode() && canRecord()) text += ' · ' + t('video.realtime');
+  out.textContent = text;
+  return r.script;
+}
+$('v-preset').onchange = fillScript;
+$('v-format').onchange = checkVideo;
+$('v-script').oninput = () => { $('v-preset').value = 'custom'; checkVideo(); };
+$('videobox').addEventListener('toggle', () => { if ($('videobox').open && !$('v-script').value) fillScript(); });
+
+// Adds the screen's camera as a fixed shot a few seconds after the last one
+$('v-here').onclick = () => {
+  let raw;
+  try { raw = JSON.parse($('v-script').value || '{}'); } catch { raw = presetScript('tour', videoWorld()); }
+  const v = engine.view();
+  if (!v) return;
+  raw.shots = Array.isArray(raw.shots) ? raw.shots : [];
+  const last = raw.shots.reduce((m, sh) => Math.max(m, Number(sh && sh.at) || 0), 0);
+  const at = raw.shots.length ? last + 3 : 0;
+  raw.shots.push({ at, blend: raw.shots.length ? 1.5 : 0, camera: { type: 'fixed', pos: v.pos, look: v.look, fov: Math.round(v.fov) } });
+  raw.duration = Math.max(Number(raw.duration) || 0, at + 3);
+  $('v-script').value = JSON.stringify(raw, null, 2);
+  $('v-preset').value = 'custom';
+  checkVideo();
+  toast(t('video.added'));
+};
+
+$('v-prompt').onclick = async () => {
+  let text = '';
+  try { const md = await (await fetch('prompts/video-script.md')).text(); text = md.split('\n---\n').slice(1).join('\n---\n').trim(); } catch { text = ''; }
+  const w = videoWorld();
+  const scene = { size: [w.w, w.d], movers: w.movers.slice(0, 60).map(m => ({ id: m.id, kind: m.travel, part: m.part })), parts: engine.count, roads: engine.roads.length, now: { time: engine.clock.time, weather: engine.weather.type, season: engine.season } };
+  text += `\n\n## This scene\n\n\`\`\`json\n${JSON.stringify(scene)}\n\`\`\`\n\n## The video I want\n\n`;
+  try { await navigator.clipboard.writeText(text); toast(t('video.promptCopied')); }
+  catch { $('v-script').value = text; $('v-script').select(); toast(t('toast.copyManual')); }
+};
+
+let videoUrl = null, recording = null;
+$('rec-stop').onclick = () => { if (recording) recording.abort(); };
+$('v-record').onclick = async () => {
+  if (recording) return;
+  const script = checkVideo();
+  if (!script) { $('videobox').open = true; return; }
+  if (!canRecord() && $('v-format').value !== 'gif') { toast(t('video.noRecorder')); return; }
+  const saved = engine.replayLog();
+  const savedView = engine.view();
+  recording = new AbortController();
+  $('rec').hidden = false;
+  $('rec-text').textContent = t('video.recording');
+  $('rec-bar').value = 0;
+  $('panel').inert = true;
+  let res = null, err = null;
+  try {
+    res = await recordVideo(engine, script, {
+      format: $('v-format').value, replayLog: script.source === 'replay' ? saved : undefined, signal: recording.signal,
+      onProgress: (i, n) => { $('rec-bar').value = i / n; $('rec-text').textContent = t('video.progress', i, n); },
+    });
+  } catch (e) { err = e; console.error(e); }
+  $('rec-text').textContent = t('video.restoring');
+  $('rec-stop').disabled = true;
+  try { await engine.replay(saved); engine.setView(savedView); } catch (e) { console.error(e); }
+  $('rec-stop').disabled = false;
+  $('rec').hidden = true;
+  $('panel').inert = false;
+  const stopped = recording.signal.aborted;
+  recording = null;
+  if (err) { toast(err.code === 'gifTooLong' ? t('video.gifTooLong') : err.code === 'noRecorder' ? t('video.noRecorder') : t('video.fail', err.message)); return; }
+  if (!res) return;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(res.blob);
+  const gif = res.ext === 'gif';
+  $('v-gif').hidden = !gif; $('v-video').hidden = gif;
+  if (gif) { $('v-gif').src = videoUrl; $('v-video').removeAttribute('src'); }
+  else { $('v-video').src = videoUrl; $('v-gif').removeAttribute('src'); }
+  const name = (script.title || 'diorama').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'diorama';
+  $('v-save').href = videoUrl;
+  $('v-save').download = `${name}.${res.ext}`;
+  const mb = (res.blob.size / 1048576).toFixed(1);
+  $('v-info').textContent = `${res.seconds.toFixed(1)} s · ${mb} MB`;
+  $('v-result').hidden = false;
+  toast(stopped ? t('video.stopped', res.frames) : t('video.done', res.seconds.toFixed(1), mb));
+};
+
+// Share links: the scene and the camera packed after "#s=" (that part of a link never reaches a server)
+$('share').onclick = async () => {
+  let url;
+  try { url = `${location.origin}${location.pathname}#s=${await packShare(engine.serialize(), engine.view())}`; }
+  catch (e) { toast(t('video.fail', e.message)); return; }
+  try { await navigator.clipboard.writeText(url); toast(url.length > LONG_LINK ? t('share.long', url.length) : t('share.copied')); }
+  catch { $('json').value = url; $('json').closest('details').open = true; $('json').select(); toast(t('toast.copyManual')); }
+};
+async function openShared() {
+  if (!/[#&]s=/.test(location.hash)) return false;
+  const r = await unpackShare(location.hash);
+  if (!r.ok) { toast(t('share.fail')); return false; }
+  await openScene(r.scene);
+  if (r.camera) engine.setView(r.camera);
+  toast(t('share.opened'));
+  return true;
+}
+
 // Part check results
 async function renderReports() {
   const reps = await engine.reports();
@@ -428,7 +563,8 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
   const params = new URLSearchParams(location.search);
   try {
-    if (EXAMPLES.includes(params.get('scene'))) await loadExample(params.get('scene'));
+    if (await openShared()) { /* opened from a share link */ }
+    else if (EXAMPLES.includes(params.get('scene'))) await loadExample(params.get('scene'));
     else if (saved && !params.has('fresh')) await openScene(saved);
     else await loadExample('demo');
   } catch (e) {

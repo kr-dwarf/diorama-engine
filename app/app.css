@@ -98,3 +98,17 @@ textarea { width: 100%; height: 160px; font: 12px/1.4 ui-monospace, Menlo, monos
 }
 select.btn { font: inherit; color: inherit; appearance: auto; }
 .examples select { flex: 1 1 auto; min-width: 0; }
+
+/* Video and sharing */
+.vbox { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+#v-script { height: 140px; }
+#v-check { margin: 0; }
+#v-check.bad { color: var(--danger); }
+#v-result video, #v-result img { width: 100%; border-radius: 10px; background: #000; display: block; }
+#v-result video[hidden], #v-result img[hidden] { display: none; }
+#v-info { font-size: 13px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+#rec { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 5; }
+#rec[hidden] { display: none; }
+.rec-box { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 240px; }
+#rec-bar { width: 260px; height: 10px; accent-color: var(--accent); }

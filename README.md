@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.11. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.12. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -59,6 +59,11 @@ URL options: `?scene=small-town`, `?scene=island` or `?scene=harbor`, `?details=
   snow banks along roads in winter, short piers where land meets open water, flower beds beside houses and washing lines
   between houses that stand close together. They are only for looks (they take no cells and are not saved), come from
   the scene seed so the same scene always gets the same details, and can be switched off with **Details**.
+- **Video and sharing:** a video script is a small JSON file (an AI can write it from the **Copy AI prompt** button)
+  with camera shots (orbit, top, fly, fixed and follow a mover or person), blends between shots, and cues that change
+  the clock, season and weather. The engine plays it frame by frame at its fixed step and saves a WebM video or a GIF,
+  so the same scene and script give the same video. A building timelapse replays your edits over the length of the
+  video. **Copy share link** packs the scene and where the camera stands into the link itself.
 
 ## Parts
 
@@ -100,6 +105,7 @@ index.html            the page
 CHANGELOG.md          what changed in each version
 app/                  the control panel (uses the engine's public API) and UI text
 engine/core/          engine, signal bus, random numbers, scene format
+engine/video/         video scripts, recorder, GIF and WebM writers, share links
 engine/ground/        grid, hills, seasonal ground colors, road cells
 engine/roads/         road network (crossings, edges, lanes)
 engine/systems/       clock, season, weather, sky and light, traffic lights, movers
@@ -108,7 +114,7 @@ engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 scenes/               example scenes (demo, small-town)
 docs/                 usage guide and part contract
-prompts/              the part request to give an AI
+prompts/              the part request and the video script request to give an AI
 tools/                part checker and part freezer
 test/                 tests (npm test, Node 18+)
 vendor/               Three.js 0.170.0 (MIT)
@@ -122,12 +128,13 @@ npm test
 
 Runs the validator on every part, checks frozen parts, opens every example scene without a browser
 and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
-and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays).
+and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
+(script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, and 0.11 people. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people and 0.12 video and sharing. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -142,7 +149,7 @@ Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 b
    riders, letters and shopping bags; still to come: fishing at the harbor, schools, more things to carry):** people you design and save, who walk sidewalks and crosswalks and pick up and put
    down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
    and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
-4. **Video mode and sharing:** an AI writes a script (cameras, staging, weather and clock), the engine renders it
+4. **Video mode and sharing (0.12, done; MP4 and recording in the browser's own screen size may follow):** an AI writes a script (cameras, staging, weather and clock), the engine renders it
    frame by frame at a fixed step and exports video. Follow cameras, build timelapses from the event log, GIFs,
    and scenes with their camera in a link.
 5. **UI/UX overhaul** once the features pile up.

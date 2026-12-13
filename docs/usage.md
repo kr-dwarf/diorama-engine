@@ -184,7 +184,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays
@@ -204,6 +204,44 @@ engine.step(60);                         // run one simulated second right now (
 `replay` returns `{ ok, applied, failed, ignored, steps }`. Edits it does not know, or with a step that is not a whole number from 0 to 36000 (10 simulated minutes), are counted as `ignored`.
 A log keeps at most 20000 edits; after that it says `full: true` and stops growing.
 
+## Video and sharing
+
+Open **Video and sharing** in the panel. Pick a ready-made script (tour around, follow a vehicle, day to night,
+building timelapse) or write your own in the box, choose WebM or GIF and press **Record**. The page checks the
+script first and says what it will make or what to fix. While it records, the engine runs the world itself, one frame
+at a time at its fixed step, so a slow computer makes the same video as a fast one; afterwards the scene goes back
+to how it was. **Add this view** puts the screen's camera into the script as a new shot. **Copy AI prompt** copies
+`prompts/video-script.md` with this scene's size and the ids of its movers and people, for any AI to write a script.
+
+```json
+{ "format": "diorama-video", "version": 1, "size": "1280x720", "fps": 30, "duration": 12,
+  "start": { "time": 17, "play": true, "speed": 1200 },
+  "shots": [
+    { "at": 0, "camera": { "type": "orbit", "radius": 35, "from": 20, "to": 90 } },
+    { "at": 6, "blend": 1.5, "camera": { "type": "follow", "target": "bus-1", "distance": 6, "height": 2.5 } }
+  ],
+  "cues": [ { "at": 8, "weather": "rain" } ] }
+```
+
+Positions are in cells (x along the width, z along the depth, y height). Cameras: `orbit`, `top`, `fly`, `fixed` and
+`follow` (a mover's or a person's id). `source: "replay"` makes a timelapse of the edits made since the scene was
+opened. Sizes from 480x270 to 1920x1080, upright and square too; 12 to 60 frames a second; up to 120 seconds
+(GIFs up to 30 seconds, at most 800 pixels wide and 15 frames a second). The full rules are in the prompt file.
+
+WebM is made with the browser's own video encoder (VP9, or VP8). Browsers without it record in real time with
+MediaRecorder instead. Video files and GIFs stay in the browser until you save them.
+
+**Copy share link** packs the scene and where the camera stands into the part of the link after `#`, which never
+reaches a server. Opening the link opens that scene from that view. Big scenes make long links, and some apps cut
+them; the page says so when a link is over 8000 characters. A link only works where the page itself is hosted.
+
+```js
+import { checkScript } from './engine/video/script.js';
+import { recordVideo } from './engine/video/recorder.js';
+const { ok, script, problems } = checkScript(json, { w: 40, d: 30 });
+const { blob, ext } = await recordVideo(engine, script, { format: 'webm', onProgress: (i, n) => {} });
+```
+
 ## 7. Tests
 
 ```
@@ -211,4 +249,4 @@ npm test
 ```
 
 Needs Node 18 or newer and nothing else. It checks every part, the frozen parts, every example scene
-(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pins.
+(loaded without a browser, buses, cars and boats moved for three minutes), road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pins, people, and video (scripts, camera paths, cues, timelapses, the GIF and WebM writers and share links).

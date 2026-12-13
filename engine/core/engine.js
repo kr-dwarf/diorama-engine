@@ -1123,9 +1123,10 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // Resize
+  let capturing = null; // set while the video recorder runs (see beginCapture)
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || capturing) return; // while recording, the picture keeps the video's size
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -1180,6 +1181,7 @@ export function createEngine(canvas, opts = {}) {
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (capturing) { requestAnimationFrame(frame); return; }
     elapsed += dt;
     if (clock) {
       const alpha = holding ? 1 : stepper.advance(dt, simStep);
@@ -1261,28 +1263,145 @@ export function createEngine(canvas, opts = {}) {
   };
   // Plays a replay file: loads its scene, then applies each edit at the step it was made, without waiting
   // for the screen. Afterwards the world keeps running live from where the replay ended.
+  // replaySession(log) does the same a piece at a time (the video recorder uses it for timelapses).
+  async function replaySession(log) {
+    if (!isReplay(log)) return { ok: false, code: 'notReplay', reason: 'not a replay file' };
+    holding++;
+    let loaded;
+    try { loaded = await loadSceneNow(log.base); } finally { holding--; }
+    const evs = log.events
+      .filter(e => e && REPLAY_OPS[e.op] && Number.isInteger(e.step) && e.step >= 0 && e.step <= MAX_RUN)
+      .sort((a, b) => a.step - b.step);
+    const refs = [...new Set(evs.filter(e => e.op === 'place' && e.args && typeof e.args.ref === 'string').map(e => e.args.ref))];
+    holding++;
+    try { await Promise.all(refs.map(ensurePart)); } finally { holding--; }
+    let k = 0, failed = 0;
+    const steps = Number.isInteger(log.steps) ? Math.min(MAX_RUN, log.steps) : evs.length ? evs[evs.length - 1].step : 0;
+    return {
+      ok: true, loaded, steps, total: evs.length, lastStep: evs.length ? evs[evs.length - 1].step : 0, ignored: log.events.length - evs.length,
+      get applied() { return k - failed; }, get failed() { return failed; }, get waiting() { return evs.length - k; },
+      // Runs the world to step n (never back), applying each edit at its own step on the way
+      async advanceTo(n, run = runSteps) {
+        const stop = Math.max(0, Math.min(MAX_RUN, Math.floor(n)));
+        while (k < evs.length && evs[k].step <= stop) {
+          const e = evs[k++];
+          if (e.step > stepper.count) run(e.step - stepper.count);
+          const r = await REPLAY_OPS[e.op](e.args || {});
+          if (!okRes(r)) failed++;
+        }
+        if (stop > stepper.count) run(stop - stepper.count);
+      },
+    };
+  }
   async function replay(log, opts = {}) {
     if (!isReplay(log)) return { ok: false, code: 'notReplay', reason: 'not a replay file' };
     holding++;
     try {
-      const loaded = await loadSceneNow(log.base);
-      const stop = Number.isInteger(opts.toStep) ? Math.max(0, Math.min(MAX_RUN, opts.toStep)) : MAX_RUN;
-      const evs = log.events
-        .filter(e => e && REPLAY_OPS[e.op] && Number.isInteger(e.step) && e.step >= 0 && e.step <= MAX_RUN)
-        .sort((a, b) => a.step - b.step);
-      const due = evs.filter(e => e.step <= stop);
-      const refs = [...new Set(evs.filter(e => e.op === 'place' && e.args && typeof e.args.ref === 'string').map(e => e.args.ref))];
-      await Promise.all(refs.map(ensurePart));
-      let failed = 0;
-      for (const e of due) {
-        if (e.step > stepper.count) runSteps(e.step - stepper.count);
-        const r = await REPLAY_OPS[e.op](e.args || {});
-        if (!okRes(r)) failed++;
-      }
-      const want = Number.isInteger(opts.toStep) ? stop : Number.isInteger(log.steps) ? Math.min(MAX_RUN, log.steps) : stepper.count;
-      if (want > stepper.count) runSteps(want - stepper.count);
-      return { ok: true, applied: due.length - failed, failed, ignored: log.events.length - evs.length, waiting: evs.length - due.length, skipped: loaded.skipped, steps: stepper.count };
+      const ses = await replaySession(log);
+      const upTo = Number.isInteger(opts.toStep) ? Math.max(0, Math.min(MAX_RUN, opts.toStep)) : Math.max(ses.steps, ses.lastStep);
+      await ses.advanceTo(upTo);
+      return { ok: true, applied: ses.applied, failed: ses.failed, ignored: ses.ignored, waiting: ses.waiting, skipped: ses.loaded.skipped, steps: stepper.count };
     } finally { holding--; }
+  }
+
+  // Camera in grid cells (pos and look are [x, y, z]), for share links and video scripts
+  const toWorldV = (a, v) => v.set(a[0] - ground.width / 2, a[1], a[2] - ground.depth / 2);
+  function view() {
+    if (!ground) return null;
+    const c = camera.position, t = controls.target, w2 = ground.width / 2, d2 = ground.depth / 2;
+    const r = x => Math.round(x * 1000) / 1000;
+    return { pos: [r(c.x + w2), r(c.y), r(c.z + d2)], look: [r(t.x + w2), r(t.y), r(t.z + d2)], fov: camera.fov };
+  }
+  function setView(v) {
+    if (!ground || !v || !Array.isArray(v.pos) || !Array.isArray(v.look)) return false;
+    toWorldV(v.pos, camera.position);
+    toWorldV(v.look, controls.target);
+    if (Number.isFinite(v.fov)) camera.fov = Math.max(15, Math.min(90, v.fov));
+    camera.updateProjectionMatrix();
+    controls.update();
+    return true;
+  }
+  // Where a mover, a person or a part is now, in cells: { x, y, z, heading, visible }
+  function track(id) {
+    if (!ground) return null;
+    const mv = movers.get(id);
+    if (mv) {
+      const p = (mv.holder || mv.obj).position;
+      const pose = poseOf(mv);
+      return { x: p.x + ground.width / 2, y: p.y, z: p.z + ground.depth / 2, heading: pose.heading || 0, visible: mv.travel === 'foot' ? !!mv.m.visible : true };
+    }
+    const inst = instances.get(id);
+    if (inst) {
+      const x = inst.entry.at[0] + inst.fw / 2, z = inst.entry.at[1] + inst.fd / 2;
+      return { x, y: ground.heightAt(x, z), z, heading: ((inst.entry.rotate || 0) * Math.PI) / 180, visible: true };
+    }
+    return null;
+  }
+
+  // Video: the recorder takes over the screen, runs the world itself one frame at a time and reads each picture.
+  // While it records, the screen's own loop neither moves the world nor draws.
+  function beginCapture({ width = 1280, height = 720 } = {}) {
+    if (capturing) throw new Error('already recording');
+    if (!ground || !clock) throw new Error('no scene');
+    const w = Math.max(16, Math.min(4096, width | 0)), h = Math.max(16, Math.min(4096, height | 0));
+    const keep = {
+      ratio: renderer.getPixelRatio ? renderer.getPixelRatio() : 1,
+      pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov, target: controls.target.clone(), enabled: controls.enabled,
+    };
+    holding++;
+    capturing = { elapsed: 0 };
+    controls.enabled = false;
+    renderer.setPixelRatio(1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    const raw = new Uint8Array(w * h * 4), out = new Uint8Array(w * h * 4), row = w * 4;
+    const look = new THREE.Vector3();
+    let ended = false;
+    return {
+      width: w, height: h,
+      world: {
+        w: ground.width, d: ground.depth,
+        heightAt: (x, z) => ground.heightAt(x, z),
+        track,
+        movers: [...movers.values()].map(mv => ({ id: mv.entry.id, travel: mv.travel })),
+      },
+      // Runs the world to an absolute step count (never back)
+      runTo(n) { const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n) - stepper.count)); if (k) stepper.run(k, simStep); },
+      runSteps: n => { const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n))); if (k) stepper.run(k, simStep); return k; },
+      // Draws one frame from cam ({ pos, look, fov } in cells); returns the RGBA pixels top row first, or null without WebGL
+      draw(cam, dt, alpha = 1) {
+        capturing.elapsed += dt;
+        sky.update(clock.time, dt);
+        ground.update(dt);
+        weather.update(dt, capturing.elapsed);
+        drawMovers(alpha, dt);
+        refreshDetails();
+        if (cam) {
+          toWorldV(cam.pos, camera.position);
+          camera.fov = cam.fov || 35;
+          camera.updateProjectionMatrix();
+          camera.lookAt(toWorldV(cam.look, look));
+        }
+        renderer.render(scene, camera);
+        const gl = renderer.getContext ? renderer.getContext() : null;
+        if (!gl) return null;
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, raw);
+        for (let y = 0; y < h; y++) out.set(raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+        return out;
+      },
+      end() {
+        if (ended) return;
+        ended = true;
+        renderer.setPixelRatio(keep.ratio);
+        camera.position.copy(keep.pos); camera.quaternion.copy(keep.quat); camera.fov = keep.fov;
+        controls.target.copy(keep.target); controls.enabled = keep.enabled;
+        capturing = null;
+        holding--;
+        resize();
+        controls.update();
+      },
+    };
   }
 
   return {
@@ -1319,7 +1438,10 @@ export function createEngine(canvas, opts = {}) {
     get stepSeconds() { return STEP; },
     // Replays: replayLog() is the scene as loaded plus every edit since, with its step; replay(log) plays one back.
     replayLog() { return journal.toJSON({ engine: SCENE_VERSION, seed: data ? data.seed : 0, step: STEP, steps: stepper.count, full: journal.full || undefined }); },
-    replay,
+    replay, replaySession,
+    // Video and sharing: the camera in cells, where things are, and frame-by-frame capture
+    view, setView, track, beginCapture,
+    get recording() { return !!capturing; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
     addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
     showErasePreview, hideErasePreview: () => hideErase(),
