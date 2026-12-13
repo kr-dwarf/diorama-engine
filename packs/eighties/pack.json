@@ -1,0 +1,24 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "eighties",
+  "title": { "en": "1980s city", "ko": "1980년대 도시" },
+  "era": "1980s",
+  "about": { "en": "A Korean city street of the 1980s: red-brick row houses with water tanks, a neighborhood store, phone booths, utility poles, coal briquettes and boxy sedans.", "ko": "1980년대 도시 골목: 물탱크 얹은 빨간 벽돌 연립주택, 구멍가게, 공중전화, 전봇대, 연탄, 각진 옛날 승용차." },
+  "style": "A Korean city street of the 1980s. Red or brown brick walls with light mortar bands, flat concrete roofs with low parapets and round blue water tanks, iron balcony railings, metal doors, sliding glass shop fronts, corrugated canopies, rolling shutters, gray concrete utility poles, orange or blue phone booths, plastic crates, black coal briquettes. Boxy cars with chrome bumpers and square lights. Muted, slightly faded colors. No brands, logos or readable text.",
+  "parts": [
+    { "ref": "villa@1", "names": { "en": "Row house", "ko": "연립주택" } },
+    { "ref": "corner-store@1", "names": { "en": "Corner store", "ko": "구멍가게" } },
+    { "ref": "phone-booth@1", "names": { "en": "Phone booth", "ko": "공중전화" } },
+    { "ref": "utility-pole@1", "names": { "en": "Utility pole", "ko": "전봇대" } },
+    { "ref": "briquette-stack@1", "names": { "en": "Briquette stack", "ko": "연탄 더미" } },
+    { "ref": "retro-car@1", "names": { "en": "Old sedan", "ko": "옛날 승용차" } },
+    "bus-basic@1",
+    "truck-basic@1",
+    "traffic-light@1",
+    "bus-stop@1",
+    "postbox@1",
+    "tree-basic@1",
+    "person-basic@1"
+  ]
+}

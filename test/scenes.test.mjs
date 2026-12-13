@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEngine, readScene } from './headless.mjs';
 
-for (const name of ['demo', 'small-town', 'island', 'harbor', 'joseon-village']) {
+for (const name of ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 'city-1980s']) {
   test(`scene ${name}`, async () => {
     const e = makeEngine();
     const sc = readScene(name);

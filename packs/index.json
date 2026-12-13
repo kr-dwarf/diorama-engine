@@ -1,4 +1,8 @@
 {
   "format": "diorama-pack-index",
-  "packs": ["today", "joseon"]
+  "packs": [
+    "today",
+    "joseon",
+    "eighties"
+  ]
 }

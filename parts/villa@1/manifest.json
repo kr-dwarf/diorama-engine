@@ -1,0 +1,35 @@
+{
+  "manifest": 1,
+  "ref": "villa@1",
+  "file": "part.js",
+  "sha256": "7a1fae31b963ece5e52f1792f429b40d8ae80c4dcf1b82bbc1e3bad4407b6ebf",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.4,
+  "does": [
+    "home"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 2,
+      "max": 3,
+      "default": 2
+    },
+    "brick": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

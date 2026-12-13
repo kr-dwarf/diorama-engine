@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.0 — 1980s city pack
+
+- A third pack, **1980s city** (`packs/eighties`), with six new parts, all frozen with manifests:
+  `villa@1` (2×2 red-brick row house of 2 or 3 floors with a flat roof, water tank, balconies and an entrance lamp;
+  people live here), `corner-store@1` (2×1 store open 7:00 to 23:00 with a rolling shutter when closed; people shop
+  here), `phone-booth@1`, `utility-pole@1` (optional transformer and street light), `briquette-stack@1` (coal
+  briquettes under a lean-to) and `retro-car@1` (a boxy 1980s sedan, mover, no brand). Every one reacts to the
+  season and weather; the lit ones also to the time of day. The pack also lists the bus, truck, traffic light,
+  bus stop, post box, tree and person.
+- `scenes/city-1980s.scene.json`: a 32×24 street of the 1980s on a winter evening, with 41 parts and 15 movers.
+- The scene format does not change.
+
 ## 0.14.0 — part packs and parts made in the page
 
 - Part packs (`packs/index.json`, `packs/<name>/pack.json`, format `diorama-pack` version 1, `engine/core/pack.js`):

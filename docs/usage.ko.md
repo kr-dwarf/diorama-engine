@@ -144,6 +144,8 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 `scenes/joseon-village.scene.json`은 32×24 조선 마을의 가을 저녁이다. 돌담 안에 장독대를 둔 기와집 두 채, 초가집 네 채, 언덕의 소나무, 개울이 있다. 지붕에 쌓인 눈과 굴뚝 연기는 `?scene=joseon-village&season=winter&t=7`.
 
+`scenes/city-1980s.scene.json`은 32×24 1980년대 도시 거리의 겨울 저녁이다. 큰길과 옆길을 따라 빨간 벽돌 연립주택이 서 있고, 구멍가게 두 곳, 공중전화, 가로등 달린 전봇대, 집 뒤 연탄, 옛날 승용차, 버스, 트럭, 사람들이 있다. 가게 셔터가 내려간 새벽은 `?scene=city-1980s&t=6`, 여름 오후는 `?scene=city-1980s&season=summer&t=14`.
+
 조작판의 예제 목록에서 열거나, 내 장면의 출발점으로 복사해 쓴다.
 
 ## 5. 부품 추가하기
@@ -179,7 +181,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
   "title": { "en": "Joseon village", "ko": "조선 마을" },
   "about": { "en": "…", "ko": "…" },
   "style": "Joseon-era Korean village: …",
-  "parts": [{ "ref": "hanok@1", "names": { "en": "Tiled-roof house", "ko": "기와집" } }]
+  "parts": [{ "ref": "hanok@1", "names": { "en": "Tiled house", "ko": "기와집" } }]
 }
 ```
 

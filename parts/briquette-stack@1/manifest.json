@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "briquette-stack@1",
+  "file": "part.js",
+  "sha256": "722214ea6e285bb7ed7291d272c056938f0522b17d23a11adf593b8318d1bd44",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.9,
+  "budget": 1400,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "rows": {
+      "type": "number",
+      "min": 2,
+      "max": 4,
+      "default": 3
+    }
+  }
+}

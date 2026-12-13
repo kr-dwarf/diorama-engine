@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.14. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.15. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -27,7 +27,7 @@ Open http://localhost:8765/ (any static file server works).
 - The panel can open an example scene, copy or paste the scene file (JSON), and copy or open a replay.
 - The UI is in English or Korean. It follows the browser language; the language button switches it.
 
-URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor` or `?scene=joseon-village`, `?details=0` (no auto details), `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
+URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=joseon-village` or `?scene=city-1980s`, `?details=0` (no auto details), `?fresh` (ignore the saved scene), `?t=18` (stop the clock at 18:00),
 `?season=winter`, `?weather=snow`, `?lang=ko`.
 
 ## What it does
@@ -53,7 +53,8 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor` or `?scene=jo
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
-  holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine. The Place tool picks a pack, then a part.
+  holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine, and **1980s city** holds a red-brick row house, a corner store,
+  a phone booth, a utility pole, coal briquettes and an old sedan. The Place tool picks a pack, then a part.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -102,6 +103,17 @@ The Joseon village pack:
 | `jangdokdae@1` | 2×1 | Crock terrace: three to six lidded crocks on a stone stand, snow on the lids |
 | `pine-tree@1` | 2×2 | Bent pine with layered branches, green all year, snow in winter, sways a little |
 
+The 1980s city pack:
+
+| Part | Size | What it does |
+|---|---|---|
+| `villa@1` | 2×2 | Red-brick row house of 2 or 3 floors, flat roof with a parapet and a round water tank, balconies with iron railings, an entrance canopy and lamp; windows light up after dark, snow on the roof. People live here |
+| `corner-store@1` | 2×1 | Neighborhood store with sliding glass doors, a corrugated canopy, a blank sign and crates by the door; open 7:00 to 23:00, glows after dark while open, rolling shutter down while closed. People shop here |
+| `phone-booth@1` | 1×1 | Glass phone booth in orange, blue or red, a phone on the back wall, a roof light at night |
+| `utility-pole@1` | 1×1 | Concrete pole with a crossarm and insulators, an optional transformer and street light |
+| `briquette-stack@1` | 1×1 | Coal briquettes stacked under a lean-to of planks, with a few spent ones beside it |
+| `retro-car@1` | 1×1 mover | Boxy 1980s sedan (no brand) in five colors, chrome bumpers and square lights |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
@@ -133,8 +145,8 @@ engine/systems/       clock, season, weather, sky and light, traffic lights, mov
 engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
-packs/                part packs by era and style (today, joseon)
-scenes/               example scenes (demo, small-town, island, harbor, joseon-village)
+packs/                part packs by era and style (today, joseon, eighties)
+scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
 tools/                part checker, part freezer and a timer for big grounds
@@ -158,7 +170,7 @@ and people (a day out, going home at night, buses with riders, vehicles stopping
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 and 0.14 part packs and parts made in the page. Next, one version at a time:
+0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page and 0.15 the 1980s city pack. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -184,7 +196,8 @@ token-gated data or platform-bound sharing, and unlocks or scores switched on by
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
 can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
-today's town, the Joseon village and adding AI-made parts from the page; packs now grow one at a time.
+today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city. Packs keep
+growing one at a time.
 
 Along the way: editing a placed model.
 

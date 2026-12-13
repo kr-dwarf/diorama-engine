@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "corner-store@1",
+  "file": "part.js",
+  "sha256": "72480296be615c430dac2f7f853414bd5417948c9668b4824ae47ee8f576152b",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "shop"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "canopy": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

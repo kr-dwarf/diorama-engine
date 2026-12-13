@@ -13,7 +13,7 @@ import { createPartsUI } from './parts-ui.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 'city-1980s'];
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },

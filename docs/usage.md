@@ -158,6 +158,11 @@ flower beds and washing lines between the houses. Try `?scene=harbor&season=wint
 with crock terraces, four thatched houses, pines on the hills and a stream. Try `?scene=joseon-village&season=winter&t=7`
 for snow on the roofs and smoke from the chimneys.
 
+`scenes/city-1980s.scene.json` is a 32×24 city street of the 1980s on a winter evening: red-brick row houses along a
+main street and a cross street, two corner stores, a phone booth, utility poles with street lights, coal briquettes
+behind the houses, old sedans, a bus, a truck and people. Try `?scene=city-1980s&t=6` to see the stores' shutters
+down, or `?scene=city-1980s&season=summer&t=14` for a summer afternoon.
+
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
 ## 5. Add a part
@@ -201,7 +206,7 @@ Check result then says so.
   "title": { "en": "Joseon village", "ko": "조선 마을" },
   "about": { "en": "…", "ko": "…" },
   "style": "Joseon-era Korean village: …",
-  "parts": [{ "ref": "hanok@1", "names": { "en": "Tiled-roof house", "ko": "기와집" } }]
+  "parts": [{ "ref": "hanok@1", "names": { "en": "Tiled house", "ko": "기와집" } }]
 }
 ```
 

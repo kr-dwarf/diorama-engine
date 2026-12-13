@@ -6,7 +6,7 @@
 const LANG_KEY = 'diorama-engine-lang';
 
 const en = {
-  title: 'Diorama Engine v0.14',
+  title: 'Diorama Engine v0.15',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -38,6 +38,7 @@ const en = {
   'aria.mountainTool': 'Mountain tool', 'aria.waterTool': 'Water tool', 'aria.brush': 'Brush size',
   'sea.none': 'None', 'sea.around': 'All around (island)', 'sea.north': 'North edge', 'sea.south': 'South edge', 'sea.east': 'East edge', 'sea.west': 'West edge',
   'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
+  'part.villa@1': 'Row house', 'part.corner-store@1': 'Corner store', 'part.phone-booth@1': 'Phone booth', 'part.utility-pole@1': 'Utility pole', 'part.briquette-stack@1': 'Briquette stack', 'part.retro-car@1': 'Old sedan',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
   'pack.mineAbout': 'Parts you made with an AI. They are kept in this browser and saved inside your scenes.',
@@ -94,7 +95,7 @@ const en = {
   'example.demo': 'Demo town',
   'example.small-town': 'Small town',
   'example.island': 'Island village',
-  'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village',
+  'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -176,7 +177,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.14',
+  title: '디오라마 엔진 v0.15',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -208,6 +209,7 @@ const ko = {
   'aria.mountainTool': '산 도구', 'aria.waterTool': '물 도구', 'aria.brush': '붓 크기',
   'sea.none': '없음', 'sea.around': '사방 (섬)', 'sea.north': '북쪽 끝', 'sea.south': '남쪽 끝', 'sea.east': '동쪽 끝', 'sea.west': '서쪽 끝',
   'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
+  'part.villa@1': '연립주택', 'part.corner-store@1': '구멍가게', 'part.phone-booth@1': '공중전화', 'part.utility-pole@1': '전봇대', 'part.briquette-stack@1': '연탄 더미', 'part.retro-car@1': '옛날 승용차',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
   'pack.mineAbout': 'AI로 만든 내 부품이에요. 이 브라우저에 남고, 장면을 저장하면 장면 안에도 들어가요.',
@@ -264,7 +266,7 @@ const ko = {
   'example.demo': '처음 동네',
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
-  'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을',
+  'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -388,7 +390,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

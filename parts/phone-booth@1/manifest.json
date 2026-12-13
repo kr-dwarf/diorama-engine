@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "phone-booth@1",
+  "file": "part.js",
+  "sha256": "1bc34addd05723704b090e4417101c1c8f91e96834f30f369224ae2e94ef4c87",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

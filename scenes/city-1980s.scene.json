@@ -1,0 +1,793 @@
+{
+  "engine": "0.8",
+  "seed": 1984,
+  "ground": {
+    "width": 32,
+    "depth": 24,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          32,
+          24
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          2,
+          12
+        ],
+        "to": [
+          30,
+          12
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          16,
+          2
+        ],
+        "to": [
+          16,
+          22
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "17:40",
+      "speed": 600
+    },
+    "season": {
+      "current": "winter"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "briquette-stack@1": "722214ea6e285bb7ed7291d272c056938f0522b17d23a11adf593b8318d1bd44",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "corner-store@1": "72480296be615c430dac2f7f853414bd5417948c9668b4824ae47ee8f576152b",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "phone-booth@1": "1bc34addd05723704b090e4417101c1c8f91e96834f30f369224ae2e94ef4c87",
+    "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
+    "retro-car@1": "cb7332c878a9dd5c57ac238547f5ee3c1f88b31dfe5178f4e9acd84269151fbb",
+    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a",
+    "utility-pole@1": "cfafceca8c0c72e2a4b7f2ea79c1a1e0f4e81c573f477cd30cf132cf769ce71c",
+    "villa@1": "7a1fae31b963ece5e52f1792f429b40d8ae80c4dcf1b82bbc1e3bad4407b6ebf"
+  },
+  "parts": [
+    {
+      "id": "villa-1",
+      "part": "villa@1",
+      "at": [
+        3,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 3,
+        "brick": 0
+      }
+    },
+    {
+      "id": "villa-2",
+      "part": "villa@1",
+      "at": [
+        6,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "brick": 1
+      }
+    },
+    {
+      "id": "villa-3",
+      "part": "villa@1",
+      "at": [
+        9,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 3,
+        "brick": 2
+      }
+    },
+    {
+      "id": "villa-4",
+      "part": "villa@1",
+      "at": [
+        12,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "brick": 0
+      }
+    },
+    {
+      "id": "villa-5",
+      "part": "villa@1",
+      "at": [
+        19,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "brick": 1
+      }
+    },
+    {
+      "id": "villa-6",
+      "part": "villa@1",
+      "at": [
+        22,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 3,
+        "brick": 0
+      }
+    },
+    {
+      "id": "villa-7",
+      "part": "villa@1",
+      "at": [
+        25,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "brick": 2
+      }
+    },
+    {
+      "id": "villa-8",
+      "part": "villa@1",
+      "at": [
+        28,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 3,
+        "brick": 1
+      }
+    },
+    {
+      "id": "villa-9",
+      "part": "villa@1",
+      "at": [
+        3,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "brick": 2
+      }
+    },
+    {
+      "id": "villa-10",
+      "part": "villa@1",
+      "at": [
+        6,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 3,
+        "brick": 0
+      }
+    },
+    {
+      "id": "villa-11",
+      "part": "villa@1",
+      "at": [
+        9,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "brick": 1
+      }
+    },
+    {
+      "id": "villa-12",
+      "part": "villa@1",
+      "at": [
+        22,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "brick": 0
+      }
+    },
+    {
+      "id": "villa-13",
+      "part": "villa@1",
+      "at": [
+        25,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 3,
+        "brick": 1
+      }
+    },
+    {
+      "id": "villa-14",
+      "part": "villa@1",
+      "at": [
+        28,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "brick": 2
+      }
+    },
+    {
+      "id": "corner-store-1",
+      "part": "corner-store@1",
+      "at": [
+        19,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "canopy": 0
+      }
+    },
+    {
+      "id": "phone-booth-1",
+      "part": "phone-booth@1",
+      "at": [
+        18,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "corner-store-2",
+      "part": "corner-store@1",
+      "at": [
+        12,
+        15
+      ],
+      "rotate": 180,
+      "params": {
+        "canopy": 1
+      }
+    },
+    {
+      "id": "briquette-stack-1",
+      "part": "briquette-stack@1",
+      "at": [
+        5,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "rows": 3
+      }
+    },
+    {
+      "id": "briquette-stack-2",
+      "part": "briquette-stack@1",
+      "at": [
+        11,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "rows": 3
+      }
+    },
+    {
+      "id": "briquette-stack-3",
+      "part": "briquette-stack@1",
+      "at": [
+        24,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "rows": 3
+      }
+    },
+    {
+      "id": "briquette-stack-4",
+      "part": "briquette-stack@1",
+      "at": [
+        8,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "rows": 3
+      }
+    },
+    {
+      "id": "briquette-stack-5",
+      "part": "briquette-stack@1",
+      "at": [
+        27,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "rows": 3
+      }
+    },
+    {
+      "id": "utility-pole-1",
+      "part": "utility-pole@1",
+      "at": [
+        2,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-2",
+      "part": "utility-pole@1",
+      "at": [
+        8,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-3",
+      "part": "utility-pole@1",
+      "at": [
+        14,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 1,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-4",
+      "part": "utility-pole@1",
+      "at": [
+        20,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-5",
+      "part": "utility-pole@1",
+      "at": [
+        25,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 1,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-6",
+      "part": "utility-pole@1",
+      "at": [
+        30,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-7",
+      "part": "utility-pole@1",
+      "at": [
+        5,
+        14
+      ],
+      "rotate": 180,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-8",
+      "part": "utility-pole@1",
+      "at": [
+        11,
+        14
+      ],
+      "rotate": 180,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "utility-pole-9",
+      "part": "utility-pole@1",
+      "at": [
+        27,
+        14
+      ],
+      "rotate": 180,
+      "params": {
+        "transformer": 0,
+        "lamp": 1
+      }
+    },
+    {
+      "id": "traffic-light-1",
+      "part": "traffic-light@1",
+      "at": [
+        14,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "traffic-light-2",
+      "part": "traffic-light@1",
+      "at": [
+        18,
+        10
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        20,
+        3
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        25,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        5,
+        20
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-4",
+      "part": "tree-basic@1",
+      "at": [
+        10,
+        20
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-5",
+      "part": "tree-basic@1",
+      "at": [
+        23,
+        20
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-6",
+      "part": "tree-basic@1",
+      "at": [
+        27,
+        20
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "bus-stop-1",
+      "part": "bus-stop@1",
+      "at": [
+        22,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "postbox-1",
+      "part": "postbox@1",
+      "at": [
+        11,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "retro-car-1",
+      "part": "retro-car@1",
+      "at": [
+        6,
+        12.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "retro-car-2",
+      "part": "retro-car@1",
+      "at": [
+        24,
+        12.5
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "retro-car-3",
+      "part": "retro-car@1",
+      "at": [
+        16.5,
+        5
+      ],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "retro-car-4",
+      "part": "retro-car@1",
+      "at": [
+        16.5,
+        19
+      ],
+      "params": {
+        "color": 3
+      }
+    },
+    {
+      "id": "retro-car-5",
+      "part": "retro-car@1",
+      "at": [
+        28,
+        12.5
+      ],
+      "params": {
+        "color": 4
+      }
+    },
+    {
+      "id": "bus-basic-1",
+      "part": "bus-basic@1",
+      "at": [
+        10,
+        12.5
+      ],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "truck-basic-1",
+      "part": "truck-basic@1",
+      "at": [
+        15.5,
+        20
+      ],
+      "params": {
+        "color": 1,
+        "cab": 0
+      }
+    },
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        3.5,
+        10.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        9.5,
+        10.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "top": 5,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        12.5,
+        14.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 5,
+        "style": 2,
+        "top": 3,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        21.5,
+        14.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "top": 7,
+        "bottom": 4,
+        "hat": 2
+      }
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        24.5,
+        10.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 4,
+        "style": 1,
+        "top": 1,
+        "bottom": 3,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        28.5,
+        14.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 6,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        19.5,
+        7.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 2,
+        "top": 4,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        13.5,
+        18.5
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 1,
+        "style": 1,
+        "top": 0,
+        "bottom": 2,
+        "hat": 0
+      }
+    }
+  ]
+}

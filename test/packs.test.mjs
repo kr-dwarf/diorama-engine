@@ -42,7 +42,7 @@ const flat = () => ({ engine: '0.8', seed: 3, ground: { width: 12, depth: 10 }, 
 
 test('every pack lists released parts that exist, each once', () => {
   const idx = json('packs/index.json');
-  assert.ok(idx.packs.includes('today') && idx.packs.includes('joseon'));
+  assert.ok(idx.packs.includes('today') && idx.packs.includes('joseon') && idx.packs.includes('eighties'));
   for (const n of idx.packs) {
     const p = normalizePack(json(`packs/${n}/pack.json`));
     assert.equal(p.name, n);
@@ -199,4 +199,38 @@ test('the AI request the page copies keeps the part rules and has a place for th
   assert.ok(body && body.includes('Rules') && body.includes('\nPart to make:'));
   const app = readFileSync(resolve(root, 'app/parts-ui.js'), 'utf8');
   assert.match(app, /my-<short English name>/);
+});
+
+test('1980s city parts: lights after dark, snow in winter, the store shuts at night', async () => {
+  const e = makeEngine();
+  await e.loadScene(flat());
+  assert.ok((await e.place('villa@1', { gx: 3, gz: 3 }, { floors: 3 })).ok);
+  assert.ok((await e.place('corner-store@1', { gx: 8, gz: 2.5 }, {})).ok);
+  assert.ok((await e.place('phone-booth@1', { gx: 2.5, gz: 7.5 }, {})).ok);
+  assert.ok((await e.place('utility-pole@1', { gx: 5.5, gz: 7.5 }, { transformer: 1, lamp: 1 })).ok);
+  assert.ok((await e.place('briquette-stack@1', { gx: 8.5, gz: 7.5 }, { rows: 4 })).ok);
+  assert.deepEqual(e.brokenList(), []);
+  const eighties = normalizePack(json('packs/eighties/pack.json'));
+  for (const ref of ['villa@1', 'corner-store@1', 'phone-booth@1', 'utility-pole@1', 'briquette-stack@1', 'retro-car@1']) assert.ok(eighties.parts.some(p => p.ref === ref && p.names.ko), `${ref} is in the pack`);
+  const parts = e.scene.getObjectByName('parts');
+  const find = key => { const out = []; parts.traverse(o => { if (o.userData && o.userData[key] !== undefined) out.push(o.userData); }); return out; };
+  e.setSeason('winter');
+  e.clock.set(22);
+  e.step(2);
+  const [villa] = find('win');
+  assert.ok(villa.snows.every(s => s.visible), 'snow on the row house roof and tank');
+  const [store] = find('shutter');
+  assert.equal(store.shutter.visible, false, 'the store is open at 22:00');
+  assert.ok(store.glowMat.emissiveIntensity > 0, 'and glows after dark');
+  assert.ok(store.snow.visible);
+  const lamps = find('lampMat').filter(u => u.lampMat && u.snows);
+  assert.ok(lamps.length && lamps.every(u => u.lampMat.emissiveIntensity > 0 && u.snows.every(s => s.visible)), 'the pole lamp is on and snow sits on the pole');
+  e.clock.set(2);
+  e.step(2);
+  assert.equal(find('shutter')[0].shutter.visible, true, 'the shutter is down at 02:00');
+  e.setSeason('summer');
+  e.clock.set(13);
+  e.step(2);
+  assert.ok(!villa.snows.some(s => s.visible) && !store.snow.visible, 'no snow in summer');
+  assert.equal(store.glowMat.emissiveIntensity, 0, 'no glow by day');
 });
