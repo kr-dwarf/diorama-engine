@@ -1,0 +1,35 @@
+{
+  "manifest": 1,
+  "ref": "glass-tower@1",
+  "file": "part.js",
+  "sha256": "d0f6274bcd4901e28970daf52dc2dc6bc77dddefa8fab6a50416a91480411973",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 6.8,
+  "does": [
+    "home"
+  ],
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 3,
+      "max": 8,
+      "default": 6
+    },
+    "tint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

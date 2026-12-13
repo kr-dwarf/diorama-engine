@@ -3,6 +3,7 @@
 // and custom (0.8): the code of parts made in the page (my-<name>@<version>), so a saved or shared scene carries them.
 // 0.2 to 0.7 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins, no custom parts).
 import { normalizeTerrain } from '../ground/terrain.js';
+import { withColors } from './paint.js';
 export const SCENE_VERSION = '0.8';
 export const CUSTOM_LIMITS = { parts: 16, chars: 60000 };
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
@@ -66,7 +67,7 @@ export function normalizeScene(raw) {
         part: p.part,
         at: [clampInt(p.at[0], 0, width - 1, 0), clampInt(p.at[1], 0, depth - 1, 0)],
         rotate: [0, 90, 180, 270].includes(p.rotate) ? p.rotate : 0,
-        params: p.params && typeof p.params === 'object' ? { ...p.params } : {},
+        params: withColors(p.params),
       })),
     movers: movers
       .filter(m => m && typeof m.part === 'string' && Array.isArray(m.at))
@@ -77,7 +78,7 @@ export function normalizeScene(raw) {
           id: typeof m.id === 'string' ? m.id : `mover-${i + 1}`,
           part: m.part,
           at: [num(m.at[0], 0, width, width / 2), num(m.at[1], 0, depth, depth / 2)].map(r2),
-          params: m.params && typeof m.params === 'object' ? { ...m.params } : {},
+          params: withColors(m.params),
         };
         if (Number.isFinite(sp)) out.speed = Math.round(Math.min(6, Math.max(0.5, sp)) * 10) / 10;
         // A person's home: the id of a house part (format 0.7)

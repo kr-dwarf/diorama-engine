@@ -1,5 +1,5 @@
 // Part packs and parts made in the page (0.14), with pictures and search (0.16).
-// The picker shows one pack at a time: a town of today, a Joseon village, a 1980s city, a medieval village (0.29),
+// The picker shows one pack at a time: a town of today, a Joseon village, a 1980s city, a medieval village (0.29), a seaside town and a near-future city (0.30),
 // "My parts" (made with an AI here) or "Recent" (0.29: parts placed lately, newest first, kept in this browser).
 // Each part is a card with a small picture, its name and its size in cells. Typing in the search box looks
 // through every pack at once.

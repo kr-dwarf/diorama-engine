@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "beach-hut@1",
+  "file": "part.js",
+  "sha256": "c2ea7b7f06e1062f9193e19a288b76d4cb912a72984700cd18de8d8d282fa26b",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.3,
+  "does": [
+    "home"
+  ],
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

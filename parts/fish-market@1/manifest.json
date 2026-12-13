@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "fish-market@1",
+  "file": "part.js",
+  "sha256": "6612723ca653a96e64b436820947922c557e7f3f4f6ab4255474c698cfb09e1c",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.8,
+  "does": [
+    "shop"
+  ],
+  "budget": 1800,
+  "listens": [
+    "time",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

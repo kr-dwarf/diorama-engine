@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.29',
+  title: 'Diorama Engine v0.30',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -54,6 +54,8 @@ const en = {
   'part.hanok@1': 'Tiled house', 'part.choga@1': 'Thatched house', 'part.stone-wall@1': 'Stone wall', 'part.stone-wall@2': 'Stone wall', 'part.fence@1': 'Fence', 'part.wall-gate@1': 'Wall gate', 'part.fence-gate@1': 'Fence gate', 'part.school@1': 'School', 'part.fishing-pier@1': 'Fishing pier', 'part.child@1': 'Child', 'part.jangdokdae@1': 'Crock stand', 'part.pine-tree@1': 'Pine tree',
   'part.villa@1': 'Row house', 'part.corner-store@1': 'Corner store', 'part.phone-booth@1': 'Phone booth', 'part.utility-pole@1': 'Utility pole', 'part.briquette-stack@1': 'Briquette stack', 'part.retro-car@1': 'Old sedan',
   'part.timber-house@1': 'Timber house', 'part.castle-tower@1': 'Castle tower', 'part.windmill@1': 'Windmill', 'part.market-stall@1': 'Market stall', 'part.well@1': 'Well', 'part.hay-cart@1': 'Hay cart',
+  'part.lighthouse@1': 'Lighthouse', 'part.fish-market@1': 'Fish market', 'part.beach-hut@1': 'Beach hut', 'part.net-rack@1': 'Squid drying rack', 'part.fishing-boat@1': 'Squid boat',
+  'part.glass-tower@1': 'Glass tower', 'part.shuttle@1': 'Driverless shuttle', 'part.charger@1': 'EV charger', 'part.drone-pad@1': 'Drone pad', 'part.smart-kiosk@1': 'Unstaffed shop',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
   'pack.mineAbout': 'Parts you made with an AI. They are kept in this browser and saved inside your scenes.',
@@ -128,6 +130,7 @@ const en = {
   'example.small-town': 'Small town',
   'example.island': 'Island village',
   'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city', 'example.medieval-village': 'Medieval village',
+  'example.seaside-town': 'Seaside town', 'example.future-city': 'Near-future city',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -135,6 +138,8 @@ const en = {
   'app.title': 'Diorama Engine',
   'edit.empty': 'Tap a part or a vehicle to change it.',
   'edit.noSettings': 'This part has nothing to change.',
+  'edit.paint': 'Colors', 'edit.paintHint': 'Tap a color to change it everywhere on this part.', 'edit.paintReset': 'Original colors', 'edit.paintNone': 'This part has no colors to paint.',
+  'edit.paintPick': (n) => `Color ${n}: pick a new color`, 'toast.painted': 'Painted', 'toast.paintReset': 'Back to its own colors',
   'edit.turn': 'Turn 90°',
   'edit.remove': 'Remove it',
   'edit.move': 'Move', 'edit.moveStop': 'Stop moving',
@@ -163,6 +168,7 @@ const en = {
   'toast.removed': 'Removed',
   'reason.notFound': 'It is no longer there',
   'param.floors': 'Floors', 'param.roof': 'Roof', 'param.chimney': 'Chimney', 'param.color': 'Color',
+  'param.bands': 'Stripes', 'param.catch': 'Catch', 'param.tint': 'Glass tint', 'param.ring': 'Light ring', 'param.band': 'Sign color',
   'param.style': 'Style', 'param.height': 'Height', 'param.brick': 'Brick', 'param.wood': 'Wood',
   'param.awning': 'Awning', 'param.canopy': 'Canopy', 'param.straw': 'Straw', 'param.jars': 'Jars',
   'param.rows': 'Rows', 'param.cap': 'Top stones', 'param.cab': 'Cab', 'param.transformer': 'Transformer',
@@ -253,7 +259,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.29',
+  title: '디오라마 엔진 v0.30',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -299,6 +305,8 @@ const ko = {
   'part.hanok@1': '기와집', 'part.choga@1': '초가집', 'part.stone-wall@1': '돌담', 'part.stone-wall@2': '돌담', 'part.fence@1': '울타리', 'part.wall-gate@1': '대문', 'part.fence-gate@1': '울타리 문', 'part.school@1': '학교', 'part.fishing-pier@1': '낚시 부두', 'part.child@1': '아이', 'part.jangdokdae@1': '장독대', 'part.pine-tree@1': '소나무',
   'part.villa@1': '연립주택', 'part.corner-store@1': '구멍가게', 'part.phone-booth@1': '공중전화', 'part.utility-pole@1': '전봇대', 'part.briquette-stack@1': '연탄 더미', 'part.retro-car@1': '옛날 승용차',
   'part.timber-house@1': '목조 골조 집', 'part.castle-tower@1': '성탑', 'part.windmill@1': '풍차', 'part.market-stall@1': '시장 좌판', 'part.well@1': '우물', 'part.hay-cart@1': '건초 수레',
+  'part.lighthouse@1': '등대', 'part.fish-market@1': '어시장', 'part.beach-hut@1': '바닷가 오두막', 'part.net-rack@1': '오징어 덕장', 'part.fishing-boat@1': '집어등 어선',
+  'part.glass-tower@1': '유리 타워', 'part.shuttle@1': '무인 셔틀', 'part.charger@1': '충전기', 'part.drone-pad@1': '드론 착륙장', 'part.smart-kiosk@1': '무인 가게',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
   'pack.mineAbout': 'AI로 만든 내 부품이에요. 이 브라우저에 남고, 장면을 저장하면 장면 안에도 들어가요.',
@@ -373,6 +381,7 @@ const ko = {
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
   'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시', 'example.medieval-village': '중세 마을',
+  'example.seaside-town': '바닷가 마을', 'example.future-city': '가까운 미래 도시',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -380,6 +389,8 @@ const ko = {
   'app.title': '디오라마 엔진',
   'edit.empty': '고칠 부품이나 탈것을 누르세요.',
   'edit.noSettings': '이 부품은 바꿀 값이 없어요.',
+  'edit.paint': '색', 'edit.paintHint': '색을 누르면 이 부품에서 그 색이 모두 바뀌어요.', 'edit.paintReset': '원래 색으로', 'edit.paintNone': '이 부품은 칠할 색이 없어요.',
+  'edit.paintPick': (n) => `${n}번 색: 새 색 고르기`, 'toast.painted': '칠했어요', 'toast.paintReset': '원래 색으로 돌렸어요',
   'edit.turn': '90° 돌리기',
   'edit.remove': '이것 지우기',
   'edit.move': '옮기기', 'edit.moveStop': '옮기기 그만',
@@ -408,6 +419,7 @@ const ko = {
   'toast.removed': '지웠어요',
   'reason.notFound': '이제 그 자리에 없어요',
   'param.floors': '층수', 'param.roof': '지붕', 'param.chimney': '굴뚝', 'param.color': '색',
+  'param.bands': '줄무늬', 'param.catch': '널어 둔 것', 'param.tint': '유리 빛깔', 'param.ring': '빛 고리', 'param.band': '간판 색',
   'param.style': '모양', 'param.height': '높이', 'param.brick': '벽돌', 'param.wood': '나무',
   'param.awning': '차양', 'param.canopy': '천막', 'param.straw': '짚', 'param.jars': '항아리 수',
   'param.rows': '줄 수', 'param.cap': '갓돌', 'param.cab': '운전석', 'param.transformer': '변압기',
@@ -541,7 +553,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대', 'lighthouse@1': '곳', 'fish-market@1': '곳', 'beach-hut@1': '채', 'net-rack@1': '개', 'fishing-boat@1': '척', 'glass-tower@1': '채', 'shuttle@1': '대', 'charger@1': '개', 'drone-pad@1': '곳', 'smart-kiosk@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

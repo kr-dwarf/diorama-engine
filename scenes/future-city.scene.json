@@ -1,0 +1,817 @@
+{
+  "engine": "0.8",
+  "seed": 2041,
+  "ground": {
+    "width": 36,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          36,
+          28
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          0,
+          8
+        ],
+        "to": [
+          35,
+          8
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          0,
+          19
+        ],
+        "to": [
+          35,
+          19
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          12,
+          0
+        ],
+        "to": [
+          12,
+          27
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          24,
+          0
+        ],
+        "to": [
+          24,
+          27
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "18:20",
+      "speed": 600
+    },
+    "season": {
+      "current": "autumn"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "charger@1": "119a4243baa0aa5d9336161b7f562b4bb31c7c2fdc7bac07882c15f2a26a54fd",
+    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "drone-pad@1": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
+    "glass-tower@1": "d0f6274bcd4901e28970daf52dc2dc6bc77dddefa8fab6a50416a91480411973",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "school@1": "dcdd02e4095da6a8764861789eea9ff0f53a017810ef0dead4e5d1785c9bf7ee",
+    "shuttle@1": "d3aef132aa3704c5f3fad80c2cee0b095778b85450311babe97454809c0fd36e",
+    "smart-kiosk@1": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
+  },
+  "parts": [
+    {
+      "id": "glass-tower-1",
+      "part": "glass-tower@1",
+      "at": [
+        2,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 3,
+        "tint": 0
+      }
+    },
+    {
+      "id": "glass-tower-2",
+      "part": "glass-tower@1",
+      "at": [
+        6,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 8,
+        "tint": 1
+      }
+    },
+    {
+      "id": "glass-tower-3",
+      "part": "glass-tower@1",
+      "at": [
+        15,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 7,
+        "tint": 2
+      }
+    },
+    {
+      "id": "glass-tower-4",
+      "part": "glass-tower@1",
+      "at": [
+        19,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 6,
+        "tint": 0
+      }
+    },
+    {
+      "id": "glass-tower-5",
+      "part": "glass-tower@1",
+      "at": [
+        27,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 5,
+        "tint": 1
+      }
+    },
+    {
+      "id": "glass-tower-6",
+      "part": "glass-tower@1",
+      "at": [
+        31,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 4,
+        "tint": 2
+      }
+    },
+    {
+      "id": "glass-tower-7",
+      "part": "glass-tower@1",
+      "at": [
+        2,
+        11
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 3,
+        "tint": 0
+      }
+    },
+    {
+      "id": "glass-tower-8",
+      "part": "glass-tower@1",
+      "at": [
+        6,
+        11
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 8,
+        "tint": 1
+      }
+    },
+    {
+      "id": "glass-tower-9",
+      "part": "glass-tower@1",
+      "at": [
+        27,
+        11
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 7,
+        "tint": 2
+      }
+    },
+    {
+      "id": "glass-tower-10",
+      "part": "glass-tower@1",
+      "at": [
+        31,
+        11
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 6,
+        "tint": 0
+      }
+    },
+    {
+      "id": "glass-tower-11",
+      "part": "glass-tower@1",
+      "at": [
+        2,
+        22
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 5,
+        "tint": 1
+      }
+    },
+    {
+      "id": "glass-tower-12",
+      "part": "glass-tower@1",
+      "at": [
+        27,
+        22
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 4,
+        "tint": 2
+      }
+    },
+    {
+      "id": "glass-tower-13",
+      "part": "glass-tower@1",
+      "at": [
+        31,
+        22
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 3,
+        "tint": 0
+      }
+    },
+    {
+      "id": "school-1",
+      "part": "school@1",
+      "at": [
+        16,
+        11
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        15,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        21,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        19,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        17,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@1",
+      "at": [
+        19,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "drone-pad-1",
+      "part": "drone-pad@1",
+      "at": [
+        22,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "drone-pad-2",
+      "part": "drone-pad@1",
+      "at": [
+        5,
+        23
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "smart-kiosk-1",
+      "part": "smart-kiosk@1",
+      "at": [
+        7,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "band": 0
+      }
+    },
+    {
+      "id": "smart-kiosk-2",
+      "part": "smart-kiosk@1",
+      "at": [
+        15,
+        21
+      ],
+      "rotate": 180,
+      "params": {
+        "band": 1
+      }
+    },
+    {
+      "id": "smart-kiosk-3",
+      "part": "smart-kiosk@1",
+      "at": [
+        28,
+        16
+      ],
+      "rotate": 0,
+      "params": {
+        "band": 2
+      }
+    },
+    {
+      "id": "charger-1",
+      "part": "charger@1",
+      "at": [
+        2,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "ring": 2
+      }
+    },
+    {
+      "id": "charger-2",
+      "part": "charger@1",
+      "at": [
+        3,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "ring": 0
+      }
+    },
+    {
+      "id": "charger-3",
+      "part": "charger@1",
+      "at": [
+        4,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "ring": 1
+      }
+    },
+    {
+      "id": "charger-4",
+      "part": "charger@1",
+      "at": [
+        27,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "ring": 1
+      }
+    },
+    {
+      "id": "charger-5",
+      "part": "charger@1",
+      "at": [
+        28,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "ring": 1
+      }
+    },
+    {
+      "id": "streetlamp-1",
+      "part": "streetlamp@1",
+      "at": [
+        10,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-2",
+      "part": "streetlamp@1",
+      "at": [
+        22,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-3",
+      "part": "streetlamp@1",
+      "at": [
+        10,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-4",
+      "part": "streetlamp@1",
+      "at": [
+        22,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-5",
+      "part": "streetlamp@1",
+      "at": [
+        34,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-6",
+      "part": "streetlamp@1",
+      "at": [
+        1,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bus-stop-1",
+      "part": "bus-stop@1",
+      "at": [
+        18,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-4",
+      "part": "tree-basic@1",
+      "at": [
+        9,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-5",
+      "part": "tree-basic@1",
+      "at": [
+        8,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-6",
+      "part": "tree-basic@1",
+      "at": [
+        34,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-7",
+      "part": "tree-basic@1",
+      "at": [
+        9,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-8",
+      "part": "tree-basic@1",
+      "at": [
+        21,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-9",
+      "part": "tree-basic@1",
+      "at": [
+        34,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-10",
+      "part": "tree-basic@1",
+      "at": [
+        15,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        5.5,
+        10.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 1,
+        "top": 3,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        9.5,
+        15.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 0,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        17.5,
+        14.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 3,
+        "bottom": 0,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        20.5,
+        23.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 0,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        29.5,
+        14.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "top": 3,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        33.5,
+        10.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 0,
+        "top": 0,
+        "bottom": 0,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        14.5,
+        3.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "top": 3,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        8.5,
+        21.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0,
+        "top": 0,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "child-1",
+      "part": "child@1",
+      "at": [
+        18.5,
+        13.5
+      ],
+      "params": {
+        "top": 3
+      }
+    },
+    {
+      "id": "child-2",
+      "part": "child@1",
+      "at": [
+        22.5,
+        23.5
+      ],
+      "params": {
+        "top": 2
+      }
+    },
+    {
+      "id": "shuttle-1",
+      "part": "shuttle@1",
+      "at": [
+        5,
+        8.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "shuttle-2",
+      "part": "shuttle@1",
+      "at": [
+        30,
+        19.5
+      ],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "shuttle-3",
+      "part": "shuttle@1",
+      "at": [
+        12.5,
+        23
+      ],
+      "params": {
+        "color": 3
+      }
+    },
+    {
+      "id": "shuttle-4",
+      "part": "shuttle@1",
+      "at": [
+        24.5,
+        4
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "car-basic-1",
+      "part": "car-basic@1",
+      "at": [
+        18,
+        8.5
+      ],
+      "params": {
+        "color": 1,
+        "style": 1
+      }
+    },
+    {
+      "id": "car-basic-2",
+      "part": "car-basic@1",
+      "at": [
+        6,
+        19.5
+      ],
+      "params": {
+        "color": 4,
+        "style": 1
+      }
+    },
+    {
+      "id": "bus-basic-1",
+      "part": "bus-basic@1",
+      "at": [
+        33,
+        8.5
+      ],
+      "params": {
+        "color": 2
+      }
+    }
+  ]
+}

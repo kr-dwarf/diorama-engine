@@ -37,6 +37,7 @@ export const COLORS = {
 
 export function createPalette(THREE) {
   const cache = new Map();
+  const shared = new WeakSet(); // materials handed out here (0.30: only these can be painted)
   function mat(name, opts = {}) {
     const key = name + JSON.stringify(opts);
     if (!cache.has(key)) {
@@ -47,8 +48,9 @@ export function createPalette(THREE) {
         flatShading: true,
         ...opts,
       }));
+      shared.add(cache.get(key));
     }
     return cache.get(key);
   }
-  return { colors: { ...COLORS }, mat };
+  return { colors: { ...COLORS }, mat, isShared: m => shared.has(m) };
 }

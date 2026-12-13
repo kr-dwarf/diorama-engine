@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "smart-kiosk@1",
+  "file": "part.js",
+  "sha256": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.4,
+  "does": [
+    "shop"
+  ],
+  "budget": 1100,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "band": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

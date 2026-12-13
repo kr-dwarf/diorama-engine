@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "charger@1",
+  "file": "part.js",
+  "sha256": "119a4243baa0aa5d9336161b7f562b4bb31c7c2fdc7bac07882c15f2a26a54fd",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "ring": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

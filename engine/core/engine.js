@@ -25,6 +25,7 @@ import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
+import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
 
 // Mouse and touch feel of the camera (0.29)
 export const CAMERA_FEEL = { damping: 0.12, rotate: 0.75, zoom: 1.1, pan: 0.9 };
@@ -180,7 +181,15 @@ export function createEngine(canvas, opts = {}) {
     try { fn(); } catch (e) {
       console.warn(`[part ${inst.entry.id}] ${what} error:`, e);
       breakInstance(inst, `${what}: ${e.message || e}`);
+      return;
     }
+    if (what === 'react') repaint(inst);
+  }
+  // Painted colors (0.30): params.colors, put back after build and after each react
+  const colorsOf = entry => cleanColors(entry && entry.params && entry.params.colors);
+  function repaint(inst) {
+    const c = colorsOf(inst.entry);
+    if (c && inst.obj) applyColors(inst.obj, c, palette);
   }
 
   function grayBox(fw, fd) {
@@ -416,6 +425,7 @@ export function createEngine(canvas, opts = {}) {
       return { ok: true, broken: true };
     }
     inst.obj = obj;
+    repaint(inst);
     inst.holder = placeHolder(inst, obj);
     // Send the current state once
     const listens = mod.meta.listens || [];
@@ -427,9 +437,12 @@ export function createEngine(canvas, opts = {}) {
     return { ok: true };
   }
 
-  function batchKey(entry, mod) { return `${entry.part}|${JSON.stringify(paramsFor(mod, entry.params))}`; }
+  function batchKey(entry, mod) {
+    const c = colorsOf(entry);
+    return `${entry.part}|${JSON.stringify(paramsFor(mod, entry.params))}${c ? '|colors:' + JSON.stringify(c) : ''}`;
+  }
   function wantBatch(key, mod) {
-    if (opts.batch === false) return false;
+    if (opts.batch === false || key.includes('|colors:')) return false; // painted copies are drawn one by one
     if (batcher.has(key)) return true;
     if (batchOff.has(key) || !batchable(mod)) return false;
     const n = Math.max(keyCounts.get(key) || 0, loadCounts ? loadCounts.get(key) || 0 : 0);
@@ -856,6 +869,7 @@ export function createEngine(canvas, opts = {}) {
     moversGroup.add(holder);
     const mv = { entry, mod, obj, holder, travel, m, vis: null, isMover: true, broken: null, phase: (hashString(entry.id) % 628) / 100 };
     movers.set(entry.id, mv);
+    repaint(mv);
     mv.p0 = mv.p1 = poseOf(mv);
     poseMover(mv, 1, 0);
     const listens = mod.meta.listens || [];
@@ -998,7 +1012,7 @@ export function createEngine(canvas, opts = {}) {
     const r = await ensurePart(ref);
     if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
     if (travelOf(r.mod) !== 'foot' && countOf('road') >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
-    const entry = { id: freshId(ref, id), part: ref, at: [g.gx, g.gz], params };
+    const entry = { id: freshId(ref, id), part: ref, at: [g.gx, g.gz], params: withColors(params) };
     const res = addMover(entry, r.mod);
     if (res.ok) { res.id = entry.id; changed(); }
     return res;
@@ -1160,7 +1174,7 @@ export function createEngine(canvas, opts = {}) {
     const { at, fw, fd, r } = await anchorFor(ref, g, rotate);
     const wet = wetFor(r.ok ? r.mod : null, rotate, at, fw, fd);
     if (!cellsFree(at, fw, fd, undefined, wet)) return whyNot(at, fw, fd, wet);
-    const entry = { id: freshId(ref, id), part: ref, at, rotate, params };
+    const entry = { id: freshId(ref, id), part: ref, at, rotate, params: withColors(params) };
     const res = addInstance(entry, r.ok ? r.mod : null, r.report);
     if (res.ok) { res.id = entry.id; data.parts.push(entry); rejoin(); updateSignals(); changed(); }
     return res;
@@ -1246,12 +1260,28 @@ export function createEngine(canvas, opts = {}) {
     return {
       kind: t.kind, id: t.id, part: one.entry.part,
       settings: meta ? JSON.parse(JSON.stringify(meta.params || {})) : {},
-      params: meta ? paramsFor(one.mod, one.entry.params || {}) : { ...(one.entry.params || {}) },
+      params: meta ? { ...paramsFor(one.mod, one.entry.params || {}), ...(colorsOf(one.entry) ? { colors: colorsOf(one.entry) } : {}) } : { ...(one.entry.params || {}) },
       rotate: t.kind === 'part' ? one.entry.rotate : null,
       footprint: meta ? [...meta.footprint] : [one.fw || 1, one.fd || 1],
       broken: one.broken || null,
       joins: t.kind === 'part' && joinGroupOf(one.mod) ? { group: joinGroupOf(one.mod), sides: joinSides(one).world } : null,
+      colors: colorsOf(one.entry),
     };
+  }
+  // The colors a placed thing can be painted (0.30): its own palette colors, biggest surfaces first, as "#rrggbb".
+  // A copy drawn in a batch has no meshes of its own, so one is built for a moment to look.
+  function paintSlots(target) {
+    const t = target || {};
+    const one = t.kind === 'part' ? instances.get(t.id) : t.kind === 'mover' ? movers.get(t.id) : null;
+    if (!one || !one.mod || one.broken) return [];
+    const skip = [palette.colors.snow];
+    if (one.obj) return slotsOf(one.obj, palette, skip);
+    let obj = null;
+    try { obj = one.mod.build(makeCtx(one.entry.id), paramsFor(one.mod, one.entry.params || {})); } catch { obj = null; }
+    if (!obj || !obj.isObject3D) return [];
+    const out = slotsOf(obj, palette, skip);
+    obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    return out;
   }
   async function editThing(target, change = {}) {
     const t = target || {};
@@ -1260,7 +1290,7 @@ export function createEngine(canvas, opts = {}) {
       const mv = movers.get(t.id);
       if (!mv) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
       if (!ch.params || typeof ch.params !== 'object') return { ok: true, same: true };
-      const params = { ...(mv.entry.params || {}), ...ch.params };
+      const params = withColors({ ...(mv.entry.params || {}), ...ch.params });
       let obj = null;
       try { obj = mv.mod.build(makeCtx(mv.entry.id), paramsFor(mv.mod, params)); } catch { obj = null; }
       if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
@@ -1269,6 +1299,7 @@ export function createEngine(canvas, opts = {}) {
       mv.holder.add(obj);
       mv.obj = obj;
       mv.entry.params = params;
+      repaint(mv);
       const listens = mv.mod.meta.listens || [];
       if (typeof mv.mod.react === 'function' && listens.length) {
         const st = {};
@@ -1283,7 +1314,7 @@ export function createEngine(canvas, opts = {}) {
     const old = inst.entry;
     const rotate = ch.rotate === undefined || ch.rotate === null ? old.rotate : ((Math.round(Number(ch.rotate) / 90) * 90) % 360 + 360) % 360;
     if (!Number.isFinite(rotate)) return { ok: false, code: 'badRotate', reason: 'turn by 0, 90, 180 or 270 degrees' };
-    const params = ch.params && typeof ch.params === 'object' ? { ...(old.params || {}), ...ch.params } : { ...(old.params || {}) };
+    const params = withColors(ch.params && typeof ch.params === 'object' ? { ...(old.params || {}), ...ch.params } : { ...(old.params || {}) });
     const [fw, fd] = footprintOf(inst.mod, rotate);
     const cx = old.at[0] + inst.fw / 2, cz = old.at[1] + inst.fd / 2;
     let at;
@@ -1696,13 +1727,13 @@ export function createEngine(canvas, opts = {}) {
       const inst = instances.get(t.id);
       if (!inst) return null;
       const e = inst.entry;
-      return { kind: 'part', id: e.id, ref: e.part, g: { gx: e.at[0] + inst.fw / 2, gz: e.at[1] + inst.fd / 2 }, at: [...e.at], rotate: e.rotate || 0, params: describe(t).params };
+      return { kind: 'part', id: e.id, ref: e.part, g: { gx: e.at[0] + inst.fw / 2, gz: e.at[1] + inst.fd / 2 }, at: [...e.at], rotate: e.rotate || 0, params: { ...describe(t).params, colors: colorsOf(e) } };
     }
     if (t.kind === 'mover') {
       const mv = movers.get(t.id);
       if (!mv) return null;
       const p = poseOf(mv);
-      return { kind: 'mover', id: mv.entry.id, ref: mv.entry.part, g: { gx: p.x, gz: p.z }, rotate: 0, params: describe(t).params };
+      return { kind: 'mover', id: mv.entry.id, ref: mv.entry.part, g: { gx: p.x, gz: p.z }, rotate: 0, params: { ...describe(t).params, colors: colorsOf(mv.entry) } };
     }
     return null;
   }
@@ -2147,7 +2178,7 @@ export function createEngine(canvas, opts = {}) {
     showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place: api.place, removeAt, pick, showPreview,
     // Editing what is placed (0.17)
-    thingAt, describe, edit: api.edit, select, get selected() { return sel ? { ...sel } : null; },
+    thingAt, describe, paintSlots, edit: api.edit, select, get selected() { return sel ? { ...sel } : null; },
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     // A part's meta once it has loaded and passed its checks, or null
     async partMeta(ref) { const r = await ensurePart(ref); return r.ok ? JSON.parse(JSON.stringify(r.mod.meta)) : null; },

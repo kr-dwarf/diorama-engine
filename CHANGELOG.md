@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.30.0 — a seaside town, a near-future city and painting placed parts
+
+- New pack **Seaside town** with five parts: a lighthouse (2 x 2; red, black or blue stripes; after dark and in fog or
+  rain its lamp glows and two beams sweep around), a fish market (2 x 2; open 5:00 to 14:00 with fish, crabs and squid
+  on ice, blue tarps when closed, bulbs after dark; people shop here), a beach hut on stilts (people live here), a squid
+  drying rack (squid or nets that sway in the wind; the squid come in when it rains or snows) and a squid boat that
+  sails the water with a string of lamp bulbs that glow at night and in fog. The pack also lists the fishing pier,
+  pines, fences, houses, the shop, lamps, benches, the boat, the truck, people and children. A new example,
+  **Seaside town**, has a harbor with markets, three piers, a lighthouse on the point and boats out at sea before dawn.
+- New pack **Near-future city** with five parts: a glass tower (3 to 8 floors, three glass tints, lit floors at night,
+  a roof garden, solar panels and a blinking beacon; people live here), a driverless shuttle (drives the roads with
+  light strips and a turning sensor on top), an EV charger (its ring of light breathes after dark), a drone pad (a
+  delivery drone lifts off, hovers and lands again every 20 seconds, and stays down in rain or fog) and an unstaffed
+  shop (2 x 1; a lit glass front; people shop here). The pack also lists traffic lights, the bus stop, lamps, trees,
+  benches, cars, the bus, the school, people and children. A new example, **Near-future city**, has two avenues of
+  towers with shuttles, chargers and drone pads in the evening.
+- **Paint a placed part**: the Edit tool shows a row of the part's colors (its biggest surfaces first, up to six).
+  Tap one, pick a new color, and that color changes everywhere on that part, on vehicles too. **Original colors** puts
+  them back. Painting is undone and redone like any other change, copies keep their paint, and saved scenes and share
+  links carry it. Lights, glass and snow are not offered, so day, night and the seasons look as before.
+- Scene format: a placed part or vehicle may have `params.colors`, a map from a `#rrggbb` color to a new one (at most
+  12). Older engines ignore it. Painted copies are drawn one by one, not batched.
+- Engine: `engine.paintSlots(target)` lists the colors that can be painted, `engine.describe(target).colors` gives the
+  paint, and `engine.edit(target, { params: { colors } })` paints (`colors: null` takes the paint off). The palette has
+  `isShared(material)`.
+
 ## 0.29.0 — a medieval village, a tidier panel, camera feel and light mode
 
 - New pack **Medieval village** with six parts: a timber-framed house (1 or 2 floors, red tile, straw or slate roof;

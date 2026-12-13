@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "fishing-boat@1",
+  "file": "part.js",
+  "sha256": "5ba7b0bf7b7200230a78a93905e0a87d16da4143729b5616e85f3ce3059d01b9",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.6,
+  "travel": "water",
+  "speed": 1,
+  "draft": 0.12,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

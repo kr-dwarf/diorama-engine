@@ -1,0 +1,26 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "future",
+  "title": { "en": "Near-future city", "ko": "가까운 미래 도시" },
+  "era": "near future",
+  "about": { "en": "A city a little ahead of today: slim glass towers with roof gardens, driverless shuttles, charging posts, delivery drones on landing pads and unmanned corner shops.", "ko": "오늘보다 조금 앞선 도시: 옥상 정원이 있는 날씬한 유리 탑, 운전석 없는 셔틀, 충전기, 착륙장의 배송 드론, 무인 가게." },
+  "style": "A clean city of the near future (about 2040). Slim towers of tinted glass between thin white floor slabs, vertical fins, roof gardens and solar panels everywhere, rounded driverless pods with light strips instead of headlights, charging posts with glowing rings, small four-rotor delivery drones, unmanned glass shops with a colored light band. White, light gray, glass in sea green, bronze or blue, with green planting and one bright accent color. No brands, logos, readable text or screens with words.",
+  "parts": [
+    { "ref": "glass-tower@1", "names": { "en": "Glass tower", "ko": "유리 타워" } },
+    { "ref": "shuttle@1", "names": { "en": "Driverless shuttle", "ko": "무인 셔틀" } },
+    { "ref": "charger@1", "names": { "en": "Charging post", "ko": "충전기" } },
+    { "ref": "drone-pad@1", "names": { "en": "Drone pad", "ko": "드론 착륙장" } },
+    { "ref": "smart-kiosk@1", "names": { "en": "Unmanned shop", "ko": "무인 가게" } },
+    "traffic-light@1",
+    "bus-stop@1",
+    "streetlamp@1",
+    "tree-basic@1",
+    "bench@1",
+    "car-basic@1",
+    "bus-basic@1",
+    "school@1",
+    "person-basic@1",
+    { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } }
+  ]
+}

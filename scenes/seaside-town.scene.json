@@ -1,0 +1,708 @@
+{
+  "engine": "0.8",
+  "seed": 2030,
+  "ground": {
+    "width": 36,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "terrain": {
+      "seed": 11,
+      "mountains": [
+        {
+          "at": [
+            4,
+            3
+          ],
+          "peaks": 2,
+          "height": 3.2,
+          "spread": 4,
+          "seed": 4
+        },
+        {
+          "at": [
+            33,
+            2
+          ],
+          "peaks": 1,
+          "height": 2.2,
+          "spread": 3,
+          "seed": 9
+        }
+      ],
+      "sea": {
+        "side": "south",
+        "size": 8
+      },
+      "water": []
+    },
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          36,
+          28
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          0,
+          9
+        ],
+        "to": [
+          35,
+          9
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          18,
+          2
+        ],
+        "to": [
+          18,
+          9
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "05:40",
+      "speed": 600
+    },
+    "season": {
+      "current": "summer"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    }
+  },
+  "pins": {
+    "beach-hut@1": "c2ea7b7f06e1062f9193e19a288b76d4cb912a72984700cd18de8d8d282fa26b",
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
+    "fish-market@1": "6612723ca653a96e64b436820947922c557e7f3f4f6ab4255474c698cfb09e1c",
+    "fishing-boat@1": "5ba7b0bf7b7200230a78a93905e0a87d16da4143729b5616e85f3ce3059d01b9",
+    "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
+    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "lighthouse@1": "5a1177aecac2584d18ef2a5f2bccfc65f5c4da8a10a7a7ea726314798620b353",
+    "net-rack@1": "935befaf25256df42f3ee46d1919d519376606829b8713e7aa80ceeeefe77be2",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a"
+  },
+  "parts": [
+    {
+      "id": "house-basic-1",
+      "part": "house-basic@2",
+      "at": [
+        8,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-2",
+      "part": "house-basic@2",
+      "at": [
+        11,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-3",
+      "part": "house-basic@2",
+      "at": [
+        22,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-4",
+      "part": "house-basic@2",
+      "at": [
+        25,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 0,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-5",
+      "part": "house-basic@2",
+      "at": [
+        28,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 1,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "shop-basic-1",
+      "part": "shop-basic@1",
+      "at": [
+        14,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-6",
+      "part": "house-basic@2",
+      "at": [
+        20,
+        2
+      ],
+      "rotate": 90,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "beach-hut-1",
+      "part": "beach-hut@1",
+      "at": [
+        2,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "beach-hut-2",
+      "part": "beach-hut@1",
+      "at": [
+        4,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "beach-hut-3",
+      "part": "beach-hut@1",
+      "at": [
+        6,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "beach-hut-4",
+      "part": "beach-hut@1",
+      "at": [
+        27,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 3
+      }
+    },
+    {
+      "id": "beach-hut-5",
+      "part": "beach-hut@1",
+      "at": [
+        29,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "fish-market-1",
+      "part": "fish-market@1",
+      "at": [
+        15,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 0
+      }
+    },
+    {
+      "id": "fish-market-2",
+      "part": "fish-market@1",
+      "at": [
+        19,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 1
+      }
+    },
+    {
+      "id": "net-rack-1",
+      "part": "net-rack@1",
+      "at": [
+        9,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "catch": 0
+      }
+    },
+    {
+      "id": "net-rack-2",
+      "part": "net-rack@1",
+      "at": [
+        23,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "catch": 0
+      }
+    },
+    {
+      "id": "net-rack-3",
+      "part": "net-rack@1",
+      "at": [
+        9,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "catch": 1
+      }
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        12,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@1",
+      "at": [
+        25,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-1",
+      "part": "streetlamp@1",
+      "at": [
+        1,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-2",
+      "part": "streetlamp@1",
+      "at": [
+        13,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-3",
+      "part": "streetlamp@1",
+      "at": [
+        26,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-4",
+      "part": "streetlamp@1",
+      "at": [
+        34,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lighthouse-1",
+      "part": "lighthouse@1",
+      "at": [
+        32,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "bands": 0
+      }
+    },
+    {
+      "id": "fishing-pier-1",
+      "part": "fishing-pier@1",
+      "at": [
+        12,
+        21
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 0
+      }
+    },
+    {
+      "id": "fishing-pier-2",
+      "part": "fishing-pier@1",
+      "at": [
+        17,
+        19
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 2
+      }
+    },
+    {
+      "id": "fishing-pier-3",
+      "part": "fishing-pier@1",
+      "at": [
+        21,
+        17
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 0
+      }
+    },
+    {
+      "id": "pine-tree-1",
+      "part": "pine-tree@1",
+      "at": [
+        1,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-2",
+      "part": "pine-tree@1",
+      "at": [
+        6,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-3",
+      "part": "pine-tree@1",
+      "at": [
+        31,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-4",
+      "part": "pine-tree@1",
+      "at": [
+        34,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-5",
+      "part": "pine-tree@1",
+      "at": [
+        15,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-6",
+      "part": "pine-tree@1",
+      "at": [
+        26,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fence-1",
+      "part": "fence@1",
+      "at": [
+        7,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        13.5,
+        14.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        17.5,
+        11.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        21.5,
+        15.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        5.5,
+        14.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        27.5,
+        15.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        10.5,
+        11.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 0,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        24.5,
+        11.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        30.5,
+        11.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "child-1",
+      "part": "child@1",
+      "at": [
+        3.5,
+        15.5
+      ],
+      "params": {
+        "top": 3
+      }
+    },
+    {
+      "id": "child-2",
+      "part": "child@1",
+      "at": [
+        28.5,
+        14.5
+      ],
+      "params": {
+        "top": 0
+      }
+    },
+    {
+      "id": "fishing-boat-1",
+      "part": "fishing-boat@1",
+      "at": [
+        8.5,
+        24.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "fishing-boat-2",
+      "part": "fishing-boat@1",
+      "at": [
+        20.5,
+        25.5
+      ],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "fishing-boat-3",
+      "part": "fishing-boat@1",
+      "at": [
+        28.5,
+        23.5
+      ],
+      "params": {
+        "color": 3
+      }
+    },
+    {
+      "id": "boat-basic-1",
+      "part": "boat-basic@1",
+      "at": [
+        14.5,
+        25.5
+      ],
+      "params": {
+        "style": 1,
+        "color": 3
+      }
+    },
+    {
+      "id": "truck-basic-1",
+      "part": "truck-basic@1",
+      "at": [
+        6,
+        9.5
+      ],
+      "params": {
+        "color": 1,
+        "cab": 0
+      }
+    }
+  ]
+}

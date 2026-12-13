@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "drone-pad@1",
+  "file": "part.js",
+  "sha256": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

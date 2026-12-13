@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "shuttle@1",
+  "file": "part.js",
+  "sha256": "d3aef132aa3704c5f3fad80c2cee0b095778b85450311babe97454809c0fd36e",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "road",
+  "speed": 2.2,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

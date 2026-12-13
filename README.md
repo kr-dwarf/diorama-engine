@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.29. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.30. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -136,7 +136,7 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
   On a touchpad, click and drag to turn, swipe sideways with two fingers to turn, swipe up and down to zoom.
   The camera buttons at the bottom left and the **arrow keys**, **+**, **−** and **Home** do the same.
 - On a phone or tablet: drag with one finger to turn, use two fingers to move and pinch to zoom.
-- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, turn it, move it or remove it), the **undo and redo** arrows in the header (Ctrl+Z, Ctrl+Shift+Z), **Erase** (only what you tap),
+- Tools: **Look**, **Place** (pick a part, rotate it, tap the ground; for a **Person**, design the look first and save the ones you like), **Edit** (tap something placed to change its settings, paint its colors, turn it, move it or remove it), the **undo and redo** arrows in the header (Ctrl+Z, Ctrl+Shift+Z), **Erase** (only what you tap),
   **Hill** (raise or lower), **Road** (tap a start and an end point), **Land** (add mountains and set the sea), **Water** (put down ponds and rivers).
 - The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
   examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
@@ -174,7 +174,8 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
-  a well and a hay cart. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
+  a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
+  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -251,6 +252,26 @@ The medieval village pack:
 | `well@1` | 1×1 | Stone well with a small shingle roof, a crank, a rope and a bucket, snow on the roof |
 | `hay-cart@1` | 1×2 | Two-wheeled cart piled with hay, darker in rain and a little browner in autumn |
 
+The seaside town pack:
+
+| Part | Size | What it does |
+|---|---|---|
+| `lighthouse@1` | 2×2 | Striped lighthouse (red, black or blue) with a gallery and a glass lantern; after dark and in fog or rain the lamp glows and two beams sweep around, snow on the gallery |
+| `fish-market@1` | 2×2 | Open market hall with ice tables of fish, crabs and squid, open 5:00 to 14:00, blue tarps while closed and bulbs after dark. People shop here |
+| `beach-hut@1` | 1×1 | Small hut on stilts in four colors with a round window that glows at night. People live here |
+| `net-rack@1` | 2×1 | Drying rack with a row of squid or a net that sways in the wind; the squid come in when it rains or snows |
+| `fishing-boat@1` | 1×2 mover | Small squid boat with a wheelhouse, a mast with pennants and a string of lamp bulbs that glow at night and in fog; sails the water |
+
+The near-future city pack:
+
+| Part | Size | What it does |
+|---|---|---|
+| `glass-tower@1` | 2×2 | Glass tower of 3 to 8 floors in three tints with lit floors at night, a canopy, a roof garden, solar panels and a blinking beacon. People live here |
+| `shuttle@1` | 1×1 mover | Small driverless shuttle (no brand) in four colors with light strips and a turning sensor on the roof; drives the roads |
+| `charger@1` | 1×1 | EV charger under a small canopy with a cable; its ring of light breathes after dark |
+| `drone-pad@1` | 1×1 | Pad with a delivery drone that lifts off, hovers and lands every 20 seconds; it stays down in rain or fog |
+| `smart-kiosk@1` | 2×1 | Unstaffed shop with a lit glass front, a screen and a colored sign band. People shop here |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
@@ -305,13 +326,15 @@ and people (a day out, going home at night, buses with riders, vehicles stopping
 (up to 400 x 400, repeated parts drawn together, shadows that follow the view), and packs and parts made in the page
 (pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted),
 and editing placed parts with undo and redo (settings, turning, moving, replays), and the medieval village (its parts
-reacting to time and weather, people going home and to the stalls), the camera staying over the board and light mode.
+reacting to time and weather, people going home and to the stalls), the camera staying over the board and light mode,
+and the seaside town and near-future city (their scenes, the lighthouse beam, the drone in the rain) and painting
+(colors that survive saving, copying, undo and the seasons, painted copies never batched).
 
 ## Roadmap
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 and 0.29 a medieval village pack, a tidier panel, camera feel and light mode. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, and 0.30 a seaside town, a near-future city and painting placed parts. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -340,11 +363,11 @@ token-gated data or platform-bound sharing, and unlocks or scores switched on by
 **Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
 a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
 can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
-today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village. Packs keep
+today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village; 0.30 added the seaside town and the near-future city. Packs keep
 growing one at a time.
 
 Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo
-and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste, 0.22 placing in rows, 0.23 walls and fences that join at corners, 0.24 gates in them).
+and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste, 0.22 placing in rows, 0.23 walls and fences that join at corners, 0.24 gates in them, 0.30 painting a placed part's colors).
 
 ## License
 

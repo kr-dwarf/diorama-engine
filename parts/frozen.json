@@ -39,6 +39,16 @@
     "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
     "timber-house@1": "cd56af874c75460ee91dd599d19ed37a23ccd6275df9f1c6b2d6880690b18ea5",
     "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
-    "windmill@1": "dc9f8e812dc4ab839a3bfa6e407caab52628cbb865fab1d9312611c3e6adabef"
+    "windmill@1": "dc9f8e812dc4ab839a3bfa6e407caab52628cbb865fab1d9312611c3e6adabef",
+    "beach-hut@1": "c2ea7b7f06e1062f9193e19a288b76d4cb912a72984700cd18de8d8d282fa26b",
+    "charger@1": "119a4243baa0aa5d9336161b7f562b4bb31c7c2fdc7bac07882c15f2a26a54fd",
+    "drone-pad@1": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
+    "fish-market@1": "6612723ca653a96e64b436820947922c557e7f3f4f6ab4255474c698cfb09e1c",
+    "fishing-boat@1": "5ba7b0bf7b7200230a78a93905e0a87d16da4143729b5616e85f3ce3059d01b9",
+    "glass-tower@1": "d0f6274bcd4901e28970daf52dc2dc6bc77dddefa8fab6a50416a91480411973",
+    "lighthouse@1": "5a1177aecac2584d18ef2a5f2bccfc65f5c4da8a10a7a7ea726314798620b353",
+    "net-rack@1": "935befaf25256df42f3ee46d1919d519376606829b8713e7aa80ceeeefe77be2",
+    "shuttle@1": "d3aef132aa3704c5f3fad80c2cee0b095778b85450311babe97454809c0fd36e",
+    "smart-kiosk@1": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190"
   }
 }

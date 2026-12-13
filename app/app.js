@@ -14,7 +14,7 @@ import { createThumbs } from './thumbs.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 'city-1980s', 'medieval-village'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
@@ -361,11 +361,41 @@ function showEdit() {
     }
     box.appendChild(field);
   }
+  showPaint(d);
   const turn = d.kind === 'part' && d.footprint;
   $('edit-turn').hidden = !turn;
   setMoving(turn && moving);
   if (turn) $('edit-rot-v').textContent = `${d.rotate}°`;
 }
+// Painting (0.30): one swatch per color of the part (its biggest surfaces first). Picking a new color for a
+// swatch changes that color everywhere on this part; the part's own settings stay as they are.
+function showPaint(d) {
+  const slots = d.broken ? [] : engine.paintSlots(editing);
+  const wrap = $('edit-paint'), box = $('edit-swatches');
+  wrap.hidden = !slots.length;
+  box.innerHTML = '';
+  const now = d.colors || {};
+  $('edit-paint-reset').hidden = !d.colors;
+  slots.forEach((from, i) => {
+    const lab = document.createElement('label');
+    lab.className = 'swatch' + (now[from] ? ' on' : '');
+    lab.style.background = now[from] || from;
+    lab.title = t('edit.paintPick', i + 1);
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = now[from] || from;
+    input.setAttribute('aria-label', t('edit.paintPick', i + 1));
+    input.addEventListener('input', () => { lab.style.background = input.value; });
+    input.addEventListener('change', () => {
+      const next = { ...now };
+      if (input.value.toLowerCase() === from) delete next[from]; else next[from] = input.value.toLowerCase();
+      applyEdit({ params: { colors: Object.keys(next).length ? next : null } }, t('toast.painted'));
+    });
+    lab.appendChild(input);
+    box.appendChild(lab);
+  });
+}
+$('edit-paint-reset').onclick = () => applyEdit({ params: { colors: null } }, t('toast.paintReset'));
 async function applyEdit(change, note) {
   if (!editing) return;
   const res = await engine.edit(editing, change);

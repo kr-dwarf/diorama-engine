@@ -1,0 +1,27 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "seaside",
+  "title": { "en": "Seaside town", "ko": "바닷가 마을" },
+  "era": "today",
+  "about": { "en": "A small fishing harbor town: a banded lighthouse, an open fish market, painted huts on stilts, squid drying on racks, piers and night-fishing boats strung with big lamps.", "ko": "작은 어촌 항구 마을: 줄무늬 등대, 지붕만 있는 어시장, 기둥 위 색칠한 오두막, 덕장에 마르는 오징어, 낚시 부두, 집어등을 단 어선." },
+  "style": "A small fishing harbor town on the Korean coast today. Painted wooden huts and low concrete buildings, corrugated metal roofs in blue, green or rust, red rubber tubs and white foam boxes, blue tarps, coiled ropes, green nets with orange floats, stilts and piers of weathered wood, lighthouses in red and white or green and white bands, small boats with white wheelhouses and rows of big lamp bulbs. Bright but sea-worn colors. No brands, logos or readable text.",
+  "parts": [
+    { "ref": "lighthouse@1", "names": { "en": "Lighthouse", "ko": "등대" } },
+    { "ref": "fish-market@1", "names": { "en": "Fish market", "ko": "어시장" } },
+    { "ref": "beach-hut@1", "names": { "en": "Seaside hut", "ko": "바닷가 오두막" } },
+    { "ref": "net-rack@1", "names": { "en": "Drying rack", "ko": "오징어 덕장" } },
+    { "ref": "fishing-boat@1", "names": { "en": "Fishing boat", "ko": "집어등 어선" } },
+    { "ref": "fishing-pier@1", "names": { "en": "Fishing pier", "ko": "낚시 부두" } },
+    "boat-basic@1",
+    "house-basic@2",
+    "shop-basic@1",
+    "streetlamp@1",
+    "bench@1",
+    { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
+    { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } },
+    "truck-basic@1",
+    "person-basic@1",
+    { "ref": "child@1", "names": { "en": "Child", "ko": "아이" } }
+  ]
+}

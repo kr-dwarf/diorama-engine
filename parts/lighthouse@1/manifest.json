@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "lighthouse@1",
+  "file": "part.js",
+  "sha256": "5a1177aecac2584d18ef2a5f2bccfc65f5c4da8a10a7a7ea726314798620b353",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4.6,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "bands": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

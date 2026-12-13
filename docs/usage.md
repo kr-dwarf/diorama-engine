@@ -50,7 +50,10 @@ Your scene is saved in the browser after every change.
   day and shut at night; Edit can set them always open or always shut, and turning it opens them the other way.
   People walk through gates but not through walls.
 - **Edit:** tap a part or a vehicle to select it (a yellow box shows around it). Its card shows each setting the part
-  offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Turn 90°** turns a part
+  offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Colors** (0.30) shows a
+  round swatch for each color of the part, its biggest surfaces first (up to six). Tap one and pick a new color: that
+  color changes everywhere on this part, on vehicles too. **Original colors** puts them all back. Lights, glass and snow
+  are not offered, so night and winter look as before. **Turn 90°** turns a part
   around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Move** lets you tap the ground
   where the part should go (with a mouse, the spot shows in green or red); it keeps its settings and turn, and a spot
   that is taken, on a road or in the sea is refused. Press it again to stop moving. **Copy** then lets each tap on the
@@ -86,7 +89,8 @@ Your scene is saved in the browser after every change.
   often a fish after a good spell at the pier. In rain and snow most people open an umbrella (not in fog). These only
   change what you see: people go about their day exactly as before.
 - **Ground and examples** (a folding section): open the demo town, the small town, the island village, the harbor
-  street (under **Today**), the Joseon village, the 1980s city or the medieval village (under **Other times**), make a new
+  street, the seaside town (under **Today**), the Joseon village, the 1980s city, the medieval village or the near-future
+  city (under **Other times**), make a new
   ground, and switch the grid and details.
 - **Light mode** (in Ground and examples): for slow computers. It draws fewer pixels, uses smaller shadows and draws every
   other frame. If the first seconds run slowly and you have never set it, the page turns it on once and says so; untick
@@ -148,8 +152,8 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `systems.season.current` | spring, summer, autumn, winter |
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog) and `intensity` 0-1 |
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |
-| `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params` |
-| `movers[]` | `id`, `part`, `at`, `params`, optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at`; a person starts on the open ground nearest `at` and keeps `home` (a house id) |
+| `parts[]` | `id`, `part` (name@version), `at` (the cell of the lower-left corner), `rotate` (0, 90, 180, 270), `params`. `params.colors` (0.30) paints the part: `{ "#b5553c": "#2f6f8f" }` turns every shared palette color `#b5553c` on it into `#2f6f8f` (six-digit hex, at most 12 pairs) |
+| `movers[]` | `id`, `part`, `at`, `params` (with optional `colors`, as for parts), optional `speed`. A bus or car snaps to the lane nearest `at`; a boat starts at `at` (or the water next to it); a plane starts over `at`; a person starts on the open ground nearest `at` and keeps `home` (a house id) |
 | `custom` | `{ "my-name@1": "<part.js code>" }`, parts made in the page, up to 16 and 60,000 characters each, written on save. Code that came with a scene opened from a file or a link runs only after you choose **Run it** |
 | `pins` | `{ "name@version": sha256 }`, written on save. A part whose file no longer matches its pin becomes a gray box (a mover is left out), so a changed part never silently changes your scene |
 
@@ -211,6 +215,17 @@ towers and a gap for the road, timber-framed houses around a well, four market s
 the fields, a fenced garden with a gate, a pond with a boat, and people going between their homes, the stalls and the
 benches. Try `?scene=medieval-village&weather=rain` to see the windmill speed up, or `?scene=medieval-village&t=22` for
 the lit windows and arrow slits at night.
+
+`scenes/seaside-town.scene.json` is a 36×28 fishing town at 5:40 on a summer morning: a sea along the south edge, two
+fish markets by the road, three piers, beach huts and houses, squid drying racks, pines, a lighthouse on the point, a
+truck, squid boats and a sailboat out at sea, and people going between their homes, the markets and the piers. Try
+`?scene=seaside-town&t=21` for the lighthouse beams and the boats' lamp strings, or `&weather=rain` to see the squid
+taken in.
+
+`scenes/future-city.scene.json` is a 36×28 near-future city on an autumn evening: two avenues crossing two streets,
+glass towers of different heights, a school with a small park, drone pads, unstaffed shops, EV chargers, driverless
+shuttles, cars, a bus and people. Try `?scene=future-city&t=21` for the lit towers and chargers, or
+`?scene=future-city&t=12&weather=fog` to see the drones stay down.
 
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 
@@ -280,7 +295,7 @@ engine.clock.play(true);
 The page needs the same import map as `index.html` (`three` and `three/addons/` pointing at `vendor/`).
 Other calls: `place(ref, cell, params, rotate)` with `cell = { gx, gz }`, `addRoad(a, b, width)`, `removeAt(screenX, screenY, mode)`, `shapeHill(cell, dir)`,
 `addMountain(cell, { peaks, height, spread })`, `removeMountainAt(cell)`, `clearMountains()`, `setSea({ side, size })`,
-`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder), `setLight(on)` and `light` (light mode; also `createEngine(canvas, { light: true })`), `frameMs()` (median time of the last pictures in ms, 0 before there are 10) and `keepViewOnGround()` (pull the view back over the board; 0.29). Failed calls return `{ ok: false, code, reason }`; `code` is stable
+`paintWater(cell, on, brush)`, `setTerrain(spec)` (null for flat land; each returns the counts it removed), `moversState()` (where every bus, car, boat and plane is), `serialize()`, `onChange(fn)`, `bus.on(signal, fn)`, `step(n)`, `replayLog()`, `replay(log, { toStep })`, `setLand({ hills, terrain, roads })` (the whole land at once), `copyOf(target)` and `paste(copy, cell)` (one more of a placed thing), `placeRow(ref, a, b, params, rotate, { gap })` and `rowPlan(ref, a, b, rotate, gap)` (rows), `describe(target).joins` (which sides of a wall or fence join), `undo()` and `redo()` (with `history.canUndo`, `history.canRedo`, `history.nextUndo`, `history.onChange(fn)`), `setDetails(on)`, `detailsState()` (how many of each detail and which show), `detailsPlan()` (where they go), `peopleCount`, `peopleState()` (where each person is, what they are doing and carrying, and `umbrella` when one is open; 0.27), `busState()` (each bus's riders and stop), `placesState()` (where people can go and how many use each place), `walkable(x, z)` (0 blocked, 1 open ground, 2 crosswalk, 6 road), `view()` and `setView({ pos, look, fov })` (the camera in cells), `nudgeCamera({ turn, tilt, zoom })` (turn and tilt in degrees, zoom in steps; 0.26) and `fitCamera()` (back to the whole view), `track(id)` (where a mover, person or part is), `beginCapture({ width, height })` and `replaySession(log)` (used by the video recorder), `setLight(on)` and `light` (light mode; also `createEngine(canvas, { light: true })`), `frameMs()` (median time of the last pictures in ms, 0 before there are 10) and `keepViewOnGround()` (pull the view back over the board; 0.29), `paintSlots(target)` (the colors of a placed thing that can be painted, biggest surfaces first), `describe(target).colors` and `edit(target, { params: { colors } })` (paint; `colors: null` takes it off; 0.30). Failed calls return `{ ok: false, code, reason }`; `code` is stable
 and `reason` is English text.
 
 ## Replays
