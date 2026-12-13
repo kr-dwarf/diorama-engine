@@ -1,4 +1,4 @@
-// Scene file format (0.8): ground size and tile kinds, hills, generated terrain (mountains and sea), roads,
+// Scene file format (0.8): ground size and tile kinds, hills, generated terrain (mountains and sea), roads, rails (0.31),
 // clock, season, weather, traffic lights, placed parts, movers and people (with their home), pins (the SHA-256 of each part file used),
 // and custom (0.8): the code of parts made in the page (my-<name>@<version>), so a saved or shared scene carries them.
 // 0.2 to 0.7 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins, no custom parts).
@@ -7,7 +7,7 @@ import { withColors } from './paint.js';
 export const SCENE_VERSION = '0.8';
 export const CUSTOM_LIMITS = { parts: 16, chars: 60000 };
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
-export const LIMITS = { minSize: 4, maxSize: 400, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxMovers: 40, maxPeople: 60 };
+export const LIMITS = { minSize: 4, maxSize: 400, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxRails: 48, maxMovers: 40, maxPeople: 60 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHER_NAMES = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
 
@@ -47,7 +47,7 @@ export function normalizeScene(raw) {
     seed: clampInt(s.seed, 0, 2 ** 31 - 1, 42),
     pins: normalizePins(s.pins),
     custom: normalizeCustom(s.custom),
-    ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), terrain: normalizeTerrain(g.terrain, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth) },
+    ground: { width, depth, cell: 1, heights: normalizeHeights(g.heights, width, depth), terrain: normalizeTerrain(g.terrain, width, depth), tiles: normalizeTiles(g.tiles, width, depth), roads: normalizeRoads(g.roads, width, depth), rails: normalizeRails(g.rails, width, depth) },
     systems: {
       clock: {
         start: typeof clock.start === 'string' ? clock.start : '13:50',
@@ -154,6 +154,14 @@ function mergeRoads(roads) {
     else out.push({ from: [...r.from], to: [...r.to], width: r.width });
   }
   return out;
+}
+
+// Rails (0.31): straight center lines { from: [x, z], to: [x, z] }, one cell wide, along x or along z only,
+// snapped like a width-1 road (the center line runs through cell centers). Overlapping rails on one line merge.
+export function normalizeRails(list, width, depth) {
+  if (!Array.isArray(list)) return [];
+  const one = list.filter(r => r && typeof r === 'object').map(r => ({ from: r.from, to: r.to, width: 1 }));
+  return normalizeRoads(one, width, depth).slice(0, LIMITS.maxRails).map(r => ({ from: r.from, to: r.to }));
 }
 
 export const roadAxis = r => (Math.abs(r.to[0] - r.from[0]) >= Math.abs(r.to[1] - r.from[1]) ? 'x' : 'z');

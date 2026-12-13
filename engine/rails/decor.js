@@ -1,0 +1,161 @@
+// Drawing the rails (0.31): a gravel bed, wooden sleepers every half cell and two steel rails, following the ground.
+// Where a rail crosses a road the bed and sleepers give way to the road, and the engine adds crossing gates:
+// a striped arm on each side that lowers while a train is near, and red lamps that blink by turns.
+// Everything is a few merged meshes, so long lines of track stay cheap to draw.
+import { railsWithAxis } from './rails.js';
+
+const GAUGE = 0.2; // half the distance between the two rails
+
+export function createRailDecor(THREE) {
+  const bedMat = new THREE.MeshStandardMaterial({ color: '#8b8479', roughness: 1, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const sleeperMat = new THREE.MeshStandardMaterial({ color: '#6b5240', roughness: 0.95, flatShading: true });
+  const steelMat = new THREE.MeshStandardMaterial({ color: '#9aa0a6', roughness: 0.35, metalness: 0.6, flatShading: true });
+  const postMat = new THREE.MeshStandardMaterial({ color: '#f1f1ee', roughness: 0.7, flatShading: true });
+  const armMat = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: 0.6, flatShading: true });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: '#d6382f', roughness: 0.6, flatShading: true });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#2b2b2b', roughness: 0.8, flatShading: true });
+  const lampOff = '#5a1b17';
+  let group = null, gates = [];
+
+  // Adds a box (center, size, yaw) to a list of triangles
+  function box(out, cx, cy, cz, sx, sy, sz, yaw) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const v = [];
+    for (const [a, b, d] of [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]]) {
+      const x = (a * sx) / 2, y = (b * sy) / 2, z = (d * sz) / 2;
+      v.push([cx + x * c + z * s, cy + y, cz - x * s + z * c]);
+    }
+    const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]];
+    for (const [a, b, c2, d] of faces) for (const k of [a, b, c2, a, c2, d]) out.push(...v[k]);
+  }
+  function mesh(arr, m, shadow) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    g.computeVertexNormals();
+    const me = new THREE.Mesh(g, m);
+    me.receiveShadow = true;
+    me.castShadow = !!shadow;
+    return me;
+  }
+
+  // rails: scene rails; crossings: from levelCrossings; ground: the ground object; roadAt(x, z): is that cell a road
+  function build(world, rails, crossings, ground, roadAt) {
+    dispose(world);
+    group = new THREE.Group();
+    group.name = 'rails';
+    gates = [];
+    const W = ground.width, D = ground.depth;
+    const hAt = (x, z) => ground.heightAt(x, z);
+    const bed = [], sleepers = [], steel = [];
+    const quad = (cx, cz, ux, uz, a, b, y) => {
+      const vx = -uz, vz = ux, pts = [];
+      for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const gx = cx + ux * a * sa + vx * b * sb, gz = cz + uz * a * sa + vz * b * sb;
+        pts.push([gx - W / 2, hAt(gx, gz) + y, gz - D / 2]);
+      }
+      for (const k of [0, 2, 1, 0, 3, 2]) bed.push(...pts[k]);
+    };
+    for (const r of railsWithAxis(rails)) {
+      const ux = r.axis === 'x' ? 1 : 0, uz = 1 - ux;
+      const a0 = r.axis === 'x' ? Math.min(r.from[0], r.to[0]) : Math.min(r.from[1], r.to[1]);
+      const a1 = r.axis === 'x' ? Math.max(r.from[0], r.to[0]) : Math.max(r.from[1], r.to[1]);
+      const c = r.axis === 'x' ? r.from[1] : r.from[0];
+      const yaw = r.axis === 'x' ? Math.PI / 2 : 0;
+      for (let s = a0; s < a1 - 1e-6; s += 0.5) {
+        const m = s + 0.25;
+        const x = r.axis === 'x' ? m : c, z = r.axis === 'x' ? c : m;
+        const onRoad = roadAt(Math.floor(x), Math.floor(z));
+        const y = hAt(x, z);
+        if (!onRoad) {
+          quad(x, z, ux, uz, 0.25, 0.42, 0.025);
+          // A sleeper across the track
+          box(sleepers, x - W / 2, y + 0.045, z - D / 2, 0.66, 0.04, 0.12, yaw + Math.PI / 2);
+        }
+        // Two rails (a little lower across a road, where they sit in the road surface)
+        const ry = y + (onRoad ? 0.035 : 0.085);
+        for (const side of [-1, 1]) {
+          const px = x + -uz * side * GAUGE, pz = z + ux * side * GAUGE;
+          box(steel, px - W / 2, ry, pz - D / 2, 0.045, 0.05, 0.5, yaw);
+        }
+      }
+    }
+    if (bed.length) group.add(mesh(bed, bedMat, false));
+    if (sleepers.length) group.add(mesh(sleepers, sleeperMat, false));
+    if (steel.length) group.add(mesh(steel, steelMat, false));
+    // Crossing gates: one on each side of the rail, on the right of the traffic that meets it
+    for (const c of crossings) {
+      const along = c.railAxis === 'x' ? [1, 0] : [0, 1];   // along the rail
+      const across = c.railAxis === 'x' ? [0, 1] : [1, 0];  // along the road
+      for (const side of [-1, 1]) {
+        // Post at the road edge, a cell back from the rail
+        const px = c.x + across[0] * side * 1.05 + along[0] * side * (c.roadHalf + 0.18);
+        const pz = c.z + across[1] * side * 1.05 + along[1] * side * (c.roadHalf + 0.18);
+        if (px < 0 || pz < 0 || px > W || pz > D) continue;
+        const y = hAt(px, pz);
+        const gate = new THREE.Group();
+        gate.position.set(px - W / 2, y, pz - D / 2);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.62, 8), postMat);
+        post.position.y = 0.31; post.castShadow = true;
+        gate.add(post);
+        // Two lamps on a black board, facing the road
+        const board = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.03), darkMat);
+        board.position.y = 0.5;
+        const lamps = [], faces = [];
+        for (const k of [-1, 1]) {
+          const lm = new THREE.MeshStandardMaterial({ color: lampOff, emissive: '#ff3b2f', emissiveIntensity: 0, roughness: 0.4 });
+          const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10).rotateX(Math.PI / 2), lm);
+          lamp.position.set(k * 0.075, 0.5, 0);
+          lamps.push(lm);
+          const face = new THREE.Group();
+          face.add(lamp);
+          faces.push(face);
+          gate.add(face);
+        }
+        gate.add(board);
+        // The arm: hinged at the post, reaching across the near half of the road
+        const hinge = new THREE.Group();
+        hinge.position.y = 0.36;
+        const len = c.roadHalf + 0.3;
+        const arm = new THREE.Group();
+        for (let i = 0; i < 4; i++) {
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(len / 4, 0.04, 0.03), i % 2 ? stripeMat : armMat);
+          seg.position.x = (i + 0.5) * (len / 4);
+          seg.castShadow = true;
+          arm.add(seg);
+        }
+        hinge.add(arm);
+        gate.add(hinge);
+        // Turn the gate so its arm reaches across the lane (toward the road's middle) and its lamps face the traffic
+        const ax = -along[0] * side, az = -along[1] * side; // toward the road middle
+        const yaw = Math.atan2(-az, ax);
+        gate.rotation.y = yaw;
+        // Local +z points along (sin, cos) of the turn: put the lamps on the side that faces the cars coming in
+        const zs = Math.sin(yaw) * across[0] * side + Math.cos(yaw) * across[1] * side >= 0 ? 1 : -1;
+        for (const f of faces) f.position.z = zs * 0.025;
+        group.add(gate);
+        gates.push({ crossing: c, hinge, lamps, down: 0 });
+      }
+    }
+    world.add(group);
+    return group;
+  }
+
+  // closed: Set of crossings that are closed; t: world time (s) for the blinking
+  function update(closed, dt, t) {
+    for (const g of gates) {
+      const shut = closed.has(g.crossing);
+      g.down += ((shut ? 1 : 0) - g.down) * Math.min(1, dt * 2.2);
+      g.hinge.rotation.z = (1 - g.down) * 1.35; // up: nearly upright; down: level over the road
+      const on = shut ? Math.floor(t * 2.2) % 2 : -1;
+      g.lamps[0].emissiveIntensity = on === 0 ? 1.6 : 0;
+      g.lamps[1].emissiveIntensity = on === 1 ? 1.6 : 0;
+    }
+  }
+  function dispose(world) {
+    if (!group) return;
+    world.remove(group);
+    group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    group = null; gates = [];
+  }
+  return { build, update, dispose, get group() { return group; }, get gates() { return gates; } };
+}

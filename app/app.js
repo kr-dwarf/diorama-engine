@@ -14,7 +14,7 @@ import { createThumbs } from './thumbs.js';
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'railway-town', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.
 const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
@@ -67,7 +67,10 @@ const { t } = i18n;
 // Light mode (0.29): kept in this browser once chosen; 'auto' until the person picks
 const LIGHT_KEY = 'diorama-engine-light';
 const lightSaved = (() => { try { return localStorage.getItem(LIGHT_KEY); } catch { return null; } })();
-const engine = createEngine($('view'), { preserveDrawingBuffer: true, light: lightSaved === 'on' });
+const lightChosen = () => { try { return !!localStorage.getItem(LIGHT_KEY); } catch { return false; } };
+// With no saved choice, a computer with little memory or few cores starts in light mode (0.31)
+const weakDevice = (() => { const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency; return (mem && mem <= 4) || (cores && cores <= 2); })();
+const engine = createEngine($('view'), { preserveDrawingBuffer: true, light: lightSaved === 'on' || (!lightSaved && weakDevice) });
 window.__engine = engine; // for debugging
 const thumbs = createThumbs(engine);
 const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PARTS, thumbs, onPick: ref => { current = ref; showLookbar(); } });
@@ -223,7 +226,7 @@ document.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { brush
 document.querySelectorAll('[data-erasew]').forEach(b => b.onclick = () => { eraseMode = b.dataset.erasew; markChips('erasew', eraseMode); });
 
 // Road width
-document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+document.querySelectorAll('[data-roadw]').forEach(b => b.onclick = () => { roadW = b.dataset.roadw === 'rail' ? 'rail' : Number(b.dataset.roadw); markChips('roadw', b.dataset.roadw); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 
 // Part to place: chosen in the pack picker (parts-ui.js)
 
@@ -514,6 +517,7 @@ canvas.addEventListener('pointerup', async e => {
     const what = engine.removeAt(e.clientX, e.clientY, eraseMode);
     if (!what) toast(t('toast.nothing'));
     else if (what === 'road') toast(t(eraseMode === 'cell' ? 'toast.roadCell' : 'toast.roadSegment'));
+    else if (what === 'rail') toast(t(eraseMode === 'cell' ? 'toast.railCell' : 'toast.railSegment'));
     if (e.pointerType === 'mouse') engine.showErasePreview(e.clientX, e.clientY, eraseMode); else engine.hideErasePreview();
   } else if (tool === 'road') {
     const g = engine.pick(e.clientX, e.clientY);
@@ -523,11 +527,12 @@ canvas.addEventListener('pointerup', async e => {
       engine.showRoadPreview(g, g, roadW);
       setRoadStep(t('road.end'));
     } else {
-      const res = engine.addRoad(roadStart, g, roadW);
+      const rail = roadW === 'rail';
+      const res = rail ? engine.addRail(roadStart, g) : engine.addRoad(roadStart, g, roadW);
       roadStart = null;
       engine.hideRoadPreview();
       setRoadStep(t('road.start'));
-      toast(res.ok ? t('toast.roadMade') : i18n.reason(res));
+      toast(res.ok ? t(rail ? 'toast.railMade' : 'toast.roadMade') : i18n.reason(res));
     }
   } else if (tool === 'hill') {
     const res = engine.shapeHill(engine.pick(e.clientX, e.clientY), hillDir);
@@ -570,16 +575,18 @@ $('light').onchange = e => {
   try { localStorage.setItem(LIGHT_KEY, e.target.checked ? 'on' : 'off'); } catch { /* keep going */ }
   toast(t(e.target.checked ? 'toast.lightOn' : 'toast.lightOff'));
 };
-// When no choice is saved, watch the first seconds after a scene opens: if pictures take over 45 ms
-// (under about 22 a second), turn light mode on once and say so.
-let lightWatched = false;
+// When no choice is saved, watch the first seconds after each scene opens: if pictures take over 40 ms
+// (under about 25 a second), turn light mode on once and say so. A bigger example can be the one that
+// is too much, so every scene that opens is watched until light mode is on or a choice is saved (0.31).
+let lightWatch = 0;
 function watchSpeed() {
-  if (lightWatched || lightSaved || engine.light) return;
-  lightWatched = true;
+  if (lightChosen() || engine.light) return;
+  const mine = ++lightWatch;
   const look = () => {
+    if (mine !== lightWatch) return; // a newer scene started its own watch
     if (document.hidden) { setTimeout(look, 5000); return; } // a hidden tab draws nothing worth timing
     const ms = engine.frameMs();
-    if (ms > 45 && !engine.light) {
+    if (ms > 40 && !engine.light && !lightChosen()) {
       engine.setLight(true);
       $('light').checked = true;
       try { localStorage.setItem(LIGHT_KEY, 'on'); } catch { /* keep going */ }
@@ -614,6 +621,7 @@ async function openScene(scene) {
   parts.checkTrust();
   renderReports();
   showPartWarn();
+  watchSpeed();
 }
 // When parts fail their checks, say which and why on the screen, not only as gray boxes (0.25)
 async function showPartWarn() {
@@ -721,7 +729,7 @@ $('v-prompt').onclick = async () => {
   let text = '';
   try { const md = await (await fetch('prompts/video-script.md')).text(); text = md.split('\n---\n').slice(1).join('\n---\n').trim(); } catch { text = ''; }
   const w = videoWorld();
-  const scene = { size: [w.w, w.d], movers: w.movers.slice(0, 60).map(m => ({ id: m.id, kind: m.travel, part: m.part })), parts: engine.count, roads: engine.roads.length, now: { time: engine.clock.time, weather: engine.weather.type, season: engine.season } };
+  const scene = { size: [w.w, w.d], movers: w.movers.slice(0, 60).map(m => ({ id: m.id, kind: m.travel, part: m.part })), parts: engine.count, roads: engine.roads.length, rails: engine.rails.length, now: { time: engine.clock.time, weather: engine.weather.type, season: engine.season } };
   text += `\n\n## This scene\n\n\`\`\`json\n${JSON.stringify(scene)}\n\`\`\`\n\n## The video I want\n\n`;
   try { await navigator.clipboard.writeText(text); toast(t('video.promptCopied')); }
   catch { $('v-script').value = text; $('v-script').select(); toast(t('toast.copyManual')); }
@@ -846,8 +854,10 @@ function updateCount() {
   const broken = engine.brokenList().length;
   const hills = engine.ground.hills.length;
   const roads = sc.ground.roads.length;
+  const rails = (sc.ground.rails || []).length;
   $('count').textContent = (counts.join(' · ') || t('count.none'))
     + (roads ? ` · ${t('count.roads', roads)}` : '')
+    + (rails ? ` · ${t('count.rails', rails)}` : '')
     + (hills ? ` · ${t('count.hills', hills)}` : '')
     + (sc.ground.terrain && sc.ground.terrain.mountains.length ? ` · ${t('count.mountains', sc.ground.terrain.mountains.length)}` : '')
     + (broken ? ` · ${t('count.broken', broken)}` : '');

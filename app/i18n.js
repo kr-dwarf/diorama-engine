@@ -8,7 +8,7 @@ const LANG_KEY = 'diorama-engine-lang';
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.30',
+  title: 'Diorama Engine v0.31',
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -56,6 +56,7 @@ const en = {
   'part.timber-house@1': 'Timber house', 'part.castle-tower@1': 'Castle tower', 'part.windmill@1': 'Windmill', 'part.market-stall@1': 'Market stall', 'part.well@1': 'Well', 'part.hay-cart@1': 'Hay cart',
   'part.lighthouse@1': 'Lighthouse', 'part.fish-market@1': 'Fish market', 'part.beach-hut@1': 'Beach hut', 'part.net-rack@1': 'Squid drying rack', 'part.fishing-boat@1': 'Squid boat',
   'part.glass-tower@1': 'Glass tower', 'part.shuttle@1': 'Driverless shuttle', 'part.charger@1': 'EV charger', 'part.drone-pad@1': 'Drone pad', 'part.smart-kiosk@1': 'Unstaffed shop',
+  'part.train@1': 'Commuter train', 'part.diesel-train@1': 'Diesel train', 'part.rail-station@1': 'Train station',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
   'pack.mineAbout': 'Parts you made with an AI. They are kept in this browser and saved inside your scenes.',
@@ -103,6 +104,7 @@ const en = {
   'hill.up': 'Raise', 'hill.down': 'Lower', flatten: 'Flatten',
   'erase.cell': 'One road cell', 'erase.segment': 'Between crossings', 'erase.hint': 'Erases only what you tap',
   'road.narrow': 'Narrow', 'road.normal': 'Normal', 'road.wide': 'Wide',
+  'road.rail': 'Rail',
   'road.start': 'Tap the start point', 'road.end': 'Tap the end point',
   'size.w': 'Width', 'size.d': 'Depth', make: 'Make ground',
   'size.hint': 'A new ground is empty. 4 to 400 cells. Over 200 can be slow on a phone.',
@@ -130,7 +132,7 @@ const en = {
   'example.small-town': 'Small town',
   'example.island': 'Island village',
   'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city', 'example.medieval-village': 'Medieval village',
-  'example.seaside-town': 'Seaside town', 'example.future-city': 'Near-future city',
+  'example.seaside-town': 'Seaside town', 'example.railway-town': 'Railway town', 'example.future-city': 'Near-future city',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -173,6 +175,7 @@ const en = {
   'param.awning': 'Awning', 'param.canopy': 'Canopy', 'param.straw': 'Straw', 'param.jars': 'Jars',
   'param.rows': 'Rows', 'param.cap': 'Top stones', 'param.cab': 'Cab', 'param.transformer': 'Transformer',
   'param.lamp': 'Lamp', 'param.skin': 'Skin', 'param.hair': 'Hair', 'param.top': 'Top', 'param.bottom': 'Bottom', 'param.hat': 'Hat',
+  'param.cars': 'Cars', 'param.stripe': 'Stripe', 'param.coaches': 'Coaches',
   'look.toolHint': 'Drag to turn the view, and pinch or scroll to zoom. Pick a tool above to change the world.',
   'sec.env': 'Season and weather',
   'sec.world': 'Ground and examples',
@@ -208,6 +211,7 @@ const en = {
   'toast.roadCell': 'Erased one road cell',
   'toast.roadSegment': 'Erased the road between crossings',
   'toast.roadMade': 'Road made',
+  'toast.railMade': 'Rails laid', 'toast.railCell': 'Erased one rail cell', 'toast.railSegment': 'Erased the rail between junctions',
   'toast.made': (w, d) => `Made a ${w}×${d} ground`,
   'toast.example': name => `Opened the example: ${name}`,
   'toast.skipped': n => `Left out ${n} part(s) that could not be placed`,
@@ -226,6 +230,7 @@ const en = {
   count: (label, n) => `${label} ${n}`,
   'count.roads': n => `Roads ${n}`,
   'count.hills': n => `Hills ${n}`,
+  'count.rails': n => `Rails ${n}`,
   'count.mountains': n => `Mountains ${n}`,
   'count.broken': n => `Gray boxes ${n}`,
   'video.title': 'Video and sharing', 'video.preset': 'Script', 'video.format': 'File', 'video.scriptBox': 'Video script',
@@ -259,7 +264,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.30',
+  title: '디오라마 엔진 v0.31',
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',
@@ -307,6 +312,7 @@ const ko = {
   'part.timber-house@1': '목조 골조 집', 'part.castle-tower@1': '성탑', 'part.windmill@1': '풍차', 'part.market-stall@1': '시장 좌판', 'part.well@1': '우물', 'part.hay-cart@1': '건초 수레',
   'part.lighthouse@1': '등대', 'part.fish-market@1': '어시장', 'part.beach-hut@1': '바닷가 오두막', 'part.net-rack@1': '오징어 덕장', 'part.fishing-boat@1': '집어등 어선',
   'part.glass-tower@1': '유리 타워', 'part.shuttle@1': '무인 셔틀', 'part.charger@1': '충전기', 'part.drone-pad@1': '드론 착륙장', 'part.smart-kiosk@1': '무인 가게',
+  'part.train@1': '전철', 'part.diesel-train@1': '디젤 기차', 'part.rail-station@1': '기차역',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
   'pack.mineAbout': 'AI로 만든 내 부품이에요. 이 브라우저에 남고, 장면을 저장하면 장면 안에도 들어가요.',
@@ -354,6 +360,7 @@ const ko = {
   'hill.up': '올리기', 'hill.down': '내리기', flatten: '평평하게',
   'erase.cell': '길 한 칸', 'erase.segment': '교차로 사이', 'erase.hint': '누른 것 하나만 지워요',
   'road.narrow': '좁게', 'road.normal': '보통', 'road.wide': '넓게',
+  'road.rail': '철길',
   'road.start': '시작점을 눌러 주세요', 'road.end': '끝점을 눌러 주세요',
   'size.w': '가로', 'size.d': '세로', make: '바닥 만들기',
   'size.hint': '새 바닥은 비어 있어요. 4에서 400칸까지 돼요. 200칸이 넘으면 휴대폰에서는 느릴 수 있어요.',
@@ -381,7 +388,7 @@ const ko = {
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
   'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시', 'example.medieval-village': '중세 마을',
-  'example.seaside-town': '바닷가 마을', 'example.future-city': '가까운 미래 도시',
+  'example.seaside-town': '바닷가 마을', 'example.railway-town': '기찻길 마을', 'example.future-city': '가까운 미래 도시',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -424,6 +431,7 @@ const ko = {
   'param.awning': '차양', 'param.canopy': '천막', 'param.straw': '짚', 'param.jars': '항아리 수',
   'param.rows': '줄 수', 'param.cap': '갓돌', 'param.cab': '운전석', 'param.transformer': '변압기',
   'param.lamp': '가로등', 'param.skin': '피부', 'param.hair': '머리색', 'param.top': '윗옷', 'param.bottom': '아랫옷', 'param.hat': '모자',
+  'param.cars': '칸 수', 'param.stripe': '띠 색', 'param.coaches': '객차 수',
   'look.toolHint': '끌어서 돌려 보고, 두 손가락이나 휠로 확대해요. 세상을 바꾸려면 위에서 도구를 고르세요.',
   'sec.env': '계절과 날씨',
   'sec.world': '땅과 예제',
@@ -459,6 +467,7 @@ const ko = {
   'toast.roadCell': '길 한 칸을 지웠어요',
   'toast.roadSegment': '교차로 사이 길을 지웠어요',
   'toast.roadMade': '길을 만들었어요',
+  'toast.railMade': '철길을 깔았어요', 'toast.railCell': '철길 한 칸을 지웠어요', 'toast.railSegment': '갈림길 사이 철길을 지웠어요',
   'toast.made': (w, d) => `${w}×${d} 바닥을 만들었어요`,
   'toast.example': name => `예제를 열었어요: ${name}`,
   'toast.skipped': n => `놓을 수 없는 부품 ${n}개는 뺐어요`,
@@ -477,6 +486,7 @@ const ko = {
   count: (label, n, unit) => `${label} ${n}${unit}`,
   'count.roads': n => `길 ${n}`,
   'count.hills': n => `언덕 ${n}`,
+  'count.rails': n => `철길 ${n}`,
   'count.mountains': n => `산 ${n}`,
   'count.broken': n => `회색 상자 ${n}`,
   'video.title': '영상과 공유', 'video.preset': '대본', 'video.format': '파일', 'video.scriptBox': '영상 대본',
@@ -533,6 +543,14 @@ const ko = {
   'reason.waterBlocked': '부품이나 길이 있어서 물을 놓을 수 없어요',
   'reason.maxWater': '물은 4000칸까지예요',
   'reason.noWater': '여기에는 지울 물이 없어요',
+  'reason.onRail': '철길 위에는 놓을 수 없어요',
+  'reason.badRail': '거기에는 철길을 깔 수 없어요',
+  'reason.railOnWater': '철길은 물 위로 지나갈 수 없어요',
+  'reason.railBlocked': '철길이 지나갈 자리에 부품이 있어요',
+  'reason.railAlongRoad': '철길은 길을 가로지를 수만 있고, 길을 따라 깔 수는 없어요',
+  'reason.roadAlongRail': '길은 철길을 가로지를 수만 있고, 철길을 따라 낼 수는 없어요',
+  'reason.maxRails': '철길은 48개까지예요',
+  'reason.needRail': '먼저 철길을 깔고, 기차는 철길 위에 놓아 주세요',
   // validator check labels (by id); details stay in English
   'check.forbidden': '금지된 것 없음',
   'check.exports': 'meta와 build를 내보냄',
@@ -553,7 +571,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대', 'lighthouse@1': '곳', 'fish-market@1': '곳', 'beach-hut@1': '채', 'net-rack@1': '개', 'fishing-boat@1': '척', 'glass-tower@1': '채', 'shuttle@1': '대', 'charger@1': '개', 'drone-pad@1': '곳', 'smart-kiosk@1': '곳' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대', 'lighthouse@1': '곳', 'fish-market@1': '곳', 'beach-hut@1': '채', 'net-rack@1': '개', 'fishing-boat@1': '척', 'glass-tower@1': '채', 'shuttle@1': '대', 'charger@1': '개', 'drone-pad@1': '곳', 'smart-kiosk@1': '곳', 'train@1': '대', 'diesel-train@1': '대', 'rail-station@1': '곳' };
 const DICTS = { en, ko };
 
 export function pickLang() {

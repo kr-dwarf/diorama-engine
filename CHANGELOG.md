@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.31.0 — trains and rails, and a lighter picture on laptops
+
+- **Rails.** The Road tool has a new **Rail** chip: tap a start and an end point to lay a straight track one cell wide
+  (gravel bed, sleepers and two steel rails) through the cell centers. Rails join at corners and junctions, can cross a
+  road at a right angle (a **level crossing** with gates and blinking lamps appears there by itself) but cannot run
+  along one, and cannot go into water. Parts cannot stand on rails. Erase takes one rail cell or the whole rail, and
+  laying and erasing rails are undone like roads. The sea takes away rails it covers.
+- **Trains.** A mover with `travel: 'rail'` runs on the rails as a line of cars that bend through corners one after
+  another. It slows for corners, keeps clear of other trains, waits at the end of the line and turns back, and at a
+  junction usually goes straight on. When a train comes near a level crossing the gates come down and cars wait;
+  a train waits too if a car is still standing on the crossing. People cross the rails like a road and keep out of
+  a train's way.
+- **Stations.** A static part with `railStop: true` is a station: a train that passes beside it stops with its middle
+  at the platform for four seconds. People can sit and wait on the platform.
+- New pack **Railway** with three parts: an electric commuter train (2 to 4 cars, four stripe colors, a pantograph,
+  lit windows at night), a diesel train (a locomotive pulling 1 to 3 coaches, four colors, a puff of smoke) and an
+  island station with a roof (benches, lamps at night, snow on the roof in winter). The pack also lists lamps,
+  benches, cars, the bus, houses, the shop, trees, people and children. A new example, **Railway town**, has a loop
+  of track around a small town, two stations, four level crossings and two trains on an autumn morning.
+- **Lighter on laptops.** The shadow map, the second pass over the whole world and the biggest cost on built-in
+  graphics, is no longer redrawn on every picture: light mode redraws it every other picture, and a still world (no
+  vehicles, people or trains, clock stopped) every fourth; any edit redraws it at once and video frames always do.
+  Light mode also draws half the raindrops and snowflakes. With no saved choice, a computer that reports 4 GB of
+  memory or less, or two cores or fewer, starts in light mode, and the speed check that turns light mode on now runs
+  after every scene that opens (not only the first) and starts at 40 ms a picture instead of 45.
+- Scene format: `ground.rails` is a list of `{ "from": [x, z], "to": [x, z] }`, along x or z only, up to 48. Older
+  engines ignore it. A scene with no rails saves no `rails` key.
+- Engine: `addRail(a, b)`, `removeRailAt(cell, mode)`, `rails`, `railNetwork`, `crossingsState()`,
+  `trainsState()` and `stationStops`. New reason codes: `onRail`, `needRail`, `badRail`, `railOnWater`, `railBlocked`,
+  `railAlongRoad`, `roadAlongRail` and `maxRails`. The validator accepts `travel: 'rail'` (footprint 1 wide and 2 to
+  12 long) and `railStop` on static parts.
+
 ## 0.30.0 — a seaside town, a near-future city and painting placed parts
 
 - New pack **Seaside town** with five parts: a lighthouse (2 x 2; red, black or blue stripes; after dark and in fog or

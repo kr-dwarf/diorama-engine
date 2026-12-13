@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "rail-station@1",
+  "file": "part.js",
+  "sha256": "0d29f71fa4ff1c097cacaac7c005c53eb8e79fbba296927b5d4620435b692fa2",
+  "kind": "static",
+  "footprint": [
+    2,
+    6
+  ],
+  "maxHeight": 1,
+  "does": [
+    "sit"
+  ],
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

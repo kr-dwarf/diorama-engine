@@ -34,6 +34,10 @@ const SPOTS = {
   'house-basic': { home: [{ x: -0.4, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
   school: { school: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true, room: 99 }] },
   // reach: the access cell, in the part's frame (here the land cell behind the pier), so they walk out along it
+  // Back-to-back benches on the platform (0.31), each person facing the track on their side
+  'rail-station': {
+    sit: [-1.55, -0.25].flatMap(z => [{ x: 0.2, z, lift: 0.16, pose: 'sit', face: Math.PI / 2 }, { x: -0.2, z, lift: 0.16, pose: 'sit', face: -Math.PI / 2 }]),
+  },
   'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };

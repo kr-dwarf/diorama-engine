@@ -1,0 +1,821 @@
+{
+  "engine": "0.8",
+  "seed": 3131,
+  "ground": {
+    "width": 40,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "terrain": {
+      "seed": 5,
+      "mountains": [
+        {
+          "at": [
+            8,
+            0
+          ],
+          "peaks": 2,
+          "height": 2.4,
+          "spread": 3,
+          "seed": 2
+        },
+        {
+          "at": [
+            31,
+            27
+          ],
+          "peaks": 1,
+          "height": 1.8,
+          "spread": 3,
+          "seed": 7
+        }
+      ],
+      "sea": {
+        "side": "none",
+        "size": 4
+      },
+      "water": []
+    },
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          40,
+          28
+        ],
+        "type": "grass"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          20,
+          0
+        ],
+        "to": [
+          20,
+          27
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          0,
+          13
+        ],
+        "to": [
+          39,
+          13
+        ],
+        "width": 2
+      }
+    ],
+    "rails": [
+      {
+        "from": [
+          3,
+          4.5
+        ],
+        "to": [
+          36,
+          4.5
+        ]
+      },
+      {
+        "from": [
+          3,
+          22.5
+        ],
+        "to": [
+          36,
+          22.5
+        ]
+      },
+      {
+        "from": [
+          3.5,
+          4
+        ],
+        "to": [
+          3.5,
+          23
+        ]
+      },
+      {
+        "from": [
+          36.5,
+          4
+        ],
+        "to": [
+          36.5,
+          23
+        ]
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "07:20",
+      "speed": 300
+    },
+    "season": {
+      "current": "autumn"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.4
+    }
+  },
+  "pins": {
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "child@1": "0c568e778689e7b0a66e7ab95dc86a3677febac9997c0b658671311bec35d9c6",
+    "diesel-train@1": "f8332dc2377f5aa23419b5f585665a0c2788d4888191690878b2dd047d76c506",
+    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "person-basic@1": "83beccc7ab4cbd53a859173509f6523508b6f1a658341d9c6bd7408fda62ad04",
+    "rail-station@1": "0d29f71fa4ff1c097cacaac7c005c53eb8e79fbba296927b5d4620435b692fa2",
+    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "train@1": "d9b4b1e719fa37452c4dbb11c1b29dc702956bd4334dface0eaeab0556803f1b",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
+  },
+  "parts": [
+    {
+      "id": "rail-station-1",
+      "part": "rail-station@1",
+      "at": [
+        8,
+        5
+      ],
+      "rotate": 90,
+      "params": {
+        "roof": 0
+      }
+    },
+    {
+      "id": "rail-station-2",
+      "part": "rail-station@1",
+      "at": [
+        26,
+        20
+      ],
+      "rotate": 90,
+      "params": {
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-basic-1",
+      "part": "house-basic@2",
+      "at": [
+        6,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-2",
+      "part": "house-basic@2",
+      "at": [
+        9,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-3",
+      "part": "house-basic@2",
+      "at": [
+        12,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-4",
+      "part": "house-basic@2",
+      "at": [
+        15,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 0,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-5",
+      "part": "house-basic@2",
+      "at": [
+        23,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 1,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-6",
+      "part": "house-basic@2",
+      "at": [
+        26,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 2,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "house-basic-7",
+      "part": "house-basic@2",
+      "at": [
+        29,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0,
+        "chimney": 1
+      }
+    },
+    {
+      "id": "house-basic-8",
+      "part": "house-basic@2",
+      "at": [
+        32,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1,
+        "chimney": 0
+      }
+    },
+    {
+      "id": "shop-basic-1",
+      "part": "shop-basic@1",
+      "at": [
+        7,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "shop-basic-2",
+      "part": "shop-basic@1",
+      "at": [
+        11,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "shop-basic-3",
+      "part": "shop-basic@1",
+      "at": [
+        24,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "shop-basic-4",
+      "part": "shop-basic@1",
+      "at": [
+        30,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-9",
+      "part": "house-basic@2",
+      "at": [
+        14,
+        16
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-basic-10",
+      "part": "house-basic@2",
+      "at": [
+        33,
+        16
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "streetlamp-1",
+      "part": "streetlamp@1",
+      "at": [
+        7,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-2",
+      "part": "streetlamp@1",
+      "at": [
+        14,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-3",
+      "part": "streetlamp@1",
+      "at": [
+        18,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-4",
+      "part": "streetlamp@1",
+      "at": [
+        22,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-5",
+      "part": "streetlamp@1",
+      "at": [
+        25,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-6",
+      "part": "streetlamp@1",
+      "at": [
+        32,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-7",
+      "part": "streetlamp@1",
+      "at": [
+        18,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-8",
+      "part": "streetlamp@1",
+      "at": [
+        22,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-9",
+      "part": "streetlamp@1",
+      "at": [
+        18,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        11,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@1",
+      "at": [
+        29,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        1,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        5,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        13,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-4",
+      "part": "tree-basic@1",
+      "at": [
+        27,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-5",
+      "part": "tree-basic@1",
+      "at": [
+        34,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-6",
+      "part": "tree-basic@1",
+      "at": [
+        38,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-basic-7",
+      "part": "tree-basic@1",
+      "at": [
+        38,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-basic-8",
+      "part": "tree-basic@1",
+      "at": [
+        1,
+        9
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-9",
+      "part": "tree-basic@1",
+      "at": [
+        1,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-10",
+      "part": "tree-basic@1",
+      "at": [
+        6,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-11",
+      "part": "tree-basic@1",
+      "at": [
+        14,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-basic-12",
+      "part": "tree-basic@1",
+      "at": [
+        24,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.6
+      }
+    },
+    {
+      "id": "tree-basic-13",
+      "part": "tree-basic@1",
+      "at": [
+        38,
+        26
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.8
+      }
+    }
+  ],
+  "movers": [
+    {
+      "id": "train-1",
+      "part": "train@1",
+      "at": [
+        13,
+        4.5
+      ],
+      "params": {
+        "cars": 3,
+        "stripe": 1
+      }
+    },
+    {
+      "id": "diesel-train-1",
+      "part": "diesel-train@1",
+      "at": [
+        29,
+        22.5
+      ],
+      "params": {
+        "coaches": 2,
+        "color": 2
+      }
+    },
+    {
+      "id": "car-basic-1",
+      "part": "car-basic@1",
+      "at": [
+        20.5,
+        9.5
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "car-basic-2",
+      "part": "car-basic@1",
+      "at": [
+        19.5,
+        19.5
+      ],
+      "params": {
+        "color": 3
+      }
+    },
+    {
+      "id": "bus-basic-1",
+      "part": "bus-basic@1",
+      "at": [
+        9.5,
+        13.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "car-basic-3",
+      "part": "car-basic@1",
+      "at": [
+        30.5,
+        12.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@1",
+      "at": [
+        9.5,
+        7.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@1",
+      "at": [
+        12.5,
+        7.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@1",
+      "at": [
+        27.5,
+        19.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@1",
+      "at": [
+        30.5,
+        19.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-5",
+      "part": "person-basic@1",
+      "at": [
+        17.5,
+        14.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-6",
+      "part": "person-basic@1",
+      "at": [
+        23.5,
+        11.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 0,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-7",
+      "part": "person-basic@1",
+      "at": [
+        8.5,
+        15.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-8",
+      "part": "person-basic@1",
+      "at": [
+        33.5,
+        14.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "child-1",
+      "part": "child@1",
+      "at": [
+        13.5,
+        7.5
+      ],
+      "params": {
+        "top": 2
+      }
+    }
+  ]
+}

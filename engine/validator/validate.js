@@ -5,7 +5,7 @@ import { sha256Hex } from '../core/hash.js';
 
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
-export const TRAVELS = ['road', 'water', 'air', 'foot']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot
+export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot, trains on rails (0.31)
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
 export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
@@ -107,7 +107,9 @@ export function metaCheck(meta) {
   if (!KINDS.includes(kind)) errs.push(`kind: ${KINDS.join(' or ')}`);
   if (kind === 'mover') {
     if (typeof meta.speed !== 'number' || !(meta.speed >= 0.5 && meta.speed <= 6)) errs.push('a mover needs speed 0.5-6 (cells/s)');
-    if (Array.isArray(fp) && (fp[0] > 2 || fp[1] > 4)) errs.push('a mover footprint is at most 2×4 cells');
+    // A train (travel rail, 0.31) is one cell wide and up to 12 cells long; any other mover is at most 2×4
+    if (meta.travel === 'rail') { if (Array.isArray(fp) && (fp[0] !== 1 || fp[1] < 2 || fp[1] > 12)) errs.push('a train (travel rail) is 1 cell wide and 2-12 cells long'); }
+    else if (Array.isArray(fp) && (fp[0] > 2 || fp[1] > 4)) errs.push('a mover footprint is at most 2×4 cells');
     if (meta.travel !== undefined && !TRAVELS.includes(meta.travel)) errs.push(`travel: ${TRAVELS.join(', ')}`);
     if (meta.draft !== undefined && !(typeof meta.draft === 'number' && meta.draft >= 0 && meta.draft <= 0.5)) errs.push('draft: 0-0.5 (how deep a ship sits in the water)');
     if (meta.travel === 'foot' && Array.isArray(fp) && (fp[0] !== 1 || fp[1] !== 1)) errs.push('a person (travel foot) is 1×1 cell');
@@ -122,6 +124,8 @@ export function metaCheck(meta) {
   // shore (0.26): the front row of cells stands over the water and the rest on land, like a pier. Static parts at
   // least 2 cells deep; posts may reach 0.8 below the ground into the water.
   if (meta.shore !== undefined && (meta.shore !== true || kind === 'mover' || !Array.isArray(fp) || fp[1] < 2)) errs.push('shore: true on a static part at least 2 cells deep');
+  // railStop (0.31): trains stop beside this part, like a station platform. Static parts only.
+  if (meta.railStop !== undefined && (meta.railStop !== true || kind === 'mover')) errs.push('railStop: true on a static part');
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 

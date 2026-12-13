@@ -50,13 +50,13 @@ Parts that move by themselves, like the bus, the car, the boat and the plane, ad
 ```js
   kind: 'mover',                // default 'static' (stays in its cells)
   speed: 2.2,                   // cells per second, 0.5-6
-  travel: 'road',               // 'road' (default), 'water', 'air' or 'foot'
+  travel: 'road',               // 'road' (default), 'water', 'air', 'foot' or 'rail'
   draft: 0.12,                  // water only: how deep the hull sits below the water line, 0-0.5 (default 0.1)
 ```
 
 - `travel: 'road'` drives along roads; `'water'` sails over the sea and painted water (it must be placed on water);
-  `'air'` flies over the board at a height the engine picks, above the highest ground.
-- footprint is `[width, length]`, at most 2×4 cells. The front faces +z and the bottom (wheels, keel) is at y = 0.
+  `'air'` flies over the board at a height the engine picks, above the highest ground; `'rail'` (0.31) runs on rails.
+- footprint is `[width, length]`, at most 2×4 cells (a train: 1 wide and 2 to 12 long). The front faces +z and the bottom (wheels, keel) is at y = 0.
 - A mover may have `tick(obj, dt, t)` too, for small motion such as a spinning propeller.
 - The engine decides position, heading, stopping and starting. The part only changes its look (lights etc.).
 - On roads, `speed` is the cruising speed. The engine eases up to it, slows for turns and stops at lights by itself,
@@ -97,6 +97,12 @@ it faces) must be over water and the rest on land, and it may reach down to 0.8 
 the water. It sits at the land's height, never below the water, with no foundation. People stand on it where it is. A
 part that does `'fish'` gets its fishing spots from the engine; people walk out from the land behind it on dry days
 between 6:00 and 19:00 and go home when rain or snow starts. See `fishing-pier@1`.
+
+**Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
+To bend through corners car by car, give each car its own child group with `userData.car = true` and
+`userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them
+along the track behind the head with a small gap. A train with no such children moves as one stiff piece. A static
+part with `railStop: true` is a station: trains stop beside it. See `train@1`, `diesel-train@1` and `rail-station@1`.
 
 ## ctx (tools from the engine)
 

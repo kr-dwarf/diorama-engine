@@ -1,0 +1,33 @@
+{
+  "manifest": 1,
+  "ref": "train@1",
+  "file": "part.js",
+  "sha256": "d9b4b1e719fa37452c4dbb11c1b29dc702956bd4334dface0eaeab0556803f1b",
+  "kind": "mover",
+  "footprint": [
+    1,
+    12
+  ],
+  "maxHeight": 0.95,
+  "travel": "rail",
+  "speed": 3.2,
+  "budget": 4000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "cars": {
+      "type": "number",
+      "min": 2,
+      "max": 4,
+      "default": 3
+    },
+    "stripe": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

@@ -15,6 +15,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
   const group = new THREE.Group();
   group.name = 'weather';
   parent.add(group);
+  let share = 1; // light mode (0.31) draws half the drops and flakes
   let rain = null, snow = null, rainData = null, snowData = null, maxRain = 0, maxSnow = 0;
 
   const dot = makeDotTexture(THREE);
@@ -49,14 +50,14 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
     if (!rain) return;
     rain.visible = type === 'rain';
     snow.visible = type === 'snow';
-    rain.geometry.setDrawRange(0, Math.round(maxRain * (0.15 + 0.85 * intensity)) * 2);
-    snow.geometry.setDrawRange(0, Math.round(maxSnow * (0.15 + 0.85 * intensity)));
+    rain.geometry.setDrawRange(0, Math.round(maxRain * (0.15 + 0.85 * intensity) * share) * 2);
+    snow.geometry.setDrawRange(0, Math.round(maxSnow * (0.15 + 0.85 * intensity) * share));
   }
 
   function update(dt, t) {
     if (type === 'rain') {
       const pos = rain.geometry.attributes.position.array;
-      const n = Math.round(maxRain * (0.15 + 0.85 * intensity));
+      const n = Math.round(maxRain * (0.15 + 0.85 * intensity) * share);
       const fall = 14 * dt, len = 0.45;
       for (let i = 0; i < n; i++) {
         let y = rainData[i * 3 + 1] - fall;
@@ -69,7 +70,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
       rain.geometry.attributes.position.needsUpdate = true;
     } else if (type === 'snow') {
       const pos = snow.geometry.attributes.position.array;
-      const n = Math.round(maxSnow * (0.15 + 0.85 * intensity));
+      const n = Math.round(maxSnow * (0.15 + 0.85 * intensity) * share);
       for (let i = 0; i < n; i++) {
         const j = i * 3;
         let y = pos[j + 1] - snowData[i * 2 + 1] * dt;
@@ -93,6 +94,7 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
       if (type !== before) bus.emit('weather', type);
     },
     setIntensity(v) { intensity = clamp01(v); apply(); },
+    setShare(v) { share = Math.min(1, Math.max(0.1, Number(v) || 1)); apply(); },
     publish() { bus.emit('weather', type); },
     update,
     toJSON() { return { type, intensity: Math.round(intensity * 100) / 100 }; },
