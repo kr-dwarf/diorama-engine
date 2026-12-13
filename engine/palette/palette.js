@@ -10,6 +10,18 @@ export const COLORS = {
   leafB: '#64a548',
   leafC: '#3d7a34',
   broken: '#9a9a9a',
+  wall: '#efe6d6',
+  wallWarm: '#e8d3b8',
+  roofRed: '#b5553c',
+  roofBlue: '#4f6f8f',
+  roofGreen: '#5f7f4f',
+  glass: '#3b4a5c',
+  glassLit: '#ffd27a',
+  door: '#7a5a3c',
+  metal: '#3e4347',
+  lampGlow: '#ffe2a3',
+  path: '#cbbd9f',
+  water: '#5f9fc4',
 };
 
 export function createPalette(THREE) {

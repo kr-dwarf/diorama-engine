@@ -1,4 +1,5 @@
-// 장면 파일 형식(engine 0.1). 바닥 크기, 시계 설정, 부품 배치만 담는다.
+// 장면 파일 형식(engine 0.2). 바닥 크기와 칸 종류, 시계 설정, 부품 배치를 담는다.
+export const TILE_TYPES = ['grass', 'path', 'soil', 'water'];
 export const LIMITS = { minSize: 4, maxSize: 120 };
 
 const clampInt = (v, lo, hi, dflt) => {
@@ -27,9 +28,9 @@ export function normalizeScene(raw) {
   const clock = (s.systems && s.systems.clock) || {};
   const parts = Array.isArray(s.parts) ? s.parts : [];
   return {
-    engine: '0.1',
+    engine: '0.2',
     seed: clampInt(s.seed, 0, 2 ** 31 - 1, 42),
-    ground: { width, depth, cell: 1, heights: 'flat', tiles: [{ area: [0, 0, width, depth], type: 'grass' }] },
+    ground: { width, depth, cell: 1, heights: 'flat', tiles: normalizeTiles(g.tiles, width, depth) },
     systems: {
       clock: {
         start: typeof clock.start === 'string' ? clock.start : '13:50',
@@ -46,4 +47,18 @@ export function normalizeScene(raw) {
         params: p.params && typeof p.params === 'object' ? { ...p.params } : {},
       })),
   };
+}
+
+// 칸 종류: [x, z, 가로, 세로] 영역에 종류를 칠한다. 뒤에 적은 것이 위에 덮인다.
+function normalizeTiles(tiles, width, depth) {
+  const out = [{ area: [0, 0, width, depth], type: 'grass' }];
+  if (!Array.isArray(tiles)) return out;
+  for (const t of tiles) {
+    if (!t || !Array.isArray(t.area) || !TILE_TYPES.includes(t.type)) continue;
+    const x = clampInt(t.area[0], 0, width - 1, 0), z = clampInt(t.area[1], 0, depth - 1, 0);
+    const w = clampInt(t.area[2], 1, width - x, 1), d = clampInt(t.area[3], 1, depth - z, 1);
+    if (x === 0 && z === 0 && w === width && d === depth && t.type === 'grass') continue;
+    out.push({ area: [x, z, w, d], type: t.type });
+  }
+  return out;
 }

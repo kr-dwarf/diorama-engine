@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>디오라마 엔진 v0.1</title>
-<meta name="claude:search" content="디오라마 엔진 v0.1: a×b 격자 바닥, 검사를 거쳐 꽂히는 나무 부품, 낮밤 시간 슬라이더">
+<title>디오라마 엔진 v0.2</title>
+<meta name="claude:search" content="디오라마 엔진 v0.2: a×b 격자 바닥, 검사를 통과한 부품(나무, 집, 가로등)만 꽂히는 작은 동네, 낮밤 시간 슬라이더">
 <link rel="stylesheet" href="app/app.css">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
@@ -31,8 +31,17 @@
 
   <section class="row tools" role="radiogroup" aria-label="도구">
     <button class="seg on" data-tool="look" role="radio" aria-checked="true">둘러보기</button>
-    <button class="seg" data-tool="plant" role="radio" aria-checked="false">나무 심기</button>
+    <button class="seg" data-tool="place" role="radio" aria-checked="false">놓기</button>
     <button class="seg" data-tool="erase" role="radio" aria-checked="false">지우기</button>
+  </section>
+
+  <section class="row picker" id="picker" hidden>
+    <div class="chips" role="radiogroup" aria-label="놓을 부품">
+      <button class="chip on" data-part="tree-basic@1" role="radio" aria-checked="true">나무</button>
+      <button class="chip" data-part="house-basic@1" role="radio" aria-checked="false">집</button>
+      <button class="chip" data-part="streetlamp@1" role="radio" aria-checked="false">가로등</button>
+    </div>
+    <button id="rotate" class="btn" aria-label="놓을 방향 돌리기">↻ <span id="rot">0°</span></button>
   </section>
 
   <div class="more">
@@ -45,7 +54,7 @@
     <p class="hint">새 바닥은 비어 있어요. 4에서 120칸까지 돼요.</p>
 
     <section class="row misc">
-      <span id="count" class="muted">나무 0그루</span>
+      <span id="count" class="muted">부품 0개</span>
       <label class="check"><input id="grid" type="checkbox" checked> 격자</label>
       <button id="demo" class="btn">처음 장면</button>
     </section>

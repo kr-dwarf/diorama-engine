@@ -5,8 +5,14 @@ import { PHASES } from '../engine/systems/clock.js';
 import { LIMITS } from '../engine/core/scene.js';
 
 const $ = id => document.getElementById(id);
-const TREE = 'tree-basic@1';
-const SAVE_KEY = 'diorama-engine-v0.1-scene';
+const SAVE_KEY = 'diorama-engine-v0.2-scene';
+const PARTS = {
+  'tree-basic@1': { label: '나무', unit: '그루', params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
+  'house-basic@1': { label: '집', unit: '채', params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
+  'streetlamp@1': { label: '가로등', unit: '개', params: () => ({}) },
+};
+let current = 'tree-basic@1';
+let rotate = 0;
 
 const engine = createEngine($('view'), { preserveDrawingBuffer: true });
 window.__engine = engine; // 확인용
@@ -41,17 +47,25 @@ let tool = 'look';
 document.querySelectorAll('.seg').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
   document.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
-  if (tool !== 'plant') engine.hidePreview();
-  if (tool === 'plant') toast('바닥을 누르면 나무를 심어요');
+  $('picker').hidden = tool !== 'place';
+  if (tool !== 'place') engine.hidePreview();
+  if (tool === 'place') toast(`바닥을 누르면 ${PARTS[current].label}을(를) 놓아요`);
   if (tool === 'erase') toast('나무를 누르면 지워요');
 });
+
+// 놓을 부품 고르기와 방향
+document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  current = b.dataset.part;
+  document.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+});
+$('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
 // 누르기와 끌기 구분: 6px 넘게 움직이면 카메라 돌리기로 본다
 const canvas = $('view');
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', e => {
-  if (tool === 'plant' && e.pointerType === 'mouse' && !down) engine.showPreview(TREE, engine.pick(e.clientX, e.clientY));
+  if (tool === 'place' && e.pointerType === 'mouse' && !down) engine.showPreview(current, engine.pick(e.clientX, e.clientY), rotate);
 });
 canvas.addEventListener('pointerleave', () => engine.hidePreview());
 canvas.addEventListener('pointerup', async e => {
@@ -59,14 +73,13 @@ canvas.addEventListener('pointerup', async e => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
   if (moved > 6 || tool === 'look') return;
-  if (tool === 'plant') {
+  if (tool === 'place') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
-    const height = Math.round((2.4 + Math.random() * 2.4) * 10) / 10;
-    const res = await engine.place(TREE, g, { height });
+    const res = await engine.place(current, g, PARTS[current].params(), rotate);
     if (!res.ok) toast(res.reason);
     else if (res.broken) toast('부품이 검사를 통과하지 못해 회색 상자로 놓았어요');
-    if (e.pointerType === 'mouse') engine.showPreview(TREE, g);
+    if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
   } else if (tool === 'erase') {
     if (!engine.removeAt(e.clientX, e.clientY)) toast('여기에는 지울 게 없어요');
   }
@@ -147,11 +160,19 @@ async function renderReports() {
 
 // 바뀔 때마다 개수 표시와 자동 저장
 engine.onChange(() => {
-  const n = engine.serialize().parts.filter(p => p.part === TREE).length;
-  $('count').textContent = `나무 ${n}그루`;
+  const list = engine.serialize().parts;
+  const parts = Object.entries(PARTS).map(([ref, p]) => {
+    const n = list.filter(x => x.part === ref).length;
+    return n ? `${p.label} ${n}${p.unit}` : '';
+  }).filter(Boolean);
+  const broken = engine.brokenList().length;
+  $('count').textContent = (parts.join(' · ') || '부품 0개') + (broken ? ` · 회색 상자 ${broken}` : '');
   $('json').value = JSON.stringify(engine.serialize(), null, 2);
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* 저장 못 해도 계속 */ }
+  clearTimeout(repTimer);
+  repTimer = setTimeout(renderReports, 300);
 });
+let repTimer = 0;
 
 // 휴대폰에서 조작판 접기
 $('grab').onclick = () => $('panel').classList.toggle('folded');
@@ -169,6 +190,8 @@ if (matchMedia('(max-width: 640px)').matches) $('panel').classList.add('folded')
     console.error(e);
     await loadDemo();
   }
+  await engine.preload(Object.keys(PARTS));
+  renderReports();
   if (params.has('t')) engine.clock.set(Number(params.get('t')));
   else engine.clock.play(true);
   $('loading').remove();

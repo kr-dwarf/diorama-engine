@@ -296,7 +296,7 @@ export function createEngine(canvas, opts = {}) {
 
   function serialize() {
     return {
-      engine: '0.1',
+      engine: '0.2',
       seed: data.seed,
       ground: { width: ground.width, depth: ground.depth, cell: 1, heights: 'flat', tiles: data.ground.tiles },
       systems: { clock: clock.toJSON() },
@@ -342,6 +342,7 @@ export function createEngine(canvas, opts = {}) {
     get ground() { return ground; },
     get count() { return instances.size; },
     loadScene, place, removeAt, pick, showPreview,
+    preload(refs) { return Promise.all(refs.map(ensurePart)); },
     hidePreview() { preview.visible = false; },
     setGridVisible(v) { gridVisible = v; if (ground) ground.setGridVisible(v); },
     get gridVisible() { return gridVisible; },

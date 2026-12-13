@@ -1,0 +1,57 @@
+{
+  "part": "streetlamp@1",
+  "ok": true,
+  "triangles": 124,
+  "checks": [
+    {
+      "label": "금지된 것 없음",
+      "ok": true,
+      "detail": "네트워크, 화면, 전역, 타이머 접근 없음"
+    },
+    {
+      "label": "meta와 build를 내보냄",
+      "ok": true,
+      "detail": "있음"
+    },
+    {
+      "label": "정해진 것만 내보냄",
+      "ok": true,
+      "detail": "meta, build, react"
+    },
+    {
+      "label": "meta 형식",
+      "ok": true,
+      "detail": "streetlamp@1, 1×1칸, 높이 2.6 이하"
+    },
+    {
+      "label": "칸 안에 들어감",
+      "ok": true,
+      "detail": "가장 클 때 0.96×0.96 (허용 1×1)"
+    },
+    {
+      "label": "높이 제한",
+      "ok": true,
+      "detail": "가장 높을 때 2.41 (허용 2.6)"
+    },
+    {
+      "label": "삼각형 예산",
+      "ok": true,
+      "detail": "124 / 300"
+    },
+    {
+      "label": "신호 반응",
+      "ok": true,
+      "detail": "새벽·낮·저녁·밤, 0~24시 모두 에러 없음"
+    },
+    {
+      "label": "여러 번 만들기",
+      "ok": true,
+      "detail": "값 3가지 × 난수 3가지, 9번 모두 통과"
+    },
+    {
+      "label": "걸린 시간",
+      "ok": true,
+      "detail": "9.0ms (500ms 이하)"
+    }
+  ]
+}

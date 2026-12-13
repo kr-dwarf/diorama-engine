@@ -7,12 +7,22 @@ export function createGround(THREE, g, rng, palette) {
   // 윗면: 칸마다 풀색을 살짝 다르게
   const geo = new THREE.PlaneGeometry(w, d, w, d).toNonIndexed();
   geo.rotateX(-Math.PI / 2);
-  const base = new THREE.Color(palette.colors.grass);
+  // 칸마다 종류를 정한다 (뒤에 적은 영역이 위에 덮인다)
+  const kinds = new Array(w * d).fill('grass');
+  for (const t of g.tiles || []) {
+    const [ax, az, aw, ad] = t.area;
+    for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) kinds[z * w + x] = t.type;
+  }
+  const bases = {};
+  for (const name of ['grass', 'path', 'soil', 'water']) bases[name] = new THREE.Color(palette.colors[name] || palette.colors.grass);
   const c = new THREE.Color();
   const colors = new Float32Array(w * d * 6 * 3);
   let k = 0;
+  // PlaneGeometry는 칸을 윗줄부터(z가 작은 쪽부터) 왼쪽→오른쪽 순서로 만든다
   for (let i = 0; i < w * d; i++) {
-    c.copy(base).offsetHSL((rng() - 0.5) * 0.015, (rng() - 0.5) * 0.06, (rng() - 0.5) * 0.06);
+    const kind = kinds[i];
+    const jitter = kind === 'grass' ? 0.06 : 0.03;
+    c.copy(bases[kind]).offsetHSL((rng() - 0.5) * 0.015, (rng() - 0.5) * jitter, (rng() - 0.5) * jitter);
     for (let v = 0; v < 6; v++) { colors[k++] = c.r; colors[k++] = c.g; colors[k++] = c.b; }
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -37,7 +47,7 @@ export function createGround(THREE, g, rng, palette) {
   group.add(plinth);
 
   return {
-    group, top, width: w, depth: d,
+    group, top, width: w, depth: d, kinds,
     setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },
     // 격자 좌표(연속값, 0~w)를 월드 좌표로
     gridToWorld(gx, gz) { return new THREE.Vector3(gx - w / 2, 0, gz - d / 2); },

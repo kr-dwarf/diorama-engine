@@ -1,0 +1,57 @@
+{
+  "part": "tree-basic@1",
+  "ok": true,
+  "triangles": 84,
+  "checks": [
+    {
+      "label": "금지된 것 없음",
+      "ok": true,
+      "detail": "네트워크, 화면, 전역, 타이머 접근 없음"
+    },
+    {
+      "label": "meta와 build를 내보냄",
+      "ok": true,
+      "detail": "있음"
+    },
+    {
+      "label": "정해진 것만 내보냄",
+      "ok": true,
+      "detail": "meta, build, react, tick"
+    },
+    {
+      "label": "meta 형식",
+      "ok": true,
+      "detail": "tree-basic@1, 2×2칸, 높이 6 이하"
+    },
+    {
+      "label": "칸 안에 들어감",
+      "ok": true,
+      "detail": "가장 클 때 1.42×1.44 (허용 2×2)"
+    },
+    {
+      "label": "높이 제한",
+      "ok": true,
+      "detail": "가장 높을 때 4.94 (허용 6)"
+    },
+    {
+      "label": "삼각형 예산",
+      "ok": true,
+      "detail": "84 / 1500"
+    },
+    {
+      "label": "신호 반응",
+      "ok": true,
+      "detail": "새벽·낮·저녁·밤, 0~24시 모두 에러 없음"
+    },
+    {
+      "label": "여러 번 만들기",
+      "ok": true,
+      "detail": "값 3가지 × 난수 3가지, 9번 모두 통과"
+    },
+    {
+      "label": "걸린 시간",
+      "ok": true,
+      "detail": "14.6ms (500ms 이하)"
+    }
+  ]
+}

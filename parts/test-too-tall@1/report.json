@@ -1,0 +1,37 @@
+{
+  "part": "test-too-tall@1",
+  "ok": false,
+  "triangles": 0,
+  "checks": [
+    {
+      "label": "금지된 것 없음",
+      "ok": true,
+      "detail": "네트워크, 화면, 전역, 타이머 접근 없음"
+    },
+    {
+      "label": "meta와 build를 내보냄",
+      "ok": true,
+      "detail": "있음"
+    },
+    {
+      "label": "정해진 것만 내보냄",
+      "ok": true,
+      "detail": "meta, build"
+    },
+    {
+      "label": "meta 형식",
+      "ok": true,
+      "detail": "test-too-tall@1, 1×1칸, 높이 3 이하"
+    },
+    {
+      "label": "격리 실행",
+      "ok": false,
+      "detail": "기본값: 높이 5.00 > 3"
+    },
+    {
+      "label": "걸린 시간",
+      "ok": true,
+      "detail": "1.5ms (500ms 이하)"
+    }
+  ]
+}

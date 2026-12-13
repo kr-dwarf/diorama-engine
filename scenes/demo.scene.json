@@ -1,5 +1,5 @@
 {
-  "engine": "0.1",
+  "engine": "0.2",
   "seed": 42,
   "ground": {
     "width": 40,
@@ -10,51 +10,380 @@
       {
         "area": [
           0,
-          0,
+          13,
           40,
+          3
+        ],
+        "type": "path"
+      },
+      {
+        "area": [
+          18,
+          0,
+          3,
           30
         ],
-        "type": "grass"
+        "type": "path"
+      },
+      {
+        "area": [
+          30,
+          3,
+          7,
+          5
+        ],
+        "type": "water"
       }
     ]
   },
   "systems": {
     "clock": {
-      "start": "13:50",
+      "start": "17:20",
       "speed": 1200
     }
   },
   "parts": [
     {
+      "id": "house-1",
+      "part": "house-basic@1",
+      "at": [
+        2,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-2",
+      "part": "house-basic@1",
+      "at": [
+        6,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-3",
+      "part": "house-basic@1",
+      "at": [
+        10,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-4",
+      "part": "house-basic@1",
+      "at": [
+        14,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-5",
+      "part": "house-basic@1",
+      "at": [
+        23,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-6",
+      "part": "house-basic@1",
+      "at": [
+        27,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-7",
+      "part": "house-basic@1",
+      "at": [
+        31,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-8",
+      "part": "house-basic@1",
+      "at": [
+        35,
+        10
+      ],
+      "rotate": 0,
+      "params": {
+        "floors": 2,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-9",
+      "part": "house-basic@1",
+      "at": [
+        2,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-10",
+      "part": "house-basic@1",
+      "at": [
+        6,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-11",
+      "part": "house-basic@1",
+      "at": [
+        10,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 2,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-12",
+      "part": "house-basic@1",
+      "at": [
+        14,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 1
+      }
+    },
+    {
+      "id": "house-13",
+      "part": "house-basic@1",
+      "at": [
+        23,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "house-14",
+      "part": "house-basic@1",
+      "at": [
+        27,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 0
+      }
+    },
+    {
+      "id": "house-15",
+      "part": "house-basic@1",
+      "at": [
+        35,
+        17
+      ],
+      "rotate": 180,
+      "params": {
+        "floors": 1,
+        "roof": 2
+      }
+    },
+    {
+      "id": "lamp-1",
+      "part": "streetlamp@1",
+      "at": [
+        4,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lamp-2",
+      "part": "streetlamp@1",
+      "at": [
+        4,
+        16
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "lamp-3",
+      "part": "streetlamp@1",
+      "at": [
+        12,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lamp-4",
+      "part": "streetlamp@1",
+      "at": [
+        12,
+        16
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "lamp-5",
+      "part": "streetlamp@1",
+      "at": [
+        24,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lamp-6",
+      "part": "streetlamp@1",
+      "at": [
+        24,
+        16
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "lamp-7",
+      "part": "streetlamp@1",
+      "at": [
+        32,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lamp-8",
+      "part": "streetlamp@1",
+      "at": [
+        32,
+        16
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "lamp-9",
+      "part": "streetlamp@1",
+      "at": [
+        38,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "lamp-10",
+      "part": "streetlamp@1",
+      "at": [
+        38,
+        16
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "lamp-11",
+      "part": "streetlamp@1",
+      "at": [
+        17,
+        4
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "lamp-12",
+      "part": "streetlamp@1",
+      "at": [
+        17,
+        8
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "lamp-13",
+      "part": "streetlamp@1",
+      "at": [
+        17,
+        21
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "lamp-14",
+      "part": "streetlamp@1",
+      "at": [
+        17,
+        26
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
       "id": "tree-1",
       "part": "tree-basic@1",
       "at": [
-        22,
-        8
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.7
-      }
-    },
-    {
-      "id": "tree-2",
-      "part": "tree-basic@1",
-      "at": [
-        37,
-        18
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.7
-      }
-    },
-    {
-      "id": "tree-3",
-      "part": "tree-basic@1",
-      "at": [
-        33,
-        25
+        31,
+        20
       ],
       "rotate": 0,
       "params": {
@@ -62,43 +391,31 @@
       }
     },
     {
+      "id": "tree-2",
+      "part": "tree-basic@1",
+      "at": [
+        23,
+        23
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-3",
+      "part": "tree-basic@1",
+      "at": [
+        0,
+        27
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.5
+      }
+    },
+    {
       "id": "tree-4",
-      "part": "tree-basic@1",
-      "at": [
-        37,
-        5
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 2.9
-      }
-    },
-    {
-      "id": "tree-5",
-      "part": "tree-basic@1",
-      "at": [
-        37,
-        1
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.3
-      }
-    },
-    {
-      "id": "tree-6",
-      "part": "tree-basic@1",
-      "at": [
-        1,
-        2
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 4
-      }
-    },
-    {
-      "id": "tree-7",
       "part": "tree-basic@1",
       "at": [
         35,
@@ -106,15 +423,63 @@
       ],
       "rotate": 0,
       "params": {
-        "height": 4.2
+        "height": 3.8
+      }
+    },
+    {
+      "id": "tree-5",
+      "part": "tree-basic@1",
+      "at": [
+        7,
+        21
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.5
+      }
+    },
+    {
+      "id": "tree-6",
+      "part": "tree-basic@1",
+      "at": [
+        6,
+        0
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.8
+      }
+    },
+    {
+      "id": "tree-7",
+      "part": "tree-basic@1",
+      "at": [
+        10,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.4
       }
     },
     {
       "id": "tree-8",
       "part": "tree-basic@1",
       "at": [
-        2,
-        17
+        12,
+        26
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.1
+      }
+    },
+    {
+      "id": "tree-9",
+      "part": "tree-basic@1",
+      "at": [
+        33,
+        26
       ],
       "rotate": 0,
       "params": {
@@ -122,23 +487,11 @@
       }
     },
     {
-      "id": "tree-9",
-      "part": "tree-basic@1",
-      "at": [
-        7,
-        24
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 2.6
-      }
-    },
-    {
       "id": "tree-10",
       "part": "tree-basic@1",
       "at": [
-        30,
-        4
+        3,
+        3
       ],
       "rotate": 0,
       "params": {
@@ -149,92 +502,32 @@
       "id": "tree-11",
       "part": "tree-basic@1",
       "at": [
-        27,
-        20
+        13,
+        0
       ],
       "rotate": 0,
       "params": {
-        "height": 4.5
+        "height": 2.5
       }
     },
     {
       "id": "tree-12",
       "part": "tree-basic@1",
       "at": [
-        28,
+        26,
         1
       ],
       "rotate": 0,
       "params": {
-        "height": 3.2
+        "height": 4.6
       }
     },
     {
       "id": "tree-13",
       "part": "tree-basic@1",
       "at": [
-        5,
-        18
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.3
-      }
-    },
-    {
-      "id": "tree-14",
-      "part": "tree-basic@1",
-      "at": [
-        11,
-        22
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.2
-      }
-    },
-    {
-      "id": "tree-15",
-      "part": "tree-basic@1",
-      "at": [
-        7,
-        12
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.8
-      }
-    },
-    {
-      "id": "tree-16",
-      "part": "tree-basic@1",
-      "at": [
-        15,
-        8
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 4.4
-      }
-    },
-    {
-      "id": "tree-17",
-      "part": "tree-basic@1",
-      "at": [
-        9,
-        2
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.8
-      }
-    },
-    {
-      "id": "tree-18",
-      "part": "tree-basic@1",
-      "at": [
-        19,
-        12
+        24,
+        26
       ],
       "rotate": 0,
       "params": {
@@ -242,23 +535,83 @@
       }
     },
     {
-      "id": "tree-19",
+      "id": "tree-14",
       "part": "tree-basic@1",
       "at": [
-        17,
-        2
+        28,
+        27
       ],
       "rotate": 0,
       "params": {
-        "height": 4.3
+        "height": 3.1
+      }
+    },
+    {
+      "id": "tree-15",
+      "part": "tree-basic@1",
+      "at": [
+        25,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.8
+      }
+    },
+    {
+      "id": "tree-16",
+      "part": "tree-basic@1",
+      "at": [
+        8,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.8
+      }
+    },
+    {
+      "id": "tree-17",
+      "part": "tree-basic@1",
+      "at": [
+        32,
+        0
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.4
+      }
+    },
+    {
+      "id": "tree-18",
+      "part": "tree-basic@1",
+      "at": [
+        9,
+        28
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.7
+      }
+    },
+    {
+      "id": "tree-19",
+      "part": "tree-basic@1",
+      "at": [
+        14,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.5
       }
     },
     {
       "id": "tree-20",
       "part": "tree-basic@1",
       "at": [
-        23,
-        26
+        2,
+        7
       ],
       "rotate": 0,
       "params": {
@@ -269,8 +622,44 @@
       "id": "tree-21",
       "part": "tree-basic@1",
       "at": [
-        24,
-        19
+        2,
+        24
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-22",
+      "part": "tree-basic@1",
+      "at": [
+        38,
+        8
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 4.1
+      }
+    },
+    {
+      "id": "tree-23",
+      "part": "tree-basic@1",
+      "at": [
+        6,
+        5
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.7
+      }
+    },
+    {
+      "id": "tree-24",
+      "part": "tree-basic@1",
+      "at": [
+        4,
+        28
       ],
       "rotate": 0,
       "params": {
@@ -278,16 +667,38 @@
       }
     },
     {
-      "id": "tree-22",
+      "id": "tree-25",
       "part": "tree-basic@1",
       "at": [
-        0,
-        7
+        38,
+        28
       ],
       "rotate": 0,
       "params": {
-        "height": 4.3
+        "height": 2.8
       }
+    },
+    {
+      "id": "tree-26",
+      "part": "tree-basic@1",
+      "at": [
+        35,
+        0
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.5
+      }
+    },
+    {
+      "id": "검사-실패-예시",
+      "part": "test-too-tall@1",
+      "at": [
+        26,
+        24
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ]
 }

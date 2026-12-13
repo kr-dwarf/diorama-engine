@@ -87,11 +87,14 @@ export function runtimeCheck(THREE, mod, makeCtx) {
   let worstTri = 0, worstH = 0, worstW = 0, worstD = 0;
   const t0 = performance.now();
   try {
-    for (const [label, params] of paramVariants(m)) {
-      const obj = mod.build(makeCtx(`check-${label}`), params);
+    // 값 3가지(기본, 최소, 최대) × 난수 3가지로 9번 만들어 본다
+    const runs = [];
+    for (const [label, params] of paramVariants(m)) for (const seed of ['a', 'b', 'c']) runs.push([label, params, seed]);
+    for (const [label, params, seed] of runs) {
+      const obj = mod.build(makeCtx(`check-${label}-${seed}`), params);
       if (!obj || !obj.isObject3D) throw new Error(`build(${label})가 3D 객체를 돌려주지 않음`);
       obj.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(obj);
+      const box = new THREE.Box3().setFromObject(obj, true); // 꼭짓점 기준으로 정확히 잰다
       worstW = Math.max(worstW, box.max.x - box.min.x);
       worstD = Math.max(worstD, box.max.z - box.min.z);
       worstH = Math.max(worstH, box.max.y);
@@ -112,6 +115,7 @@ export function runtimeCheck(THREE, mod, makeCtx) {
     checks.push({ label: '높이 제한', ok: true, detail: `가장 높을 때 ${worstH.toFixed(2)} (허용 ${m.maxHeight})` });
     checks.push({ label: '삼각형 예산', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
     checks.push({ label: '신호 반응', ok: true, detail: typeof mod.react === 'function' ? '새벽·낮·저녁·밤, 0~24시 모두 에러 없음' : 'react 없음 (반응 안 함)' });
+    checks.push({ label: '여러 번 만들기', ok: true, detail: `값 3가지 × 난수 3가지, ${runs.length}번 모두 통과` });
   } catch (e) {
     checks.push({ label: '격리 실행', ok: false, detail: String(e && e.message || e) });
   }
