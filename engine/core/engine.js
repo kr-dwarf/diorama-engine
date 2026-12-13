@@ -699,13 +699,15 @@ export function createEngine(canvas, opts = {}) {
     }
     return set;
   }
-  // Walk grid (water and parts block; roads cost more, crosswalks less) and the places people can go
+  // Walk grid (water and parts block, except gates: meta.walkThrough, 0.24; roads cost more, crosswalks less) and the places people can go
   function ensurePeopleWorld() {
     if (!peopleDirty && peopleWorld) return peopleWorld;
     peopleDirty = false;
     const w = ground.width, cw = crosswalkCells();
     const walk = makeWalk(w, ground.depth, (x, z) => {
-      if (ground.isWater(x, z) || occupancy[z * w + x]) return 0;
+      if (ground.isWater(x, z)) return 0;
+      const id = occupancy[z * w + x];
+      if (id) { const inst = instances.get(id); return inst && inst.mod && !inst.broken && inst.mod.meta.walkThrough === true ? 1 : 0; }
       if (roadGrid && roadGrid[z * w + x]) return cw[z * w + x] ? 2 : 6;
       return 1;
     });

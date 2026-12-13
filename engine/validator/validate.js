@@ -20,6 +20,7 @@ export function manifestFromMeta(meta, sha256) {
   if (kind === 'mover') { m.travel = meta.travel || 'road'; m.speed = meta.speed; if (meta.draft !== undefined) m.draft = meta.draft; }
   if (Array.isArray(meta.does) && meta.does.length) m.does = [...meta.does];
   if (typeof meta.joins === 'string') m.joins = meta.joins;
+  if (meta.walkThrough === true) m.walkThrough = true;
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
   m.params = JSON.parse(JSON.stringify(meta.params || {}));
@@ -112,6 +113,8 @@ export function metaCheck(meta) {
   if (meta.does !== undefined && (!Array.isArray(meta.does) || !meta.does.length || meta.does.some(a => !ACTIVITIES.includes(a)) || new Set(meta.does).size !== meta.does.length || kind === 'mover')) errs.push(`does: a list of ${ACTIVITIES.join(', ')} (static parts only)`);
   // joins (0.23): a group name; 1×1 static parts only. The engine tells build which sides meet the same group.
   if (meta.joins !== undefined && (typeof meta.joins !== 'string' || !/^[a-z0-9-]{1,32}$/.test(meta.joins) || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('joins: a group name (lowercase letters, digits, -) on a 1×1 static part');
+  // walkThrough (0.24): people may walk through the part's cells, as through a gate. 1×1 static parts only.
+  if (meta.walkThrough !== undefined && (meta.walkThrough !== true || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('walkThrough: true on a 1×1 static part');
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 

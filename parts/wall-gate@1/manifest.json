@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "wall-gate@1",
+  "file": "part.js",
+  "sha256": "6812bbec6b24b2ce7dfce322f7d3b75a778c99e4fbcb9e12d14e87a5eb6fe9cc",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.4,
+  "joins": "stone-wall",
+  "walkThrough": true,
+  "budget": 1200,
+  "listens": [
+    "time",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "open": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -28,6 +28,8 @@
     "utility-pole@1": "cfafceca8c0c72e2a4b7f2ea79c1a1e0f4e81c573f477cd30cf132cf769ce71c",
     "villa@1": "7a1fae31b963ece5e52f1792f429b40d8ae80c4dcf1b82bbc1e3bad4407b6ebf",
     "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
-    "stone-wall@2": "c9665a1ae40916d1e1bffc6cd923c6b20b0ecd4f853707d94067c209e6758037"
+    "stone-wall@2": "c9665a1ae40916d1e1bffc6cd923c6b20b0ecd4f853707d94067c209e6758037",
+    "fence-gate@1": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
+    "wall-gate@1": "6812bbec6b24b2ce7dfce322f7d3b75a778c99e4fbcb9e12d14e87a5eb6fe9cc"
   }
 }

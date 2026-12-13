@@ -4,10 +4,10 @@
   "name": "today",
   "title": { "en": "Town today", "ko": "오늘의 동네" },
   "era": "today",
-  "about": { "en": "A small town of today: houses, a shop, fences, lamps and traffic lights, buses, cars, trucks, boats, planes and people.", "ko": "요즘 작은 동네: 집, 가게, 울타리, 가로등, 신호등, 버스, 승용차, 트럭, 배, 비행기, 사람." },
+  "about": { "en": "A small town of today: houses, a shop, fences with gates, lamps and traffic lights, buses, cars, trucks, boats, planes and people.", "ko": "요즘 작은 동네: 집, 가게, 울타리와 문, 가로등, 신호등, 버스, 승용차, 트럭, 배, 비행기, 사람." },
   "style": "A small town of today. Plain shapes, painted walls, red, blue and green roofs, asphalt roads. Generic look-alike vehicles with no brands or logos.",
   "parts": [
-    "tree-basic@1", "house-basic@2", "streetlamp@1", "traffic-light@1", "bench@1", { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } }, "postbox@1", "bus-stop@1",
+    "tree-basic@1", "house-basic@2", "streetlamp@1", "traffic-light@1", "bench@1", { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } }, { "ref": "fence-gate@1", "names": { "en": "Fence gate", "ko": "울타리 문" } }, "postbox@1", "bus-stop@1",
     "shop-basic@1", "person-basic@1", "bus-basic@1", "car-basic@1", "truck-basic@1", "boat-basic@1", "plane-basic@1"
   ]
 }

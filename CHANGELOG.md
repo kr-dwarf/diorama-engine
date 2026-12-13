@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.24.0 — gates
+
+- New parts: `wall-gate@1` (Joseon village, 대문), a gate with stone piers, wooden posts, a small tile roof and two
+  wooden doors, and `fence-gate@1` (today's town, 울타리 문), a two-leaf picket gate, white or plain wood.
+- A gate joins the walls or fences beside it, like a wall does: put one in a run and the run meets it from both
+  sides. It stands across the run, so a gate in a run along z turns to fit by itself. The doors open toward the
+  gate's front; turn it to open the other way.
+- Doors open by day (7:00 to 20:00) and shut at night. The `open` setting can keep them always open or always shut.
+- People walk through gates, never through walls or fences.
+- Part contract: a 1×1 static part can say `walkThrough: true` so people may walk through its cell. It goes in the
+  manifest.
+- The scene format does not change.
+
 ## 0.23.0 — walls that join
 
 - Walls and fences now meet the ones next to them. Put them side by side, one at a time or **In a row**, and they join

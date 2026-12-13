@@ -43,6 +43,10 @@ Your scene is saved in the browser after every change.
 - **Walls that join:** stone walls (Joseon village) and fences (today's town) join the ones next to them. Lay them in a
   row and they become one wall; lay a second row from one end and the wall turns the corner. Three or four meeting make
   a T or a cross. Taking one away, moving it or undoing changes its neighbors to match.
+- **Gates:** put a **Wall gate** (Joseon village) in a run of stone walls, or a **Fence gate** (today's town) in a run of
+  fences; the run meets it from both sides and it turns across the run by itself. Its doors open toward its front by
+  day and shut at night; Edit can set them always open or always shut, and turning it opens them the other way.
+  People walk through gates but not through walls.
 - **Edit:** tap a part or a vehicle to select it (a yellow box shows around it). Its card shows each setting the part
   offers, such as floors, roof, color or height, as chips or a slider; a change shows at once. **Turn 90°** turns a part
   around its middle (not a vehicle); if the turned part would not fit, nothing changes. **Move** lets you tap the ground

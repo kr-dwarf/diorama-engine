@@ -1,0 +1,35 @@
+{
+  "manifest": 1,
+  "ref": "fence-gate@1",
+  "file": "part.js",
+  "sha256": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "joins": "fence",
+  "walkThrough": true,
+  "budget": 900,
+  "listens": [
+    "time",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    "open": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

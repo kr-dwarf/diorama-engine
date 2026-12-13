@@ -1,4 +1,4 @@
-# Part contract (engine 0.23, scene format 0.8)
+# Part contract (engine 0.24, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -39,6 +39,9 @@ part's own frame, after its turn) touch a part of the same group. Draw toward th
 neighbors meet. With no side, or one, draw the part as it would stand alone or as the end of a run. `ctx.joins` is
 missing in the picker and some checks, so treat it as no sides. When a neighbor comes or goes, the engine builds the
 part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`.
+
+**Gates (0.24).** A 1×1 static part can add `walkThrough: true`: people may then walk through its cell. A gate also
+says `joins` with the group of the walls it goes in, so the walls reach up to it; see `wall-gate@1` and `fence-gate@1`.
 
 ### Movers (kind: 'mover')
 
@@ -159,7 +162,7 @@ its code under `custom` instead. The forbidden words above also cover `construct
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `draft`, `joins`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.

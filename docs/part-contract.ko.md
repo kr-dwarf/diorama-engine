@@ -1,4 +1,4 @@
-# 부품 계약 (engine 0.23, 장면 형식 0.8)
+# 부품 계약 (engine 0.24, 장면 형식 0.8)
 
 [English](part-contract.md)
 
@@ -71,6 +71,9 @@ export const meta = {
 모양으로 그린다. 부품 고르기 그림과 일부 검사에서는 `ctx.joins`가 없으니 맞닿은 쪽이 없는 것으로 본다. 옆 것이 생기거나
 없어지면 엔진이 부품을 다시 만들고, 이어지는 부품은 늘 하나씩 그린다. `stone-wall@2`와 `fence@1`을 참고한다.
 
+문(0.24): 1×1 칸의 제자리 부품은 `walkThrough: true`를 적을 수 있다. 그러면 사람이 그 칸을 지나다닐 수 있다. 문은 들어갈
+담의 무리를 `joins`에도 적어서 담이 문까지 이어지게 한다. `wall-gate@1`과 `fence-gate@1`을 참고한다.
+
 ## ctx (엔진이 주는 도구)
 - `ctx.THREE`: Three.js 전체. 부품은 아무것도 import하지 않고 이것만 쓴다.
 - `ctx.mat(이름, 옵션)`: 팔레트 재질. 여러 부품이 함께 쓰므로 바꾸지 말고, 바꿔야 하면 `.clone()` 한다.
@@ -126,6 +129,6 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 ## 매니페스트
 
-`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `draft`, `joins`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
+`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `draft`, `joins`, `walkThrough`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
 
 장면은 `pins`(부품마다 sha256)를 저장한다. 파일이 고정값과 다른 부품은 `pin` 검사에 실패해 회색 상자가 된다.

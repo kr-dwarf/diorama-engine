@@ -54,8 +54,10 @@ test('every pack lists released parts that exist, each once', () => {
     }
   }
   const joseon = normalizePack(json('packs/joseon/pack.json'));
-  for (const ref of ['hanok@1', 'choga@1', 'stone-wall@2', 'jangdokdae@1', 'pine-tree@1']) assert.ok(joseon.parts.some(p => p.ref === ref && p.names.ko), `${ref} has a Korean name`);
-  assert.ok(normalizePack(json('packs/today/pack.json')).parts.some(p => p.ref === 'fence@1' && p.names.ko === '울타리'), 'the town of today has a fence');
+  for (const ref of ['hanok@1', 'choga@1', 'stone-wall@2', 'wall-gate@1', 'jangdokdae@1', 'pine-tree@1']) assert.ok(joseon.parts.some(p => p.ref === ref && p.names.ko), `${ref} has a Korean name`);
+  const today = normalizePack(json('packs/today/pack.json'));
+  assert.ok(today.parts.some(p => p.ref === 'fence@1' && p.names.ko === '울타리'), 'the town of today has a fence');
+  assert.ok(today.parts.some(p => p.ref === 'fence-gate@1' && p.names.ko === '울타리 문'), 'and a fence gate');
 });
 
 test('a pack that cannot be used is turned away with a reason', () => {

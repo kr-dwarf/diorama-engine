@@ -25,6 +25,8 @@ const PARTS = {
   // Walls and fences that join (0.23) start plain, so a run looks like one wall; change a stretch with Edit.
   'stone-wall@2': { params: () => ({}) },
   'fence@1': { params: () => ({}) },
+  'wall-gate@1': { params: () => ({}) },
+  'fence-gate@1': { params: () => ({}) },
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
   'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },
