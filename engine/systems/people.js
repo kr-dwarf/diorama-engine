@@ -10,6 +10,7 @@
 // Fishing (0.26): on a dry day people walk out onto a pier (a part that does 'fish') and sit fishing for a while.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
+import { hashString } from '../core/rng.js';
 
 export const PEOPLE_LIMIT = 60;
 export const BUS_SEATS = 12;
@@ -155,6 +156,13 @@ export function createPerson(id, at, home, speed, rng, opts = {}) {
 }
 
 const rainy = c => (c.weather === 'rain' || c.weather === 'snow' || c.weather === 'fog') && c.intensity >= 0.25;
+// Things people carry (0.27). A bag, flowers or a catch of fish are all carried home, so people decide the same way
+// with any of them. Which one, and who owns an umbrella, comes from a hash of the person's id, never from their
+// random stream, so the day goes exactly as before and only what is drawn changes.
+const homeward = c => c === 'bag' || c === 'flowers' || c === 'fish';
+const chance = (p, what, n) => hashString(`${p.id}|${what}|${n}`) / 4294967296;
+const ownsUmbrella = p => chance(p, 'umbrella', 0) < 0.75;
+const umbrellaWeather = c => (c.weather === 'rain' || c.weather === 'snow') && c.intensity >= 0.25;
 const cellOf = p => [Math.floor(p.x), Math.floor(p.z)];
 
 // ctx: { hour, weather, intensity, places, walk, ver, roadAt(x,z), vehicles: [{x,z,heading,v}], buses (count) }
@@ -244,13 +252,13 @@ function decide(p, ctx, avoid) {
   const wet = rainy(ctx);
   const opts = [];
   const add = (act, wgt) => { if (wgt > 0 && act !== avoid) opts.push([act, wgt]); };
-  add('shop', 3 * (wet ? 0.6 : 1) * (p.carry === 'bag' ? 0 : 1));
+  add('shop', 3 * (wet ? 0.6 : 1) * (homeward(p.carry) ? 0 : 1));
   add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2);
   add('post', p.carry === 'letter' ? 12 : 0);
   add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) : 0);
   // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
   if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : p.child ? 0.5 : 1);
-  if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (p.carry === 'bag' ? 6 : 1));
+  if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1));
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
     let r = p.rng() * sum, k = 0;
@@ -320,6 +328,8 @@ function curbClear(x, z, vehicles, patient) {
 
 // One step of one person
 export function stepPerson(p, dt, ctx) {
+  // An open umbrella in rain and snow, for those who own one (0.27)
+  p.umbrella = umbrellaWeather(ctx) && ownsUmbrella(p);
   switch (p.state) {
     case 'ride':
       p.rideT += dt;
@@ -348,7 +358,9 @@ export function stepPerson(p, dt, ctx) {
         if (schoolTime(p, ctx)) { p.timer = 5 + p.rng() * 5; return; }
         leave(p, ctx, 'school');
       } else {
-        if (!p.carry) p.carry = 'bag';
+        // Now and then the shop sells flowers instead (0.27)
+        p.shops = (p.shops || 0) + 1;
+        if (!p.carry) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
         leave(p, ctx, 'shop');
       }
       return;
@@ -361,6 +373,8 @@ export function stepPerson(p, dt, ctx) {
       if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !(p.goal.act === 'fish' && rainy(ctx))) return;
       const act = p.goal.act;
       if (act === 'post') p.carry = null;
+      // A good catch is carried home (0.27)
+      if (act === 'fish' && !p.carry && p.timer <= 0) { p.catches = (p.catches || 0) + 1; if (chance(p, 'fish', p.catches) < 0.6) p.carry = 'fish'; }
       leave(p, ctx, act);
       return;
     }
@@ -405,7 +419,7 @@ export function stepPerson(p, dt, ctx) {
 
 // Where a person is drawn
 export function personPose(p) {
-  return { x: p.x, z: p.z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase };
+  return { x: p.x, z: p.z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella };
 }
 
 // Bus stops: where a stop sits beside edge e, as a distance along it (the bus's center stops there), or null.

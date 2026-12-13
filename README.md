@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.26. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.27. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -21,6 +21,27 @@ python3 -m http.server 8765
 ```
 
 Then open http://localhost:8765/ in your browser. New to GitHub or the command line? The next section goes step by step.
+
+### On Windows: one double-click
+
+After you have the files (step 1 below), double-click **`start-windows.bat`** in the folder. It:
+
+1. finds Python, or Node.js if there is no Python;
+2. starts a small web server for this folder that only your own computer can open;
+3. opens the engine in Chrome, or in your default browser if Chrome is not installed.
+
+Leave the black window open while you use the engine, and close it to stop. Nothing is installed and nothing is
+changed on your computer. What the window may say:
+
+- **Python was not found, and neither was Node.js:** install Python 3 from https://www.python.org/downloads/ and tick
+  **Add python.exe to PATH** on the installer's first screen, then double-click the file again.
+- **npx may ask to download "serve":** this happens only when there is Node.js but no Python. Type `y` and Enter.
+- **Ports 8765 to 8774 are all in use:** another server is still running. Close its window and try again.
+- If Windows shows a blue "Windows protected your PC" box, press **More info** and **Run anyway** only if you got the
+  files from this project's GitHub page.
+
+The launcher was written for Windows 10 and 11 but has not been tried on a real Windows computer yet. If it does not
+work, the steps below do the same thing by hand.
 
 ### Step by step, from nothing
 
@@ -142,7 +163,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   the sea and painted water, keep off the shore and steer around each other. Planes (`travel: 'air'`) fly over
   the board at their own height, above the mountains, and bank into turns.
 - **People:** walkers (`travel: 'foot'`) whose look you design: skin, hair, hair style, top, bottom and hat. Each has a
-  home and a day: they leave home in the morning, go to the shop and come back with a bag, sit on benches, post letters,
+  home and a day: they leave home in the morning, go to the shop and come back with a bag (or now and then flowers), sit on benches, post letters,
   wait at bus stops and ride the bus to another stop, and go home in the evening. Rain, snow and fog keep more of them
   in. They walk on open ground, prefer crosswalks, wait at the curb for traffic, and vehicles stop for them. Parts say
   what can be done at them (`meta.does`: home, sit, wait, shop, post). Up to 60 people.
@@ -238,6 +259,7 @@ The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract
 
 ```
 index.html            the page
+start-windows.bat     double-click on Windows to start a local server and open the engine (0.27)
 CHANGELOG.md          what changed in each version
 app/                  the control panel (uses the engine's public API), part picker and UI text
 engine/core/          engine, signal bus, random numbers, scene format, repeated parts drawn together
@@ -252,7 +274,7 @@ packs/                part packs by era and style (today, joseon, eighties)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
-tools/                part checker, part freezer and a timer for big grounds
+tools/                part checker, part freezer, a timer for big grounds and serve.py (the launcher's server)
 test/                 tests (npm test, Node 18+)
 vendor/               Three.js 0.170.0 (MIT)
 ```
@@ -275,7 +297,7 @@ and editing placed parts with undo and redo (settings, turning, moving, replays)
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school and 0.26 fishing at the harbor. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor and 0.27 more things to carry and a Windows launcher. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -287,7 +309,7 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
    lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
    Real-world-style vehicles look like their kind without brand names or logos.
 3. **People and destinations (0.11 did people with a designed look, a shop, homes, benches, the post box and bus
-   riders, letters and shopping bags; 0.25 a school and children who walk to it; 0.26 fishing at the harbor; still to come: more things to carry):** people you design and save, who walk sidewalks and crosswalks and pick up and put
+   riders, letters and shopping bags; 0.25 a school and children who walk to it; 0.26 fishing at the harbor; 0.27 a catch of fish, flowers and umbrellas):** people you design and save, who walk sidewalks and crosswalks and pick up and put
    down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
    and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
 4. **Video mode and sharing (0.12, done; MP4 and recording in the browser's own screen size may follow):** an AI writes a script (cameras, staging, weather and clock), the engine renders it

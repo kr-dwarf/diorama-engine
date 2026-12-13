@@ -1,4 +1,4 @@
-# Part contract (engine 0.26, scene format 0.8)
+# Part contract (engine 0.27, scene format 0.8)
 
 [한국어](part-contract.ko.md)
 
@@ -72,7 +72,13 @@ The part draws the figure and may export `pose(obj, state)`, called every step w
 
 - `state.action`: `'walk'`, `'stand'`, `'sit'`, `'wait'` or `'post'` (putting a letter in the box).
 - `state.phase`: 0 to 2π, how far through a stride (for swinging legs and arms).
-- `state.carry`: `null`, `'letter'` or `'bag'`.
+- `state.carry`: `null`, `'letter'`, `'bag'`, `'flowers'` or `'fish'` (the last two since 0.27).
+
+**Held things (0.27).** A part draws the letter and the bag itself. The engine adds flowers, a fish and an open
+umbrella (in rain and snow) on top of any person part, so a part should draw nothing in the hand for a carry it does not
+know. If `build` sets `obj.userData.arms` to `[left, right]` shoulder groups, whose hand is about `0.185 × maxHeight / 0.8`
+below the shoulder, flowers and fish hang from the right hand and the left arm is raised to the umbrella; otherwise
+they sit beside the body. The umbrella's canopy may reach above `maxHeight`.
 
 When sitting, the engine lifts the person to the seat; bend the hips and knees so the feet reach the ground.
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.

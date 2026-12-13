@@ -7,3 +7,5 @@
 *.webm binary
 *.mp4 binary
 *.woff2 binary
+# Windows starts .bat files with \r\n line endings, so the launcher keeps them (0.27)
+*.bat text eol=crlf

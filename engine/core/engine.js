@@ -22,6 +22,7 @@ import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
 import { PEOPLE_LIMIT, doesOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
 import { LIMITS } from './scene.js';
+import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
 import { createBatcher, batchable, BATCH_FROM } from './batch.js';
 
@@ -904,6 +905,8 @@ export function createEngine(canvas, opts = {}) {
       hd.visible = p.visible !== false;
       hd.position.y = footHeight(mv.vis.x, mv.vis.z) + (p.y || 0);
       if (hd.visible && typeof mv.mod.pose === 'function' && !mv.broken) safeCall(mv, 'pose', () => mv.mod.pose(mv.obj, { action: p.action, phase: p.phase, carry: p.carry }));
+      // Fish, flowers and umbrellas, which person parts do not draw themselves (0.27)
+      if (hd.visible && !mv.broken) poseHeld(mv, p);
       return;
     }
     if (mv.travel === 'water') {
@@ -2068,7 +2071,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, home: p.home, state: p.state, action: p.action, carry: p.carry, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
     },
     // Buses and their riders
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },

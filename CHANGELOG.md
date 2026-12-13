@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.27.0 — more things to carry, and a Windows launcher
+
+- People carry more: now and then flowers instead of a shopping bag, often a fish home after a full spell at the pier,
+  and in rain and snow most of them open an umbrella (not in fog), each in one of six colors. Which one, and who owns an
+  umbrella, comes from the person's id, so every day goes exactly as before; only what is drawn changes.
+- Person parts stay as they are (they are frozen): the engine draws the flowers, the fish and the umbrella itself, in
+  the right hand when a part names its arms in `obj.userData.arms`. `peopleState()` has `umbrella`.
+- Part contract: `state.carry` can also be `'flowers'` or `'fish'`; a part draws nothing in the hand for a carry it
+  does not know.
+- `start-windows.bat`: double-click it on Windows to start a local server (Python, or `npx serve` when there is no
+  Python) and open the engine in Chrome or the default browser. Plain messages when neither is installed, a free port
+  from 8765 up, and nothing installed or changed. Not yet tried on a real Windows computer.
+- `tools/serve.py`: the small server it starts, for this computer only, always sending JavaScript as JavaScript (some
+  Windows computers tell Python a wrong type for `.js`, and the browser then will not run the engine) and never cached.
+- The README explains the launcher and what its messages mean, in English and Korean.
+
 ## 0.26.0 — fishing at the harbor
 
 - New part: `fishing-pier@1` (today's town, 낚시 부두), a small wooden pier with rails, two fish crates to sit on, rods
