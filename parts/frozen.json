@@ -69,6 +69,12 @@
     "container-stack@1": "d7afd0a741d83ce2f90bc2ccf34aa78d83678839488ad19a71ffcfaf847bde08",
     "freight-shed@1": "db746171e69e6269e7022de8699db8aaf8ae57b8a3fa35970a1508ab2e105344",
     "halt-platform@1": "99537b5cd0bf15883e261d030aa6d0e9b55f07b7e5e7f5533705107dbb6b5909",
-    "noise-barrier@1": "95c9255fe1c7d89aaaab90dc180d6cdd903ca52ef33a58229b2cec7e349dffa6"
+    "noise-barrier@1": "95c9255fe1c7d89aaaab90dc180d6cdd903ca52ef33a58229b2cec7e349dffa6",
+    "coal-stage@1": "b119b1350d3133efd217e76353a7192ca2852a44f02fbbf3274cada1132b2978",
+    "goods-shed@1": "57e0f31bdaf92c703d6e940216a892cbf75c970e74da005e3450e38a5759db5f",
+    "oil-lamp@1": "1e0fe1924a829c9631cdfef3e46e95cbf35cde4f3a499cc553f0bb7a914a7be5",
+    "platform-cart@1": "771e16c3a9b9a5c9b8d79cbc30b21848463ba6fb8b10aa1b59721d9c135ab3c1",
+    "semaphore@1": "11d1f0170e4d596f7053f403a7c07ac4611ff198dbddd8cbcb7ebd0f678774a2",
+    "signal-box@1": "31da8187777933712ea1fa5b2022e6f2fa66a8a7088586c82c0897bbab6ee08b"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "goods-shed@1",
+  "file": "part.js",
+  "sha256": "57e0f31bdaf92c703d6e940216a892cbf75c970e74da005e3450e38a5759db5f",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.4,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 1
+    }
+  }
+}

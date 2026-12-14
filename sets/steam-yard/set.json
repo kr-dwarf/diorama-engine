@@ -1,0 +1,213 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "steam-yard",
+ "title": {
+  "en": "Steam yard",
+  "ko": "증기 철도 역 마당"
+ },
+ "era": "Steam railway",
+ "about": {
+  "en": "The yard of a country station in the steam days. Along the back: a signal box, semaphore signals at both ends, a coal stage with barrows of milk churns and sacks in front of it, oil lamps and a goods shed, so lay rails along the back. In front: a water tower, a hay cart, a timber house, trees and a lamp, and a fence with a gate along the front.",
+  "ko": "증기기관차 시절 시골 역의 마당이에요. 뒤쪽에는 신호소, 양 끝의 완목 신호기, 우유통과 자루를 실은 손수레를 앞에 둔 급탄대, 석유등과 옛 화물 창고가 있어서 철길은 뒤쪽을 따라 깔면 돼요. 앞쪽에는 급수탑, 건초 수레, 목조 집, 나무와 석유등이 있고, 맨 앞은 대문 달린 울타리가 둘러요."
+ },
+ "size": [
+  10,
+  5
+ ],
+ "items": [
+  {
+   "ref": "signal-box@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "semaphore@1",
+   "at": [
+    2,
+    0
+   ],
+   "params": {
+    "clear": 0
+   }
+  },
+  {
+   "ref": "coal-stage@1",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "ref": "oil-lamp@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "goods-shed@1",
+   "at": [
+    6,
+    0
+   ],
+   "params": {
+    "paint": 1
+   }
+  },
+  {
+   "ref": "oil-lamp@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "semaphore@1",
+   "at": [
+    9,
+    0
+   ],
+   "params": {
+    "clear": 1
+   }
+  },
+  {
+   "ref": "platform-cart@1",
+   "at": [
+    3,
+    1
+   ],
+   "params": {
+    "load": 1
+   }
+  },
+  {
+   "ref": "platform-cart@1",
+   "at": [
+    4,
+    1
+   ],
+   "params": {
+    "load": 2
+   }
+  },
+  {
+   "ref": "water-tower@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "hay-cart@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "timber-house@1",
+   "at": [
+    3,
+    2
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    5,
+    2
+   ]
+  },
+  {
+   "ref": "oil-lamp@1",
+   "at": [
+    7,
+    2
+   ]
+  },
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    1,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    2,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    3,
+    4
+   ]
+  },
+  {
+   "ref": "fence-gate@1",
+   "at": [
+    4,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    5,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    6,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    7,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    8,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    9,
+    4
+   ]
+  }
+ ]
+}

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.44.0 — more parts for the steam railway
+
+The third of the versions that fill the packs that exist. The steam railway pack had three railway parts of its own (a
+steam train, an old station and a water tower); it now has nine.
+
+- **Six new steam railway parts.** `signal-box@1` (2×2 brick and timber signal box with a band of windows that glow
+  warm after dark and in fog, a hipped roof with a stove pipe and an outside stair, three colors), `semaphore@1` (1×1
+  post signal with a ladder and an arm that lies flat for stop or rises for clear; its lamp shows red or green after
+  dark and in fog), `oil-lamp@1` (1×1 lantern on a post that glows after dark and in fog), `platform-cart@1` (1×1
+  station barrow loaded with trunks, milk churns or sacks), `coal-stage@1` (2×1 timber bin heaped with coal, a hand
+  crane with its bucket, a wheelbarrow and a shovel) and `goods-shed@1` (2×2 board shed with a sliding door, a canopy
+  lamp and a loading bank with crates, three colors). All take snow in winter, all are frozen, and all are named in
+  English and Korean. No signs or readable text.
+- **The steam valley scene uses them.** A coal stage along the line, a signal box by the river, a semaphore at each end
+  of the line, oil lamps and barrows by the station, and a goods shed across the river.
+- **Steam yard set.** The Sets chip has a twelfth set: **Steam yard** (10 x 5: a signal box, two semaphores, a coal
+  stage with two barrows, oil lamps, a goods shed, a water tower, a hay cart, a timber house, trees and a fence with a
+  gate). Lay rails along its back.
+- The README now has a table of the steam railway pack's parts.
+- Tests: `test/v044.test.mjs` (the pack and the names, the signal box windows, the semaphore arm and lamp colors, the
+  oil lamp, the barrow loads and the coal stage snow, the goods shed lamp and roof snow, the scene loading every part,
+  the set in all four turns with one undo).
+
 ## 0.43.0 — more parts for the railway
 
 The second of the versions that fill the packs that exist. The railway pack had three railway parts of its own (two

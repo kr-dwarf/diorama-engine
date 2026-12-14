@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "oil-lamp@1",
+  "file": "part.js",
+  "sha256": "1e0fe1924a829c9631cdfef3e46e95cbf35cde4f3a499cc553f0bb7a914a7be5",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.2,
+  "budget": 300,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

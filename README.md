@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.43. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.44. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -177,7 +177,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
   a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
-  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
+  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -295,6 +295,20 @@ The railway pack (it also holds everyday parts from Today's town):
 | `container-stack@1` | 2×1 | One or two plain freight containers on timber blocks, in varied colors (no names or numbers); snow on top |
 | `freight-shed@1` | 2×2 | Corrugated freight shed with a gable roof, two roll-up doors, lamps over them and a loading dock; three colors; snow on the roof |
 
+The steam railway pack (it also holds country parts such as timber houses, pines, a well, a hay cart and fences):
+
+| Part | Size | What it does |
+|---|---|---|
+| `steam-train@1` | mover (rail) | Small branch-line tank engine with a coal tender and one to three wooden coaches; smoke puffs from the chimney while it runs; headlamp and coach windows light after dark |
+| `old-station@1` | 3×6 | Wooden country station with a plank platform, an awning on carved brackets, a bench, lamps, a luggage cart and a blank name board; trains stop beside it |
+| `water-tower@1` | 2×2 | Round wooden tank on braced timber legs with a cone roof, a ladder and a folded spout; drips in rain, snow on the roof |
+| `signal-box@1` | 2×2 | Brick and timber signal box with a band of windows that glow warm after dark and in fog, a hipped roof with a stove pipe and an outside stair; three colors; snow on the roof |
+| `semaphore@1` | 1×1 | Post signal with a ladder and an arm that lies flat for stop or rises for clear; its lamp shows red or green after dark and in fog; snow on the arm |
+| `oil-lamp@1` | 1×1 | Lantern on a post that glows after dark and in fog; snow on its cap |
+| `platform-cart@1` | 1×1 | Station barrow loaded with trunks, milk churns or sacks; snow on the load |
+| `coal-stage@1` | 2×1 | Timber bin heaped with coal, a hand crane with its bucket, a wheelbarrow and a shovel; snow on the heap |
+| `goods-shed@1` | 2×2 | Board goods shed with a sliding door, a canopy lamp that lights after dark and a loading bank with crates; three colors; snow on the roof |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
@@ -329,7 +343,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -356,11 +370,12 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, eleven
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, twelve
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
-entrance set. 0.43 did the same for the railway pack and added a small halt set.
+entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
+the same for the steam railway pack and added a steam yard set.
 
 Next, one version at a time:
 

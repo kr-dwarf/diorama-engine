@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "coal-stage@1",
+  "file": "part.js",
+  "sha256": "b119b1350d3133efd217e76353a7192ca2852a44f02fbbf3274cada1132b2978",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1,
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "signal-box@1",
+  "file": "part.js",
+  "sha256": "31da8187777933712ea1fa5b2022e6f2fa66a8a7088586c82c0897bbab6ee08b",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.7,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

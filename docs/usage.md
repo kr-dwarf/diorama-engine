@@ -410,7 +410,8 @@ gate), `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach hu
 benches, a tree and lamps along a road) and `shop-street` (0.40: shops with awnings, corner stores, a villa, a market
 stall and a bus stop on both sides of a road, with lamps, benches, a postbox and trees), and `village-entrance` (0.42: two pairs of guardian posts and two bird poles by the way in, a pavilion
 between pines, a treadle mill under its shed and straw stacks), and `halt-corner` (0.43: a small halt platform beside a run of noise
-barriers, a bike rack, a freight shed, containers, a bus stop, a bench, lamps and a tree by a road).
+barriers, a bike rack, a freight shed, containers, a bus stop, a bench, lamps and a tree by a road), and `steam-yard` (0.44: a signal box, two semaphores, a coal stage
+with barrows, oil lamps, a goods shed, a water tower, a hay cart, a timber house, trees and a fence with a gate).
 
 ## Where the time goes
 

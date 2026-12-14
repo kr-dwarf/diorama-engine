@@ -1294,6 +1294,113 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "signal-box-1",
+      "part": "signal-box@1",
+      "at": [
+        20,
+        12
+      ]
+    },
+    {
+      "id": "semaphore-1",
+      "part": "semaphore@1",
+      "at": [
+        16,
+        13
+      ],
+      "params": {
+        "clear": 0
+      }
+    },
+    {
+      "id": "semaphore-2",
+      "part": "semaphore@1",
+      "at": [
+        36,
+        13
+      ],
+      "params": {
+        "clear": 1
+      }
+    },
+    {
+      "id": "oil-lamp-1",
+      "part": "oil-lamp@1",
+      "at": [
+        28,
+        13
+      ]
+    },
+    {
+      "id": "oil-lamp-2",
+      "part": "oil-lamp@1",
+      "at": [
+        35,
+        13
+      ]
+    },
+    {
+      "id": "oil-lamp-3",
+      "part": "oil-lamp@1",
+      "at": [
+        25,
+        18
+      ]
+    },
+    {
+      "id": "coal-stage-1",
+      "part": "coal-stage@1",
+      "at": [
+        11,
+        12
+      ]
+    },
+    {
+      "id": "platform-cart-1",
+      "part": "platform-cart@1",
+      "at": [
+        28,
+        12
+      ],
+      "params": {
+        "load": 1
+      }
+    },
+    {
+      "id": "platform-cart-2",
+      "part": "platform-cart@1",
+      "at": [
+        35,
+        12
+      ],
+      "params": {
+        "load": 0
+      }
+    },
+    {
+      "id": "platform-cart-3",
+      "part": "platform-cart@1",
+      "at": [
+        26,
+        18
+      ],
+      "params": {
+        "load": 2
+      }
+    },
+    {
+      "id": "goods-shed-1",
+      "part": "goods-shed@1",
+      "at": [
+        25,
+        16
+      ],
+      "rotate": 180,
+      "params": {
+        "paint": 1
+      }
     }
   ],
   "movers": [

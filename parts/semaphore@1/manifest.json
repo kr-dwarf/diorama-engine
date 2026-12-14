@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "semaphore@1",
+  "file": "part.js",
+  "sha256": "11d1f0170e4d596f7053f403a7c07ac4611ff198dbddd8cbcb7ebd0f678774a2",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.7,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "clear": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

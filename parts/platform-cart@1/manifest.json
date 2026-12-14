@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "platform-cart@1",
+  "file": "part.js",
+  "sha256": "771e16c3a9b9a5c9b8d79cbc30b21848463ba6fb8b10aa1b59721d9c135ab3c1",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "budget": 600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "load": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
