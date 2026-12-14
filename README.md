@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.44. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.45. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -175,7 +175,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace, a pine, a pavilion, a water mill, a treadle mill,
   guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
-  a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
+  a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike and bottle crates, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
   a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
   and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
@@ -249,6 +249,12 @@ The 1980s city pack:
 | `utility-pole@1` | 1×1 | Concrete pole with a crossarm and insulators, an optional transformer and street light |
 | `briquette-stack@1` | 1×1 | Coal briquettes stacked under a lean-to of planks, with a few spent ones beside it |
 | `retro-car@1` | 1×1 mover | Boxy 1980s sedan (no brand) in five colors, chrome bumpers and square lights |
+| `bathhouse@1` | 2×2 | Two-storey red-brick public bath with a tall round chimney, a water tank and a blank sign on the roof; windows glow after dark while it is open (5:00 to 21:00); three brick colors; snow on the roof |
+| `apartment-block@1` | 3×2 | Concrete apartment block of three to five storeys with balconies, window bands that light after dark and in rain or fog, a colored stripe on each end, a stair tower and a water tank (no numbers); snow on the roof |
+| `pojangmacha@1` | 1×1 | Orange tarp tent bar with a counter, a pot, a bare bulb and stools; open 17:00 to 3:00, when the bulb lights and the tarp glows after dark; snow on the roof |
+| `playground@1` | 2×2 | Sand lot with a slide, a two-seat swing and a seesaw; three colors; snow on the sand |
+| `delivery-bike@1` | 1×1 | Parked step-through motorbike with a red delivery box (no name); three colors; snow on the seat and box |
+| `bottle-crates@1` | 1×1 | Plastic bottle crates in four piles, one to three high, bottle tops showing; snow on top |
 
 The medieval village pack:
 
@@ -343,7 +349,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -370,12 +376,13 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, twelve
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, thirteen
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
-the same for the steam railway pack and added a steam yard set.
+the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
+pack and added an apartment corner set.
 
 Next, one version at a time:
 

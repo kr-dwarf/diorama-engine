@@ -1,0 +1,20 @@
+{
+  "manifest": 1,
+  "ref": "pojangmacha@1",
+  "file": "part.js",
+  "sha256": "31b57e584481353908e0d94cd522109b671f627b2cd208703dc293b8dc9c09a0",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

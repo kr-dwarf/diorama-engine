@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "delivery-bike@1",
+  "file": "part.js",
+  "sha256": "2b542902585c6c9be46b826b5958a3775cde4288d87a3474162e7873cc64c733",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.7,
+  "budget": 500,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

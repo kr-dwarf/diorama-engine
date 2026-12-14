@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "bathhouse@1",
+  "file": "part.js",
+  "sha256": "138e4d94b609eb308212485297e550a54c3853033ad64fcf9102478ab59716a4",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

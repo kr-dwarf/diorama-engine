@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "apartment-block@1",
+  "file": "part.js",
+  "sha256": "f6b9903b0344da4efe07c93f838dc4b8887cfde2b15b3e56e597343c7152bb86",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 4.8,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 3,
+      "max": 5,
+      "default": 5
+    },
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

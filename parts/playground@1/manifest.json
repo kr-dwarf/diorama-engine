@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "playground@1",
+  "file": "part.js",
+  "sha256": "82d65fde9a16f789cf9cd7b10ceb0cac4d6e34fb8f8d173bfed3b817d7fcb108",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.1,
+  "budget": 1000,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

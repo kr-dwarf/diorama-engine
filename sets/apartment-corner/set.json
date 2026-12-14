@@ -1,0 +1,162 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "apartment-corner",
+ "title": {
+  "en": "Apartment corner",
+  "ko": "아파트 단지 앞"
+ },
+ "era": "1980s",
+ "about": {
+  "en": "The front of a 1980s apartment block: two apartment blocks and a bathhouse with its chimney along the back. In the middle: a playground, a corner store with bottle crates and a parked delivery motorbike, two tent bars, a briquette stack, a phone booth and trees. Utility poles and a postbox along the front.",
+  "ko": "1980년대 아파트 단지 앞이에요. 뒤쪽에 아파트 두 동과 굴뚝 높은 목욕탕이 있어요. 가운데에는 놀이터, 병 상자를 쌓아 두고 배달 오토바이를 세워 둔 구멍가게, 포장마차 두 곳, 연탄 더미, 공중전화와 나무가 있고, 맨 앞에는 전봇대와 우체통이 있어요."
+ },
+ "size": [
+  10,
+  5
+ ],
+ "items": [
+  {
+   "ref": "apartment-block@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "floors": 5,
+    "paint": 0
+   }
+  },
+  {
+   "ref": "apartment-block@1",
+   "at": [
+    3,
+    0
+   ],
+   "params": {
+    "floors": 4,
+    "paint": 2
+   }
+  },
+  {
+   "ref": "bathhouse@1",
+   "at": [
+    6,
+    0
+   ],
+   "params": {
+    "paint": 1
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "playground@1",
+   "at": [
+    0,
+    2
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "corner-store@1",
+   "at": [
+    2,
+    2
+   ],
+   "params": {
+    "canopy": 2
+   }
+  },
+  {
+   "ref": "bottle-crates@1",
+   "at": [
+    2,
+    3
+   ],
+   "params": {
+    "stack": 3
+   }
+  },
+  {
+   "ref": "delivery-bike@1",
+   "at": [
+    3,
+    3
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "pojangmacha@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "pojangmacha@1",
+   "at": [
+    5,
+    2
+   ]
+  },
+  {
+   "ref": "briquette-stack@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "phone-booth@1",
+   "at": [
+    7,
+    2
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "utility-pole@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "postbox@1",
+   "at": [
+    4,
+    4
+   ]
+  },
+  {
+   "ref": "utility-pole@1",
+   "at": [
+    5,
+    4
+   ]
+  },
+  {
+   "ref": "utility-pole@1",
+   "at": [
+    9,
+    4
+   ]
+  }
+ ]
+}

@@ -580,6 +580,113 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "apartment-block-1",
+      "part": "apartment-block@1",
+      "at": [
+        2,
+        2
+      ],
+      "params": {
+        "floors": 5,
+        "paint": 0
+      }
+    },
+    {
+      "id": "apartment-block-2",
+      "part": "apartment-block@1",
+      "at": [
+        7,
+        2
+      ],
+      "params": {
+        "floors": 4,
+        "paint": 1
+      }
+    },
+    {
+      "id": "bathhouse-1",
+      "part": "bathhouse@1",
+      "at": [
+        12,
+        3
+      ],
+      "params": {
+        "paint": 0
+      }
+    },
+    {
+      "id": "pojangmacha-1",
+      "part": "pojangmacha@1",
+      "at": [
+        13,
+        10
+      ]
+    },
+    {
+      "id": "pojangmacha-2",
+      "part": "pojangmacha@1",
+      "at": [
+        19,
+        14
+      ],
+      "rotate": 180
+    },
+    {
+      "id": "playground-1",
+      "part": "playground@1",
+      "at": [
+        20,
+        17
+      ],
+      "params": {
+        "paint": 1
+      }
+    },
+    {
+      "id": "delivery-bike-1",
+      "part": "delivery-bike@1",
+      "at": [
+        14,
+        15
+      ],
+      "params": {
+        "paint": 0
+      }
+    },
+    {
+      "id": "delivery-bike-2",
+      "part": "delivery-bike@1",
+      "at": [
+        18,
+        16
+      ],
+      "params": {
+        "paint": 1
+      }
+    },
+    {
+      "id": "bottle-crates-1",
+      "part": "bottle-crates@1",
+      "at": [
+        14,
+        16
+      ],
+      "params": {
+        "stack": 2
+      }
+    },
+    {
+      "id": "bottle-crates-2",
+      "part": "bottle-crates@1",
+      "at": [
+        21,
+        16
+      ],
+      "params": {
+        "stack": 3
+      }
     }
   ],
   "movers": [

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.45.0 — more parts for the 1980s city
+
+The fourth of the versions that fill the packs that exist. The 1980s city pack had six parts of its own; it now has
+twelve.
+
+- **Six new 1980s parts.** `bathhouse@1` (2×2 two-storey red-brick public bath with a tall round chimney, a water
+  tank and a blank sign on the roof; its windows glow after dark while it is open, 5:00 to 21:00; three brick
+  colors), `apartment-block@1` (3×2 concrete slab of three to five storeys with a balcony on every upper floor, window
+  bands that light after dark and in rain or fog, a colored stripe on each end, a stair tower and a water tank; no
+  numbers), `pojangmacha@1` (1×1 orange tarp tent bar with a counter, a bare bulb and stools; open 17:00 to 3:00, when
+  the bulb lights and the tarp glows after dark), `playground@1` (2×2 sand lot with a slide, a two-seat swing and a
+  seesaw; three colors), `delivery-bike@1` (1×1 parked step-through motorbike with a delivery box; three colors) and
+  `bottle-crates@1` (1×1 piles of plastic bottle crates one to three high). All take snow in winter, all are frozen,
+  and all are named in English and Korean. No brands, logos or readable text.
+- **The 1980s city scene uses them.** Two apartment blocks and a bathhouse at the top of the town, a tent bar on each
+  side of the crossing, a playground, and motorbikes and bottle crates by the corner stores.
+- **Apartment corner set.** The Sets chip has a thirteenth set: **Apartment corner** (10 x 5: two apartment blocks, a
+  bathhouse, a playground, a corner store with bottle crates and a motorbike, two tent bars, a briquette stack, a phone
+  booth, trees, utility poles and a postbox).
+- The README now has a table of the 1980s city pack's parts.
+- Tests: `test/v045.test.mjs` (the pack and the names, the bathhouse hours, the apartment floors and windows, the tent
+  bar hours, snow on the playground, motorbike and crates, the crate heights, the scene loading every part, the set in
+  all four turns with one undo).
+
 ## 0.44.0 — more parts for the steam railway
 
 The third of the versions that fill the packs that exist. The steam railway pack had three railway parts of its own (a
