@@ -583,6 +583,74 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "gas-station-1",
+      "part": "gas-station@1",
+      "at": [
+        25,
+        1
+      ],
+      "rotate": 0,
+      "params": {
+        "accent": 0
+      }
+    },
+    {
+      "id": "fire-station-1",
+      "part": "fire-station@1",
+      "at": [
+        16,
+        22
+      ],
+      "rotate": 180,
+      "params": {}
+    },
+    {
+      "id": "convenience-store-1",
+      "part": "convenience-store@1",
+      "at": [
+        6,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "band": 0
+      }
+    },
+    {
+      "id": "vending-machine-1",
+      "part": "vending-machine@1",
+      "at": [
+        8,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "paint": 0
+      }
+    },
+    {
+      "id": "recycling-bins-1",
+      "part": "recycling-bins@1",
+      "at": [
+        12,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "outdoor-gym-1",
+      "part": "outdoor-gym@1",
+      "at": [
+        18,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "paint": 0
+      }
     }
   ],
   "movers": [

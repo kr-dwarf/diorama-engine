@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "gas-station@1",
+  "file": "part.js",
+  "sha256": "c255812339d84f3fc333c9e4f0c5c48d1ae8db69234514870f52619ab9ac63a8",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.7,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "accent": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

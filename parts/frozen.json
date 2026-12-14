@@ -87,6 +87,12 @@
     "robot-sweeper@1": "8f560d00cb7896d208bf565d54ff50bb28966bd3171e6ffb93383dc0b58bdda4",
     "scooter-dock@1": "69a8f2292b4e90f7df7d922739632d6a3e93c3962221dfd964c0441f64851c83",
     "vertical-farm@1": "22d9b71d4fb3ca5b7232bc2bad14a46029f28df3842e38ffa1b3e1ebc32dd8e2",
-    "wind-turbine@1": "86c94f410d3896555ea2105ebf103cc1b4a127ce524c7047dad5ce32b0c6a870"
+    "wind-turbine@1": "86c94f410d3896555ea2105ebf103cc1b4a127ce524c7047dad5ce32b0c6a870",
+    "convenience-store@1": "b0f075d00c30200d81ba5135fbdb2f402e92c25ddec7994a79d802936729cb3a",
+    "fire-station@1": "8ac2db71477156822fe67baeab83032a71f065f781c65c8c9860d7d5f0618a53",
+    "gas-station@1": "c255812339d84f3fc333c9e4f0c5c48d1ae8db69234514870f52619ab9ac63a8",
+    "outdoor-gym@1": "d236ef5631ee33965e9aff29d72de0c72894f4c7309470fee74661e687b4001b",
+    "recycling-bins@1": "08dce9a2de13d3ecbcd6ca38e3c75a6143a0a2e2b2518e582f257c61a02c250e",
+    "vending-machine@1": "f20351b876c8d6d92b2116796e241a532ffe55d8bedeba18b3dac3ae3d5640c9"
   }
 }

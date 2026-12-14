@@ -1,0 +1,183 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "town-corner",
+ "title": {
+  "en": "Town corner",
+  "ko": "동네 어귀"
+ },
+ "era": "Today",
+ "about": {
+  "en": "A corner of a small town today: a fire station, a convenience store with vending machines and a recycling corner, a filling station and a house along the back. In the middle: an outdoor gym, a shop, trees, a bench, a postbox and another house. Lamps, a bus stop, a bench and a fence with a gate along the front.",
+  "ko": "요즘 작은 동네의 어귀예요. 뒤쪽에 소방서, 자판기와 분리수거장을 둔 편의점, 주유소, 집이 있어요. 가운데에는 야외 운동기구, 가게, 나무, 의자, 우체통과 집 한 채가 있고, 맨 앞에는 가로등, 버스 정류장, 의자, 문 달린 울타리가 있어요."
+ },
+ "size": [
+  10,
+  5
+ ],
+ "items": [
+  {
+   "ref": "fire-station@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "convenience-store@1",
+   "at": [
+    2,
+    0
+   ],
+   "params": {
+    "band": 1
+   }
+  },
+  {
+   "ref": "vending-machine@1",
+   "at": [
+    4,
+    0
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "recycling-bins@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "gas-station@1",
+   "at": [
+    6,
+    0
+   ],
+   "params": {
+    "accent": 1
+   }
+  },
+  {
+   "ref": "house-basic@2",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "ref": "postbox@1",
+   "at": [
+    3,
+    1
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    4,
+    1
+   ]
+  },
+  {
+   "ref": "outdoor-gym@1",
+   "at": [
+    0,
+    2
+   ],
+   "params": {
+    "paint": 1
+   }
+  },
+  {
+   "ref": "shop-basic@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "house-basic@2",
+   "at": [
+    8,
+    2
+   ],
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "bus-stop@1",
+   "at": [
+    2,
+    4
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    4,
+    4
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    5,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    6,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    7,
+    4
+   ]
+  },
+  {
+   "ref": "fence-gate@1",
+   "at": [
+    8,
+    4
+   ]
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    9,
+    4
+   ]
+  }
+ ]
+}

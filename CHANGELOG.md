@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.47.0 — more parts for today's town
+
+The sixth of the versions that fill the packs that exist. Today's town pack had mostly shared everyday parts; it now
+has six more buildings and street pieces of its own.
+
+- **Six new parts for today's town.** `convenience-store@1` (2×1 small all-hours store with a lit glass front,
+  shelves, a blank colored band and a table under a parasol; three band colors), `gas-station@1` (2×2 filling station
+  with a canopy that lights underneath after dark, two pump islands, a small shop and a blank sign; three accent
+  colors), `fire-station@1` (2×2 red and white fire station with two garage doors, a hose-drying tower and a parked
+  fire engine; windows and door lamps glow after dark), `vending-machine@1` (1×1 two drink machines that glow after
+  dark, with a can bin; three colors), `recycling-bins@1` (1×1 four sorting bins under a light roof) and
+  `outdoor-gym@1` (2×1 park exercise machines whose air walker pedals swing on dry days; three color pairs). All take
+  snow in winter, all are frozen, and all are named in English and Korean. No brands, prices, logos or readable text.
+- **The small town scene uses them.** A filling station by the top road, a fire station facing the bottom road, a
+  convenience store with vending machines and a recycling corner in the lower left block, and an outdoor gym in the
+  upper right block.
+- **Town corner set.** The Sets chip has a fifteenth set: **Town corner** (10 x 5: a fire station, a convenience
+  store with vending machines and a recycling corner, a filling station, an outdoor gym, a shop, two houses, trees,
+  benches, a postbox, lamps, a bus stop and a fence with a gate).
+- Tests: `test/v047.test.mjs` (the pack and the names, lights after dark and in rain, snow on every new part, the
+  swinging pedals staying inside the cells and stopping in rain, every color within the height limit, the scene
+  loading every part, the set in all four turns with one undo).
+
 ## 0.46.0 — more parts for the near-future city
 
 The fifth of the versions that fill the packs that exist. The near-future city pack had five parts of its own; it

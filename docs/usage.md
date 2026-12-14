@@ -415,7 +415,9 @@ with barrows, oil lamps, a goods shed, a water tower, a hay cart, a timber house
 playground, a corner store with bottle crates and a motorbike, two tent bars, a briquette stack, a phone booth, trees,
 utility poles and a postbox), and `green-corner` (0.46: a vertical farm, a glass tower, a pocket park, two wind
 turbines, a parcel locker with a drone pad, e-scooter docks, two sweeping robots, an unstaffed shop, trees, a bench,
-lamps, a bus stop and charging posts).
+lamps, a bus stop and charging posts), and `town-corner` (0.47: a fire station, a convenience store with vending
+machines and a recycling corner, a filling station, an outdoor gym, a shop, two houses, trees, benches, a postbox,
+lamps, a bus stop and a fence with a gate).
 
 ## Where the time goes
 

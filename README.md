@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.46. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.47. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -217,6 +217,12 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `shop-basic@1` | 2×2 | Corner shop with a striped awning and a blank sign (no brand), shop window lit in opening hours after dark; people shop here |
 | `school@1` | 3×2 | Two-storey school with a clock tower, a flag and rows of windows (no name or crest); children walk here in the morning |
 | `fishing-pier@1` | 1×2 at the shore | A small wooden pier with rails, two fish crates to sit on, rods with bobbing floats and a lantern; its front goes over the water and people fish from it on dry days |
+| `convenience-store@1` | 2×1 | Small all-hours store with a lit glass front, shelves, a blank colored band and a table under a parasol out front; three band colors |
+| `gas-station@1` | 2×2 | Filling station with a canopy whose underside lights after dark, two pump islands, a small shop and a blank sign pole; three accent colors, no prices or text |
+| `fire-station@1` | 2×2 | Red and white two-storey fire station with two garage doors, a hose-drying tower and a fire engine parked out front; windows and door lamps glow after dark |
+| `vending-machine@1` | 1×1 | Two drink machines with windows of colored cans that glow after dark, and a can bin; three colors, no brand |
+| `recycling-bins@1` | 1×1 | Four sorting bins in different colors under a light roof, with flattened boxes stacked beside them |
+| `outdoor-gym@1` | 2×1 | Park exercise machines on a rubber mat: an air walker whose pedals swing on dry days, a waist twister, a pull-up bar and a sit-up bench; three color pairs |
 | `person-basic@1` | 1×1 mover (foot) | A person with a designed look (5 skins, 6 hair colors, 3 hair styles, 8 tops, 5 bottoms, 3 hats) who walks, stands, sits and carries a letter or a bag |
 | `child@1` | 1×1 mover (foot) | A child with the same look choices, a backpack and a yellow cap; walks to the nearest school in the morning and comes out in the afternoon |
 | `person-basic@2`, `child@2` | 1×1 mover (foot) | The same person and child drawn in 7 meshes instead of 14 and 15 (0.35); used by the example scenes, the packs and new people |
@@ -355,7 +361,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -382,14 +388,14 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, fourteen
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, fifteen
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set.
+corner set. 0.47 did the same for the today's town pack and added a town corner set.
 
 Next, one version at a time:
 

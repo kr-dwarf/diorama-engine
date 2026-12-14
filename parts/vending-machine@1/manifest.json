@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "vending-machine@1",
+  "file": "part.js",
+  "sha256": "f20351b876c8d6d92b2116796e241a532ffe55d8bedeba18b3dac3ae3d5640c9",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.9,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

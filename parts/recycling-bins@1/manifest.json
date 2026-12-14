@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "recycling-bins@1",
+  "file": "part.js",
+  "sha256": "08dce9a2de13d3ecbcd6ca38e3c75a6143a0a2e2b2518e582f257c61a02c250e",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.9,
+  "budget": 600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

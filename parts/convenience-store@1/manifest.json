@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "convenience-store@1",
+  "file": "part.js",
+  "sha256": "b0f075d00c30200d81ba5135fbdb2f402e92c25ddec7994a79d802936729cb3a",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "band": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

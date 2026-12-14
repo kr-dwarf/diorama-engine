@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "outdoor-gym@1",
+  "file": "part.js",
+  "sha256": "d236ef5631ee33965e9aff29d72de0c72894f4c7309470fee74661e687b4001b",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.2,
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
