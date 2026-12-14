@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.40. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.41. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -302,7 +302,7 @@ engine/core/          engine, signal bus, random numbers, scene format, repeated
                       still pieces drawn together (merge.js) and the set format (set.js)
 engine/video/         video scripts, recorder, GIF and WebM writers, share links
 engine/ground/        grid, hills, seasonal ground colors, road cells
-engine/roads/         road network (crossings, edges, lanes)
+engine/roads/         road network (crossings, edges, lanes), road markings and road and rail plans
 engine/systems/       clock, season, weather, sky and light, traffic lights, movers
 engine/validator/     part validator
 engine/palette/       shared colors and materials
@@ -312,7 +312,8 @@ sets/                 architecture sets: parts and roads laid out together (hano
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
-tools/                part checker, set checker, part freezer, a profiler (profile.mjs), a timer for big grounds
+tools/                part checker, set checker, part freezer, a profiler (profile.mjs), a timer for big grounds,
+                      set-version.mjs (changes the version everywhere at once)
                       and serve.py (the launcher's server)
 test/                 tests (npm test, Node 18+)
 vendor/               Three.js 0.170.0 (MIT)
@@ -324,77 +325,33 @@ vendor/               Three.js 0.170.0 (MIT)
 npm test
 ```
 
-Runs the validator on every part, checks frozen parts, opens every example scene without a browser
-and moves the buses, cars and boats for three minutes, and tests road erasing, terrain, smooth driving, boats and planes, the fixed time step, replays, manifests and pinned parts,
-and people (a day out, going home at night, buses with riders, vehicles stopping for people, replays), and video
-(script checks, camera paths, cues on time, timelapses, the GIF and WebM writers and share links), and big grounds
-(up to 400 x 400, repeated parts drawn together, shadows that follow the view), and packs and parts made in the page
-(pack files, the Joseon parts reacting to weather, checking pasted code, holding a shared scene's code until it is trusted),
-and editing placed parts with undo and redo (settings, turning, moving, replays), and the medieval village (its parts
-reacting to time and weather, people going home and to the stalls), the camera staying over the board and light mode,
-and the seaside town and near-future city (their scenes, the lighthouse beam, the drone in the rain) and painting
-(colors that survive saving, copying, undo and the seasons, painted copies never batched), and the profiler, still
-pieces drawn together (fewer meshes, the same triangles in the same colors) and sets (every turn, empty land only, one undo).
+Checks every part with the validator, makes sure frozen parts are unchanged, opens every example scene without a
+browser and runs it, and tests each feature: roads and rails, terrain, traffic, boats and planes, people, the fixed
+time step and replays, video and share links, big grounds, packs and parts made in the page, editing with undo,
+painting, sets, and the speed work (drawing copies together, leaving out what cannot be seen, resting when nothing
+moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
-0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, 0.32 junction signals, double track, bridges and a steam railway pack, 0.33 the first step on both tracks below (architecture sets, and still pieces drawn together), 0.34 a market square set, pieces joined inside moving groups and a long-run check, 0.35 people drawn with fewer meshes and a 1980s alley set, 0.36 colors joined into corners for every part (fewer vehicle meshes) and a near-future block set, 0.37 copies that come out the same drawn together and a country farmstead set, 0.38 big towns that open fast again and a fishing quay set, 0.39 leaving out what the camera cannot see, rough far copies and a station square set, and 0.40 a lighter shadow pass and a shop street set. Next, one version at a time:
+What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
+people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, nine
+architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
+pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
+place and a smaller engine file.
 
-1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
-   placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
-   (footprint, edge connectors, behavior tags, color slots, era and style, budget) and part fingerprints pinned in the
-   scene file so a changed part never silently changes your scene. Replays, video and people all build on this.
-2. **Detailed parts and auto-detail (0.10 did chimneys, a bench, post box, bus stop and truck, and puddles, snow banks,
-   piers, flower beds and washing lines; 0.14 did the pack format and adding AI-made parts from the page; still to come:
-   the rest below):** chimneys and other real-world props, more kinds of vehicles, and details that read their surroundings (yards in enclosed cells, washing
-   lines between close walls, steps on height changes, piers at the water, puddles in rain and snow that piles up).
+Next, one version at a time:
+
+1. **0.42 to 0.50, more parts:** fill the packs and sets that exist with more parts, a few at a time.
    Real-world-style vehicles look like their kind without brand names or logos.
-3. **People and destinations (0.11 did people with a designed look, a shop, homes, benches, the post box and bus
-   riders, letters and shopping bags; 0.25 a school and children who walk to it; 0.26 fishing at the harbor; 0.27 a catch of fish, flowers and umbrellas):** people you design and save, who walk sidewalks and crosswalks and pick up and put
-   down things. Parts declare what can be done at them (sit, fish, shop, wait), people pick where to go by the clock
-   and the weather, and trips from homes to shops, schools and the harbor give buses passengers. No money or economy.
-4. **Video mode and sharing (0.12, done; MP4 and recording in the browser's own screen size may follow):** an AI writes a script (cameras, staging, weather and clock), the engine renders it
-   frame by frame at a fixed step and exports video. Follow cameras, build timelapses from the event log, GIFs,
-   and scenes with their camera in a link.
-5. **UI/UX overhaul** once the features pile up.
-6. **Two tracks together, after 0.32:** each version takes one step on both.
-   - **Architecture sets:** bundles of buildings and props that belong together (a street of shops, a farmstead, a
-     temple yard, a station square and so on), placed as one set and then edited piece by piece. 0.33 did the set
-     format and the first two sets (a hanok yard and a bus corner), 0.34 a market square, 0.35 a 1980s alley, 0.36 a near-future block, 0.37 a country farmstead, 0.38 a fishing quay, 0.39 a station square, 0.40 a shop street; more sets come one or two
-     at a time.
-   - **Stability, speed and structure:** fewer draw calls and less work per picture, steady memory on long runs,
-     and a cleaner way for sets to declare their parts, their layout and what they connect to, so adding a set does
-     not touch the engine. 0.33 added a profiler and found the cost is the number of meshes drawn, not the CPU work
-     (under 0.4 ms a step even on a 200 x 200 town), so pieces that never move are now drawn together: busy scenes
-     draw about half as many meshes. Sets declare their parts, layout and roads in a file. 0.34 joins pieces inside the
-     group that moves them (sails, wheels, limbs: 10 to 100 fewer meshes per scene) and adds a long-run check that
-     shows memory and meshes staying level. 0.35 draws each person in 7 meshes instead of 14 or 15 with new
-     versions of the person parts (60 to 100 fewer meshes per scene). 0.36 joins pieces that differ only in color
-     for every part (a car in 5 meshes, a steam train in about 15; busy scenes 70 to 230 fewer meshes). 0.37 draws copies that come out exactly the same together from two
-     copies on, with the same picture (8 to 80 fewer meshes per scene). 0.38 opens big towns as fast as 0.36 again by drawing
-     them from look-alikes first and refining to exact shapes over the next pictures. 0.39 leaves out parts too small to see or off screen and draws
-     far copies from a rough shape (a 400 x 400 town draws 35 percent fewer triangles from the whole ground and 44 percent fewer close to a street).
-     0.40 drops the shadows of far copies and draws middle-distance shadows from the rough shape (about half the shadow
-     work in big towns). Next on this track: a full check of the engine for what to clean up and speed up.
-   - **Bigger ground only after that:** grounds larger than 400 x 400 wait until the stability track shows that
-     big worlds stay smooth on an ordinary laptop.
-7. **One-step start on Windows (later):** install once, then open it in Chrome with one step (a start script that runs
-   the local server and opens the page), so nobody has to type server commands. The engine keeps growing in the
-   browser until then.
+2. **0.51, another check:** a second round of cleanup and speed work like 0.41.
+3. **Bigger ground only after that:** grounds larger than 400 x 400 wait until big worlds stay smooth on an
+   ordinary laptop.
+4. **Later:** more details that read their surroundings (yards, steps on height changes), people you design and
+   save, MP4 video, a UI overhaul once the features pile up, and an installer for Windows.
 
 Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
 token-gated data or platform-bound sharing, and unlocks or scores switched on by default.
-
-**Era and style packs.** The engine fills up with part packs in different eras and styles (today's town,
-a Joseon-era village, a 1980s city, a near-future city, a Western medieval village, a seaside town), and anyone
-can fill in whatever else they want with an AI, so each scene becomes its own sandbox. 0.14 added the pack format,
-today's town, the Joseon village and adding AI-made parts from the page; 0.15 added the 1980s city; 0.29 added the medieval village; 0.30 added the seaside town and the near-future city; 0.31 added the railway; 0.32 added the steam railway. Packs keep
-growing one at a time.
-
-Along the way: editing a placed model (0.17 did settings and turning, 0.18 moving a part to another spot, 0.19 undo
-and redo of placing, erasing, changing and moving, 0.20 undo for hills, roads, mountains, the sea and water, 0.21 copy and paste, 0.22 placing in rows, 0.23 walls and fences that join at corners, 0.24 gates in them, 0.30 painting a placed part's colors).
 
 ## License
 

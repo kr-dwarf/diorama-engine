@@ -119,6 +119,8 @@ export function createSky(THREE, scene) {
       cloudTo = { clear: 0, cloudy: 0.25 + 0.55 * i, rain: 0.45 + 0.45 * i, snow: 0.35 + 0.4 * i, fog: 0.3 }[type] ?? 0;
       mistTo = { fog: 0.45 + 0.55 * i, rain: 0.3 * i, snow: 0.35 * i }[type] ?? 0;
     },
+    // True while clouds or mist are still drifting to the weather's amount (0.41)
+    get settling() { return Math.abs(cloud - cloudTo) > 1e-3 || Math.abs(mist - mistTo) > 1e-3; },
     update(t, dt = 1 / 60) {
       const k = Math.min(1, dt * 1.5);
       cloud += (cloudTo - cloud) * k;

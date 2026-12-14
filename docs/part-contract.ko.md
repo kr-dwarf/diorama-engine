@@ -101,6 +101,7 @@ export const meta = {
 ## ctx (엔진이 주는 도구)
 - `ctx.THREE`: Three.js 전체. 부품은 아무것도 import하지 않고 이것만 쓴다.
 - `ctx.mat(이름, 옵션)`: 팔레트 재질. 여러 부품이 함께 쓰므로 바꾸지 말고, 바꿔야 하면 `.clone()` 한다.
+  부품을 지우면(0.41) 엔진이 그 부품의 지오메트리와 부품이 직접 만든 재질(복제본 포함)을 놓아주고, 함께 쓰는 팔레트 재질은 그대로 둔다.
 - `ctx.palette.colors`: 팔레트 색 목록 (`engine/palette/palette.js`).
 - `ctx.rng()`: 0~1 난수. 장면 seed와 부품 id에서 나오므로 같은 장면은 늘 같은 모양이 된다. `Math.random()` 대신 이걸 쓴다.
 - `ctx.cell`: 1칸의 크기 (지금은 1).

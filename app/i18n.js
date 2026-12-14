@@ -3,12 +3,14 @@
 // Elements in index.html name their text with data-i18n (text), data-i18n-aria (aria-label)
 // data-i18n-title (tooltip), data-i18n-ph (placeholder) and data-i18n-label (a group's label, 0.29).
 
+import { VERSION_SHORT } from '../engine/version.js';
+
 const LANG_KEY = 'diorama-engine-lang';
 // 을 after a final consonant, 를 after a vowel (or anything that is not Hangul)
 const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 
 const en = {
-  title: 'Diorama Engine v0.40',
+  title: `Diorama Engine v${VERSION_SHORT}`,
   loading: 'Loading scene…',
   'aria.view': 'Diorama scene',
   'aria.panel': 'Controls',
@@ -274,7 +276,7 @@ const en = {
 };
 
 const ko = {
-  title: '디오라마 엔진 v0.40',
+  title: `디오라마 엔진 v${VERSION_SHORT}`,
   loading: '장면 불러오는 중…',
   'aria.view': '디오라마 장면',
   'aria.panel': '조작판',

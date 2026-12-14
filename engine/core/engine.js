@@ -4,12 +4,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBus } from './bus.js';
+import { VERSION } from '../version.js';
+import { freeObject } from './free.js';
+import { createIdle, wakeOnCalls } from './idle.js';
+import { CAMERA_FEEL, feelControls, createCameraSteps } from './camera.js';
 import { makeRng, hashString, streamFor } from './rng.js';
 import { createStepper, STEP } from './sim.js';
 import { createJournal, isReplay } from './journal.js';
 import { normalizeScene, normalizeRoads, normalizeRails, roadAxis, SCENE_VERSION } from './scene.js';
 import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
+import { buildRoadMarks } from '../roads/marks.js';
+import { roadCut, railCut, doubleRailPlan } from '../roads/plans.js';
+import { createEditPreviews } from './previews.js';
 import { createTraffic } from '../systems/traffic.js';
 import { placeMover as seatMover, stepMovers, moverPose, driverStyle } from '../systems/movers.js';
 import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose } from '../systems/vessels.js';
@@ -28,17 +35,21 @@ import { createBatcher, batchable, shapeOf, BATCH_FROM, EXACT_FROM } from './bat
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
-import { buildRailNetwork, railCellsOf, railAxis, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, doubleTrack, BRIDGE_MAX } from '../rails/rails.js';
+import { buildRailNetwork, railCellsOf, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, BRIDGE_MAX } from '../rails/rails.js';
 import { createRailDecor } from '../rails/decor.js';
 
 // Mouse and touch feel of the camera (0.29)
-export const CAMERA_FEEL = { damping: 0.12, rotate: 0.75, zoom: 1.1, pan: 0.9 };
+export { CAMERA_FEEL };
 
 export function createEngine(canvas, opts = {}) {
   // opts.renderer lets tests run the engine without WebGL (see test/headless.mjs).
   const renderer = opts.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!opts.preserveDrawingBuffer });
   // Light mode (0.29) draws fewer pixels, a smaller shadow map and every other frame, for weak laptops
   let light = !!opts.light;
+  // Resting when nothing moves (0.41, see idle.js); tickers is how many parts move by themselves, counted again after a change
+  const idle = createIdle({ on: opts.idle !== false });
+  let tickers = -1;
+  const wake = () => { idle.poke(); tickers = -1; };
   // Timing (0.33): when switched on, the engine adds up how long each part of its work takes, so the
   // slowest part can be found (tools/profile.mjs, or engine.setProfile(true) and engine.profile()).
   let prof = null;
@@ -54,52 +65,11 @@ export function createEngine(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  // How the mouse feels (0.29): a little calmer turning, zoom toward the pointer, and dragging with the right
-  // button slides the view along the ground like a map instead of up and down the screen.
-  controls.dampingFactor = light ? CAMERA_FEEL.damping * 2 : CAMERA_FEEL.damping;
-  controls.rotateSpeed = CAMERA_FEEL.rotate;
-  controls.zoomSpeed = CAMERA_FEEL.zoom;
-  controls.panSpeed = CAMERA_FEEL.pan;
-  controls.screenSpacePanning = false;
-  controls.zoomToCursor = true;
-  controls.maxPolarAngle = 1.3;
-  controls.minPolarAngle = 0.2;
-  // Camera steps from buttons and keys (0.26): turn and tilt around the point being looked at, and zoom.
-  // A step is spread over a few frames so it reads as a move, not a jump.
-  const camSph = new THREE.Spherical(), camOff = new THREE.Vector3();
-  const camPending = { turn: 0, tilt: 0, zoom: 0 };
+  feelControls(controls, light);
+  // Camera steps from buttons and keys (0.26) and a touchpad's sideways swipe (camera.js)
+  const camSteps = createCameraSteps(THREE, camera, controls, canvas);
+  const { nudge: nudgeCamera, ease: easeCamera } = camSteps;
   const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
-  function turnCamera(turn, tilt, zoom) {
-    camOff.copy(camera.position).sub(controls.target);
-    camSph.setFromVector3(camOff);
-    camSph.theta += turn;
-    camSph.phi = clampTo(camSph.phi + tilt, controls.minPolarAngle, controls.maxPolarAngle);
-    camSph.radius = clampTo(camSph.radius * Math.exp(zoom), controls.minDistance, controls.maxDistance);
-    camOff.setFromSpherical(camSph);
-    camera.position.copy(controls.target).add(camOff);
-    camera.lookAt(controls.target);
-  }
-  // turn and tilt in degrees (turn > 0 goes left around, tilt > 0 looks more from above); zoom in steps (> 0 is closer)
-  function nudgeCamera({ turn = 0, tilt = 0, zoom = 0 } = {}, opts = {}) {
-    if (!controls.enabled) return false;
-    const d = { turn: (Number(turn) || 0) * Math.PI / 180, tilt: -(Number(tilt) || 0) * Math.PI / 180, zoom: -(Number(zoom) || 0) * 0.2 };
-    if (opts.now) { turnCamera(d.turn, d.tilt, d.zoom); controls.update(); return true; }
-    camPending.turn += d.turn; camPending.tilt += d.tilt; camPending.zoom += d.zoom;
-    return true;
-  }
-  function easeCamera(dt) {
-    if (!camPending.turn && !camPending.tilt && !camPending.zoom) return;
-    const k = Math.min(1, dt * 12);
-    const t = camPending.turn * k, p = camPending.tilt * k, z = camPending.zoom * k;
-    turnCamera(t, p, z);
-    camPending.turn -= t; camPending.tilt -= p; camPending.zoom -= z;
-    for (const key of ['turn', 'tilt', 'zoom']) if (Math.abs(camPending[key]) < 1e-4) camPending[key] = 0;
-  }
-  // A touchpad's sideways two-finger swipe turns the view; up and down still zoom, as OrbitControls does (0.26)
-  canvas.addEventListener('wheel', ev => {
-    if (!controls.enabled || ev.ctrlKey || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) * 1.5) return;
-    turnCamera(-ev.deltaX * 0.004, 0, 0);
-  }, { passive: true });
 
   const bus = createBus();
   const palette = createPalette(THREE);
@@ -151,7 +121,7 @@ export function createEngine(canvas, opts = {}) {
   bus.on('dayPhase', v => details.react({ phase: v }));
   // People: the walk grid and the places people go are worked out again after each change, before the next step
   let peopleWorld = null, peopleDirty = true, peopleVer = 0;
-  const changed = () => { detailsDirty = true; peopleDirty = true; railStopsDirty = true; shadowDirty = true; listeners.forEach(fn => fn()); };
+  const changed = () => { wake(); detailsDirty = true; peopleDirty = true; railStopsDirty = true; shadowDirty = true; listeners.forEach(fn => fn()); };
 
   // Toolbox handed to parts: THREE, the palette, and a random source fixed per part.
   function makeCtx(key) {
@@ -427,7 +397,7 @@ export function createEngine(canvas, opts = {}) {
       const j = joinSides(inst);
       if (j.key === inst.joinKey) continue;
       if (inst.batch) { batcher.remove(inst.batch, inst.entry.id); inst.batch = null; }
-      if (inst.holder) { partsGroup.remove(inst.holder); inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+      if (inst.holder) { partsGroup.remove(inst.holder); freeObject(inst.holder, palette); }
       inst.obj = null; inst.holder = null; inst.broken = null;
       // Its kind changes with its sides (0.37)
       if (inst.key) { const c = (keyCounts.get(inst.key) || 1) - 1; if (c > 0) keyCounts.set(inst.key, c); else keyCounts.delete(inst.key); }
@@ -541,7 +511,7 @@ export function createEngine(canvas, opts = {}) {
     if (!used && !entry.part.startsWith('my-')) pure.set(key, shape);
     if (used) randomKinds.add(key);
     const bkey = `${key}#${shape}`;
-    const drop = () => obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    const drop = () => freeObject(obj, palette);
     if (batcher.has(bkey)) { drop(); return joinBatch(inst, bkey); }
     inst.prebuilt = obj;
     if (batchOff.has(bkey)) return false;
@@ -574,7 +544,7 @@ export function createEngine(canvas, opts = {}) {
       if (!inst || inst.batch !== inst.key || exactOff.has(inst.key)) continue;
       batcher.remove(inst.batch, inst.entry.id);
       inst.batch = null;
-      if (inst.holder) { partsGroup.remove(inst.holder); inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); }); inst.holder = null; }
+      if (inst.holder) { partsGroup.remove(inst.holder); freeObject(inst.holder, palette); inst.holder = null; }
       if (!placeCopy(inst)) {
         buildAlone(inst);
         // The kind turned out to differ copy by copy: those moved so far go back to the look-alikes
@@ -590,7 +560,7 @@ export function createEngine(canvas, opts = {}) {
     for (const other of instances.values()) {
       if (other.batch || other.broken || !other.obj || !fits(other)) continue;
       partsGroup.remove(other.holder);
-      other.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      freeObject(other.holder, palette);
       other.obj = null;
       joinBatch(other, bkey);
     }
@@ -612,7 +582,7 @@ export function createEngine(canvas, opts = {}) {
     batcher.dispose(key);
     for (const inst of list) {
       partsGroup.remove(inst.holder);
-      inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      freeObject(inst.holder, palette);
       inst.batch = null;
       buildAlone(inst);
     }
@@ -625,7 +595,7 @@ export function createEngine(canvas, opts = {}) {
     if (inst.key) { const n = (keyCounts.get(inst.key) || 1) - 1; if (n > 0) keyCounts.set(inst.key, n); else keyCounts.delete(inst.key); }
     if (inst.batch) batcher.remove(inst.batch, id);
     partsGroup.remove(inst.holder);
-    inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    freeObject(inst.holder, palette);
     for (let i = 0; i < occupancy.length; i++) if (occupancy[i] === id) occupancy[i] = null;
     instances.delete(id);
     return true;
@@ -649,6 +619,7 @@ export function createEngine(canvas, opts = {}) {
 
   batcher = createBatcher({
     group: partsGroup,
+    free: o => freeObject(o, palette),
     makeVariant: (key, i, exact) => {
       const b = exact ? instances.get(exact.seed) : [...instances.values()].find(x => x.key === key);
       const mod = b.mod;
@@ -743,67 +714,15 @@ export function createEngine(canvas, opts = {}) {
   const lineMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadLine, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const markMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadMark, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   function buildRoadDecor() {
-    if (roadDecor) { world.remove(roadDecor); roadDecor.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-    roadDecor = new THREE.Group();
-    roadDecor.name = 'road-marks';
-    const yellow = [], white = [];
-    // One quad on the ground: center (cx, cz), direction (ux, uz), half length a, half width b
-    function quad(out, cx, cz, ux, uz, a, b) {
-      const vx = -uz, vz = ux, pts = [];
-      for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const gx = cx + ux * a * sa + vx * b * sb, gz = cz + uz * a * sa + vz * b * sb;
-        pts.push([gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]);
-      }
-      for (const k of [0, 2, 1, 0, 3, 2]) out.push(...pts[k]); // facing up
-    }
-    const crossBox = (x, z) => net.nodes.some(n => n.cross && Math.abs(x - n.x) < n.crossWidth.z / 2 + 0.9 && Math.abs(z - n.z) < n.crossWidth.x / 2 + 0.9);
-    // Yellow center line (roads of width 2+), in half-cell pieces that follow the ground
-    for (const e of net.edges) {
-      if (e.width < 2 || e.dx + e.dz < 0) continue; // one direction only
-      for (let t = 0; t < e.len - 1e-6; t += 0.5) {
-        const tt = Math.min(e.len, t + 0.5), mid = (t + tt) / 2;
-        const x = e.from.x + e.dx * mid, z = e.from.z + e.dz * mid;
-        if (crossBox(x, z)) continue;
-        quad(yellow, x, z, e.dx, e.dz, (tt - t) / 2, 0.035);
-      }
-    }
-    // Crosswalks: white stripes in front of each approach to a crossing
-    for (const n of net.nodes) {
-      if (!n.cross) continue;
-      for (const e of n.edges) {
-        if (e.width < 2) continue;
-        const half = (e.axis === 'x' ? n.crossWidth.z : n.crossWidth.x) / 2;
-        const d0 = half + 0.45;
-        if (e.len < d0 + 0.5) continue;
-        const cx = n.x + e.dx * d0, cz = n.z + e.dz * d0;
-        const bars = Math.max(2, Math.floor(e.width / 0.32));
-        for (let i = 0; i < bars; i++) {
-          const off = -e.width / 2 + (i + 0.5) * (e.width / bars);
-          quad(white, cx - e.dz * off, cz + e.dx * off, e.dx, e.dz, 0.32, 0.07);
-        }
-      }
-    }
-    for (const [arr, m] of [[yellow, lineMat], [white, markMat]]) {
-      if (!arr.length) continue;
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-      g.computeVertexNormals();
-      const mesh = new THREE.Mesh(g, m);
-      mesh.receiveShadow = true;
-      mesh.renderOrder = 1;
-      roadDecor.add(mesh);
-    }
+    if (roadDecor) { world.remove(roadDecor); freeObject(roadDecor, palette); }
+    roadDecor = buildRoadMarks(THREE, net, ground, lineMat, markMat);
     world.add(roadDecor);
   }
 
   // When roads change: repaint the ground (hills and season kept), rebuild the network, move movers to the nearest road.
   function rebuildGround() {
-    const hills = ground.hills, seasonNow = ground.season;
-    world.remove(ground.group); ground.dispose();
-    ground = createGround(THREE, { ...data.ground, heights: hills.length ? { hills } : 'flat', terrain: data.ground.terrain }, makeRng(hashString(`${data.seed}:ground`)), palette);
-    ground.setGridVisible(gridVisible);
-    ground.setSeason(seasonNow, true);
-    world.add(ground.group);
+    // The ground keeps its shape and only repaints the road cells (0.41); it was built again before
+    ground.setRoads(data.ground.roads);
     rebuildRoads();
     refreshWater();
     let n = 0;
@@ -847,28 +766,7 @@ export function createEngine(canvas, opts = {}) {
   // end. The second rail goes on the right of the way it was drawn, or on the left when the right has no room.
   function doublePlan(a, b) {
     if (!a || !b || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
-    const [r] = normalizeRails([{ from: [a.gx, a.gz], to: [b.gx, b.gz] }], ground.width, ground.depth);
-    if (!r) return { ok: false, code: 'badRail', reason: 'cannot lay rails there' };
-    const ax = railAxis(r), i = ax === 'x' ? 0 : 1;
-    if (Math.abs(r.to[i] - r.from[i]) < 3) return { ok: false, code: 'doubleShort', reason: 'double track needs at least 4 cells' };
-    const fwd = ax === 'x' ? Math.sign(b.gx - a.gx) || 1 : Math.sign(b.gz - a.gz) || 1;
-    const right = ax === 'x' ? fwd : -fwd; // on screen, the right of a line drawn east is south (+z)
-    const roads = roadsWithAxis();
-    let why = null;
-    for (const side of [right, -right]) {
-      const plan = doubleTrack(r, side);
-      const c2 = plan.second.from[1 - i];
-      if (c2 < 0.5 || c2 > (ax === 'x' ? ground.depth : ground.width) - 0.5) { why = why || 'doubleNoRoom'; continue; }
-      const parts = [plan.main, plan.second, ...plan.links];
-      const secondCells = railCellsOf(plan.second, ground.width, ground.depth);
-      if (secondCells.some(([x, z]) => railGrid && railGrid[z * ground.width + x])) { why = why || 'doubleNoRoom'; continue; }
-      if (parts.some(p => !railFitsWater(p))) { why = 'railOnWater'; continue; }
-      if (parts.some(p => railCellsOf(p, ground.width, ground.depth).some(([x, z]) => occupancy[z * ground.width + x]))) { why = why === 'railOnWater' ? why : 'railBlocked'; continue; }
-      if (parts.some(p => railOverRoad(p, roads, ground.width, ground.depth))) { why = why || 'railAlongRoad'; continue; }
-      return { ok: true, plan, parts };
-    }
-    const reasons = { doubleNoRoom: 'no room beside the rail for a second track', railOnWater: `rails cross water only on a bridge: both ends on land, at most ${BRIDGE_MAX} cells of water`, railBlocked: 'a part is in the way of the rails', railAlongRoad: 'rails can cross a road but not run along it' };
-    return { ok: false, code: why, reason: reasons[why] };
+    return doubleRailPlan(a, b, { w: ground.width, d: ground.depth, roads: roadsWithAxis(), railGrid, occupancy, fitsWater: railFitsWater });
   }
   function addDoubleRail(a, b) {
     const p = doublePlan(a, b);
@@ -883,25 +781,7 @@ export function createEngine(canvas, opts = {}) {
   // Erasing rails: the tapped cell only, or ('segment') the whole straight rail
   function railCutPlan(g, mode = 'cell') {
     if (!g || !data.ground.rails || !data.ground.rails.length) return null;
-    const x = Math.floor(g.gx), z = Math.floor(g.gz);
-    const rails = data.ground.rails;
-    const hits = rails.filter(r => railCellsOf(r, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
-    if (!hits.length) return null;
-    const out = [], removed = [];
-    for (const r of rails) {
-      if (!hits.includes(r)) { out.push({ from: [...r.from], to: [...r.to] }); continue; }
-      const i = railAxis(r) === 'x' ? 0 : 1;
-      const lo = Math.min(r.from[i], r.to[i]), hi = Math.max(r.from[i], r.to[i]);
-      const at = i === 0 ? x : z;
-      const cutLo = mode === 'segment' ? lo : Math.max(lo, at), cutHi = mode === 'segment' ? hi : Math.min(hi, at + 1);
-      const across0 = (i === 0 ? r.from[1] : r.from[0]) - 0.5;
-      removed.push(i === 0 ? [Math.floor(cutLo), across0, Math.ceil(cutHi), across0 + 1] : [across0, Math.floor(cutLo), across0 + 1, Math.ceil(cutHi)]);
-      for (const [a, b] of [[lo, cutLo], [cutHi, hi]]) {
-        if (b - a < 1 - 1e-6) continue;
-        out.push(i === 0 ? { from: [a, r.from[1]], to: [b, r.from[1]] } : { from: [r.from[0], a], to: [r.from[0], b] });
-      }
-    }
-    return { targets: hits, out, removed };
+    return railCut(data.ground.rails, ground.width, ground.depth, g, mode);
   }
   function removeRailAt(g, mode = 'cell') {
     const plan = railCutPlan(g, mode);
@@ -934,45 +814,7 @@ export function createEngine(canvas, opts = {}) {
   // Erasing roads: cut only the tapped cell (mode 'cell'), or with 'segment' the stretch between the crossings on either side.
   // A road may split in two. Pieces shorter than one cell are dropped.
   function cutPlan(g, mode = 'cell') {
-    if (!g) return null;
-    const x = Math.floor(g.gx), z = Math.floor(g.gz);
-    const roads = roadsWithAxis();
-    const hits = roads.filter(r => roadCells(r, ground.width, ground.depth).some(([cx, cz]) => cx === x && cz === z));
-    if (!hits.length) return null;
-    // A tap inside a crossing cuts only that cell, even in 'segment' mode
-    if (mode === 'segment' && net.nodes.some(n => n.cross && Math.abs(n.x - g.gx) < n.crossWidth.z / 2 && Math.abs(n.z - g.gz) < n.crossWidth.x / 2)) mode = 'cell';
-    const targets = mode === 'segment' ? [hits[0]] : hits;
-    const out = [], removed = [];
-    for (const r of roads) {
-      if (!targets.includes(r)) { out.push({ from: [...r.from], to: [...r.to], width: r.width }); continue; }
-      const i = r.axis === 'x' ? 0 : 1;
-      const lo = Math.min(r.from[i], r.to[i]), hi = Math.max(r.from[i], r.to[i]);
-      const at = i === 0 ? x : z;
-      let cutLo = Math.max(lo, at), cutHi = Math.min(hi, at + 1);
-      if (mode === 'segment') {
-        const along = i === 0 ? g.gx : g.gz;
-        const crosses = net.nodes.filter(n => n.cross && (i === 0 ? Math.abs(n.z - r.from[1]) < 1e-6 : Math.abs(n.x - r.from[0]) < 1e-6));
-        cutLo = lo; cutHi = hi;
-        for (const n of crosses) {
-          const c = i === 0 ? n.x : n.z;
-          const halfW = (i === 0 ? n.crossWidth.z : n.crossWidth.x) / 2;
-          if (c + halfW <= along) cutLo = Math.max(cutLo, c + halfW);
-          else if (c - halfW >= along) cutHi = Math.min(cutHi, c - halfW);
-        }
-        // Tapped the middle of a crossing: cut only that cell
-        const inBox = crosses.some(n => Math.abs((i === 0 ? n.x : n.z) - along) < (i === 0 ? n.crossWidth.z : n.crossWidth.x) / 2);
-        if (inBox || cutHi - cutLo < 1e-6) { cutLo = Math.max(lo, at); cutHi = Math.min(hi, at + 1); }
-      }
-      // Area that will be erased (for the preview)
-      const across0 = (i === 0 ? r.from[1] : r.from[0]) - r.width / 2;
-      const a0 = Math.floor(cutLo), a1 = Math.ceil(cutHi);
-      removed.push(i === 0 ? [a0, across0, a1, across0 + r.width] : [across0, a0, across0 + r.width, a1]);
-      for (const [a, b] of [[lo, cutLo], [cutHi, hi]]) {
-        if (b - a < 1 - 1e-6) continue;
-        out.push(i === 0 ? { from: [a, r.from[1]], to: [b, r.from[1]], width: r.width } : { from: [r.from[0], a], to: [r.from[0], b], width: r.width });
-      }
-    }
-    return { targets, out, removed };
+    return g ? roadCut(roadsWithAxis(), net, ground.width, ground.depth, g, mode) : null;
   }
   function cutRoads(g, mode = 'cell') {
     const plan = cutPlan(g, mode);
@@ -983,84 +825,15 @@ export function createEngine(canvas, opts = {}) {
     return plan.targets.length;
   }
 
-  // Erase preview (mouse): shows in red what a tap would erase
-  const eraseMat = new THREE.MeshBasicMaterial({ color: 0xe03131, transparent: true, opacity: 0.4, depthWrite: false });
-  const erasePool = [];
-  function eraseRect(k, x0, z0, x1, z1, y, rotY = 0, cx, cz) {
-    while (erasePool.length <= k) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), eraseMat);
-      m.renderOrder = 3; m.visible = false; world.add(m); erasePool.push(m);
-    }
-    const m = erasePool[k];
-    m.scale.set(x1 - x0, 1, z1 - z0);
-    m.rotation.y = rotY;
-    m.position.copy(ground.gridToWorld(cx !== undefined ? cx : (x0 + x1) / 2, cz !== undefined ? cz : (z0 + z1) / 2)).setY(y);
-    m.visible = true;
-  }
-  function hideErase() { erasePool.forEach(m => { m.visible = false; }); }
-  function showErasePreview(clientX, clientY, roadMode = 'cell') {
-    hideErase();
-    if (!ground) return null;
-    const id = pickPart(clientX, clientY);
-    if (id && instances.has(id)) {
-      const inst = instances.get(id);
-      const [ax, az] = inst.entry.at;
-      eraseRect(0, ax, az, ax + inst.fw, az + inst.fd, ground.topHeight(inst.entry.at, inst.fw, inst.fd) + 0.06);
-      return 'part';
-    }
-    const mid = pickMover(clientX, clientY);
-    if (mid) {
-      const mv = movers.get(mid);
-      const [w, l0] = mv.mod.meta.footprint;
-      const l = mv.travel === 'rail' ? mv.m.len : l0;
-      eraseRect(0, 0, 0, w + 0.2, l + 0.2, ground.heightAt(mv.vis.x, mv.vis.z) + 0.06, mv.vis.h, mv.vis.x, mv.vis.z);
-      return 'mover';
-    }
-    const g = pick(clientX, clientY);
-    const rp = cutPlan(g, roadMode), plan = rp || railCutPlan(g, roadMode);
-    if (plan) {
-      plan.removed.forEach(([x0, z0, x1, z1], k) => eraseRect(k, x0, z0, x1, z1, ground.topHeight([Math.floor(x0), Math.floor(z0)], Math.ceil(x1 - x0), Math.ceil(z1 - z0)) + 0.06));
-      return rp ? 'road' : 'rail';
-    }
-    return null;
-  }
   function removeRoadAt(g, mode = 'cell') { return cutRoads(g, mode) > 0; }
 
-  // Road preview: the road from the first point to the current one, half transparent
-  const roadPreviewMat = new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false });
-  const roadPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), roadPreviewMat);
-  roadPreview.visible = false;
-  roadPreview.renderOrder = 2;
-  world.add(roadPreview);
-  // width 'rail' (0.31) shows rails instead: one cell wide, red over water, parts or along a road
-  function showRoadPreview(a, g, width = 2) {
-    if (!a || !g) { roadPreview.visible = false; return; }
-    if (width === 'rail2') {
-      // Double track: the box covers both rails; red when it cannot be laid
-      const p = doublePlan(a, g);
-      const [r] = normalizeRails([{ from: [a.gx, a.gz], to: [g.gx, g.gz] }], ground.width, ground.depth);
-      if (!r) { roadPreview.visible = false; return; }
-      const cells = (p.ok ? [p.plan.main, p.plan.second] : [r]).flatMap(q => railCellsOf(q, ground.width, ground.depth));
-      const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
-      roadPreview.scale.set(x1 - x0, 1, z1 - z0);
-      roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
-      roadPreviewMat.color.set(p.ok ? 0x2f9e44 : 0xe03131);
-      roadPreview.visible = true;
-      return;
-    }
-    const isRail = width === 'rail';
-    const [r] = isRail ? normalizeRails([{ from: [a.gx, a.gz], to: [g.gx, g.gz] }], ground.width, ground.depth) : normalizeRoads([{ from: [a.gx, a.gz], to: [g.gx, g.gz], width }], ground.width, ground.depth);
-    if (!r) { roadPreview.visible = false; return; }
-    const cells = isRail ? railCellsOf(r, ground.width, ground.depth) : roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
-    const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
-    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x]) || (isRail && !railFitsWater(r)) || (isRail && railOverRoad(r, roadsWithAxis(), ground.width, ground.depth));
-    roadPreview.scale.set(x1 - x0, 1, z1 - z0);
-    roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
-    roadPreviewMat.color.set(blocked ? 0xe03131 : 0x2f9e44);
-    roadPreview.visible = true;
-  }
+
+  // Erase and road previews (previews.js)
+  const previews = createEditPreviews(THREE, world, {
+    ground: () => ground, occupancy: () => occupancy, instances, movers, pick, pickPart, pickMover,
+    cutPlan, railCutPlan, doublePlan, railFitsWater, roadsWithAxis,
+  });
+  const { showErasePreview, hideErase, showRoadPreview, hideRoadPreview } = previews;
 
   // ── Movers ────────────────────────────────────────────
   const travelOf = mod => (mod && ['water', 'air', 'foot', 'rail'].includes(mod.meta.travel) ? mod.meta.travel : 'road');
@@ -1150,7 +923,7 @@ export function createEngine(canvas, opts = {}) {
       m.len = trainLength(cars.lengths);
       m.patience = (hashString(`${entry.id}:wait`) % 30) / 10;
       const hit = railNet.edges.length ? (() => { let b = Infinity; for (const e of railNet.edges) { const tt = Math.max(0, Math.min(e.len, (entry.at[0] - e.from.x) * e.dx + (entry.at[1] - e.from.z) * e.dz)); b = Math.min(b, Math.hypot(e.from.x + e.dx * tt - entry.at[0], e.from.z + e.dz * tt - entry.at[1])); } return b; })() : Infinity;
-      if (hit > 3 || !seatTrain(m, railNet, entry.at[0], entry.at[1], entry.dir || null)) { obj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return { ok: false, code: 'needRail', reason: 'place the train on the rails' }; }
+      if (hit > 3 || !seatTrain(m, railNet, entry.at[0], entry.at[1], entry.dir || null)) { freeObject(obj, palette); return { ok: false, code: 'needRail', reason: 'place the train on the rails' }; }
     }
     const holder = new THREE.Group();
     holder.name = `mover:${entry.id}`;
@@ -1190,7 +963,7 @@ export function createEngine(canvas, opts = {}) {
       for (const o of movers.values()) if (o.m.riders) o.m.riders = o.m.riders.filter(r => r !== id);
     }
     moversGroup.remove(mv.holder);
-    mv.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    freeObject(mv.holder, palette);
     movers.delete(id);
     return true;
   }
@@ -1627,7 +1400,7 @@ export function createEngine(canvas, opts = {}) {
     try { obj = one.mod.build(makeCtx(one.entry.id), paramsFor(one.mod, one.entry.params || {})); } catch { obj = null; }
     if (!obj || !obj.isObject3D) return [];
     const out = slotsOf(obj, palette, skip);
-    obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    freeObject(obj, palette);
     return out;
   }
   async function editThing(target, change = {}) {
@@ -1642,7 +1415,7 @@ export function createEngine(canvas, opts = {}) {
       try { obj = mv.mod.build(makeCtx(mv.entry.id), paramsFor(mv.mod, params)); } catch { obj = null; }
       if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
       mv.holder.remove(mv.obj);
-      mv.obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      freeObject(mv.obj, palette);
       mv.holder.add(obj);
       mv.obj = obj;
       mv.entry.params = params;
@@ -1921,6 +1694,7 @@ export function createEngine(canvas, opts = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    idle.poke();
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -2070,6 +1844,15 @@ export function createEngine(canvas, opts = {}) {
       // Under farPx: a rough copy and no shadow; under midPx: in full, with its shadow from the rough copy (0.40)
       return size < farPx * d ? 1 : size < midPx * d ? 2 : 3;
     };
+    // A whole square of copies (0.41): false only when keep() would answer 0 for every copy in the ball of radius R
+    // around (x, y, z), each copy reaching r; so asking a square first gives the same answers, sooner
+    keep.region = (x, y, z, R, r) => {
+      const d = Math.hypot(x - cam.x, y - cam.y, z - cam.z) - (R - r);
+      if (d > 0 && r * focal < minPx * d - 1e-6) return false;
+      trimBall.center.set(x, y, z); trimBall.radius = R;
+      if (trimFrustum.intersectsSphere(trimBall)) return true;
+      return sb.half > 0 && Math.abs(x - sb.x) <= sb.half + R + 1e-6 && Math.abs(z - sb.z) <= sb.half + R + 1e-6;
+    };
     batcher.setView(keep);
     let hidden = 0;
     for (const inst of instances.values()) {
@@ -2169,10 +1952,24 @@ export function createEngine(canvas, opts = {}) {
     if (prof) tr = lap('trim', tr);
     batcher.sync();
     if (prof) tr = lap('batchSync', tr);
+    camera.updateMatrixWorld();
+    if (!idle.due(dt, worldMotion(), camera)) { requestAnimationFrame(frame); return; }
     renderer.shadowMap.needsUpdate = shadowsDue();
     renderer.render(scene, camera);
     if (prof) { lap('render', tr); prof.frames = (prof.frames || 0) + 1; }
     requestAnimationFrame(frame);
+  }
+  // How much the world moves by itself this frame (0.41): 'busy', 'ambient' or 'still' (see idle.js)
+  function worldMotion() {
+    if (holding || (clock && clock.playing) || movers.size || refining.length) return 'busy';
+    if (camSteps.moving) return 'busy';
+    if (ground && ground.changing) return 'busy';
+    if (weather.falling || sky.settling) return 'busy';
+    if (tickers < 0) {
+      tickers = batcher.ticking();
+      for (const inst of instances.values()) if (inst.mod && !inst.broken && !inst.batch && typeof inst.mod.tick === 'function') tickers++;
+    }
+    return tickers ? 'ambient' : 'still';
   }
   requestAnimationFrame(frame);
 
@@ -2752,8 +2549,10 @@ export function createEngine(canvas, opts = {}) {
     };
   }
 
-  return {
-    THREE, renderer, scene, camera, controls, bus,
+  return wakeOnCalls(wake, {
+    THREE, renderer, scene, camera, controls, bus, version: VERSION,
+    // Resting when nothing moves (0.41): setIdle(false) draws every frame; redraw() asks for the next picture
+    setIdle(on) { idle.set(on); return idle.on; }, get idle() { return idle.stats(); }, redraw() { idle.poke(); },
     get clock() { return clock ? clockApi : null; },
     get season() { return season ? season.current : 'summer'; },
     get weather() { return weather.toJSON(); },
@@ -2805,7 +2604,7 @@ export function createEngine(canvas, opts = {}) {
     setLight, get light() { return light; }, keepViewOnGround: keepTargetOnGround,
     frameMs() { const n = Math.min(frameN, frameTimes.length); if (n < 10) return 0; const a = [...frameTimes.slice(0, n)].sort((x, y) => x - y); return a[n >> 1]; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
-    addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, addRail: api.addRail, addDoubleRail: api.addDoubleRail, removeRailAt: api.removeRailAt, remove: api.remove, showRoadPreview, hideRoadPreview() { roadPreview.visible = false; },
+    addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, addRail: api.addRail, addDoubleRail: api.addDoubleRail, removeRailAt: api.removeRailAt, remove: api.remove, showRoadPreview, hideRoadPreview,
     showErasePreview, hideErasePreview: () => hideErase(),
     loadScene, place: api.place, removeAt, pick, showPreview,
     // Editing what is placed (0.17)
@@ -2875,5 +2674,5 @@ export function createEngine(canvas, opts = {}) {
       }
       return out;
     },
-  };
+  });
 }

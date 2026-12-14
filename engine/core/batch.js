@@ -140,7 +140,38 @@ export function roughShape(geo, cell, material) {
 // group: where the instanced meshes go (the parts group, so picking finds them).
 // makeVariant(batchKey, i) -> Object3D, or throws. variantOf(id) -> whole number.
 // state(name) -> the current value of a signal. onFail(key, why): a variant broke; the engine draws the copies one by one again.
-export function createBatcher({ group, makeVariant, variantOf, state, onFail }) {
+// Copies grouped by squares of the ground, BUCKET cells a side (0.41), each with a ball around their places
+// The squares are made big enough to hold about BUCKET_COPIES copies each, and at least BUCKET cells a side.
+export const BUCKET = 16, BUCKET_COPIES = 48;
+export function bucketsOf(places, n) {
+  const map = new Map(), of = new Uint32Array(n);
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let k = 0; k < n; k++) {
+    const x = places[k * 16 + 12], z = places[k * 16 + 14];
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
+  }
+  const side = Math.max(BUCKET, Math.sqrt(((x1 - x0 + 1) * (z1 - z0 + 1) * BUCKET_COPIES) / Math.max(1, n)));
+  for (let k = 0; k < n; k++) {
+    const x = places[k * 16 + 12], z = places[k * 16 + 14];
+    const key = Math.floor((x - x0) / side) * 65536 + Math.floor((z - z0) / side);
+    let q = map.get(key);
+    if (!q) map.set(key, (q = { i: map.size, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity }));
+    of[k] = q.i;
+    const y = places[k * 16 + 13];
+    if (x < q.x0) q.x0 = x; if (x > q.x1) q.x1 = x;
+    if (y < q.y0) q.y0 = y; if (y > q.y1) q.y1 = y;
+    if (z < q.z0) q.z0 = z; if (z > q.z1) q.z1 = z;
+  }
+  const list = [];
+  for (const q of map.values()) {
+    q.x = (q.x0 + q.x1) / 2; q.y = (q.y0 + q.y1) / 2; q.z = (q.z0 + q.z1) / 2;
+    q.r = Math.hypot(q.x1 - q.x, q.y1 - q.y, q.z1 - q.z);
+    list.push(q);
+  }
+  return { list, of, ok: new Uint8Array(list.length) };
+}
+
+export function createBatcher({ group, makeVariant, variantOf, state, onFail, free = o => o.traverse(x => { if (x.geometry) x.geometry.dispose(); }) }) {
   const batches = new Map();
   // What the camera can see (0.39): keep(x, y, z, reach) says whether a copy at that place, reaching that far
   // from it, is drawn. Copies it turns down are left out of the instance buffers, so neither the picture nor the
@@ -229,7 +260,7 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     if (!b) return;
     dropMeshes(b);
     for (const v of b.variants) {
-      v.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      free(v.root);
       for (const p of v.pieces) if (p.far && p.far !== p.mesh.geometry) p.far.dispose();
     }
     batches.delete(key);
@@ -302,18 +333,29 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   const same = (x, y) => x.length === y.length && x.every((k, i) => k === y[i]);
   function pickShown(b, v) {
     const oldShow = v.show, oldFar = v.far, oldMid = v.mid;
-    if (!keep) { v.show = null; v.far = []; v.mid = []; return oldShow !== null || oldFar.length > 0 || oldMid.length > 0; }
+    if (!keep) { v.show = null; v.far = []; v.mid = []; return (oldShow !== null ? 1 : 0) | (oldFar.length ? 2 : 0) | (oldMid.length ? 4 : 0); }
     const n = v.ids.length, pl = v.places, near = [], far = [], mid = [];
-    for (let k = 0; k < n; k++) {
+    // Copies are asked in squares of the ground (0.41): a square that keep.region() says holds nothing to draw is
+    // passed over whole. The answers are the same as asking each copy, only quicker when much is off screen.
+    const qs = keep.region && v.buckets && v.buckets.list.length > 1 ? v.buckets : null;
+    if (qs) {
+      const ok = qs.ok, of = qs.of, list = qs.list;
+      for (let i = 0; i < list.length; i++) { const q = list[i]; ok[i] = keep.region(q.x, q.y, q.z, q.r + b.reach, b.reach) ? 1 : 0; }
+      for (let k = 0; k < n; k++) {
+        if (!ok[of[k]]) continue;
+        const c = keep(pl[k * 16 + 12], pl[k * 16 + 13], pl[k * 16 + 14], b.reach);
+        if (c === 1) far.push(k); else if (c === 2) mid.push(k); else if (c) near.push(k);
+      }
+    } else for (let k = 0; k < n; k++) {
       const c = keep(pl[k * 16 + 12], pl[k * 16 + 13], pl[k * 16 + 14], b.reach);
       if (c === 1) far.push(k); else if (c === 2) mid.push(k); else if (c) near.push(k);
     }
     v.show = near.length === n ? null : near;
     v.far = far;
     v.mid = mid;
-    if (!same(oldFar, far) || !same(oldMid, mid)) return true;
-    if (oldShow === null || v.show === null) return oldShow !== v.show;
-    return !same(oldShow, v.show);
+    // Which lists changed (0.41): 1 the copies in full, 2 the rough ones, 4 those with a rough shadow; only those are filled again
+    const nearChanged = oldShow === null || v.show === null ? oldShow !== v.show : !same(oldShow, v.show);
+    return (nearChanged ? 1 : 0) | (same(oldFar, far) ? 0 : 2) | (same(oldMid, mid) ? 0 : 4);
   }
   function pack(v, list, key) {
     const buf = key === 'far' ? 'packedFar' : key === 'mid' ? 'packedMid' : 'packed';
@@ -354,21 +396,25 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
         for (const v of b.variants) {
           if (v.places.length < v.ids.length * 16) v.places = new Float32Array(Math.max(16, v.ids.length) * 16);
           for (let k = 0; k < v.ids.length; k++) v.places.set(b.members.get(v.ids[k]).holder.matrix.elements, k * 16);
+          v.buckets = bucketsOf(v.places, v.ids.length);
         }
       }
       for (const v of b.variants) {
         relMatrices(v);
         const total = v.ids.length;
-        const reshown = (b.dirty || looked) && pickShown(b, v);
+        const shownNow = (b.dirty || looked) ? pickShown(b, v) : 0;
+        const reshown = shownNow & 1, refar = shownNow & 2, remid = shownNow & 4;
         // The copies drawn, packed side by side, and their ids in the same order (picking reads them)
         let places = v.places, ids = v.ids;
         if (v.show) {
           if (b.dirty || reshown || !v.shownIds) { pack(v, v.show, 'near'); v.shownIds = v.show.map(k => v.ids[k]); }
           places = v.packed; ids = v.shownIds;
         } else v.shownIds = null;
-        if (b.dirty || reshown) {
+        if (b.dirty || refar || !v.farIds) {
           if (v.far.length) pack(v, v.far, 'far');
           v.farIds = v.far.map(k => v.ids[k]);
+        }
+        if (b.dirty || remid || !v.midIds) {
           if (v.mid.length) pack(v, v.mid, 'mid');
           v.midIds = v.mid.map(k => v.ids[k]);
         }
@@ -398,7 +444,7 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
             p.fim.material = p.mesh.material;
             p.fim.visible = p.shown && nf > 0;
             p.fim.castShadow = farShade && p.mesh.castShadow;
-            if (b.dirty || p.moved || ffresh || reshown) fill(p.fim, v.packedFar, p.rel, v.farIds, nf);
+            if (b.dirty || p.moved || ffresh || refar) fill(p.fim, v.packedFar, p.rel, v.farIds, nf);
           }
           // Copies in full whose shadow is drawn from the rough copy (0.40): one mesh for the picture, with no shadow,
           // and one the picture never draws (layer 1, which only the sun's shadow camera sees) for the shadow.
@@ -421,12 +467,12 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
               p.mim.material = p.mesh.material;
               p.mim.visible = p.shown && nm > 0;
               p.mim.castShadow = p.mesh.castShadow && !p.sim;
-              if (b.dirty || p.moved || mfresh || reshown) fill(p.mim, v.packedMid, p.rel, v.midIds, nm);
+              if (b.dirty || p.moved || mfresh || remid) fill(p.mim, v.packedMid, p.rel, v.midIds, nm);
             }
             if (p.sim) {
               p.sim.material = p.mesh.material;
               p.sim.visible = p.shown && nm > 0;
-              if (b.dirty || p.moved || mfresh || reshown) fill(p.sim, v.packedMid, p.rel, v.midIds, nm);
+              if (b.dirty || p.moved || mfresh || remid) fill(p.sim, v.packedMid, p.rel, v.midIds, nm);
             }
           }
         }
@@ -440,6 +486,8 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     exactOf: key => (batches.has(key) ? batches.get(key).exact : null),
     create, variant, add, remove, react, tick, sync, dispose,
     markDirty() { for (const b of batches.values()) b.dirty = true; },
+    // How many batches hold a part that moves by itself (0.41: the engine rests when none do)
+    ticking() { let n = 0; for (const b of batches.values()) if (!b.failed && b.members.size && typeof b.mod.tick === 'function') n++; return n; },
     setView(fn) { keep = fn || null; viewChanged = true; },
     setFarShadow(on) { farShade = !!on; },
     reachOf: key => (batches.has(key) ? batches.get(key).reach : 0),

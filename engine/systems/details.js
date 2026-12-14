@@ -25,9 +25,12 @@ export function cellHash(seed, kind, x, z) {
 export function planDetails(world) {
   const { seed, w, d } = world;
   const inside = (x, z) => x >= 0 && z >= 0 && x < w && z < d;
-  const water = (x, z) => inside(x, z) && world.isWater(x, z);
-  const road = (x, z) => inside(x, z) && world.isRoad(x, z);
-  const land = (x, z) => inside(x, z) && !world.isWater(x, z) && !world.isRoad(x, z) && !world.isTaken(x, z);
+  // Each cell asked once (0.41): 1 water, 2 road, 4 taken
+  const cells = new Uint8Array(w * d);
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cells[z * w + x] = (world.isWater(x, z) ? 1 : 0) | (world.isRoad(x, z) ? 2 : 0) | (world.isTaken(x, z) ? 4 : 0);
+  const water = (x, z) => inside(x, z) && (cells[z * w + x] & 1) === 1;
+  const road = (x, z) => inside(x, z) && (cells[z * w + x] & 2) === 2;
+  const land = (x, z) => inside(x, z) && cells[z * w + x] === 0;
   const H = (kind, x, z) => cellHash(seed, kind, x, z);
   const plan = { puddle: [], snowbank: [], pier: [], garden: [], washing: [] };
 
@@ -87,8 +90,23 @@ export function planDetails(world) {
     for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) if (!land(x, z)) return false;
     return true;
   };
+  // Only houses near each other can share a line, so each house is checked against those in the squares around it
+  // (0.41), in the same order as before, which gives the same lines without trying every pair
+  let reach = 0;
+  for (const hs of houses) reach = Math.max(reach, hs.fw, hs.fd);
+  reach += 4;
+  const SQ = 16, squares = new Map(), sq = v => Math.floor(v / SQ);
+  houses.forEach((hs, k) => { const key = sq(hs.at[0]) * 65536 + sq(hs.at[1]); if (!squares.has(key)) squares.set(key, []); squares.get(key).push(k); });
+  const nearby = i => {
+    const a = houses[i], out = [];
+    for (let sx = sq(a.at[0] - reach); sx <= sq(a.at[0] + reach); sx++) for (let sz = sq(a.at[1] - reach); sz <= sq(a.at[1] + reach); sz++) {
+      for (const k of squares.get(sx * 65536 + sz) || []) if (k > i) out.push(k);
+    }
+    return out.sort((p, q) => p - q);
+  };
   for (let i = 0; i < houses.length && plan.washing.length < DETAIL_LIMITS.washing; i++) {
-    for (let j = i + 1; j < houses.length && plan.washing.length < DETAIL_LIMITS.washing; j++) {
+    for (const j of nearby(i)) {
+      if (plan.washing.length >= DETAIL_LIMITS.washing) break;
       const a = houses[i], b = houses[j];
       for (const axis of ['x', 'z']) {
         const [p, q] = axis === 'x' ? [0, 1] : [1, 0];

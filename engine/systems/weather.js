@@ -84,6 +84,8 @@ export function createWeather(THREE, parent, bus, cfg = {}) {
 
   return {
     get type() { return type; },
+    // True while rain or snow is falling (0.41)
+    get falling() { return type === 'rain' || type === 'snow'; },
     get intensity() { return intensity; },
     setRng(r) { rand = typeof r === 'function' ? r : Math.random; },
     setSize(nw, nd) { w = nw; d = nd; top = Math.max(12, Math.max(w, d) * 0.4); rebuild(); },

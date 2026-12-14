@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.41.0 — a full check of the engine
+
+A version spent on the engine itself, after a check of what to clean up and speed up. Scenes, parts and pictures are
+the same as in 0.40.
+
+- **A lighter ground.** The ground's top was two triangles for every cell. Level cells at the same height are now
+  joined into larger pieces that still meet their neighbours point for point, and the cell colors live in a small
+  picture (a texture) instead of in every corner. An empty 400 x 400 ground draws 4,824 triangles instead of 323,224,
+  opens in 70 ms instead of 251 ms and holds 12 MB instead of 51 MB; a 400 x 400 town holds 30 MB of buffers instead of
+  67 MB. The colors and heights of every cell are exactly the same as in 0.40 in every example scene and in big towns.
+  From the whole ground, a 400 x 400 town draws 1.02 million triangles instead of 1.34 million.
+- **Resting when nothing moves.** When the clock is stopped and nothing on the screen can change (no movers, no rain or
+  snow, no camera move, no edit), the engine draws no new picture. Parts that move by themselves are drawn every
+  second picture. Every call to the engine wakes it. `createEngine(canvas, { idle: false })` or `setIdle(false)` turns
+  this off; `redraw()` asks for a picture and `idle` gives `{ on, drawn, rested }`.
+- **Faster edits.** Laying or erasing a road repaints the ground instead of building it again, and finding water, ground
+  details and road markings looks only near each spot. On a 400 x 400 town: laying a road 470 to 218 ms, erasing one 413
+  to 119 ms, raising a hill 341 to 177 ms, undo 586 to 176 ms, changing the season 103 to 71 ms. Ground colors, road
+  markings, details, the saved scene and the movers come out exactly as before after each kind of edit.
+- **Leaving out what cannot be seen, faster.** The check for parts too small or off screen now asks whole squares of
+  copies first and refills only what changed. The parts it leaves out are exactly the same as in 0.40.
+- **Removed parts let go of their materials.** Geometries and the materials a part made itself (clones and painted
+  colors included) are freed when it is removed, moved or rebuilt; shared palette materials are kept.
+- **The version in one place.** `engine/version.js` holds it; the page title, `package.json` and both READMEs follow it,
+  `engine.version` gives it, and `node tools/set-version.mjs <version>` changes it everywhere. A test checks they agree.
+- **A smaller engine file.** `engine/core/engine.js` went from 2,943 to 2,678 lines: camera feel and camera steps
+  (`engine/core/camera.js`), the erase and road previews (`engine/core/previews.js`), road markings
+  (`engine/roads/marks.js`) and the plans for laying and erasing roads and rails (`engine/roads/plans.js`) are their own
+  files now, unchanged. The READMEs are shorter and point here for the history.
+- Checks: every example scene draws the same meshes and copies as in 0.40 from all three looks, the shadow pass is the
+  same, an 8-minute long run with every set put down and undone kept memory and meshes level (0.26 ms a step), and
+  scenes open as fast as in 0.40.
+- Scene format and part contract: no changes.
+
 ## 0.40.0 — a lighter shadow pass, and a shop street
 
 One more step on both tracks of the roadmap.

@@ -19,26 +19,33 @@ export function createGround(THREE, g, rng, palette) {
   const group = new THREE.Group();
   group.name = 'ground';
 
-  // Top surface: each cell gets a slightly different shade
-  const geo = new THREE.PlaneGeometry(w, d, w, d).toNonIndexed();
-  geo.rotateX(-Math.PI / 2);
+  // Top surface (0.41): the shape comes from the heights (topShape below) and each cell's color from a small
+  // texture with one texel per cell, so a flat stretch of ground is a few big triangles, not two per cell.
+  let geo = new THREE.BufferGeometry();
   // Tile kind per cell (later areas paint over earlier ones). Terrain (sand, rock, snow, seabed) is laid over these
   // from the heights, in applyHeights, so baseKinds keeps what the scene file painted.
   const baseKinds = new Array(w * d).fill('grass');
   const kinds = baseKinds;
-  for (const t of g.tiles || []) {
-    const [ax, az, aw, ad] = t.area;
-    for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) baseKinds[z * w + x] = t.type;
-  }
-  // Roads paint over tile kinds
-  for (const r of g.roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) baseKinds[z * w + x] = 'road';
-  const shownKinds = baseKinds.slice();
   // Per-cell color jitter (hue, saturation, lightness) is fixed once; a season change only swaps base colors and repaints.
+  // The random numbers are kept (0.41), so new roads can set their cells' jitter without building the ground again.
+  const draws = new Float64Array(w * d * 3);
+  for (let i = 0; i < w * d * 3; i++) draws[i] = rng();
   const jit = new Float32Array(w * d * 3);
-  for (let i = 0; i < w * d; i++) {
-    const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
-    jit[i * 3] = (rng() - 0.5) * 0.015; jit[i * 3 + 1] = (rng() - 0.5) * j; jit[i * 3 + 2] = (rng() - 0.5) * j;
+  function layBase(roads) {
+    baseKinds.fill('grass');
+    for (const t of g.tiles || []) {
+      const [ax, az, aw, ad] = t.area;
+      for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) baseKinds[z * w + x] = t.type;
+    }
+    // Roads paint over tile kinds
+    for (const r of roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) baseKinds[z * w + x] = 'road';
+    for (let i = 0; i < w * d; i++) {
+      const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
+      jit[i * 3] = (draws[i * 3] - 0.5) * 0.015; jit[i * 3 + 1] = (draws[i * 3 + 1] - 0.5) * j; jit[i * 3 + 2] = (draws[i * 3 + 2] - 0.5) * j;
+    }
   }
+  layBase(g.roads);
+  const shownKinds = baseKinds.slice();
   const seasonBase = {};
   for (const [season, cols] of Object.entries(SEASON_GROUND)) {
     seasonBase[season] = {};
@@ -54,16 +61,19 @@ export function createGround(THREE, g, rng, palette) {
     }
     return out;
   }
-  const colors = new Float32Array(w * d * 6 * 3);
-  // PlaneGeometry lays cells out row by row from low z, left to right. One cell = 2 triangles = 6 vertices.
+  // Cell colors: texel (x, z) is cell (x, z), in the same linear values vertex colors had before 0.41
+  const colors = new Float32Array(w * d * 4);
+  const cellTex = new THREE.DataTexture(colors, w, d, THREE.RGBAFormat, THREE.FloatType);
+  cellTex.magFilter = cellTex.minFilter = THREE.NearestFilter;
+  cellTex.generateMipmaps = false;
+  cellTex.colorSpace = THREE.NoColorSpace;
   function paint(cells) {
-    let k = 0;
-    for (let i = 0; i < w * d; i++) for (let v = 0; v < 6; v++) { colors[k++] = cells[i * 3]; colors[k++] = cells[i * 3 + 1]; colors[k++] = cells[i * 3 + 2]; }
+    for (let i = 0, k = 0; i < w * d; i++, k += 4) { colors[k] = cells[i * 3]; colors[k + 1] = cells[i * 3 + 1]; colors[k + 2] = cells[i * 3 + 2]; colors[k + 3] = 1; }
+    cellTex.needsUpdate = true;
   }
   let season = 'summer';
   let shown = cellColors(season), from = shown, to = shown, blend = 1, mixed = null, sinceRepaint = 0;
   paint(shown);
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   // Height: hand-made hills plus the generated terrain (mountains and sea).
   // Without a sea, the ground eases back to 0 within 2 cells of the edge.
@@ -92,13 +102,16 @@ export function createGround(THREE, g, rng, palette) {
     }
     return Math.min(MAX_HEIGHT, y);
   }
-  // A cell is water (sea or painted) when the middle of the cell is past the shore.
-  const isWater = (x, z) => !!shore && x >= 0 && z >= 0 && x < w && z < d && shore(x + 0.5, z + 0.5) < 0;
+  // A cell is water (sea or painted) when the middle of the cell is past the shore. layKinds keeps the answer for
+  // every cell (0.41), as it works out the shore there anyway.
+  const waterCells = new Uint8Array(w * d);
+  const isWater = (x, z) => !!shore && x >= 0 && z >= 0 && x < w && z < d && waterCells[z * w + x] === 1;
   function layKinds() {
     for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
       const i = z * w + x, b = baseKinds[i];
       let k = b;
       const s = shore ? shore(x + 0.5, z + 0.5) : Infinity;
+      waterCells[i] = s < 0 ? 1 : 0;
       const ss = seaS ? seaS(x + 0.5, z + 0.5) : Infinity; // beaches only along the sea, not around ponds
       if (pond && pond(x + 0.5, z + 0.5) < 0) k = 'water';
       else if (s < 0) k = 'seabed';
@@ -111,17 +124,20 @@ export function createGround(THREE, g, rng, palette) {
       shownKinds[i] = k;
     }
   }
-  let minHeight = 0;
+  let minHeight = 0, top = null;
+  // The ground's shape from the height at every cell corner (0.41). A cell whose four corners are level is flat;
+  // flat cells at the same height are joined into rectangles, each drawn as a fan around its middle through every
+  // grid point on its edge (so it meets its neighbours point for point and leaves no cracks). A single flat cell
+  // and every sloped cell keep the two triangles they always had, split the same way.
   function applyHeights() {
-    const pos = geo.attributes.position;
+    const W1 = w + 1, H = new Float32Array(W1 * (d + 1));
     minHeight = 0;
-    for (let i = 0; i < pos.count; i++) { const y = heightAt(pos.getX(i) + w / 2, pos.getZ(i) + d / 2); pos.setY(i, y); minHeight = Math.min(minHeight, y); }
-    pos.needsUpdate = true;
-    geo.computeVertexNormals();
-    geo.computeBoundingBox();
-    geo.computeBoundingSphere();
+    for (let z = 0; z <= d; z++) for (let x = 0; x <= w; x++) { const y = heightAt(x, z); H[z * W1 + x] = y; if (y < minHeight) minHeight = y; }
+    const next = topShape(THREE, w, d, H);
+    if (top) { top.geometry = next; geo.dispose(); }
+    geo = next;
     layKinds();
-    if (geo.attributes.color) { shown = to = from = cellColors(season); blend = 1; paint(shown); geo.attributes.color.needsUpdate = true; }
+    shown = to = from = cellColors(season); blend = 1; paint(shown);
     if (sides) updateSides();
   }
   function setHillsData(heights) { hills = heights && Array.isArray(heights.hills) ? heights.hills.map(h => ({ ...h, at: [...h.at] })) : []; applyHeights(); }
@@ -137,7 +153,7 @@ export function createGround(THREE, g, rng, palette) {
   // Grid lines are a repeating mipmapped texture, not Line objects,
   // so they fade smoothly at a distance instead of shimmering on phones.
   const gridTex = makeGridTexture(THREE, w, d);
-  const top = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, map: gridTex }));
+  top = new THREE.Mesh(geo, cellColored(THREE, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, map: gridTex }), cellTex, w, d));
   top.receiveShadow = true;
   top.name = 'ground-top';
   group.add(top);
@@ -243,12 +259,16 @@ export function createGround(THREE, g, rng, palette) {
       return m;
     },
     get season() { return season; },
+    // New roads (0.41): repaints the cells under them, in the season shown now, with no new shape
+    setRoads(roads) { layBase(roads); layKinds(); shown = to = from = cellColors(season); blend = 1; paint(shown); },
+    // True while the colors are still blending to a new season (0.41: the engine draws every frame then)
+    get changing() { return blend < 1; },
     setSeason(next, instant = false) {
       if (!SEASON_GROUND[next] || next === season) return;
       season = next;
       from = shown === mixed ? shown.slice() : shown; to = cellColors(next); blend = instant ? 1 : 0;
       seaMat.color.set(SEA_COLOR[next]); waterSide.material.color.set(SEA_COLOR[next]);
-      if (instant) { shown = to; paint(shown); geo.attributes.color.needsUpdate = true; }
+      if (instant) { shown = to; paint(shown); }
     },
     update(dt) {
       if (blend >= 1) return;
@@ -259,15 +279,14 @@ export function createGround(THREE, g, rng, palette) {
       const u = blend * blend * (3 - 2 * blend);
       // One pass that mixes each cell and writes its six corners, into buffers made once (0.28: big grounds)
       if (!mixed) mixed = new Float32Array(from.length);
-      let k = 0;
-      for (let i = 0; i < w * d; i++) {
+      for (let i = 0, k = 0; i < w * d; i++, k += 4) {
         const j = i * 3;
         const r = from[j] + (to[j] - from[j]) * u, gg = from[j + 1] + (to[j + 1] - from[j + 1]) * u, bb = from[j + 2] + (to[j + 2] - from[j + 2]) * u;
         mixed[j] = r; mixed[j + 1] = gg; mixed[j + 2] = bb;
-        for (let v = 0; v < 6; v++) { colors[k++] = r; colors[k++] = gg; colors[k++] = bb; }
+        colors[k] = r; colors[k + 1] = gg; colors[k + 2] = bb;
       }
       shown = blend >= 1 ? to : mixed;
-      geo.attributes.color.needsUpdate = true;
+      cellTex.needsUpdate = true;
     },
     setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },
     // Grid coordinates (continuous, 0..w) to world coordinates
@@ -277,9 +296,67 @@ export function createGround(THREE, g, rng, palette) {
       group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       top.material.dispose();
       seaMat.dispose(); waterSide.material.dispose();
-      gridTex.dispose();
+      gridTex.dispose(); cellTex.dispose();
     },
+    // A cell's color as drawn (linear r, g, b), for checks
+    cellColor(x, z) { const k = (z * w + x) * 4; return [colors[k], colors[k + 1], colors[k + 2]]; },
   };
+}
+
+// The ground's top shape from corner heights H ((w+1) x (d+1), row by row from low z), see applyHeights
+export function topShape(THREE, w, d, H) {
+  const W1 = w + 1, pos = [], uv = [], index = [];
+  const vid = new Int32Array(W1 * (d + 1)).fill(-1);
+  const add = (gx, gz, y) => { pos.push(gx - w / 2, y, gz - d / 2); uv.push(gx / w, 1 - gz / d); return pos.length / 3 - 1; };
+  const at = (x, z) => { const i = z * W1 + x; return vid[i] >= 0 ? vid[i] : (vid[i] = add(x, z, H[i])); };
+  const level = (x, z) => { const i = z * W1 + x, h = H[i]; return h === H[i + 1] && h === H[i + W1] && h === H[i + W1 + 1]; };
+  const used = new Uint8Array(w * d);
+  // Two triangles a b d and b c d, as PlaneGeometry splits a cell: a (x, z), b (x, z+1), c (x+1, z+1), d (x+1, z)
+  const cell = (x, z) => { const a = at(x, z), b = at(x, z + 1), c = at(x + 1, z + 1), dd = at(x + 1, z); index.push(a, b, dd, b, c, dd); };
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
+    if (used[z * w + x]) continue;
+    if (!level(x, z)) { cell(x, z); continue; }
+    const h = H[z * W1 + x], fits = (cx, cz) => !used[cz * w + cx] && level(cx, cz) && H[cz * W1 + cx] === h;
+    let x1 = x + 1;
+    while (x1 < w && fits(x1, z)) x1++;
+    let z1 = z + 1;
+    for (; z1 < d; z1++) { let ok = true; for (let cx = x; cx < x1 && ok; cx++) ok = fits(cx, z1); if (!ok) break; }
+    for (let cz = z; cz < z1; cz++) used.fill(1, cz * w + x, cz * w + x1);
+    if (x1 - x === 1 && z1 - z === 1) { cell(x, z); continue; }
+    // The edge from (x, z) up the low-x side, along the high-z side, down the high-x side and back: seen from above,
+    // each fan triangle then faces up, as the cells' do
+    const ring = [];
+    for (let cz = z; cz < z1; cz++) ring.push(at(x, cz));
+    for (let cx = x; cx < x1; cx++) ring.push(at(cx, z1));
+    for (let cz = z1; cz > z; cz--) ring.push(at(x1, cz));
+    for (let cx = x1; cx > x; cx--) ring.push(at(cx, z));
+    const mid = add((x + x1) / 2, (z + z1) / 2, h);
+    for (let k = 0; k < ring.length; k++) index.push(mid, ring[k], ring[(k + 1) % ring.length]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+
+// The ground material multiplies its color by the cell's texel (0.41), where vertex colors did this before. The cell
+// is found from the ground's own x and z, so it works with the grid lines switched off too.
+function cellColored(THREE, material, cellTex, w, d) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.cellTex = { value: cellTex };
+    shader.uniforms.cellSize = { value: new THREE.Vector2(w, d) };
+    shader.vertexShader = 'varying vec2 vCellUv;\nuniform vec2 cellSize;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  vCellUv = (position.xz + 0.5 * cellSize) / cellSize;');
+    shader.fragmentShader = 'varying vec2 vCellUv;\nuniform sampler2D cellTex;\n' + shader.fragmentShader.replace('#include <color_fragment>',
+      '#include <color_fragment>\n  diffuseColor.rgb *= texture2D(cellTex, vCellUv).rgb;');
+  };
+  material.customProgramCacheKey = () => 'ground-cells';
+  material.userData.cellTex = cellTex;
+  return material;
 }
 
 // One-cell grid pattern (slightly darker edge), repeated across the ground.

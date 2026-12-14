@@ -145,6 +145,8 @@ new for this. See `steam-train@1` and `old-station@1` (its platform is on its ow
 
 - `ctx.THREE`: all of Three.js. Parts import nothing and use only this.
 - `ctx.mat(name, options)`: a palette material. Materials are shared between parts, so never change one; `.clone()` it first.
+  When a part is removed (0.41) the engine frees its geometries and the materials it made itself, clones included,
+  and leaves the shared palette materials alone.
 - `ctx.palette.colors`: the palette (`engine/palette/palette.js`).
 - `ctx.rng()`: a random number from 0 to 1. It comes from the scene seed and the part id, so the same scene always looks the same. Use it instead of `Math.random()`.
 - `ctx.cell`: size of one cell (currently 1).
