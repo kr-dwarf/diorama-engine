@@ -4,7 +4,7 @@
   "name": "medieval",
   "title": { "en": "Medieval village", "ko": "중세 마을" },
   "era": "medieval",
-  "about": { "en": "A European village of the Middle Ages: half-timbered houses, a stone castle tower, a windmill with turning sails, market stalls around a well, hay carts, a blacksmith's forge, a small chapel with a bell, a gatehouse with a portcullis, a bread oven, beehives, a vegetable garden, a horse cart, a cog ship under sail, and a small dragon that flies over the roofs.", "ko": "유럽 중세 마을: 나무 뼈대가 보이는 집, 돌로 쌓은 성탑, 날개가 도는 풍차, 우물 둘레의 시장 좌판, 건초 수레, 대장간, 종이 있는 작은 예배당, 내리닫이 창살문이 있는 성문, 빵 화덕, 벌통, 텃밭, 마차, 돛을 단 범선, 지붕 위를 나는 작은 용." },
+  "about": { "en": "A European village of the Middle Ages: half-timbered houses, a stone castle tower, a windmill with turning sails, market stalls around a well, hay carts, a blacksmith's forge, a small chapel with a bell, a gatehouse with a portcullis, a bread oven, beehives, a vegetable garden, a horse cart, a cog ship under sail, and a small dragon that flies over the roofs. Trees: oak and fir.", "ko": "유럽 중세 마을: 나무 뼈대가 보이는 집, 돌로 쌓은 성탑, 날개가 도는 풍차, 우물 둘레의 시장 좌판, 건초 수레, 대장간, 종이 있는 작은 예배당, 내리닫이 창살문이 있는 성문, 빵 화덕, 벌통, 텃밭, 마차, 돛을 단 범선, 지붕 위를 나는 작은 용. 나무: 참나무, 전나무." },
   "style": "A European village of the Middle Ages (about 1000-1450). Half-timbered houses with white plaster and dark oak beams over a stone ground floor, steep roofs of red clay tiles, straw thatch or gray slate, round towers of rough gray stone with battlements, wooden carts, barrels and baskets, striped cloth awnings. Earth colors with a few strong dyes (red, blue, ochre). No modern things (no glass panes, metal machines, cars or electric lights), and no coats of arms, writing or emblems on flags and signs.",
   "parts": [
     { "ref": "timber-house@1", "names": { "en": "Timber house", "ko": "목조 골조 집" } },
@@ -30,6 +30,6 @@
     "person-basic@2",
     { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
     { "ref": "horse-cart@1", "names": { "en": "Horse cart", "ko": "마차" } },
-    { "ref": "cog-ship@1", "names": { "en": "Cog ship", "ko": "범선" } }
+    { "ref": "cog-ship@1", "names": { "en": "Cog ship", "ko": "범선" } }, { "ref": "oak-tree@1", "names": { "en": "Oak tree", "ko": "참나무" } }, { "ref": "fir-tree@1", "names": { "en": "Fir tree", "ko": "전나무" } }
   ]
 }

@@ -1002,6 +1002,36 @@
       "params": {
         "size": 0.9
       }
+    },
+    {
+      "id": "persimmon-tree-1",
+      "part": "persimmon-tree@1",
+      "at": [
+        22,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bamboo-1",
+      "part": "bamboo@1",
+      "at": [
+        11,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "willow-1",
+      "part": "willow@1",
+      "at": [
+        20,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

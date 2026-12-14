@@ -759,6 +759,26 @@
         14,
         21
       ]
+    },
+    {
+      "id": "birch-1",
+      "part": "birch@1",
+      "at": [
+        2,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "maple-tree-1",
+      "part": "maple-tree@1",
+      "at": [
+        27,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

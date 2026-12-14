@@ -687,6 +687,26 @@
       "params": {
         "stack": 3
       }
+    },
+    {
+      "id": "ginkgo-1",
+      "part": "ginkgo@1",
+      "at": [
+        1,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-1",
+      "part": "cherry-tree@1",
+      "at": [
+        9,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

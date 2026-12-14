@@ -1401,6 +1401,26 @@
       "params": {
         "paint": 1
       }
+    },
+    {
+      "id": "fir-tree-1",
+      "part": "fir-tree@1",
+      "at": [
+        1,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "oak-tree-1",
+      "part": "oak-tree@1",
+      "at": [
+        13,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

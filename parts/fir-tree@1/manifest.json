@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "fir-tree@1",
+  "file": "part.js",
+  "sha256": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 6,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3.5,
+      "max": 5.5,
+      "default": 4.4
+    }
+  }
+}

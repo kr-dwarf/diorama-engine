@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.51. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.52. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -200,6 +200,16 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | Part | Size | What it does |
 |---|---|---|
 | `tree-basic@1` | 2×2 | Blossom in spring, autumn colors, bare and snowy in winter |
+| `ginkgo@1` | 2×2 | Tall ginkgo; bright yellow in autumn with a yellow carpet of leaves, snowy in winter |
+| `cherry-tree@1` | 2×2 | Cherry tree; pink blossom and fallen petals in spring |
+| `maple-tree@1` | 2×2 | Maple; red, orange or crimson in autumn (`tint`), with fallen leaves |
+| `oak-tree@1` | 2×2 | Broad round oak; brown in autumn, bare and snowy in winter |
+| `persimmon-tree@1` | 2×2 | Persimmon tree; orange fruit in autumn that stays on the bare branches in winter |
+| `willow@1` | 2×2 | Weeping willow with long hanging branches |
+| `birch@1` | 1×1 | Slim white birch; yellow in autumn |
+| `fir-tree@1` | 2×2 | Evergreen fir in tiers; snow on its tiers in winter |
+| `palm-tree@1` | 2×2 | Leaning palm with coconuts; green all year |
+| `bamboo@1` | 1×1 | Clump of jointed bamboo canes; green all year |
 | `house-basic@1` | 2×2 | 1 or 2 floors, windows light up at night and in bad weather, snow on the roof |
 | `streetlamp@1` | 1×1 | On from dusk to dawn and in fog, with a pool of light |
 | `traffic-light@1` | 1×1 | Two heads that follow the traffic cycle |
@@ -423,11 +433,11 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons.
 
 Next, one version at a time:
 
-1. **0.52 to 0.60, wider themes:** 0.52 many kinds of trees, 0.53 people at work (police, firefighters, cooks,
+1. **0.53 to 0.60, wider themes:** 0.53 people at work (police, firefighters, cooks,
    doctors and more), 0.54 people from many countries, in their own clothes and without stereotypes, 0.55 a city
    hall, 0.56 an airport, 0.57 an army base, 0.58 tunnels through hills and long bridges with traffic of many kinds
    (engine work), 0.59 look-alikes of real landmarks with no logos or lettering, 0.60 fantasy.

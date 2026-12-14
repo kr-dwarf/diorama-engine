@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "ginkgo@1",
+  "file": "part.js",
+  "sha256": "9041c2897401fb4b2286c31bab980ab8df19299ce1b93e0a03229d1f959b4f6a",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 6,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3.5,
+      "max": 5.5,
+      "default": 4.5
+    }
+  }
+}

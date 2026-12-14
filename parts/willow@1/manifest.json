@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "willow@1",
+  "file": "part.js",
+  "sha256": "607aa9473db60b75c88d690c168e69b7b6c1f5275e24f9f5f4c72dc47da43873",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4.8,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2.8,
+      "max": 4.2,
+      "default": 3.4
+    }
+  }
+}

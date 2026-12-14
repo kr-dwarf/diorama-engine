@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "oak-tree@1",
+  "file": "part.js",
+  "sha256": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 5.4,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3,
+      "max": 4.8,
+      "default": 3.8
+    }
+  }
+}

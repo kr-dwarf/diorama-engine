@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "birch@1",
+  "file": "part.js",
+  "sha256": "e81feb2d14aa81f00aae0b92f85c8964ab90957e9ddade9e41127a94f883d6ff",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 5,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3,
+      "max": 4.5,
+      "default": 3.6
+    }
+  }
+}

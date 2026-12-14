@@ -948,6 +948,26 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "oak-tree-1",
+      "part": "oak-tree@1",
+      "at": [
+        1,
+        24
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-1",
+      "part": "fir-tree@1",
+      "at": [
+        11,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

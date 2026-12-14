@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "palm-tree@1",
+  "file": "part.js",
+  "sha256": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 5.2,
+  "budget": 1100,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3,
+      "max": 4.8,
+      "default": 3.8
+    }
+  }
+}

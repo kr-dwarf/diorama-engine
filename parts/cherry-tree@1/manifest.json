@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "cherry-tree@1",
+  "file": "part.js",
+  "sha256": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4.6,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2.6,
+      "max": 4,
+      "default": 3.2
+    }
+  }
+}

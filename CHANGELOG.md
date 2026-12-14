@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.52.0 — many kinds of trees
+
+The first of the versions that widen the themes. Ten kinds of tree, each one part, each placed in the packs and
+scenes where it belongs. They all turn with the seasons, hold snow in winter and while it snows, and sway a little in
+the wind. Each is four or five meshes and between about 180 and 540 triangles, and fits its cells at every height.
+
+- **Ginkgo** (today's town, 1980s city, near-future city): a tall narrow tree that turns bright yellow in autumn and
+  drops a yellow carpet of leaves around its foot.
+- **Cherry tree** (today's town, 1980s city): pink blossom in spring with fallen petals under it, green in summer.
+- **Maple tree** (today's town, railway): red, orange or crimson in autumn (its `tint` picks which), with fallen leaves.
+- **Persimmon tree** (Joseon village): orange fruit that ripens in autumn and keeps hanging on the bare branches in winter.
+- **Bamboo clump** (Joseon village): green all year, with jointed canes.
+- **Weeping willow** (Joseon village): long hanging branches.
+- **Oak tree** (medieval village, steam railway): broad and round, brown in autumn.
+- **Fir tree** (medieval village, steam railway): evergreen, snow on its tiers in winter.
+- **Palm tree** (seaside town): a leaning trunk and coconuts, green all year.
+- **Birch** (near-future city, railway): a slim white trunk, yellow in autumn.
+- Every tree has its own leaf material, so one tree turning never paints another, and the engine still draws many
+  copies of a tree together.
+- Each pack's description now names its trees, and each pack's scene has two or three of them.
+- Tests: `test/v052.test.mjs` checks that every pack holds its trees with names in both languages and a Korean
+  counting word, that each tree fits its cells and height at every height, the colors of each season, snow, fallen
+  leaves, fruit, sway, and that every scene loads its trees. 583 tests in all.
+
 ## 0.51.0 — a check for adding parts
 
 A second check like 0.41, aimed at what comes next: more parts, more packs and more sets, version after version.

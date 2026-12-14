@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "maple-tree@1",
+  "file": "part.js",
+  "sha256": "4fc92dfa3395633a79fbbdaaf8197b143f676e4a904da4275126f91f5da3abe5",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 5.2,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2.8,
+      "max": 4.6,
+      "default": 3.6
+    },
+    "tint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

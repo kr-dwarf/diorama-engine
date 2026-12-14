@@ -577,6 +577,26 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "palm-tree-1",
+      "part": "palm-tree@1",
+      "at": [
+        25,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palm-tree-2",
+      "part": "palm-tree@1",
+      "at": [
+        11,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

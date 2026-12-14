@@ -651,6 +651,36 @@
       "params": {
         "paint": 0
       }
+    },
+    {
+      "id": "ginkgo-1",
+      "part": "ginkgo@1",
+      "at": [
+        10,
+        8
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-1",
+      "part": "cherry-tree@1",
+      "at": [
+        21,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "maple-tree-1",
+      "part": "maple-tree@1",
+      "at": [
+        15,
+        8
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

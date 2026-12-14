@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "bamboo@1",
+  "file": "part.js",
+  "sha256": "f3c32e00d92aa2609e8627e4575e1333013bfb536ddfd249dd3bbf5bd1084063",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 5.4,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 3,
+      "max": 5,
+      "default": 4
+    }
+  }
+}
