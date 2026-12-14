@@ -7,10 +7,70 @@
 // The variants still get react and tick like any part, so seasons, weather, lights and swaying keep working;
 // every copy of a variant shows what its variant shows.
 // Parts that move, take poses or listen to 'traffic' (which depends on each copy's turn) are never batched.
+//
+// Exact copies (0.37). Many parts do not use their random numbers at all (a villa, a utility pole, a bench), so every
+// copy with the same settings comes out the same. From EXACT_FROM such copies the engine draws them from one variant
+// built like the copies themselves, so the picture does not change at all. A copy joins only if its own build has
+// the same shape as that variant (shapeOf); a copy that comes out different is drawn by itself as before.
 import * as THREE from 'three';
 
 export const BATCH_FROM = 32;
 export const BATCH_VARIANTS = 6;
+export const EXACT_FROM = 2;
+
+// A short text that is the same for two builds exactly when they draw the same: the tree of objects, where each one
+// sits, what shows, the shape of every mesh (all its numbers), its material and the part's own notes in userData.
+// isShared(material) says the material is the palette's (one object for every copy).
+export function shapeOf(obj, isShared) {
+  let h1 = 0x811c9dc5 >>> 0, h2 = 0x01000193 >>> 0;
+  const text = t => { for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } };
+  const nums = a => {
+    const u = new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
+    for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 16777619) >>> 0; h2 = Math.imul(h2 ^ u[i], 2246822519) >>> 0; }
+    text('#' + a.length);
+  };
+  const seenGeo = new Map(), seenMat = new Map();
+  const note = (v, d) => {
+    if (d > 4) return '~';
+    if (v === null || typeof v !== 'object') return typeof v === 'function' ? 'fn' : JSON.stringify(v) ?? 'u';
+    if (v.isObject3D) return 'obj:' + v.name;
+    if (v.isMaterial) return 'mat';
+    if (v.isColor) return v.getHexString();
+    if (v.isVector2 || v.isVector3 || v.isVector4 || v.isEuler || v.isQuaternion) return v.toArray().join(',');
+    if (ArrayBuffer.isView(v)) return 'arr' + v.length;
+    if (Array.isArray(v)) return '[' + v.map(x => note(x, d + 1)).join(',') + ']';
+    return '{' + Object.keys(v).sort().map(k => k + ':' + note(v[k], d + 1)).join(',') + '}';
+  };
+  const matText = m => {
+    if (!m) return '-';
+    if (Array.isArray(m)) return '[' + m.map(matText).join(',') + ']';
+    if (isShared && isShared(m)) return 'p:' + m.uuid;
+    if (!seenMat.has(m)) {
+      const keys = Object.keys(m).filter(k => !/^(uuid|id|version|_.*)$/.test(k)).sort();
+      seenMat.set(m, `m${seenMat.size}:` + keys.map(k => k + '=' + note(m[k], 1)).join(';'));
+    }
+    return seenMat.get(m);
+  };
+  obj.traverse(o => {
+    text(`|${o.type}|${o.name}|${o.visible}|${o.castShadow}|${o.receiveShadow}|${o.renderOrder}|${o.frustumCulled}|`);
+    o.updateMatrix();
+    nums(new Float32Array(o.matrix.elements));
+    text(note(o.userData, 0));
+    if (o.geometry) {
+      const g = o.geometry;
+      if (seenGeo.has(g)) text('g' + seenGeo.get(g));
+      else {
+        seenGeo.set(g, seenGeo.size);
+        for (const name of Object.keys(g.attributes).sort()) { const a = g.attributes[name]; text(name + a.itemSize + (a.normalized ? 'n' : '')); nums(a.array); }
+        if (g.index) nums(g.index.array);
+        text(JSON.stringify(g.groups) + g.drawRange.start + ',' + g.drawRange.count);
+      }
+    }
+    if (o.material) text(matText(o.material));
+    text(o.children.length + ';');
+  });
+  return h1.toString(16) + h2.toString(16);
+}
 
 export function batchable(mod) {
   if (!mod || !mod.meta) return false;
@@ -45,10 +105,12 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     }
   }
 
-  function create(key, mod) {
-    const b = { key, mod, variants: [], members: new Map(), dirty: true, failed: null };
-    for (let i = 0; i < BATCH_VARIANTS; i++) {
-      const obj = makeVariant(key, i);
+  // exact: null for look-alike variants, or { seed, shape }: one variant built from the copy named seed, whose
+  // shape every copy that joins must have.
+  function create(key, mod, exact = null) {
+    const b = { key, mod, variants: [], members: new Map(), dirty: true, failed: null, exact };
+    for (let i = 0; i < (exact ? 1 : BATCH_VARIANTS); i++) {
+      const obj = makeVariant(key, i, exact);
       if (!obj || !obj.isObject3D) throw new Error('build did not return a 3D object');
       const root = new THREE.Group();
       root.add(obj);
@@ -82,11 +144,11 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     batches.delete(key);
   }
 
-  const pickVariant = id => ((variantOf(id) % BATCH_VARIANTS) + BATCH_VARIANTS) % BATCH_VARIANTS;
-  function variant(key, id) { return batches.get(key).variants[pickVariant(id)]; }
+  const pickVariant = (b, id) => { const n = b.variants.length; return ((variantOf(id) % n) + n) % n; };
+  function variant(key, id) { const b = batches.get(key); return b.variants[pickVariant(b, id)]; }
   function add(key, id, holder) {
     const b = batches.get(key);
-    const v = pickVariant(id);
+    const v = pickVariant(b, id);
     b.members.set(id, { holder, v });
     b.dirty = true;
     return b.variants[v];
@@ -191,13 +253,14 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
 
   return {
     has: key => batches.has(key),
+    exactOf: key => (batches.has(key) ? batches.get(key).exact : null),
     create, variant, add, remove, react, tick, sync, dispose,
     markDirty() { for (const b of batches.values()) b.dirty = true; },
     keys: () => [...batches.keys()],
     stats() {
-      let meshes = 0, copies = 0;
-      for (const b of batches.values()) { copies += b.members.size; for (const v of b.variants) for (const p of v.pieces) if (p.im) meshes++; }
-      return { batches: batches.size, copies, meshes };
+      let meshes = 0, copies = 0, exact = 0;
+      for (const b of batches.values()) { copies += b.members.size; if (b.exact) exact += b.members.size; for (const v of b.variants) for (const p of v.pieces) if (p.im) meshes++; }
+      return { batches: batches.size, copies, meshes, exact };
     },
   };
 }

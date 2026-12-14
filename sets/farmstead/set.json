@@ -1,0 +1,196 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "farmstead",
+ "title": {
+  "en": "Country farmstead",
+  "ko": "시골 농가"
+ },
+ "era": "Joseon",
+ "about": {
+  "en": "A farmyard in the country: two thatched houses, crock stands and a well along the back, a pine, a tree and a hay cart in the yard, and a wooden fence with a gate along the front.",
+  "ko": "시골 농가 마당이에요. 뒤쪽에 초가집 두 채와 장독대, 우물이 있고, 마당에는 소나무와 나무, 건초 수레가 있어요. 앞쪽은 사립문이 달린 나무 울타리로 둘러요."
+ },
+ "size": [
+  10,
+  7
+ ],
+ "items": [
+  {
+   "ref": "choga@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "straw": 0
+   }
+  },
+  {
+   "ref": "choga@1",
+   "at": [
+    3,
+    0
+   ],
+   "params": {
+    "straw": 1
+   }
+  },
+  {
+   "ref": "jangdokdae@1",
+   "at": [
+    5,
+    0
+   ],
+   "params": {
+    "jars": 6
+   }
+  },
+  {
+   "ref": "jangdokdae@1",
+   "at": [
+    5,
+    1
+   ],
+   "params": {
+    "jars": 4
+   }
+  },
+  {
+   "ref": "well@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    8,
+    2
+   ],
+   "params": {
+    "height": 3.8
+   }
+  },
+  {
+   "ref": "hay-cart@1",
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    2,
+    3
+   ],
+   "params": {
+    "height": 3
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    0,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    1,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    2,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    3,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence-gate@1",
+   "at": [
+    4,
+    6
+   ],
+   "params": {
+    "paint": 0,
+    "open": 1
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    5,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    6,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    7,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    8,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "fence@1",
+   "at": [
+    9,
+    6
+   ],
+   "params": {
+    "paint": 0
+   }
+  }
+ ],
+ "roads": []
+}

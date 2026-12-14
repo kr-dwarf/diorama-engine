@@ -24,7 +24,7 @@ import { PEOPLE_LIMIT, doesOf, isBus, buildPlaces, makeWalk, createPerson, stepP
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
-import { createBatcher, batchable, BATCH_FROM } from './batch.js';
+import { createBatcher, batchable, shapeOf, BATCH_FROM, EXACT_FROM } from './batch.js';
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
@@ -123,6 +123,7 @@ export function createEngine(canvas, opts = {}) {
   const keyCounts = new Map();
   let loadCounts = null; // while a scene loads: how many copies of each kind it brings
   const batchOff = new Set();
+  const exactOff = new Set(); // keys whose copies were found to come out different (0.37)
   let batcher = null; // made once the parts group and helpers below exist
   let ground = null, clock = null, season = null, data = null, occupancy = null;
   let traffic = null, net = { nodes: [], edges: [] }, roadGrid = null, sharedRng = makeRng(1);
@@ -383,10 +384,12 @@ export function createEngine(canvas, opts = {}) {
       inst.holder = placeHolder(inst, grayBox(fw, fd));
       return { ok: true, broken: true };
     }
-    const key = batchKey(entry, mod);
+    let key = batchKey(entry, mod);
+    // A joining part draws by the sides it joins, so copies are alike only with the same sides (0.37)
+    if (joinGroupOf(mod)) { const j = joinSides(inst); inst.joinKey = j.key; inst.joinLocal = j.local; key += joinText(j.local); }
     keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
     inst.key = key;
-    if (!joinGroupOf(mod) && wantBatch(key, mod) && joinBatch(inst)) return { ok: true };
+    if (placeCopy(inst)) return { ok: true };
     return buildAlone(inst);
   }
 
@@ -415,15 +418,23 @@ export function createEngine(canvas, opts = {}) {
     }
     return { world, local, key: world.join(',') };
   }
+  const joinText = j => `|j:${j.px ? 1 : 0}${j.nx ? 1 : 0}${j.pz ? 1 : 0}${j.nz ? 1 : 0}`;
   // After any change, draw again the joining parts whose sides changed (only those).
   function rejoin() {
     let n = 0;
-    for (const inst of instances.values()) {
-      if (!joinGroupOf(inst.mod) || inst.batch) continue;
-      if (joinSides(inst).key === inst.joinKey) continue;
+    for (const inst of [...instances.values()]) {
+      if (!joinGroupOf(inst.mod) || inst.broken === 'part missing') continue;
+      const j = joinSides(inst);
+      if (j.key === inst.joinKey) continue;
+      if (inst.batch) { batcher.remove(inst.batch, inst.entry.id); inst.batch = null; }
       if (inst.holder) { partsGroup.remove(inst.holder); inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
       inst.obj = null; inst.holder = null; inst.broken = null;
-      buildAlone(inst);
+      // Its kind changes with its sides (0.37)
+      if (inst.key) { const c = (keyCounts.get(inst.key) || 1) - 1; if (c > 0) keyCounts.set(inst.key, c); else keyCounts.delete(inst.key); }
+      inst.key = batchKey(inst.entry, inst.mod) + joinText(j.local);
+      keyCounts.set(inst.key, (keyCounts.get(inst.key) || 0) + 1);
+      inst.joinKey = j.key; inst.joinLocal = j.local;
+      if (!placeCopy(inst)) buildAlone(inst);
       n++;
     }
     if (n && sel && sel.kind === 'part') showSelection();
@@ -431,15 +442,19 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // Draw one copy as its own meshes (the usual way)
+  // inst.prebuilt: the copy's own build, already made by placeCopy (0.37), so it is not built twice
   function buildAlone(inst) {
     const { entry, mod, fw, fd } = inst;
-    let obj = null;
+    let obj = inst.prebuilt || null;
+    inst.prebuilt = null;
     const ctx = makeCtx(entry.id);
-    if (joinGroupOf(mod)) { const j = joinSides(inst); ctx.joins = j.local; inst.joinKey = j.key; }
-    try {
-      obj = mod.build(ctx, paramsFor(mod, entry.params));
-    } catch (e) {
-      inst.broken = `build: ${e.message || e}`;
+    if (joinGroupOf(mod)) { const j = joinSides(inst); ctx.joins = j.local; inst.joinKey = j.key; inst.joinLocal = j.local; }
+    if (!obj) {
+      try {
+        obj = mod.build(ctx, paramsFor(mod, entry.params));
+      } catch (e) {
+        inst.broken = `build: ${e.message || e}`;
+      }
     }
     if (!obj || !obj.isObject3D) {
       inst.broken = inst.broken || 'build did not return a 3D object';
@@ -469,31 +484,84 @@ export function createEngine(canvas, opts = {}) {
     const c = colorsOf(entry);
     return `${entry.part}|${JSON.stringify(paramsFor(mod, entry.params))}${c ? '|colors:' + JSON.stringify(c) : ''}`;
   }
-  function wantBatch(key, mod) {
-    if (opts.batch === false || key.includes('|colors:')) return false; // painted copies are drawn one by one
-    if (batcher.has(key)) return true;
-    if (batchOff.has(key) || !batchable(mod)) return false;
-    const n = Math.max(keyCounts.get(key) || 0, loadCounts ? loadCounts.get(key) || 0 : 0);
-    if (n < BATCH_FROM) return false;
-    try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
-    // Copies already drawn one by one join the batch too
+  // Draw a copy together with others if it can be (returns true), or leave it to buildAlone.
+  // Exact copies (0.37): the copy is built once and its shape taken; copies of the same kind and shape are drawn
+  // from one variant built like them, so the picture does not change. A kind whose first copies all come out
+  // different (it uses its random numbers, like a tree) stops being tried and goes back to look-alike variants
+  // from BATCH_FROM copies on, as before.
+  function placeCopy(inst) {
+    const { entry, mod, key } = inst;
+    inst.prebuilt = null;
+    if (opts.batch === false || key.includes('|colors:') || !batchable(mod)) return false; // painted copies are drawn one by one
+    const joins = inst.joinLocal || null;
+    if (opts.exact === false || exactOff.has(key)) {
+      if (joins) return false; // look-alike variants never know a joining part's sides
+      if (!batcher.has(key)) {
+        if (batchOff.has(key)) return false;
+        const n = Math.max(keyCounts.get(key) || 0, loadCounts ? loadCounts.get(key) || 0 : 0);
+        if (n < BATCH_FROM) return false;
+        try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
+        gather(key, o => o.key === key);
+      }
+      return joinBatch(inst, key);
+    }
+    // A kind whose build never asked for a random number comes out the same for every copy with the same key, so
+    // once its batch is there a new copy joins it without being built (parts made in the page are always built)
+    const known = pure.get(key);
+    if (known && batcher.has(`${key}#${known}`)) { inst.shape = known; return joinBatch(inst, `${key}#${known}`); }
+    // Build the copy once and take its shape; buildAlone uses this build if it stays alone
+    let obj = null, used = false;
+    try {
+      const ctx = makeCtx(entry.id);
+      const rng = ctx.rng;
+      ctx.rng = () => { used = true; return rng(); };
+      if (joins) ctx.joins = { ...joins };
+      obj = mod.build(ctx, paramsFor(mod, entry.params));
+    } catch (e) { return false; } // buildAlone builds it again and reports the error
+    if (!obj || !obj.isObject3D) return false;
+    const shape = shapeOf(obj, palette.isShared);
+    inst.shape = shape;
+    if (!used && !entry.part.startsWith('my-')) pure.set(key, shape);
+    const bkey = `${key}#${shape}`;
+    const drop = () => obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    if (batcher.has(bkey)) { drop(); return joinBatch(inst, bkey); }
+    inst.prebuilt = obj;
+    if (batchOff.has(bkey)) return false;
+    const other = [...instances.values()].find(o => o !== inst && o.key === key && o.shape === shape && !o.batch && !o.broken && o.obj);
+    if (!other) {
+      // Four copies, four shapes and none alike: this kind uses its random numbers
+      const seen = shapesSeen.get(key) || new Set();
+      seen.add(shape);
+      shapesSeen.set(key, seen);
+      if (seen.size >= 4 && !batcher.keys().some(k => k.startsWith(key + '#'))) { exactOff.add(key); shapesSeen.delete(key); }
+      return false;
+    }
+    try { batcher.create(bkey, mod, { seed: other.entry.id, shape, joins }); } catch (e) { batchOff.add(bkey); return false; }
+    gather(bkey, o => o.key === key && o.shape === shape);
+    inst.prebuilt = null;
+    drop();
+    return joinBatch(inst, bkey);
+  }
+  const shapesSeen = new Map();
+  const pure = new Map(); // key -> the one shape of a kind that built without random numbers
+  // Copies already drawn one by one that belong to a new batch join it
+  function gather(bkey, fits) {
     for (const other of instances.values()) {
-      if (other.key !== key || other.batch || other.broken || !other.obj) continue;
+      if (other.batch || other.broken || !other.obj || !fits(other)) continue;
       partsGroup.remove(other.holder);
       other.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       other.obj = null;
-      joinBatch(other);
+      joinBatch(other, bkey);
     }
-    return batcher.has(key);
   }
-  function joinBatch(inst) {
-    if (!batcher.has(inst.key)) return false;
-    const v = batcher.variant(inst.key, inst.entry.id);
+  function joinBatch(inst, bkey) {
+    if (!batcher.has(bkey)) return false;
+    const v = batcher.variant(bkey, inst.entry.id);
     if (v.base === null) v.base = measureBase(v.obj);
-    inst.batch = inst.key;
+    inst.batch = bkey;
     inst.obj = null;
     inst.holder = placeHolder(inst, null, v.base);
-    batcher.add(inst.key, inst.entry.id, inst.holder);
+    batcher.add(bkey, inst.entry.id, inst.holder);
     return true;
   }
   // A variant broke: draw every copy of that kind one by one again (each then fails or works on its own)
@@ -540,10 +608,13 @@ export function createEngine(canvas, opts = {}) {
 
   batcher = createBatcher({
     group: partsGroup,
-    makeVariant: (key, i) => {
-      const b = [...instances.values()].find(x => x.key === key);
+    makeVariant: (key, i, exact) => {
+      const b = exact ? instances.get(exact.seed) : [...instances.values()].find(x => x.key === key);
       const mod = b.mod;
-      const obj = mod.build(makeCtx(`${b.entry.part}#${i}`), paramsFor(mod, b.entry.params));
+      // An exact batch's one variant is built like its first copy, so it looks just like the copies
+      const ctx = makeCtx(exact ? exact.seed : `${b.entry.part}#${i}`);
+      if (exact && exact.joins) ctx.joins = { ...exact.joins };
+      const obj = mod.build(ctx, paramsFor(mod, b.entry.params));
       if (opts.merge !== false && obj && obj.isObject3D) {
         const st = {};
         for (const s of mod.meta.listens || []) st[s] = bus.state[s];

@@ -122,6 +122,12 @@ them. A part needs nothing new for this. Materials it leaves alone: one the part
 opacity), a see-through or glowing one, one with a picture or one not made by `mat()`. Painting a joined piece
 changes the colors in its corners, so `paintSlots` and Paint work as before.
 
+Copies drawn together (0.37): the engine builds each copy once, and copies that come out exactly the same (the same
+pieces, places, colors, materials and `userData`) are drawn together from the build of one of them. A part that does
+not use `ctx.rng` comes out the same for every copy with the same settings and is drawn together from two copies on,
+with nothing new to do. A part that wants every copy to look different keeps that in what `build` makes (pick from
+`ctx.rng` there); `react` and `tick` run on the shared build, so what they change shows on every copy drawn with it.
+
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and
 `userData.length` (in cells), cars in order from the front, each centered on its own origin; the engine places them

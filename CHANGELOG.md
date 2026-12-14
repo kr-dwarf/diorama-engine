@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.37.0 — copies that come out the same drawn together, and a country farmstead
+
+One more step on both tracks of the roadmap.
+
+- **Copies that come out the same are drawn together.** Until now the engine drew copies of a part together only from
+  32 copies on, and then as six look-alikes, so the 33rd lamp could look a little different from the one placed. Now
+  the engine builds each copy once and, as soon as two copies come out exactly the same (the same pieces, places,
+  colors and notes), draws them together from the build of one of them. The picture does not change: every example
+  scene draws the same triangles in the same places and colors as with drawing together turned off, by day, at night
+  in snow and in autumn rain. Example scenes draw 8 to 80 fewer meshes than in 0.36 (steam valley 367 to 287, demo 308
+  to 228, 1980s city 312 to 248, railway town 400 to 350, small town 283 to 239, future city 337 to 294, harbor 328 to
+  288, medieval village 302 to 264).
+- Parts that use their random numbers (trees, some houses) are drawn together only where two copies happen to come
+  out the same; a kind with four different copies and none alike goes back to the look-alikes from 32 copies, as
+  before. Stone walls and fences are drawn together by the sides they join, and change group when a neighbor comes or
+  goes. Editing, painting, moving, removing and undo work on such a copy exactly as before.
+- A kind that builds without asking for any random number is built once; later copies join it without a build.
+  Grounds with many random copies load a little slower (a 942-part town about 190 ms instead of about 130 ms) because
+  each copy is built once to see its shape.
+- **Country farmstead set.** The Sets chip has a sixth set: **Country farmstead** (10 x 7: two thatched houses, crock
+  stands, a well, a pine, a tree and a hay cart behind a fence with a gate). Like the others it uses only checked
+  parts, turns, goes down on empty land and goes away in one undo.
+- Scene format and part contract: no changes. `createEngine(canvas, { exact: false })` turns the new drawing together
+  off and keeps 0.36's look-alikes; `drawStats()` gives `exact`, the copies drawn together exactly.
+
 ## 0.36.0 — colors joined into corners for every part, fewer vehicle meshes, and a near-future block
 
 One more step on both tracks of the roadmap.
