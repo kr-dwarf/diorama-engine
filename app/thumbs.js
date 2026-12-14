@@ -39,7 +39,7 @@ export function createThumbs(engine) {
     stage.add(obj);
     obj.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(obj);
-    if (box.isEmpty()) return null;
+    if (box.isEmpty()) { stage.remove(obj); obj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return null; }
     const mid = box.getCenter(new THREE.Vector3());
     const radius = Math.max(0.35, box.getSize(new THREE.Vector3()).length() / 2);
     const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 200);
@@ -48,7 +48,12 @@ export function createThumbs(engine) {
     cam.lookAt(mid);
     r.render(stage, cam);
     stage.remove(obj);
-    try { return r.domElement.toDataURL('image/png'); } catch { return null; }
+    let url = null;
+    try { url = r.domElement.toDataURL('image/png'); } catch { url = null; }
+    // The picture is kept, the shapes are not (0.51): without this each part's shapes stay on the graphics card.
+    // Materials are shared with the scene, so only shapes are let go
+    obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    return url;
   }
 
   // { url, footprint } for one part. url is null where no picture could be made.

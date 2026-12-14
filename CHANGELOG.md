@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.51.0 — a check for adding parts
+
+A second check like 0.41, aimed at what comes next: more parts, more packs and more sets, version after version.
+Placing many parts was measured first and holds up (88 kinds of part, 880 placed, 60 vehicles on a 240 x 240
+ground: about 1.6 ms of the engine's own work per frame, a 70 KB scene file, about 60 MB of memory; the graphics
+card was not measured). The fixes are on the way parts get added.
+
+- **Pack text is no longer cut in the middle of a sentence.** A pack's `about` may now run to 600 characters and its
+  `style` to 800 (they were 300 and 400, and six packs' English text was being cut). Text past a limit is cut at the
+  end of its last whole sentence.
+- **Nothing is left out without a word.** `packWarnings` and `indexWarnings` (engine/core/pack.js) say what a limit
+  would cut or leave out: parts past 64 in a pack, packs past 16, sets past 64 (raised from 32), long titles, names,
+  about and style text. The page writes these in the browser console, and the shared pack test fails on any of them.
+  The limits are in one place, `PACK_LIMITS`.
+- **One test for every pack and set.** `test/v051.test.mjs` looks over every pack and set at once: each part is
+  released and unchanged, its manifest matches, it has an English and a Korean name in the app and a Korean counting
+  word, and nothing is cut. A new part that misses any of these fails at once, whatever version adds it.
+- **A part the network missed is read again.** A part file or manifest that could not be read because the network
+  failed or the server was busy (no answer, 408, 429 or 5xx) is no longer kept as failed: the next time the part is
+  needed, it is read again. A missing file (404) still stays missing.
+- **Released parts load about four times faster.** A part whose file matches its manifest is built once with its
+  defaults when a page opens it, instead of nine times; it already passed all nine when it was released, and
+  `npm test` still runs all nine on every part. All 121 parts now load in about 0.2 s of the engine's work in Node
+  (about 0.8 s before).
+- **Picker pictures free their shapes.** Each picture of a part is kept, but the shapes it was drawn from are let go
+  of the graphics card right away, so memory no longer grows with every part in the picker.
+- **Packs and sets are read all at once** instead of one after another, kept in their index order.
+- Roadmap: 0.52 to 0.60 widen the themes (trees, people at work, people from many countries, a city hall, an airport,
+  an army base, tunnels and long bridges, real landmarks as look-alikes, fantasy), and 0.61 is the next check.
+
 ## 0.50.0 — movers for every pack
 
 The ninth and last of the versions that fill the packs that exist. Every pack now has cars, planes or boats of its

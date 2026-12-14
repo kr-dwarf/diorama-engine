@@ -176,9 +176,11 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
   let worstTri = 0, worstH = 0, worstW = 0, worstD = 0;
   const t0 = performance.now();
   try {
-    // Build 9 times: 3 param sets (default, min, max) × 3 random seeds
+    // Build 9 times: 3 param sets (default, min, max) × 3 random seeds. A light check (0.51) builds once with the
+    // defaults: it is for a released part whose file matches its manifest, so it already passed the full check
     const runs = [];
     for (const [label, params] of paramVariants(m)) for (const seed of ['a', 'b', 'c']) runs.push([label, params, seed]);
+    if (opts.light) runs.splice(1);
     for (const [label, params, seed] of runs) {
       const obj = mod.build(makeCtx(`check-${label}-${seed}`), params);
       if (!obj || !obj.isObject3D) throw new Error(`build(${label}) did not return a 3D object`);
@@ -218,7 +220,7 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
       obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     }
     // A joining part is built once more for each of the 16 mixes of sides, with the same limits
-    if (typeof m.joins === 'string') {
+    if (typeof m.joins === 'string' && !opts.light) {
       const dp = Object.fromEntries(Object.entries(m.params || {}).map(([k, p]) => [k, p.default]));
       for (let mask = 0; mask < 16; mask++) {
         const joins = { px: !!(mask & 1), nx: !!(mask & 2), pz: !!(mask & 4), nz: !!(mask & 8) };
@@ -240,7 +242,7 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
     checks.push({ id: 'floating', label: 'No floating pieces', ok: true, detail: 'every piece touches the ground or another piece' });
     checks.push({ id: 'budget', label: 'Triangle budget', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
     checks.push({ id: 'react', label: 'Signal reactions', ok: true, detail: typeof mod.react === 'function' ? '4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs: no errors' : 'no react (does not react)' });
-    checks.push({ id: 'builds', label: 'Repeated builds', ok: true, detail: `3 param sets × 3 seeds, all ${runs.length} passed` });
+    checks.push({ id: 'builds', label: 'Repeated builds', ok: true, detail: opts.light ? 'released part matching its manifest: one build with the defaults (the full 9 ran when it was released)' : `3 param sets × 3 seeds, all ${runs.length} passed` });
   } catch (e) {
     checks.push({ id: 'sandbox', label: 'Sandbox run', ok: false, detail: String(e && e.message || e) });
   }
@@ -255,9 +257,14 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   let src;
   try {
     const res = await fetch(url);
-    if (!res.ok) throw new Error(`could not read the file (${res.status})`);
+    if (!res.ok) {
+      // a server that is busy or down may answer next time; a missing file (404) stays missing
+      if (res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500) report.retry = true;
+      throw new Error(`could not read the file (${res.status})`);
+    }
     src = await res.text();
   } catch (e) {
+    if (!('retry' in report) && !/could not read the file/.test(String(e && e.message))) report.retry = true; // the network failed
     report.checks.push({ id: 'read', label: 'Read file', ok: false, detail: String(e.message || e) });
     return { ok: false, report };
   }
@@ -268,7 +275,12 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   try {
     const mres = await fetch(url.replace(/part\.js$/, 'manifest.json'));
     if (mres.ok) man = JSON.parse(await mres.text());
-  } catch { man = { broken: true }; }
+    else if (mres.status === 0 || mres.status === 408 || mres.status === 429 || mres.status >= 500) report.retry = true;
+  } catch (e) { man = { broken: true }; if (!(e instanceof SyntaxError)) report.retry = true; }
+  if (report.retry) {
+    report.checks.push({ id: 'manifest', label: 'Manifest', ok: false, detail: 'could not read the manifest just now; it is tried again next time' });
+    return { ok: false, report };
+  }
   if (man && man.sha256 && report.sha256 && man.sha256 !== report.sha256) {
     report.checks.push({ id: 'manifest', label: 'Manifest', ok: false, detail: 'part.js changed after its manifest was written' });
     return { ok: false, report };
@@ -319,7 +331,8 @@ async function checkAndRun(THREE, ref, src, load, makeCtx, man, report) {
     report.checks.push({ id: 'manifest', label: 'Manifest', ok: !diff.length, detail: diff.length ? `does not match part.js: ${diff.join(', ')}` : `matches part.js${report.sha256 ? ` (sha256 ${report.sha256.slice(0, 12)}...)` : ''}` });
     if (diff.length) return { ok: false, report };
   }
-  const rc = runtimeCheck(THREE, mod, makeCtx, { timeLimit: man && man.sha256 ? 3000 : 500 });
+  const released = !!(man && man.sha256 && man.sha256 === report.sha256);
+  const rc = runtimeCheck(THREE, mod, makeCtx, { timeLimit: man && man.sha256 ? 3000 : 500, light: released });
   report.checks.push(...rc.checks);
   report.triangles = rc.triangles;
   report.ok = report.checks.every(c => c.ok);

@@ -146,7 +146,13 @@ export function createEngine(canvas, opts = {}) {
         else if (sources.has(ref)) registry.set(ref, loadPartSource(THREE, ref, sources.get(ref), makeCtx).then(r => { if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256); return r; }));
         else registry.set(ref, notRun(ref, 'no code for this part in this browser or in the scene'));
       } else {
-        registry.set(ref, loadPart(THREE, ref, partUrl(ref), makeCtx).then(r => { if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256); return r; }));
+        // A load the network spoiled is not kept (0.51): the next ensurePart reads the file again
+        const job = loadPart(THREE, ref, partUrl(ref), makeCtx).then(r => {
+          if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256);
+          if (!r.ok && r.report && r.report.retry && registry.get(ref) === job) registry.delete(ref);
+          return r;
+        });
+        registry.set(ref, job);
       }
     }
     return await registry.get(ref);

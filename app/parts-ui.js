@@ -5,7 +5,7 @@
 // through every pack at once.
 // My parts: copy a request for any AI, paste the code it gives back, check it, add it. The code is kept in
 // this browser and goes into saved scenes. A scene that brings someone else's code is never run without asking.
-import { normalizePack, randomParams } from '../engine/core/pack.js';
+import { normalizePack, randomParams, packWarnings, indexWarnings, PACK_LIMITS } from '../engine/core/pack.js';
 import { normalizeSet } from '../engine/core/set.js';
 import { peekRef, MY_PART } from '../engine/validator/validate.js';
 
@@ -57,17 +57,25 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
   }
 
   async function load() {
+    // Packs and sets are read all at once (0.51), and kept in the order of their index.
+    // Anything a limit leaves out is said in the console, so a pack that grew too big is noticed.
+    const warn = (what, list) => { for (const w of list) console.warn(`${what}: ${w}`); };
+    const json = async url => { const res = await fetch(url); if (!res.ok) throw new Error(`could not read ${url} (${res.status})`); return res.json(); };
     try {
-      const idx = await (await fetch('packs/index.json')).json();
-      for (const n of (idx.packs || []).slice(0, 16)) {
-        try { packs.push(normalizePack(await (await fetch(`packs/${n}/pack.json`)).json())); } catch (e) { console.warn(`pack ${n}:`, e.message); }
-      }
+      const idx = await json('packs/index.json');
+      warn('packs/index.json', indexWarnings(idx.packs, PACK_LIMITS.packs, 'packs'));
+      const got = await Promise.all((idx.packs || []).slice(0, PACK_LIMITS.packs).map(async n => {
+        try { const raw = await json(`packs/${n}/pack.json`); warn(`pack ${n}`, packWarnings(raw)); return normalizePack(raw); } catch (e) { console.warn(`pack ${n}:`, e.message); return null; }
+      }));
+      packs.push(...got.filter(Boolean));
     } catch (e) { console.warn('packs:', e); }
     try {
-      const idx = await (await fetch('sets/index.json')).json();
-      for (const n of (idx.sets || []).slice(0, 32)) {
-        try { setList.push(normalizeSet(await (await fetch(`sets/${n}/set.json`)).json())); } catch (e) { console.warn(`set ${n}:`, e.message); }
-      }
+      const idx = await json('sets/index.json');
+      warn('sets/index.json', indexWarnings(idx.sets, PACK_LIMITS.sets, 'sets'));
+      const got = await Promise.all((idx.sets || []).slice(0, PACK_LIMITS.sets).map(async n => {
+        try { return normalizeSet(await json(`sets/${n}/set.json`)); } catch (e) { console.warn(`set ${n}:`, e.message); return null; }
+      }));
+      setList.push(...got.filter(Boolean));
     } catch (e) { console.warn('sets:', e); }
     if (!packs.length) packs.push({ name: 'today', title: { en: 'Parts', ko: 'Parts' }, about: { en: '', ko: '' }, style: '', parts: Object.keys(fixed).map(ref => ({ ref })) });
     packName = packs[0].name;

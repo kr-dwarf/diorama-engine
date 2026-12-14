@@ -196,7 +196,7 @@ variant. Adding or removing meshes after `build` does not show. Movers, parts wi
    and it must stay within its triangle budget. Every day phase, 0-24 h, 4 seasons, 5 weathers and 9 light pairs
    (x and z each green, yellow, red) are sent to `react`, and `tick` runs for 10 frames. A joining part is also built for
   all 16 mixes of `ctx.joins`, with the same limits. Everything must finish within 500 ms. A released part whose file
-  matches its manifest gets 3000 ms when a page opens it, so a slower computer does not turn it into a gray box (0.25).
+  matches its manifest gets 3000 ms when a page opens it, so a slower computer does not turn it into a gray box (0.25). Since 0.51 such a part is built once with its defaults when a page opens it, since its file is the one that passed all nine builds when it was released; `npm test` still runs all nine on every part.
 
 A part that fails, or throws while running, becomes a gray box and the scene keeps running.
 
