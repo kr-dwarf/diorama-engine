@@ -1,0 +1,73 @@
+{
+  "part": "hanbok@1",
+  "ok": true,
+  "triangles": 404,
+  "checks": [
+    {
+      "id": "forbidden",
+      "label": "Nothing forbidden",
+      "ok": true,
+      "detail": "no network, page, global or timer access"
+    },
+    {
+      "id": "exports",
+      "label": "Exports meta and build",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "onlyAllowed",
+      "label": "Exports only the allowed names",
+      "ok": true,
+      "detail": "meta, build, pose"
+    },
+    {
+      "id": "meta",
+      "label": "meta format",
+      "ok": true,
+      "detail": "hanbok@1, mover (foot), 1×1 cells, height <= 0.8"
+    },
+    {
+      "id": "fits",
+      "label": "Fits its cells",
+      "ok": true,
+      "detail": "largest 0.31×0.30 (allowed 1×1)"
+    },
+    {
+      "id": "height",
+      "label": "Height limit",
+      "ok": true,
+      "detail": "tallest 0.68 (allowed 0.8)"
+    },
+    {
+      "id": "floating",
+      "label": "No floating pieces",
+      "ok": true,
+      "detail": "every piece touches the ground or another piece"
+    },
+    {
+      "id": "budget",
+      "label": "Triangle budget",
+      "ok": true,
+      "detail": "404 / 900"
+    },
+    {
+      "id": "react",
+      "label": "Signal reactions",
+      "ok": true,
+      "detail": "no react (does not react)"
+    },
+    {
+      "id": "builds",
+      "label": "Repeated builds",
+      "ok": true,
+      "detail": "3 param sets × 3 seeds, all 9 passed"
+    },
+    {
+      "id": "time",
+      "label": "Time taken",
+      "ok": true,
+      "detail": "55.1ms (limit 500ms)"
+    }
+  ]
+}

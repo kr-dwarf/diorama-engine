@@ -1,0 +1,42 @@
+{
+  "manifest": 1,
+  "ref": "poncho@1",
+  "file": "part.js",
+  "sha256": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

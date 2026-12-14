@@ -1,0 +1,48 @@
+{
+  "manifest": 1,
+  "ref": "tracht@1",
+  "file": "part.js",
+  "sha256": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "cut": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

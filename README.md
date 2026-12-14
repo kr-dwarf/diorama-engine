@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.53. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.54. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -179,7 +179,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   guardian posts, a bird pole, a straw stack, an ox cart and a sailing boat, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike, bottle crates, a three-wheeled truck and a city bus, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
   a well, a hay cart, a blacksmith's forge, a chapel, a gatehouse, a bread oven, beehives, a vegetable garden, a horse cart, a cog ship and a flying dragon, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol, a lifeguard tower, a car ferry and a seaplane,
-  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock, a pocket park, an air taxi and a delivery pod, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers, a freight shed and a container truck, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage, a goods shed, a biplane and a paddle steamer. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
+  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock, a pocket park, an air taxi and a delivery pod, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers, a freight shed and a container truck, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage, a goods shed, a biplane and a paddle steamer, and **People of the world** holds people in hanbok, kimono, qipao, ao dai, sari, boubou, deel, Andean poncho, kilt and Alpine tracht, with any skin and hair. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -250,6 +250,16 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `mail-carrier@1` | 1×1 mover (foot) | Mail carrier in a red jacket and cap with a satchel; makes rounds between post boxes and holds up a letter at each |
 | `street-cleaner@1` | 1×1 mover (foot) | Street cleaner in an orange top with bright bands and a long broom; makes rounds between benches, bus stops, lamps and recycling corners |
 | `farmer@1` | 1×1 mover (foot) | Farmer in a straw hat with a hoe; makes rounds between gardens, straw stacks, beehives and wells (Joseon and medieval packs) |
+| `hanbok@1` | 1×1 mover (foot) | Person in hanbok: short jacket with a tie ribbon over a full skirt (cut 0) or trousers (cut 1); four colors; any skin and hair (world, today and Joseon packs) |
+| `kimono@1` | 1×1 mover (foot) | Person in kimono: straight robe, deep sleeves, crossing collar, wide sash; four colors; any skin and hair (world pack) |
+| `qipao@1` | 1×1 mover (foot) | Person in qipao: fitted knee-length dress, standing collar, knotted buttons; four colors; any skin and hair (world pack) |
+| `ao-dai@1` | 1×1 mover (foot) | Person in ao dai: long fitted tunic in front and back panels over loose trousers; four colors; any skin and hair (world pack) |
+| `sari@1` | 1×1 mover (foot) | Person in sari: wrapped skirt with a bright border, the loose end over the left shoulder; four colors; any skin and hair (world pack) |
+| `boubou@1` | 1×1 mover (foot) | Person in boubou: wide robe with broad sleeves and embroidery at the neck and chest; four colors; any skin and hair (world pack) |
+| `deel@1` | 1×1 mover (foot) | Person in deel: long wrapped robe, bright sash, tall boots; four colors; any skin and hair (world pack) |
+| `poncho@1` | 1×1 mover (foot) | Person in a woven Andean poncho with bands of color over a dark sweater; four colors; any skin and hair (world pack) |
+| `kilt@1` | 1×1 mover (foot) | Person in a checked kilt with a sporran, knee socks and a jumper; four colors; any skin and hair (world pack) |
+| `tracht@1` | 1×1 mover (foot) | Person in Alpine tracht: dirndl with apron (cut 0) or leather shorts with braces (cut 1); four colors; any skin and hair (world pack) |
 | `police-box@1` | 1×1 | Small white police box with a navy roof, a light bar and lit windows after dark; no crest or text |
 | `clinic@1` | 2×1 | One-storey neighborhood clinic, cream with a teal band, glass doors and lit windows after dark; no sign or cross |
 | `helicopter@1` | 2×2 mover (air) | Small helicopter with a spinning main and tail rotor and a blinking beacon; three colors |
@@ -414,7 +424,7 @@ engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
 sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner, beach-front, village-green)
-scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
+scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, world-square, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
 tools/                part checker, set checker, part freezer, a profiler (profile.mjs), a timer for big grounds,
@@ -447,16 +457,19 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene.
 
 Next, one version at a time:
 
-1. **0.54 to 0.60, wider themes:** 0.54 people from many countries, in their own clothes and without stereotypes, 0.55 a city
+1. **0.55 to 0.60, wider themes:** 0.55 a city
    hall, 0.56 an airport, 0.57 an army base, 0.58 tunnels through hills and long bridges with traffic of many kinds
    (engine work), 0.59 look-alikes of real landmarks with no logos or lettering, 0.60 fantasy.
 2. **0.61, another check:** a third round of checking and speed work like 0.41 and 0.51.
-3. **Bigger ground only after that:** grounds larger than 400 x 400 wait until big worlds stay smooth on an
-   ordinary laptop.
+3. **Big land, after 0.61 (no version number yet):** the goal is a 2000 x 2000 ground (four million cells). That
+   needs three things first: loading the ground in chunks so only the area near the camera is in memory, simpler
+   shapes for parts far away (level of detail), and drawing many copies of the same part in one go (instancing, such
+   as ten thousand trees at once). Along with it, packaging the engine as a desktop app. Until then grounds stay at
+   400 x 400 or less, and grow only once big worlds stay smooth on an ordinary laptop.
 4. **Later:** more details that read their surroundings (yards, steps on height changes), people you design and
    save, MP4 video, a UI overhaul once the features pile up, and an installer for Windows.
 

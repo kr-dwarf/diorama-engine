@@ -4,7 +4,7 @@
   "name": "joseon",
   "title": { "en": "Joseon village", "ko": "조선 마을" },
   "era": "joseon",
-  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls that join at corners with roofed gates, crock stands, pine trees, a pavilion, a water mill and a treadle mill, guardian posts, a bird pole, straw stacks, an ox cart and a sailing boat. Trees: persimmon, bamboo and weeping willow. Farmers work the fields.", "ko": "조선 시대 마을: 기와집, 초가집, 모퉁이까지 이어지는 돌담과 대문, 장독대, 소나무, 정자, 물레방아와 디딜방아, 장승, 솟대, 짚가리, 소달구지, 돛단배. 나무: 감나무, 대나무, 버드나무. 농부가 밭일을 해요." },
+  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls that join at corners with roofed gates, crock stands, pine trees, a pavilion, a water mill and a treadle mill, guardian posts, a bird pole, straw stacks, an ox cart and a sailing boat. Trees: persimmon, bamboo and weeping willow. Farmers work the fields. People wear hanbok.", "ko": "조선 시대 마을: 기와집, 초가집, 모퉁이까지 이어지는 돌담과 대문, 장독대, 소나무, 정자, 물레방아와 디딜방아, 장승, 솟대, 짚가리, 소달구지, 돛단배. 나무: 감나무, 대나무, 버드나무. 농부가 밭일을 해요. 사람들은 한복을 입어요." },
   "style": "A Korean village of the Joseon era (1392-1897). Wooden posts, white or mud walls, paper doors that glow at night, curved dark gray tile roofs with upturned corners or round straw roofs, stone walls and platforms, brown earthenware, pine trees. Earth colors: brown wood, gray stone, straw yellow. No modern things (no glass windows, cars or lamps).",
   "parts": [
     { "ref": "hanok@1", "names": { "en": "Tiled house", "ko": "기와집" } },
@@ -22,6 +22,7 @@
     "tree-basic@1",
     { "ref": "ox-cart@1", "names": { "en": "Ox cart", "ko": "소달구지" } },
     { "ref": "sail-boat@1", "names": { "en": "Sailing boat", "ko": "돛단배" } }, { "ref": "persimmon-tree@1", "names": { "en": "Persimmon tree", "ko": "감나무" } }, { "ref": "bamboo@1", "names": { "en": "Bamboo clump", "ko": "대나무" } }, { "ref": "willow@1", "names": { "en": "Weeping willow", "ko": "버드나무" } },
-    { "ref": "farmer@1", "names": { "en": "Farmer", "ko": "농부" } }
+    { "ref": "farmer@1", "names": { "en": "Farmer", "ko": "농부" } },
+    { "ref": "hanbok@1", "names": { "en": "Person in hanbok", "ko": "한복 입은 사람" } }
   ]
 }

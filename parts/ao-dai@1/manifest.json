@@ -1,0 +1,42 @@
+{
+  "manifest": 1,
+  "ref": "ao-dai@1",
+  "file": "part.js",
+  "sha256": "f4847dcfd69432d2e816014d7aef8e9fd68735a12645ad49fc2632c16ca30b4e",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "manifest": 1,
+  "ref": "hanbok@1",
+  "file": "part.js",
+  "sha256": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "cut": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

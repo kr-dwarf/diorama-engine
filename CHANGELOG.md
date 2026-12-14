@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.54.0 — people of the world
+
+Ten people in traditional dress from many countries, drawn plainly and respectfully, with no caricature or
+exaggerated features. Skin tone and hair are chosen on their own, so any skin and any hair go with any dress. Each has
+four color sets (`tone`). They walk, sit, shop and go home like any person; long skirts and robes take shorter steps
+and fold up when the person sits.
+
+- **Hanbok** (Korea): a short jacket with a long tie ribbon over a full high-waisted skirt (`cut` 0) or roomy
+  trousers (`cut` 1). Also in today's town and the Joseon village.
+- **Kimono** (Japan): a straight robe with deep sleeves, a crossing white collar and a wide sash tied at the back.
+- **Qipao** (China): a fitted dress to the knee with a standing collar, knotted buttons and a contrasting trim.
+- **Ao dai** (Vietnam): a fitted long tunic split into front and back panels over loose trousers.
+- **Sari** (South Asia): a wrapped skirt with a bright border and its loose end draped over the left shoulder.
+- **Boubou** (West Africa): a wide flowing robe with broad sleeves and embroidery at the neck and chest.
+- **Deel** (Mongolia): a long robe wrapped across the chest, a bright sash and tall boots.
+- **Poncho** (the Andes): a woven poncho with bands of color over a dark sweater.
+- **Kilt** (Scotland): a checked kilt to the knee with a sporran, knee socks and a jumper.
+- **Tracht** (the Alps): a dirndl with blouse, bodice and apron (`cut` 0) or leather shorts with braces (`cut` 1).
+- New pack **People of the world** (`world`): the ten dresses with plain neighbors (houses, a shop, market stalls,
+  benches, lamps, a well, trees).
+- New example scene **World square** (`world-square`): a market square where all ten meet, the same dress worn with
+  different skin and hair.
+- No flags, writing, badges or logos anywhere.
+- Roadmap: a later "big land" stage after 0.61, aiming at a 2000 x 2000 ground with chunked loading, simpler
+  far-away shapes, instanced drawing and a desktop app.
+
 ## 0.53.0 — people at work
 
 People now have jobs. Ten worker parts and two workplaces, placed in the packs and scenes where they fit. A worker

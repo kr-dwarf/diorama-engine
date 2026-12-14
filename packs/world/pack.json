@@ -1,0 +1,33 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "world",
+  "title": { "en": "People of the world", "ko": "세계 사람들" },
+  "era": "today",
+  "about": { "en": "A town square where people from many countries meet, each in traditional dress: hanbok, kimono, qipao, ao dai, sari, boubou, deel, Andean poncho, kilt and Alpine tracht. Any skin tone and hair goes with any dress. Market stalls, benches, trees, houses, a shop and lamps around them.", "ko": "여러 나라 사람이 모이는 광장. 저마다 전통 옷을 입었어요: 한복, 기모노, 치파오, 아오자이, 사리, 부부, 델, 안데스 판초, 킬트, 알프스 트라흐트. 피부색과 머리 모양은 옷과 상관없이 고를 수 있어요. 둘레에 시장 좌판, 벤치, 나무, 집, 가게, 가로등." },
+  "style": "A town square of today where people from many countries meet. Traditional dress drawn plainly and respectfully, with no caricature or exaggerated features. Any skin tone and hair with any dress. No flags, writing or logos.",
+  "parts": [
+    { "ref": "hanbok@1", "names": { "en": "Person in hanbok", "ko": "한복 입은 사람" } },
+    { "ref": "kimono@1", "names": { "en": "Person in kimono", "ko": "기모노 입은 사람" } },
+    { "ref": "qipao@1", "names": { "en": "Person in qipao", "ko": "치파오 입은 사람" } },
+    { "ref": "ao-dai@1", "names": { "en": "Person in ao dai", "ko": "아오자이 입은 사람" } },
+    { "ref": "sari@1", "names": { "en": "Person in sari", "ko": "사리 입은 사람" } },
+    { "ref": "boubou@1", "names": { "en": "Person in boubou", "ko": "부부 입은 사람" } },
+    { "ref": "deel@1", "names": { "en": "Person in deel", "ko": "델 입은 사람" } },
+    { "ref": "poncho@1", "names": { "en": "Person in poncho", "ko": "판초 입은 사람" } },
+    { "ref": "kilt@1", "names": { "en": "Person in kilt", "ko": "킬트 입은 사람" } },
+    { "ref": "tracht@1", "names": { "en": "Person in tracht", "ko": "트라흐트 입은 사람" } },
+    "person-basic@2",
+    "house-basic@2",
+    "shop-basic@1",
+    "market-stall@1",
+    "bench@1",
+    "streetlamp@1",
+    "tree-basic@1",
+    "cherry-tree@1",
+    "palm-tree@1",
+    "fir-tree@1",
+    "well@1",
+    "bus-stop@1"
+  ]
+}
