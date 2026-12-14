@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "freight-shed@1",
+  "file": "part.js",
+  "sha256": "db746171e69e6269e7022de8699db8aaf8ae57b8a3fa35970a1508ab2e105344",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.4,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

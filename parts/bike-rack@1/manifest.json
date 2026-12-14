@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "bike-rack@1",
+  "file": "part.js",
+  "sha256": "e1b82cda1bf41c7e44fd993ddc08e6aabfb0bb3fb569a2b3ed327ff8d54ce36a",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 1800,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "bikes": {
+      "type": "number",
+      "min": 2,
+      "max": 6,
+      "default": 4
+    }
+  }
+}

@@ -58,7 +58,7 @@ const en = {
   'part.timber-house@1': 'Timber house', 'part.castle-tower@1': 'Castle tower', 'part.windmill@1': 'Windmill', 'part.market-stall@1': 'Market stall', 'part.well@1': 'Well', 'part.hay-cart@1': 'Hay cart',
   'part.lighthouse@1': 'Lighthouse', 'part.fish-market@1': 'Fish market', 'part.beach-hut@1': 'Beach hut', 'part.net-rack@1': 'Squid drying rack', 'part.fishing-boat@1': 'Squid boat',
   'part.glass-tower@1': 'Glass tower', 'part.shuttle@1': 'Driverless shuttle', 'part.charger@1': 'EV charger', 'part.drone-pad@1': 'Drone pad', 'part.smart-kiosk@1': 'Unstaffed shop',
-  'part.train@1': 'Commuter train', 'part.diesel-train@1': 'Diesel train', 'part.rail-station@1': 'Train station',
+  'part.train@1': 'Commuter train', 'part.diesel-train@1': 'Diesel train', 'part.rail-station@1': 'Train station', 'part.halt-platform@1': 'Halt platform', 'part.buffer-stop@1': 'Buffer stop', 'part.noise-barrier@1': 'Noise barrier', 'part.bike-rack@1': 'Bike rack', 'part.container-stack@1': 'Containers', 'part.freight-shed@1': 'Freight shed',
   'part.steam-train@1': 'Steam train', 'part.old-station@1': 'Old station', 'part.water-tower@1': 'Water tower',
   'aria.packPick': 'Part pack',
   'pack.mine': 'My parts',
@@ -324,7 +324,7 @@ const ko = {
   'part.timber-house@1': '목조 골조 집', 'part.castle-tower@1': '성탑', 'part.windmill@1': '풍차', 'part.market-stall@1': '시장 좌판', 'part.well@1': '우물', 'part.hay-cart@1': '건초 수레',
   'part.lighthouse@1': '등대', 'part.fish-market@1': '어시장', 'part.beach-hut@1': '바닷가 오두막', 'part.net-rack@1': '오징어 덕장', 'part.fishing-boat@1': '집어등 어선',
   'part.glass-tower@1': '유리 타워', 'part.shuttle@1': '무인 셔틀', 'part.charger@1': '충전기', 'part.drone-pad@1': '드론 착륙장', 'part.smart-kiosk@1': '무인 가게',
-  'part.train@1': '전철', 'part.diesel-train@1': '디젤 기차', 'part.rail-station@1': '기차역',
+  'part.train@1': '전철', 'part.diesel-train@1': '디젤 기차', 'part.rail-station@1': '기차역', 'part.halt-platform@1': '간이 승강장', 'part.buffer-stop@1': '차막이', 'part.noise-barrier@1': '방음벽', 'part.bike-rack@1': '자전거 거치대', 'part.container-stack@1': '컨테이너', 'part.freight-shed@1': '화물 창고',
   'part.steam-train@1': '증기기관차', 'part.old-station@1': '옛 기차역', 'part.water-tower@1': '급수탑',
   'aria.packPick': '부품 묶음',
   'pack.mine': '내 부품',
@@ -595,7 +595,7 @@ const ko = {
   'check.pin': '고정된 버전',
 };
 
-const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'child@2': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'person-basic@2': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대', 'lighthouse@1': '곳', 'fish-market@1': '곳', 'beach-hut@1': '채', 'net-rack@1': '개', 'fishing-boat@1': '척', 'glass-tower@1': '채', 'shuttle@1': '대', 'charger@1': '개', 'drone-pad@1': '곳', 'smart-kiosk@1': '곳', 'train@1': '대', 'diesel-train@1': '대', 'rail-station@1': '곳', 'steam-train@1': '대', 'old-station@1': '곳', 'water-tower@1': '개', 'jeongja@1': '채', 'watermill@1': '곳', 'treadle-mill@1': '곳', 'jangseung@1': '쌍', 'sotdae@1': '개', 'straw-stack@1': '더미' };
+const UNITS_KO = { 'tree-basic@1': '그루', 'house-basic@1': '채', 'streetlamp@1': '개', 'traffic-light@1': '개', 'bus-basic@1': '대', 'car-basic@1': '대', 'boat-basic@1': '척', 'plane-basic@1': '대', 'truck-basic@1': '대', 'house-basic@2': '채', 'hanok@1': '채', 'choga@1': '채', 'stone-wall@1': '칸', 'stone-wall@2': '칸', 'fence@1': '칸', 'wall-gate@1': '개', 'fence-gate@1': '개', 'school@1': '곳', 'fishing-pier@1': '개', 'child@1': '명', 'child@2': '명', 'jangdokdae@1': '곳', 'pine-tree@1': '그루', 'villa@1': '채', 'corner-store@1': '곳', 'phone-booth@1': '개', 'utility-pole@1': '개', 'briquette-stack@1': '곳', 'retro-car@1': '대', 'bench@1': '개', 'postbox@1': '개', 'person-basic@1': '명', 'person-basic@2': '명', 'shop-basic@1': '곳', 'bus-stop@1': '곳', 'timber-house@1': '채', 'castle-tower@1': '채', 'windmill@1': '채', 'market-stall@1': '곳', 'well@1': '곳', 'hay-cart@1': '대', 'lighthouse@1': '곳', 'fish-market@1': '곳', 'beach-hut@1': '채', 'net-rack@1': '개', 'fishing-boat@1': '척', 'glass-tower@1': '채', 'shuttle@1': '대', 'charger@1': '개', 'drone-pad@1': '곳', 'smart-kiosk@1': '곳', 'train@1': '대', 'diesel-train@1': '대', 'rail-station@1': '곳', 'steam-train@1': '대', 'old-station@1': '곳', 'water-tower@1': '개', 'jeongja@1': '채', 'watermill@1': '곳', 'treadle-mill@1': '곳', 'jangseung@1': '쌍', 'sotdae@1': '개', 'straw-stack@1': '더미', 'halt-platform@1': '곳', 'buffer-stop@1': '개', 'noise-barrier@1': '칸', 'bike-rack@1': '곳', 'container-stack@1': '더미', 'freight-shed@1': '동' };
 const DICTS = { en, ko };
 
 export function pickLang() {

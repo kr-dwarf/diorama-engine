@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.42. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.43. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -177,7 +177,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
   a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
-  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
+  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -281,6 +281,20 @@ The near-future city pack:
 | `drone-pad@1` | 1×1 | Pad with a delivery drone that lifts off, hovers and lands every 20 seconds; it stays down in rain or fog |
 | `smart-kiosk@1` | 2×1 | Unstaffed shop with a lit glass front, a screen and a colored sign band. People shop here |
 
+The railway pack (it also holds everyday parts from Today's town):
+
+| Part | Size | What it does |
+|---|---|---|
+| `train@1` | mover (rail) | Electric commuter train of two to four silver cars with a colored stripe, a cab at each end and a pantograph; windows and lamps light up after dark and in rain or fog |
+| `diesel-train@1` | mover (rail) | Boxy diesel locomotive pulling one to three coaches with a cream window band, four colors; its stack puffs smoke while it runs |
+| `rail-station@1` | 2×6 | Island platform with a canopy, benches, a blank sign, a ticket hut and a ramp; trains stop beside it and people sit on the benches; lamps after dark, snow on the canopy |
+| `halt-platform@1` | 1×4 | Small halt: a low platform beside the track with a yellow edge strip, a glass shelter and bench, two lamps and a blank name board; trains stop beside it; snow on the shelter roof |
+| `buffer-stop@1` | 1×1 | Buffer stop at the end of a siding: a red and white beam on steel posts with two buffers and a red lamp that glows at night and in fog; snow on the beam |
+| `noise-barrier@1` | 1×1 | Noise barrier cell with a concrete base and clear or gray panels; joins the barriers next to it in straight runs, corners, T and cross; snow on the top |
+| `bike-rack@1` | 2×1 | Covered bike rack with two to six bikes in different colors; snow on the roof |
+| `container-stack@1` | 2×1 | One or two plain freight containers on timber blocks, in varied colors (no names or numbers); snow on top |
+| `freight-shed@1` | 2×2 | Corrugated freight shed with a gable roof, two roll-up doors, lamps over them and a loading dock; three colors; snow on the roof |
+
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
 
@@ -315,7 +329,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -342,11 +356,11 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, ten
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, eleven
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
-entrance set.
+entrance set. 0.43 did the same for the railway pack and added a small halt set.
 
 Next, one version at a time:
 

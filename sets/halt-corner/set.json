@@ -1,0 +1,165 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "halt-corner",
+ "title": {
+  "en": "Small halt",
+  "ko": "간이역 앞"
+ },
+ "era": "Railway",
+ "about": {
+  "en": "A small halt by the line: a platform at the back left with its edge on the set's back side, so lay rails along the back, and a noise barrier along the rest. In front: a covered bike rack, a bench and a lamp, a freight shed with containers and a tree, and a bus stop and lamps along the road at the front.",
+  "ko": "철길 옆 작은 간이역이에요. 뒤쪽 왼편에 승강장이 있고, 그 가장자리가 세트의 뒤쪽 끝에 닿아 있어서 철길은 뒤쪽을 따라 깔면 돼요. 나머지 뒤쪽은 방음벽이 막아요. 앞쪽에는 지붕 있는 자전거 거치대와 의자, 가로등, 컨테이너를 쌓아 둔 화물 창고와 나무가 있고, 맨 앞 길가에는 버스 정류장과 가로등이 있어요."
+ },
+ "size": [
+  10,
+  7
+ ],
+ "items": [
+  {
+   "ref": "halt-platform@1",
+   "at": [
+    0,
+    0
+   ],
+   "rotate": 270
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@1",
+   "at": [
+    9,
+    0
+   ]
+  },
+  {
+   "ref": "bike-rack@1",
+   "at": [
+    0,
+    2
+   ],
+   "params": {
+    "bikes": 5
+   }
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    3,
+    2
+   ]
+  },
+  {
+   "ref": "freight-shed@1",
+   "at": [
+    4,
+    2
+   ],
+   "params": {
+    "paint": 1
+   }
+  },
+  {
+   "ref": "container-stack@1",
+   "at": [
+    6,
+    2
+   ],
+   "params": {
+    "stack": 2
+   }
+  },
+  {
+   "ref": "container-stack@1",
+   "at": [
+    6,
+    3
+   ],
+   "params": {
+    "stack": 1
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "bus-stop@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    3,
+    4
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    7,
+    4
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    10,
+    6
+   ],
+   "width": 2
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "container-stack@1",
+  "file": "part.js",
+  "sha256": "d7afd0a741d83ce2f90bc2ccf34aa78d83678839488ad19a71ffcfaf847bde08",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stack": {
+      "type": "number",
+      "min": 1,
+      "max": 2,
+      "default": 2
+    }
+  }
+}

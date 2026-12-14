@@ -111,6 +111,16 @@
           36.5,
           23
         ]
+      },
+      {
+        "from": [
+          22,
+          2.5
+        ],
+        "to": [
+          26,
+          2.5
+        ]
       }
     ]
   },
@@ -609,6 +619,146 @@
       "params": {
         "height": 3.8
       }
+    },
+    {
+      "id": "halt-platform-1",
+      "part": "halt-platform@1",
+      "at": [
+        29,
+        5
+      ],
+      "rotate": 270
+    },
+    {
+      "id": "bike-rack-1",
+      "part": "bike-rack@1",
+      "at": [
+        14,
+        5
+      ],
+      "params": {
+        "bikes": 5
+      }
+    },
+    {
+      "id": "freight-shed-1",
+      "part": "freight-shed@1",
+      "at": [
+        22,
+        0
+      ],
+      "params": {
+        "paint": 1
+      }
+    },
+    {
+      "id": "container-stack-1",
+      "part": "container-stack@1",
+      "at": [
+        24,
+        0
+      ],
+      "params": {
+        "stack": 2
+      }
+    },
+    {
+      "id": "buffer-stop-1",
+      "part": "buffer-stop@1",
+      "at": [
+        21,
+        2
+      ],
+      "rotate": 270
+    },
+    {
+      "id": "buffer-stop-2",
+      "part": "buffer-stop@1",
+      "at": [
+        26,
+        2
+      ],
+      "rotate": 90
+    },
+    {
+      "id": "noise-barrier-1",
+      "part": "noise-barrier@1",
+      "at": [
+        5,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-2",
+      "part": "noise-barrier@1",
+      "at": [
+        6,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-3",
+      "part": "noise-barrier@1",
+      "at": [
+        7,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-4",
+      "part": "noise-barrier@1",
+      "at": [
+        8,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-5",
+      "part": "noise-barrier@1",
+      "at": [
+        9,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-6",
+      "part": "noise-barrier@1",
+      "at": [
+        10,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-7",
+      "part": "noise-barrier@1",
+      "at": [
+        11,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-8",
+      "part": "noise-barrier@1",
+      "at": [
+        12,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-9",
+      "part": "noise-barrier@1",
+      "at": [
+        13,
+        21
+      ]
+    },
+    {
+      "id": "noise-barrier-10",
+      "part": "noise-barrier@1",
+      "at": [
+        14,
+        21
+      ]
     }
   ],
   "movers": [

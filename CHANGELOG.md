@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.43.0 — more parts for the railway
+
+The second of the versions that fill the packs that exist. The railway pack had three railway parts of its own (two
+trains and a station); it now has nine.
+
+- **Six new railway parts.** `halt-platform@1` (1×4 low platform beside the track with a yellow edge strip, a glass
+  shelter and bench, two lamps that light after dark and in fog, and a blank name board; trains stop beside it like
+  at a station), `buffer-stop@1` (1×1 end of a siding: a red and white beam with buffers and a red lamp at night and in
+  fog), `noise-barrier@1` (1×1 barrier cell that joins its neighbors in straight runs, corners, T and cross, clear or
+  gray panels), `bike-rack@1` (2×1 covered rack with two to six bikes), `container-stack@1` (2×1, one or two plain
+  containers in varied colors, no names or numbers) and `freight-shed@1` (2×2 corrugated shed with roll-up doors,
+  lamps and a loading dock, three colors). All take snow in winter, all are frozen, and all are named in English and
+  Korean. Level-crossing gates and junction signals were left out because the engine already draws them on the rails.
+- **The railway town scene uses them.** A halt platform on the far side of the line, a short siding with a buffer
+  stop at each end, a freight shed and containers beside it, a bike rack by the station and a run of noise barriers.
+- **Small halt set.** The Sets chip has an eleventh set: **Small halt** (10 x 7: a halt platform, a run of noise
+  barriers, a bike rack, a freight shed, containers, a bus stop, a bench, lamps and a tree by a road).
+- The README now has a table of the railway pack's parts.
+- Tests: `test/v043.test.mjs` (the pack and the names, trains stopping at the halt platform and its lamps, the buffer
+  stop lamp, the barrier joining its neighbors, two wheels per bike, the container heights and the shed lamps, the
+  scene loading every part, the set in all four turns with one undo).
+
 ## 0.42.0 — more parts for the Joseon village
 
 The first of the versions that fill the packs that exist (0.42 to 0.50). The Joseon village pack had the fewest parts

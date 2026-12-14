@@ -1,0 +1,29 @@
+{
+  "manifest": 1,
+  "ref": "halt-platform@1",
+  "file": "part.js",
+  "sha256": "99537b5cd0bf15883e261d030aa6d0e9b55f07b7e5e7f5533705107dbb6b5909",
+  "kind": "static",
+  "footprint": [
+    1,
+    4
+  ],
+  "maxHeight": 1,
+  "does": [
+    "sit"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -122,9 +122,9 @@ test('the Joseon village scene uses the new parts and loads them all', async () 
   for (let i = 0; i < 30; i++) e.step(1);
 });
 
-test('the village entrance set comes after the others, goes down whole in every turn and comes off in one undo', async () => {
+test('the village entrance set is in the list, goes down whole in every turn and comes off in one undo', async () => {
   const idx = json('sets/index.json');
-  assert.equal(idx.sets.at(-1), 'village-entrance');
+  assert.ok(idx.sets.includes('village-entrance'));
   const set = json('sets/village-entrance/set.json');
   for (const ref of ['jeongja@1', 'treadle-mill@1', 'jangseung@1', 'sotdae@1', 'straw-stack@1']) assert.ok(set.items.some(i => i.ref === ref), ref);
   for (const rot of [0, 90, 180, 270]) {

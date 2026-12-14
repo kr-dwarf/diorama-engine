@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "buffer-stop@1",
+  "file": "part.js",
+  "sha256": "56c6d3e9bafc1b6b0706d896d999559d49c980311121bff77078dc3ad61df0c3",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

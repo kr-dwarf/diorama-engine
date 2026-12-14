@@ -63,6 +63,12 @@
     "sotdae@1": "417ee2d01d0b5f491a7c697225047a025181c6e561f5f9b19746ebfec3783636",
     "straw-stack@1": "45c8df924b418eb1e506eb03621fa35d4c54caeca156a7cee5ebdbea572fec65",
     "treadle-mill@1": "2548afddf25e1e818de7748c093cd12d717e642ee6c5120bbc03327db8158052",
-    "watermill@1": "c1b523d363fcd1e2ee61137c3545316ce3e9f8d036e3c6ee04042631de452c85"
+    "watermill@1": "c1b523d363fcd1e2ee61137c3545316ce3e9f8d036e3c6ee04042631de452c85",
+    "bike-rack@1": "e1b82cda1bf41c7e44fd993ddc08e6aabfb0bb3fb569a2b3ed327ff8d54ce36a",
+    "buffer-stop@1": "56c6d3e9bafc1b6b0706d896d999559d49c980311121bff77078dc3ad61df0c3",
+    "container-stack@1": "d7afd0a741d83ce2f90bc2ccf34aa78d83678839488ad19a71ffcfaf847bde08",
+    "freight-shed@1": "db746171e69e6269e7022de8699db8aaf8ae57b8a3fa35970a1508ab2e105344",
+    "halt-platform@1": "99537b5cd0bf15883e261d030aa6d0e9b55f07b7e5e7f5533705107dbb6b5909",
+    "noise-barrier@1": "95c9255fe1c7d89aaaab90dc180d6cdd903ca52ef33a58229b2cec7e349dffa6"
   }
 }
