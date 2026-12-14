@@ -698,6 +698,16 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "clinic-1",
+      "part": "clinic@1",
+      "at": [
+        2,
+        9
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
@@ -945,6 +955,46 @@
         24.06,
         8.06
       ]
+    },
+    {
+      "id": "doctor-1",
+      "part": "doctor@1",
+      "at": [
+        9,
+        16
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 0
+      }
+    },
+    {
+      "id": "nurse-1",
+      "part": "nurse@1",
+      "at": [
+        17,
+        25
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 1
+      }
+    },
+    {
+      "id": "shopkeeper-1",
+      "part": "shopkeeper@1",
+      "at": [
+        2,
+        14
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 2,
+        "top": 7
+      }
     }
   ]
 }

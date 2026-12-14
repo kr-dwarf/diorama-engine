@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.53.0 — people at work
+
+People now have jobs. Ten worker parts and two workplaces, placed in the packs and scenes where they fit. A worker
+goes about like anyone off duty; in their own working hours (starting between 8:00 and 9:30, ending between 16:30
+and 18:30) they walk to a place that takes their job and work there, and go home in the evening. Everyone without a
+job chooses exactly as before.
+
+- **Police officer** (today's town, 1980s city): one stands guard in front of the police box waving an orange baton,
+  the others are inside.
+- **Firefighter** (today's town): works at the fire station, two with a hose on the apron beside the fire engine.
+- **Doctor** and **nurse** (today's town, near-future city): work inside a clinic.
+- **Cook** (today's town, 1980s city, seaside town): works at a restaurant, a tent bar or a bread oven.
+- **Shopkeeper** (today's town, 1980s city, near-future city, seaside, railway): works at shops, stores, market
+  stalls and fish markets; at a market stall they stand behind the counter.
+- **Teacher** (today's town): teaches inside the school.
+- **Mail carrier** (today's town, 1980s city, railway, steam railway): goes round the post boxes one after another
+  and holds up a letter at each.
+- **Street cleaner** (today's town, 1980s city): goes round benches, bus stops, lamps and recycling corners.
+- **Farmer** (Joseon and medieval villages): goes round vegetable gardens, straw stacks, beehives and wells.
+- **Police box** (1×1) and **clinic** (2×1): plain buildings with lit windows after dark and snow on the roof in
+  winter, with no crest, cross, sign or lettering.
+- Workers wear plain clothes of their trade with no badge, emblem or name, and hold the tool of their job only at work.
+- Part contract: a person can say `job`, and a part that does the new activity `'work'` says which jobs it takes
+  with `jobs`. The validator checks both. Older parts take workers too (a fire station takes firefighters, a school
+  teachers, a shop shopkeepers), so old scenes get workers without any change.
+
 ## 0.52.0 — many kinds of trees
 
 The first of the versions that widen the themes. Ten kinds of tree, each one part, each placed in the packs and

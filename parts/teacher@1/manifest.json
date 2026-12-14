@@ -1,0 +1,43 @@
+{
+  "manifest": 1,
+  "ref": "teacher@1",
+  "file": "part.js",
+  "sha256": "81a9f0be7b3607ac63eee63e83f377e729d1553df103245733ab0ea1cf1c04e7",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "teacher",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "top": {
+      "type": "number",
+      "min": 0,
+      "max": 7,
+      "default": 0
+    }
+  }
+}

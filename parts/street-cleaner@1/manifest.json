@@ -1,0 +1,37 @@
+{
+  "manifest": 1,
+  "ref": "street-cleaner@1",
+  "file": "part.js",
+  "sha256": "110961075b2fecd41ef762e53ecda6f08da6f8629377cf9bb5902bc9197a46f5",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "cleaner",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

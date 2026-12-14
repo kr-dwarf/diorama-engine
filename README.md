@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.52. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.53. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -168,7 +168,9 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   home and a day: they leave home in the morning, go to the shop and come back with a bag (or now and then flowers), sit on benches, post letters,
   wait at bus stops and ride the bus to another stop, and go home in the evening. Rain, snow and fog keep more of them
   in. They walk on open ground, prefer crosswalks, wait at the curb for traffic, and vehicles stop for them. Parts say
-  what can be done at them (`meta.does`: home, sit, wait, shop, post). Up to 60 people.
+  what can be done at them (`meta.does`: home, sit, wait, shop, post, work). People with a job (0.53) go to work in their
+  working hours: a police officer to a police box, a doctor or nurse to a clinic, a cook to a restaurant; mail carriers,
+  street cleaners and farmers make rounds between places. Up to 60 people.
 - **Time, seasons, weather:** a 24-hour clock with dawn, day, dusk and night; four seasons that recolor the ground;
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
@@ -238,6 +240,18 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `person-basic@2`, `child@2` | 1×1 mover (foot) | The same person and child drawn in 7 meshes instead of 14 and 15 (0.35); used by the example scenes, the packs and new people |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
 | `taxi@1` | 1×1 mover | Taxi with a roof sign that lights after dark and in rain or fog; three colors |
+| `police-officer@1` | 1×1 mover (foot) | Police officer in a navy uniform and peaked cap, no badge; works at a police box, one waving an orange baton out front, the others inside |
+| `firefighter@1` | 1×1 mover (foot) | Firefighter in a dark coat with reflective bands and a red helmet; works at the fire station, two with a hose out front |
+| `doctor@1` | 1×1 mover (foot) | Doctor in a white coat with a stethoscope; works at a clinic |
+| `nurse@1` | 1×1 mover (foot) | Nurse in teal scrubs holding a clipboard at work; works at a clinic |
+| `cook@1` | 1×1 mover (foot) | Cook in a white jacket, apron and tall hat; works at restaurants, tent bars and bread ovens |
+| `shopkeeper@1` | 1×1 mover (foot) | Shopkeeper in a plain green apron (`top` picks the shirt); works at shops, stores, stalls and fish markets |
+| `teacher@1` | 1×1 mover (foot) | Teacher in a cardigan with a book at work (`top` picks the color); works at school |
+| `mail-carrier@1` | 1×1 mover (foot) | Mail carrier in a red jacket and cap with a satchel; makes rounds between post boxes and holds up a letter at each |
+| `street-cleaner@1` | 1×1 mover (foot) | Street cleaner in an orange top with bright bands and a long broom; makes rounds between benches, bus stops, lamps and recycling corners |
+| `farmer@1` | 1×1 mover (foot) | Farmer in a straw hat with a hoe; makes rounds between gardens, straw stacks, beehives and wells (Joseon and medieval packs) |
+| `police-box@1` | 1×1 | Small white police box with a navy roof, a light bar and lit windows after dark; no crest or text |
+| `clinic@1` | 2×1 | One-storey neighborhood clinic, cream with a teal band, glass doors and lit windows after dark; no sign or cross |
 | `helicopter@1` | 2×2 mover (air) | Small helicopter with a spinning main and tail rotor and a blinking beacon; three colors |
 
 The Joseon village pack:
@@ -433,12 +447,11 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours.
 
 Next, one version at a time:
 
-1. **0.53 to 0.60, wider themes:** 0.53 people at work (police, firefighters, cooks,
-   doctors and more), 0.54 people from many countries, in their own clothes and without stereotypes, 0.55 a city
+1. **0.54 to 0.60, wider themes:** 0.54 people from many countries, in their own clothes and without stereotypes, 0.55 a city
    hall, 0.56 an airport, 0.57 an army base, 0.58 tunnels through hills and long bridges with traffic of many kinds
    (engine work), 0.59 look-alikes of real landmarks with no logos or lettering, 0.60 fantasy.
 2. **0.61, another check:** a third round of checking and speed work like 0.41 and 0.51.

@@ -7,7 +7,10 @@ export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot, trains on rails (0.31)
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
-export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish'];
+// and work (0.53), where people with a job go in their working hours
+export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work'];
+// Jobs (0.53): a person's meta.job, and the jobs a workplace takes (meta.jobs)
+export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
@@ -22,6 +25,8 @@ export function manifestFromMeta(meta, sha256) {
   if (typeof meta.joins === 'string') m.joins = meta.joins;
   if (meta.walkThrough === true) m.walkThrough = true;
   if (meta.age === 'child') m.age = 'child';
+  if (typeof meta.job === 'string') m.job = meta.job;
+  if (Array.isArray(meta.jobs) && meta.jobs.length) m.jobs = [...meta.jobs];
   if (meta.shore === true) m.shore = true;
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
@@ -121,6 +126,10 @@ export function metaCheck(meta) {
   if (meta.walkThrough !== undefined && (meta.walkThrough !== true || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('walkThrough: true on a 1×1 static part');
   // age (0.25): 'adult' or 'child', people only (travel foot). Children go to school in the morning.
   if (meta.age !== undefined && (!['adult', 'child'].includes(meta.age) || kind !== 'mover' || meta.travel !== 'foot')) errs.push("age: 'adult' or 'child' on a person (travel foot)");
+  // job (0.53): what a grown-up person does for work. jobs: which jobs a part that does 'work' takes.
+  if (meta.job !== undefined && (!JOBS.includes(meta.job) || kind !== 'mover' || meta.travel !== 'foot' || meta.age === 'child')) errs.push(`job: one of ${JOBS.join(', ')} on a grown-up person (travel foot)`);
+  if (meta.jobs !== undefined && (!Array.isArray(meta.jobs) || !meta.jobs.length || meta.jobs.some(j => !JOBS.includes(j)) || new Set(meta.jobs).size !== meta.jobs.length || kind === 'mover' || !(Array.isArray(meta.does) && meta.does.includes('work')))) errs.push(`jobs: a list of ${JOBS.join(', ')} on a part that does 'work'`);
+  if (Array.isArray(meta.does) && meta.does.includes('work') && meta.jobs === undefined) errs.push("does 'work': say which jobs with jobs");
   // shore (0.26): the front row of cells stands over the water and the rest on land, like a pier. Static parts at
   // least 2 cells deep; posts may reach 0.8 below the ground into the water.
   if (meta.shore !== undefined && (meta.shore !== true || kind === 'mover' || !Array.isArray(fp) || fp[1] < 2)) errs.push('shore: true on a static part at least 2 cells deep');

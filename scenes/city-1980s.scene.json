@@ -707,6 +707,16 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "police-box-1",
+      "part": "police-box@1",
+      "at": [
+        8,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
@@ -931,6 +941,72 @@
         16.5,
         9
       ]
+    },
+    {
+      "id": "police-officer-1",
+      "part": "police-officer@1",
+      "at": [
+        15,
+        21
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 1
+      }
+    },
+    {
+      "id": "mail-carrier-1",
+      "part": "mail-carrier@1",
+      "at": [
+        2,
+        12
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 3,
+        "style": 2
+      }
+    },
+    {
+      "id": "cook-1",
+      "part": "cook@1",
+      "at": [
+        10.5,
+        13.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "street-cleaner-1",
+      "part": "street-cleaner@1",
+      "at": [
+        3,
+        18
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 3,
+        "style": 1
+      }
+    },
+    {
+      "id": "shopkeeper-1",
+      "part": "shopkeeper@1",
+      "at": [
+        25,
+        3
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 2,
+        "top": 0
+      }
     }
   ]
 }

@@ -994,6 +994,33 @@
         24.5,
         12.5
       ]
+    },
+    {
+      "id": "mail-carrier-1",
+      "part": "mail-carrier@1",
+      "at": [
+        2,
+        25
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "shopkeeper-1",
+      "part": "shopkeeper@1",
+      "at": [
+        3,
+        9
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "top": 7
+      }
     }
   ]
 }

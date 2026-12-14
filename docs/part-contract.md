@@ -84,13 +84,21 @@ When sitting, the engine lifts the person to the seat; bend the hips and knees s
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
 
 A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`,
-`'post'`, `'school'` (0.25) and `'fish'` (0.26). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+`'post'`, `'school'` (0.25), `'fish'` (0.26) and `'work'` (0.53). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
 it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
 engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
 
 **Children (0.25).** A person can say `age: 'child'` (or `'adult'`, the same as leaving it out). A child walks to the
 nearest part that does `'school'` in the morning, goes in, comes out between 14:00 and 16:00, and then goes about like
 others; children post no letters and take no bus. See `child@1` and `school@1`.
+
+**Work (0.53).** A grown-up person can say `job`, one of `'police'`, `'firefighter'`, `'doctor'`, `'nurse'`, `'cook'`,
+`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'` and `'farmer'`. A part that stays put and does `'work'` says which jobs it
+takes with `jobs`, a list of the same names; `does: ['work']` needs `jobs`, and `jobs` is only for such parts. In their
+working hours (starting between 8:00 and 9:30, ending between 16:30 and 18:30) a worker goes to the nearest place that
+takes its job; mail carriers, cleaners and farmers make rounds between places instead. Older parts take workers too
+(a fire station takes firefighters, a school teachers, shops shopkeepers). At work the engine calls `pose` with the
+action `'work'`, and the phase keeps moving, so a part can show a tool in the hand. See `police-officer@1` and `police-box@1`.
 
 **Shore parts (0.26).** A static part at least two cells deep can say `shore: true`. Its front row of cells (the side
 it faces) must be over water and the rest on land, and it may reach down to 0.8 below its base, so piles can stand in

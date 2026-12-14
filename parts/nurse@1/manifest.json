@@ -1,0 +1,37 @@
+{
+  "manifest": 1,
+  "ref": "nurse@1",
+  "file": "part.js",
+  "sha256": "19c44417cf37d13326bdf04d1a162cc798d78a157e8f179c3c71325d876d3476",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "nurse",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -822,6 +822,33 @@
         22,
         20
       ]
+    },
+    {
+      "id": "cook-1",
+      "part": "cook@1",
+      "at": [
+        2.5,
+        10.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 1
+      }
+    },
+    {
+      "id": "shopkeeper-1",
+      "part": "shopkeeper@1",
+      "at": [
+        9,
+        16
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 3,
+        "style": 2,
+        "top": 5
+      }
     }
   ]
 }

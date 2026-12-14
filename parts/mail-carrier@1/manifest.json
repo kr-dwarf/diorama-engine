@@ -1,0 +1,37 @@
+{
+  "manifest": 1,
+  "ref": "mail-carrier@1",
+  "file": "part.js",
+  "sha256": "b0dd7d6831522663415a27656c02ede95215a2ef44a4e561019a135e77513d8d",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "mail",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

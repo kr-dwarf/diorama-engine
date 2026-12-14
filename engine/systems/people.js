@@ -8,6 +8,12 @@
 // Children (a part with meta.age 'child', 0.25) walk to the nearest school in the morning, stay inside until
 // school is out in the afternoon and then go about like others; they post no letters and take no bus.
 // Fishing (0.26): on a dry day people walk out onto a pier (a part that does 'fish') and sit fishing for a while.
+// Work (0.53): a person with a job (meta.job) goes to work in their working hours: a police officer to a police box,
+// a firefighter to the fire station, a doctor or nurse to a clinic, a cook to a restaurant, a shopkeeper to a shop, a
+// teacher to the school. Some work on rounds instead: a mail carrier goes from post box to post box, a street cleaner
+// sweeps by benches, stops and lamps, and a farmer works the garden, the stacks and the hives. A part says which jobs
+// it takes with meta.jobs; the engine knows the parts made before 0.53 (WORK_AT). Work is a place like any other, so
+// people without a job choose exactly as before.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -16,7 +22,21 @@ export const PEOPLE_LIMIT = 60;
 export const BUS_SEATS = 12;
 // Parts made before 'does' existed: what people can do at them
 export const DEFAULT_DOES = { 'house-basic': ['home'], bench: ['sit'], 'bus-stop': ['wait'], postbox: ['post'] };
-export const doesOf = meta => (meta && Array.isArray(meta.does) ? meta.does : (meta && DEFAULT_DOES[meta.name]) || []);
+// Parts made before 0.53 where people work, and the jobs they take
+export const WORK_AT = {
+  'fire-station': ['firefighter'], school: ['teacher'],
+  'shop-basic': ['shopkeeper'], 'corner-store': ['shopkeeper'], 'convenience-store': ['shopkeeper'], 'market-stall': ['shopkeeper'], 'fish-market': ['shopkeeper'],
+  'seafood-restaurant': ['cook'], pojangmacha: ['cook'], 'bread-oven': ['cook'],
+  postbox: ['mail'], bench: ['cleaner'], 'bus-stop': ['cleaner'], streetlamp: ['cleaner'], 'recycling-bins': ['cleaner'],
+  'vegetable-garden': ['farmer'], 'straw-stack': ['farmer'], beehives: ['farmer'], well: ['farmer'],
+};
+// Jobs done on rounds, from place to place, rather than at one workplace
+export const ROUND_JOBS = ['mail', 'cleaner', 'farmer'];
+export const jobsOf = meta => (meta && Array.isArray(meta.jobs) ? meta.jobs : (meta && WORK_AT[meta.name]) || []);
+export const doesOf = meta => {
+  const base = meta && Array.isArray(meta.does) ? meta.does : (meta && DEFAULT_DOES[meta.name]) || [];
+  return jobsOf(meta).length && !base.includes('work') ? [...base, 'work'] : base;
+};
 export const isBus = meta => !!meta && meta.kind === 'mover' && (meta.travel || 'road') === 'road' && /^bus(-|$)/.test(meta.name);
 
 // Where people stand or sit at a part, in the part's own frame (front = +z, cells centered on 0).
@@ -38,10 +58,18 @@ const SPOTS = {
   'rail-station': {
     sit: [-1.55, -0.25].flatMap(z => [{ x: 0.2, z, lift: 0.16, pose: 'sit', face: Math.PI / 2 }, { x: -0.2, z, lift: 0.16, pose: 'sit', face: -Math.PI / 2 }]),
   },
+  // Work spots (0.53): outside ones are seen, people at work there use their tools; inside ones are not seen
+  'police-box': { work: [{ x: 0.3, z: 0.62, pose: 'work', face: 0 }, { x: 0, z: 0.4, pose: 'stand', face: Math.PI, inside: true }] },
+  clinic: { work: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true }] },
+  // Firefighters work on the apron: one beside the parked engine, one in front of the right door
+  'fire-station': { work: [{ x: -0.24, z: 0.55, pose: 'work', face: -Math.PI / 2 }, { x: 0.32, z: 0.55, pose: 'work', face: 0 }, { x: 0.09, z: 0.15, pose: 'stand', face: Math.PI, inside: true }] },
+  'market-stall': { work: [{ x: 0, z: -0.25, pose: 'stand', face: 0 }] },
   'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };
-const INSIDE = { home: 99, shop: 3, school: 99 };
+const INSIDE = { home: 99, shop: 3, school: 99, work: 4 };
+// Places where work is done in the open, at a spot in front of the part (0.53); elsewhere people work inside
+const OUTDOOR_WORK = new Set(['postbox', 'bench', 'bus-stop', 'streetlamp', 'recycling-bins', 'vegetable-garden', 'straw-stack', 'beehives', 'well']);
 
 // Local (part frame) -> grid. The part's holder turns by -rotate about the vertical axis.
 function toGrid(pl, x, z) {
@@ -54,10 +82,11 @@ export function buildPlaces(list, walk) {
   const places = new Map();
   for (const it of [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     if (!it.does.length) continue;
-    const pl = { id: it.id, name: it.name, does: it.does, cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
+    const pl = { id: it.id, name: it.name, does: it.does, jobs: it.jobs || [], cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
     const own = (x, z) => x >= it.at[0] && x < it.at[0] + it.fw && z >= it.at[1] && z < it.at[1] + it.fd;
     for (const act of it.does) {
-      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE }];
+      const out = act === 'work' && OUTDOOR_WORK.has(it.name);
+      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);
@@ -156,6 +185,12 @@ export function createPerson(id, at, home, speed, rng, opts = {}) {
     child,
   };
   if (child) p.out = 14 + rng() * 2;
+  // Working hours come from a hash of the id, not the person's stream, so everything else they draw is as before
+  if (opts.job && !child) {
+    p.job = opts.job;
+    p.workFrom = 8 + chance(p, 'workFrom', 0) * 1.5;
+    p.workTo = 16.5 + chance(p, 'workTo', 0) * 2;
+  }
   return p;
 }
 
@@ -230,6 +265,24 @@ const awakeAt = (p, ctx) => ctx.hour >= p.wake && ctx.hour + (ctx.lead || 0) < p
 // School time for a child: up, and before they are let out
 const schoolTime = (p, ctx) => p.child && ctx.hour >= p.wake && ctx.hour < p.out;
 
+// In working hours: up, and between the start and end of their shift
+const workTime = (p, ctx) => !!p.job && ctx.hour >= Math.max(p.wake, p.workFrom) && ctx.hour < p.workTo && ctx.hour + (ctx.lead || 0) < p.back;
+const onRounds = p => ROUND_JOBS.includes(p.job);
+
+// A place to work at: the nearest with room that takes their job. On rounds, one of the three nearest, never the
+// place they just left, so they move along.
+function findWork(p, places) {
+  const cands = [];
+  for (const pl of places.values()) {
+    if (!pl.spots.work || !pl.jobs.includes(p.job) || (onRounds(p) && pl.id === p.lastWork)) continue;
+    const i = freeSpot(pl, 'work', p.id);
+    if (i >= 0) cands.push([Math.hypot(pl.cx - p.x, pl.cz - p.z), pl, i]);
+  }
+  cands.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1));
+  if (!cands.length) return null;
+  return cands[onRounds(p) ? Math.min(cands.length - 1, Math.floor(p.rng() * 3)) : 0];
+}
+
 // The nearest school, or null
 function nearestSchool(p, places) {
   let best = null, bd = Infinity;
@@ -249,6 +302,10 @@ function decide(p, ctx, avoid) {
   const awake = awakeAt(p, ctx);
   const goHome = () => homePl && goTo(p, homePl, 'home', 0, ctx);
   if (!awake) { if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
+  if (avoid !== 'work' && workTime(p, ctx)) {
+    const w = findWork(p, places);
+    if (w && goTo(p, w[1], 'work', w[2], ctx)) return;
+  }
   if (avoid !== 'school' && schoolTime(p, ctx)) {
     const sc = nearestSchool(p, places);
     if (sc && goTo(p, sc, 'school', freeSpot(sc, 'school', p.id), ctx)) return;
@@ -296,6 +353,14 @@ function arrive(p, ctx) {
   if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 10 + r * 20; return; }
   if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
   if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 5 + r * 5; return; }
+  if (act === 'work') {
+    p.lastWork = pl.id;
+    if (sp.inside) { p.state = 'inside'; p.visible = false; p.timer = 10 + r * 10; return; }
+    p.state = 'do';
+    p.carry = p.job === 'mail' ? 'letter' : null;
+    p.timer = p.job === 'mail' ? 2.5 : onRounds(p) ? 10 + r * 10 : 25 + r * 25;
+    return;
+  }
   p.state = 'do';
   p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? 40 + r * 60 : 6 + r * 6;
 }
@@ -357,6 +422,10 @@ export function stepPerson(p, dt, ctx) {
         p.trips = 0;
         p.carry = !p.child && p.rng() < 0.3 ? 'letter' : null;
         leave(p, ctx, 'home');
+      } else if (p.goal && p.goal.act === 'work') {
+        // At work until the shift ends, with now and then a break outside
+        if (workTime(p, ctx) && p.rng() < 0.85) { p.timer = 10 + p.rng() * 10; return; }
+        leave(p, ctx, 'work');
       } else if (p.goal && p.goal.act === 'school') {
         // In class until school is out (or night falls)
         if (schoolTime(p, ctx)) { p.timer = 5 + p.rng() * 5; return; }
@@ -372,6 +441,15 @@ export function stepPerson(p, dt, ctx) {
     case 'do': {
       if (!p.goal || !ctx.places.has(p.goal.place)) { release(p, ctx.places); p.goal = null; p.lift = 0; p.state = 'idle'; decide(p, ctx); return; }
       p.timer -= dt;
+      // At work in the open the tools move (0.53)
+      if (p.goal.act === 'work') {
+        p.phase = (p.phase + dt * 5) % (Math.PI * 2);
+        if (p.timer > 0 && workTime(p, ctx)) return;
+        if (p.job === 'mail') p.carry = null;
+        // On rounds they go straight on to the next place; elsewhere they stay on or take a break
+        leave(p, ctx, onRounds(p) || (workTime(p, ctx) && p.rng() < 0.6) ? undefined : 'work');
+        return;
+      }
       // Time to go home: get up from the bench or leave the stop early
       // Rain or snow sends people fishing home early
       if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !(p.goal.act === 'fish' && rainy(ctx))) return;

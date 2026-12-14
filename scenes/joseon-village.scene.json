@@ -1042,6 +1042,32 @@
         2.5,
         9.5
       ]
+    },
+    {
+      "id": "farmer-1",
+      "part": "farmer@1",
+      "at": [
+        2,
+        21
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "farmer-2",
+      "part": "farmer@1",
+      "at": [
+        4.5,
+        7.5
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 3,
+        "style": 1
+      }
     }
   ]
 }

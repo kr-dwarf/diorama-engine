@@ -681,6 +681,26 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "police-box-1",
+      "part": "police-box@1",
+      "at": [
+        7,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "clinic-1",
+      "part": "clinic@1",
+      "at": [
+        12,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
@@ -815,6 +835,138 @@
         16,
         10
       ]
+    },
+    {
+      "id": "police-officer-1",
+      "part": "police-officer@1",
+      "at": [
+        2,
+        12
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "police-officer-2",
+      "part": "police-officer@1",
+      "at": [
+        10.5,
+        13.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 3,
+        "style": 1
+      }
+    },
+    {
+      "id": "firefighter-1",
+      "part": "firefighter@1",
+      "at": [
+        2,
+        18
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 2
+      }
+    },
+    {
+      "id": "doctor-1",
+      "part": "doctor@1",
+      "at": [
+        22,
+        3
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 3,
+        "style": 0
+      }
+    },
+    {
+      "id": "nurse-1",
+      "part": "nurse@1",
+      "at": [
+        16.5,
+        10.5
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 1
+      }
+    },
+    {
+      "id": "cook-1",
+      "part": "cook@1",
+      "at": [
+        10.5,
+        13.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 2
+      }
+    },
+    {
+      "id": "shopkeeper-1",
+      "part": "shopkeeper@1",
+      "at": [
+        5,
+        9
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "top": 0
+      }
+    },
+    {
+      "id": "teacher-1",
+      "part": "teacher@1",
+      "at": [
+        7,
+        8
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 5
+      }
+    },
+    {
+      "id": "mail-carrier-1",
+      "part": "mail-carrier@1",
+      "at": [
+        21.5,
+        21.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 2
+      }
+    },
+    {
+      "id": "street-cleaner-1",
+      "part": "street-cleaner@1",
+      "at": [
+        22,
+        15
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 3,
+        "style": 0
+      }
     }
   ]
 }

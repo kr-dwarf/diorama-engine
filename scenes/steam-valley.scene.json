@@ -1588,6 +1588,19 @@
         26,
         6
       ]
+    },
+    {
+      "id": "mail-carrier-1",
+      "part": "mail-carrier@1",
+      "at": [
+        2,
+        27
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 2
+      }
     }
   ]
 }

@@ -1,0 +1,43 @@
+{
+  "manifest": 1,
+  "ref": "shopkeeper@1",
+  "file": "part.js",
+  "sha256": "770745b24d6e9b8f178ab6b5fc11d1c9f1724b1ec005f892861a6aaa980a0836",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "shopkeeper",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "top": {
+      "type": "number",
+      "min": 0,
+      "max": 7,
+      "default": 0
+    }
+  }
+}

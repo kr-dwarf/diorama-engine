@@ -1,0 +1,37 @@
+{
+  "manifest": 1,
+  "ref": "farmer@1",
+  "file": "part.js",
+  "sha256": "4d6a615f0f1342d24575acedfe4ae46eaa47e60c6d82b2c33c9c8dc63b1c86d3",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.85,
+  "travel": "foot",
+  "speed": 0.6,
+  "job": "farmer",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
