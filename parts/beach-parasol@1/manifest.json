@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "beach-parasol@1",
+  "file": "part.js",
+  "sha256": "95bff2bce534e6910345f5b1b46193d3b1f25e3bd35149059284101a6097988c",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1,
+  "budget": 600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "colors": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

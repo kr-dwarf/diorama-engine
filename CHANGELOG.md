@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.48.0 — more parts for the seaside town
+
+The seventh of the versions that fill the packs that exist. The seaside town pack had five parts of its own; it now
+has six more, from the breakwater to the beach.
+
+- **Six new parts for the seaside town.** `tetrapods@1` (2×2 shore part: a sea wall with a walkway on the land row
+  and a heap of tetrapods tumbled into the water in front, three layers deep; white spray leaps between them in rain),
+  `seafood-restaurant@1` (2×1 raw fish restaurant with a row of lit fish tanks out front; windows and tanks glow after
+  dark and in rain or fog; three roof colors), `gear-pile@1` (1×1 nets with floats, rope, rubber tubs, foam boxes, a
+  tarp and traps; three net colors), `gull-post@1` (1×1 mooring posts with a gull on each that now and then stretches
+  and flaps its wings, still at night and in rain or snow), `beach-parasol@1` (1×1 striped parasol over two sun
+  loungers, furled in winter; three stripe colors) and `lifeguard-tower@1` (1×1 lookout whose flag streams in the wind
+  and shows green, yellow or red with the weather). All take snow in winter, all are frozen, and all are named in
+  English and Korean. No brands, prices, logos or readable text.
+- **The seaside town scene uses them.** A breakwater on the shore near the lighthouse, a raw fish restaurant beside
+  the fish markets, a gear pile in front of them, gulls beside a pier, and two parasols and a lifeguard tower on
+  the western beach.
+- **Beach front set.** The Sets chip has a sixteenth set: **Beach front** (10 x 5: two raw fish restaurants, gear
+  piles, gulls on their posts, two huts, lamps, benches, a pine, a lifeguard tower and five parasols). The breakwater
+  stays out of it, since sets go down on dry land.
+- Tests: `test/v048.test.mjs` (the pack and the names, the breakwater reaching into the water with spray only in rain,
+  the restaurant lights, snow on every new part and the parasol furling, the gulls flapping inside their cell and
+  sitting still at night, the flag colors and swing, every color within the height limit, the scene loading every
+  part, the set in all four turns with one undo).
+
 ## 0.47.0 — more parts for today's town
 
 The sixth of the versions that fill the packs that exist. Today's town pack had mostly shared everyday parts; it now

@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "gear-pile@1",
+  "file": "part.js",
+  "sha256": "9f17805756b94ec14f62f408c91692656991825063f0aa8feda9af339161d0da",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "budget": 800,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "net": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

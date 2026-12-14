@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "lifeguard-tower@1",
+  "file": "part.js",
+  "sha256": "1e740e4de2abd5804c2f728eba9f278d0a1becd25fa23debb7213319bd2039c8",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.8,
+  "budget": 800,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

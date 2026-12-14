@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "gull-post@1",
+  "file": "part.js",
+  "sha256": "030fba8811a650dc4e7c05608635c10d8c6f53db27cbdf100f772c06db90ee3f",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

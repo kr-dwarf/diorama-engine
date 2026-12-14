@@ -417,7 +417,8 @@ utility poles and a postbox), and `green-corner` (0.46: a vertical farm, a glass
 turbines, a parcel locker with a drone pad, e-scooter docks, two sweeping robots, an unstaffed shop, trees, a bench,
 lamps, a bus stop and charging posts), and `town-corner` (0.47: a fire station, a convenience store with vending
 machines and a recycling corner, a filling station, an outdoor gym, a shop, two houses, trees, benches, a postbox,
-lamps, a bus stop and a fence with a gate).
+lamps, a bus stop and a fence with a gate), and `beach-front` (0.48: two raw fish restaurants, fishing gear piles, gulls
+on their posts, two huts, lamps, benches, a pine, a lifeguard tower and five striped beach parasols).
 
 ## Where the time goes
 

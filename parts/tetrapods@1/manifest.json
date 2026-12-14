@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "tetrapods@1",
+  "file": "part.js",
+  "sha256": "6f7c4d00fa52ef21cc34dfc464072ed1a876a54d70c41120ef7e6473d5eee076",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 0.8,
+  "shore": true,
+  "budget": 1500,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "rail": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

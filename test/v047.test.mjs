@@ -98,9 +98,9 @@ test('the small town scene uses the new parts and loads them all', async () => {
   for (let i = 0; i < 30; i++) e.step(1);
 });
 
-test('the town corner set is last in the list, goes down whole in every turn and comes off in one undo', async () => {
+test('the town corner set is in the list, goes down whole in every turn and comes off in one undo', async () => {
   const idx = json('sets/index.json');
-  assert.equal(idx.sets[idx.sets.length - 1], 'town-corner');
+  assert.ok(idx.sets.includes('town-corner'));
   const set = json('sets/town-corner/set.json');
   for (const ref of NEW) assert.ok(set.items.some(i => i.ref === ref), ref);
   for (const rot of [0, 90, 180, 270]) {

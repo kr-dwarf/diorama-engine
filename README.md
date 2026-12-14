@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.47. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.48. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -176,7 +176,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace, a pine, a pavilion, a water mill, a treadle mill,
   guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike and bottle crates, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
-  a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
+  a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol and a lifeguard tower,
   and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock and a pocket park, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
@@ -282,6 +282,12 @@ The seaside town pack:
 | `beach-hut@1` | 1×1 | Small hut on stilts in four colors with a round window that glows at night. People live here |
 | `net-rack@1` | 2×1 | Drying rack with a row of squid or a net that sways in the wind; the squid come in when it rains or snows |
 | `fishing-boat@1` | 1×2 mover | Small squid boat with a wheelhouse, a mast with pennants and a string of lamp bulbs that glow at night and in fog; sails the water |
+| `tetrapods@1` | 2×2 at the shore | Concrete sea wall with a walkway and a low rail on the back row, and a heap of four-legged tetrapods tumbled into the water in front, three layers deep; white spray leaps between them in rain, snow on the walkway |
+| `seafood-restaurant@1` | 2×1 | Low raw fish restaurant with a corrugated roof, wide windows, a blank striped sign band and a row of lit fish tanks out front, with red tubs and foam boxes by the door; windows and tanks glow after dark and in rain or fog. Three roof colors, no text |
+| `gear-pile@1` | 1×1 | A heap of nets with orange floats, a coiled rope, a tower of red rubber tubs, foam fish boxes, a folded tarp under a tyre and two traps; three net colors |
+| `gull-post@1` | 1×1 | Three mooring posts tied with a sagging rope and a gull on each; now and then a gull stretches its wings and flaps, and at night and in rain or snow they sit still |
+| `beach-parasol@1` | 1×1 | Striped beach parasol over two sun loungers, a towel and a cool box on the sand; furled round its pole in winter with snow on the loungers. Three stripe colors |
+| `lifeguard-tower@1` | 1×1 | Tall white lookout on four legs with a ladder, a seat under a red roof and a life ring; its flag streams in the wind and shows green on clear days, yellow when cloudy and red in rain, fog or snow |
 
 The near-future city pack:
 
@@ -361,7 +367,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner, beach-front)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -388,14 +394,14 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, fifteen
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, sixteen
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set.
 
 Next, one version at a time:
 

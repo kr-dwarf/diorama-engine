@@ -1,0 +1,173 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "beach-front",
+ "title": {
+  "en": "Beach front",
+  "ko": "해변 앞"
+ },
+ "era": "Today",
+ "about": {
+  "en": "The front of a small seaside town: two raw fish restaurants, piles of fishing gear, gulls on their posts, two huts and a lamp along the back, then benches, a lamp and a pine. In front, the beach: a lifeguard tower and a scatter of striped parasols over sun loungers.",
+  "ko": "작은 바닷가 마을의 앞쪽이에요. 뒤쪽에 횟집 두 곳, 어구 더미, 말뚝 위 갈매기, 오두막 두 채와 가로등이 있고, 그 앞에 의자, 가로등, 소나무가 있어요. 맨 앞 해변에는 망루와 선베드를 덮은 줄무늬 파라솔들이 있어요."
+ },
+ "size": [
+  10,
+  5
+ ],
+ "items": [
+  {
+   "ref": "seafood-restaurant@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "roof": 1
+   }
+  },
+  {
+   "ref": "seafood-restaurant@1",
+   "at": [
+    2,
+    0
+   ],
+   "params": {
+    "roof": 2
+   }
+  },
+  {
+   "ref": "gear-pile@1",
+   "at": [
+    4,
+    0
+   ],
+   "params": {
+    "net": 1
+   }
+  },
+  {
+   "ref": "gull-post@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "beach-hut@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "beach-hut@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    0,
+    1
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    3,
+    1
+   ]
+  },
+  {
+   "ref": "gear-pile@1",
+   "at": [
+    5,
+    1
+   ],
+   "params": {
+    "net": 2
+   }
+  },
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "lifeguard-tower@1",
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "ref": "beach-parasol@1",
+   "at": [
+    2,
+    3
+   ],
+   "params": {
+    "colors": 0
+   }
+  },
+  {
+   "ref": "beach-parasol@1",
+   "at": [
+    4,
+    3
+   ],
+   "params": {
+    "colors": 1
+   }
+  },
+  {
+   "ref": "beach-parasol@1",
+   "at": [
+    6,
+    3
+   ],
+   "params": {
+    "colors": 2
+   }
+  },
+  {
+   "ref": "beach-parasol@1",
+   "at": [
+    3,
+    4
+   ],
+   "params": {
+    "colors": 1
+   }
+  },
+  {
+   "ref": "beach-parasol@1",
+   "at": [
+    5,
+    4
+   ],
+   "params": {
+    "colors": 0
+   }
+  }
+ ]
+}

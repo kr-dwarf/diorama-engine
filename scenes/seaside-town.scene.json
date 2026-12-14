@@ -494,6 +494,89 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "tetrapods-1",
+      "part": "tetrapods@1",
+      "at": [
+        28,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "rail": 1,
+        "tone": 0
+      }
+    },
+    {
+      "id": "seafood-restaurant-1",
+      "part": "seafood-restaurant@1",
+      "at": [
+        22,
+        11
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 0
+      }
+    },
+    {
+      "id": "gear-pile-1",
+      "part": "gear-pile@1",
+      "at": [
+        17,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "net": 0
+      }
+    },
+    {
+      "id": "gull-post-1",
+      "part": "gull-post@1",
+      "at": [
+        22,
+        16
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 1
+      }
+    },
+    {
+      "id": "beach-parasol-1",
+      "part": "beach-parasol@1",
+      "at": [
+        6,
+        17
+      ],
+      "rotate": 0,
+      "params": {
+        "colors": 0
+      }
+    },
+    {
+      "id": "beach-parasol-2",
+      "part": "beach-parasol@1",
+      "at": [
+        8,
+        18
+      ],
+      "rotate": 0,
+      "params": {
+        "colors": 1
+      }
+    },
+    {
+      "id": "lifeguard-tower-1",
+      "part": "lifeguard-tower@1",
+      "at": [
+        3,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
