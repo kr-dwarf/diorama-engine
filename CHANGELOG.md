@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.38.0 — big towns open fast again, and a fishing quay
+
+One more step on both tracks of the roadmap.
+
+- **Big towns open as fast as in 0.36.** 0.37 built every copy of a part once to see its shape, so a 942-part town
+  took about 190 ms to open instead of about 130 ms. Now a kind that uses its random numbers (trees, some houses) and
+  comes 32 times or more is drawn from the six look-alikes while the scene loads, as in 0.36, and each copy then takes
+  its exact shape over the next pictures, a few at a time (at most 4 ms of each picture), or all at once at the first
+  `step()`. The same town opens in about 100 ms again (railway town and 1980s city about the same as before); the
+  refining after it takes about 70 to 100 ms in all, spread over the first pictures. Big towns can show look-alike
+  trees for those first pictures; after that the picture is the same as in 0.37: every example scene still draws the
+  same triangles in the same places and colors as with drawing together turned off, by day, at night in snow and in
+  autumn rain, with the same mesh counts as 0.37.
+- Working out whether two copies are the same is about twice as fast: each piece of text that goes into a shape is
+  worked out once and remembered.
+- Editing, moving or removing a copy that is still waiting for its exact shape works as before; a new scene drops
+  the waiting list. An 8-minute long run with every set put down and undone each minute kept memory and meshes level
+  (about 0.21 ms a step).
+- **Fishing quay set.** The Sets chip has a seventh set: **Fishing quay** (10 x 7: a lighthouse, two fish markets,
+  three net racks, four beach huts, benches and lamps). Like the others it uses only checked parts, turns, goes down
+  on empty land and goes away in one undo.
+- Scene format and part contract: no changes. `drawStats()` also gives `refining`, the copies still waiting for
+  their exact shape.
+
 ## 0.37.0 — copies that come out the same drawn together, and a country farmstead
 
 One more step on both tracks of the roadmap.

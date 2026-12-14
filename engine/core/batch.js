@@ -21,9 +21,24 @@ export const EXACT_FROM = 2;
 // A short text that is the same for two builds exactly when they draw the same: the tree of objects, where each one
 // sits, what shows, the shape of every mesh (all its numbers), its material and the part's own notes in userData.
 // isShared(material) says the material is the palette's (one object for every copy).
+// Most of the text is the same from copy to copy (names, flags, materials), so each piece of text is hashed once and
+// remembered; the shape mixes in the two numbers it gives (0.38, about half the time of 0.37's shapes).
+const textMemo = new Map();
+function textHash(t) {
+  let a = 0x811c9dc5 >>> 0, b = 0x01000193 >>> 0;
+  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; }
+  if (textMemo.size > 20000) textMemo.clear();
+  const v = [a, b ^ t.length];
+  textMemo.set(t, v);
+  return v;
+}
 export function shapeOf(obj, isShared) {
   let h1 = 0x811c9dc5 >>> 0, h2 = 0x01000193 >>> 0;
-  const text = t => { for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } };
+  const text = t => {
+    const v = textMemo.get(t) || textHash(t);
+    h1 = Math.imul(h1 ^ v[0], 16777619) >>> 0; h2 = Math.imul(h2 ^ v[1], 2246822519) >>> 0;
+    h1 = (h1 ^ (h2 >>> 15)) >>> 0;
+  };
   const nums = a => {
     const u = new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2);
     for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 16777619) >>> 0; h2 = Math.imul(h2 ^ u[i], 2246822519) >>> 0; }

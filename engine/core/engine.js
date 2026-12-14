@@ -434,7 +434,11 @@ export function createEngine(canvas, opts = {}) {
       inst.key = batchKey(inst.entry, inst.mod) + joinText(j.local);
       keyCounts.set(inst.key, (keyCounts.get(inst.key) || 0) + 1);
       inst.joinKey = j.key; inst.joinLocal = j.local;
-      if (!placeCopy(inst)) buildAlone(inst);
+      if (!placeCopy(inst)) {
+        buildAlone(inst);
+        // The kind turned out to differ copy by copy: those moved so far go back to the look-alikes
+        if (exactOff.has(inst.key) && batcher.has(inst.key)) gather(inst.key, o => o.key === inst.key);
+      }
       n++;
     }
     if (n && sel && sel.kind === 'part') showSelection();
@@ -509,6 +513,19 @@ export function createEngine(canvas, opts = {}) {
     // once its batch is there a new copy joins it without being built (parts made in the page are always built)
     const known = pure.get(key);
     if (known && batcher.has(`${key}#${known}`)) { inst.shape = known; return joinBatch(inst, `${key}#${known}`); }
+    // While a scene loads, a kind that uses its random numbers and comes 32 times or more is drawn from look-alikes
+    // first, as before 0.37, so the scene opens fast; each copy then moves to its own exact shape a few at a time
+    // over the next pictures (0.38). The first copy is built to learn whether the kind uses random numbers.
+    if (loadCounts && !joins && randomKinds.has(key) && (loadCounts.get(key) || 0) >= BATCH_FROM && !batchOff.has(key)) {
+      if (!batcher.has(key)) {
+        try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
+        // the first copy, built alone to learn the kind, joins the look-alikes too and is refined with the rest
+        for (const o of instances.values()) if (o.key === key && !o.batch && o.obj && !exactOff.has(key)) refining.push(o.entry.id);
+        gather(key, o => o.key === key);
+      }
+      if (!exactOff.has(key)) refining.push(entry.id);
+      return joinBatch(inst, key);
+    }
     // Build the copy once and take its shape; buildAlone uses this build if it stays alone
     let obj = null, used = false;
     try {
@@ -522,6 +539,7 @@ export function createEngine(canvas, opts = {}) {
     const shape = shapeOf(obj, palette.isShared);
     inst.shape = shape;
     if (!used && !entry.part.startsWith('my-')) pure.set(key, shape);
+    if (used) randomKinds.add(key);
     const bkey = `${key}#${shape}`;
     const drop = () => obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     if (batcher.has(bkey)) { drop(); return joinBatch(inst, bkey); }
@@ -544,6 +562,29 @@ export function createEngine(canvas, opts = {}) {
   }
   const shapesSeen = new Map();
   const pure = new Map(); // key -> the one shape of a kind that built without random numbers
+  const randomKinds = new Set(); // keys whose build asked for random numbers
+  const refining = []; // ids drawn from look-alikes at load that still move to their own shape (0.38)
+  // Move copies drawn from look-alikes at load to their exact shape, until budgetMs has passed
+  function refine(budgetMs) {
+    if (!refining.length) return 0;
+    const until = performance.now() + budgetMs;
+    let n = 0;
+    while (refining.length && (n === 0 || performance.now() < until)) {
+      const inst = instances.get(refining.shift());
+      if (!inst || inst.batch !== inst.key || exactOff.has(inst.key)) continue;
+      batcher.remove(inst.batch, inst.entry.id);
+      inst.batch = null;
+      if (inst.holder) { partsGroup.remove(inst.holder); inst.holder.traverse(o => { if (o.geometry) o.geometry.dispose(); }); inst.holder = null; }
+      if (!placeCopy(inst)) {
+        buildAlone(inst);
+        // The kind turned out to differ copy by copy: those moved so far go back to the look-alikes
+        if (exactOff.has(inst.key) && batcher.has(inst.key)) gather(inst.key, o => o.key === inst.key);
+      }
+      n++;
+    }
+    if (n && sel && sel.kind === 'part') showSelection();
+    return n;
+  }
   // Copies already drawn one by one that belong to a new batch join it
   function gather(bkey, fits) {
     for (const other of instances.values()) {
@@ -1353,6 +1394,7 @@ export function createEngine(canvas, opts = {}) {
     select(null);
     undoStack = []; redoStack = [];
     for (const id of [...instances.keys()]) removeInstance(id);
+    refining.length = 0;
     for (const id of [...movers.keys()]) removeMover(id);
     if (ground) { world.remove(ground.group); ground.dispose(); }
     data = next;
@@ -1905,6 +1947,7 @@ export function createEngine(canvas, opts = {}) {
   const MAX_RUN = 60 * 60 * 10; // ten minutes of world time in one call
   function runSteps(n) {
     if (!clock) return 0;
+    refine(Infinity); // steps run without pictures, so every copy takes its own shape first
     const k = Math.max(0, Math.min(MAX_RUN, Math.floor(n)));
     if (k) { stepper.run(k, simStep); let t = prof ? performance.now() : 0; drawMovers(1, STEP); if (prof) lap('drawMovers', t); }
     refreshDetails();
@@ -1997,6 +2040,7 @@ export function createEngine(canvas, opts = {}) {
     keepTargetOnGround();
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     let tr = prof ? performance.now() : 0;
+    if (refining.length) { refine(4); if (prof) tr = lap('refine', tr); }
     batcher.sync();
     if (prof) tr = lap('batchSync', tr);
     renderer.shadowMap.needsUpdate = shadowsDue();
@@ -2682,7 +2726,7 @@ export function createEngine(canvas, opts = {}) {
       let meshes = 0, alone = 0;
       scene.traverseVisible(o => { if (o.isMesh) meshes++; });
       for (const i of instances.values()) if (!i.batch) alone++;
-      return { parts: instances.size, alone, ...batcher.stats(), sceneMeshes: meshes };
+      return { parts: instances.size, alone, ...batcher.stats(), sceneMeshes: meshes, refining: refining.length };
     },
     batchedIds() { return [...instances.values()].filter(i => i.batch).map(i => i.entry.id); },
     serialize, fitCamera,

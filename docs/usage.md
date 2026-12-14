@@ -370,9 +370,11 @@ every copy from them, so thousands of trees cost a few dozen draw calls. The sce
 variant sway and change with the seasons together. Since 0.37 copies that come out exactly the same (the same pieces,
 places, colors and notes) are drawn together from two copies on, from the build of one of them, so the picture does
 not change; walls and fences take part by the sides they join. A kind whose copies come out different (it uses its
-random numbers) keeps the look-alikes from 32 copies. `createEngine(canvas, { exact: false })` turns the exact
+random numbers) keeps the look-alikes from 32 copies. Since 0.38 such a kind with 32 copies or more opens from the
+look-alikes and each copy takes its exact shape over the next pictures (at most 4 ms of each, or all at once at the
+first `step()`), so big towns open as fast as in 0.36. `createEngine(canvas, { exact: false })` turns the exact
 drawing off. `engine.drawStats()` shows what the next picture holds (`exact` counts the copies drawn together
-exactly), and
+exactly, `refining` the copies still waiting for their exact shape), and
 `node tools/bench-size.mjs` times big test cities without a browser (CPU only: how smooth it runs on a phone depends on
 the phone's graphics and has to be tried there). On a ground up to 120 cells across, the sun's shadows cover the whole
 ground. On a bigger one they cover a square around what the camera looks at, which shrinks as the camera comes closer,
@@ -401,8 +403,8 @@ undo takes it all away. It is saved as ordinary parts and roads, so a scene need
 The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-square` (0.34), `alley-1980s`
 (0.35: brick villas, a corner store, coal briquettes, utility poles, a phone booth, a bench and a postbox on a lane)
 `future-block` (0.36: glass towers, an unstaffed kiosk, drone pads, EV chargers, lamps and benches on a wide road)
-and `farmstead` (0.37: two thatched houses, crock stands, a well, a pine, a tree and a hay cart behind a fence with a
-gate).
+`farmstead` (0.37: two thatched houses, crock stands, a well, a pine, a tree and a hay cart behind a fence with a
+gate) and `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach huts, benches and lamps).
 
 ## Where the time goes
 
@@ -412,7 +414,8 @@ same without a browser for every example scene and two big towns. In 0.33 that s
 cost is the number of meshes drawn, so pieces that never move are now joined (see the part contract). Since 0.34
 pieces that only move with their group (a sail, a wheel, a leg) are joined inside that group too, and since 0.36
 pieces whose plain palette materials differ only in color are joined into one mesh with the colors in its corners.
-Since 0.37 copies of a part that come out exactly the same are drawn together from two copies on.
+Since 0.37 copies of a part that come out exactly the same are drawn together from two copies on, and since 0.38 big towns
+open from look-alikes first and refine to exact shapes over the next pictures (the `refine` section of the profile).
 
 `node --expose-gc tools/soak.mjs [scene.json] [--minutes N] [--edit]` is the long-run check (0.34). It runs a scene
 (railway town if none is named) for N minutes of running time (30 by default), turning the weather and seasons, and
