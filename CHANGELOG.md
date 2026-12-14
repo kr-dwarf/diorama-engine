@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.49.0 — more parts for the medieval village
+
+The eighth of the versions that fill the packs that exist. The medieval village pack had six parts of its own; it now
+has six more, and a small dragon flies over the roofs.
+
+- **Six new parts for the medieval village.** `blacksmith@1` (2×1 stone forge under a lean-to roof of slate or tile,
+  with a chimney, coals that flicker all day and glow brighter at night, an anvil, a trough and a tool rack),
+  `chapel@1` (2×2 stone chapel with a bell tower and spire; the windows glow after dark and in rain or fog, and the
+  bell swings at 6, 12 and 18 o'clock; two stone colors), `gatehouse@1` (2×1 two towers over an arch; the portcullis
+  is raised by day, comes down slowly at dusk and stays down until dawn, and torches burn at night), `bread-oven@1`
+  (1×1 clay oven whose fire is bright from 4:00 to 10:00 while the bread bakes), `beehives@1` (1×1 straw skeps under
+  a thatched shelter among flowers that brown in autumn; hooded in winter) and `vegetable-garden@1` (2×1 cabbages,
+  leeks, bean poles and a scarecrow; small in spring, yellow with pumpkins in autumn, bare under snow in winter). All
+  take snow in winter, all are frozen, and all are named in English and Korean. No crosses, coats of arms, writing or
+  emblems.
+- **A small flying dragon.** `dragon@1` (2×3 air mover), made with another AI and checked here: bat wings that flap
+  at the shoulders, a swaying tail and head, and eyes, a mouth and a chest ember that glow at dusk and at night. Its
+  88 pieces are joined into 11 meshes, one per material for the body, the head, the tail and each wing, since air
+  movers are drawn one by one. The wing skin now has a turned-over copy of every triangle, so the side away from the
+  sun is lit instead of nearly black.
+- **The medieval village scene uses them.** A gatehouse in the gap of the north wall, a chapel, a forge and a bread
+  oven in the middle of the village, beehives by the west houses, a vegetable garden in the south, and the dragon
+  flying overhead.
+- **Village green set.** The Sets chip has a seventeenth set: **Village green** (8 x 4: a chapel, a forge, a bread
+  oven, beehives, a market stall, a well, benches, two vegetable gardens, a hay cart and a tree). The gatehouse stays
+  out of it, since it belongs in a wall.
+- Tests: `test/v049.test.mjs` (the pack and the names, the forge and chapel lights, the bell at noon and not at ten,
+  the portcullis coming down at night inside its walls, the oven's morning fire, the garden's seasons and the hooded
+  hives, snow on every building, the dragon's mesh count, two-faced wings, glow and flapping, the scene loading every
+  part and the dragon, the set in all four turns with one undo). The medieval test now counts the scene's parts from
+  the scene file.
+
 ## 0.48.0 — more parts for the seaside town
 
 The seventh of the versions that fill the packs that exist. The seaside town pack had five parts of its own; it now

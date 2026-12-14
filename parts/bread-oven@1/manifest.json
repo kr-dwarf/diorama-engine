@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "bread-oven@1",
+  "file": "part.js",
+  "sha256": "d07242f87713d49dc788df59e3922c052a8a511ef29371c3e7e1373a75b7ff0b",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.9,
+  "budget": 700,
+  "listens": [
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

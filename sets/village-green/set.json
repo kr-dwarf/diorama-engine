@@ -1,0 +1,117 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "village-green",
+ "title": {
+  "en": "Village green",
+  "ko": "마을 공터"
+ },
+ "era": "Medieval",
+ "about": {
+  "en": "The middle of a small medieval village: a stone chapel with its bell tower, a blacksmith's forge, a bread oven and a row of beehives along the back, a market stall and a well in the middle, two vegetable gardens and a hay cart in front, and a tree with benches to sit under.",
+  "ko": "작은 중세 마을의 한가운데예요. 뒤쪽에 종탑이 있는 돌 예배당, 대장간, 빵 화덕, 줄지은 벌통이 있고, 가운데에 시장 좌판과 우물이 있어요. 앞쪽에는 텃밭 두 곳과 건초 수레, 그 옆에 나무와 쉬어 갈 의자가 있어요."
+ },
+ "size": [
+  8,
+  4
+ ],
+ "items": [
+  {
+   "ref": "chapel@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "stone": 1
+   }
+  },
+  {
+   "ref": "blacksmith@1",
+   "at": [
+    2,
+    0
+   ],
+   "params": {
+    "roof": 0
+   }
+  },
+  {
+   "ref": "bread-oven@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "beehives@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "beehives@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "market-stall@1",
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "ref": "well@1",
+   "at": [
+    4,
+    1
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    5,
+    1
+   ]
+  },
+  {
+   "ref": "vegetable-garden@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "vegetable-garden@1",
+   "at": [
+    0,
+    3
+   ]
+  },
+  {
+   "ref": "hay-cart@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    4,
+    3
+   ]
+  }
+ ]
+}

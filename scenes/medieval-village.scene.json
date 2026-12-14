@@ -882,6 +882,72 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "chapel-1",
+      "part": "chapel@1",
+      "at": [
+        6,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "stone": 0
+      }
+    },
+    {
+      "id": "blacksmith-1",
+      "part": "blacksmith@1",
+      "at": [
+        14,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 1
+      }
+    },
+    {
+      "id": "gatehouse-1",
+      "part": "gatehouse@1",
+      "at": [
+        14,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "stone": 0
+      }
+    },
+    {
+      "id": "bread-oven-1",
+      "part": "bread-oven@1",
+      "at": [
+        12,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "beehives-1",
+      "part": "beehives@1",
+      "at": [
+        3,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "vegetable-garden-1",
+      "part": "vegetable-garden@1",
+      "at": [
+        5,
+        23
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
@@ -1021,6 +1087,17 @@
         11.5
       ],
       "params": {}
+    },
+    {
+      "id": "dragon-1",
+      "part": "dragon@1",
+      "at": [
+        18.0,
+        8.0
+      ],
+      "params": {
+        "wingSpan": 0.92
+      }
     }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "beehives@1",
+  "file": "part.js",
+  "sha256": "fdb3e6a47d0db5c0000fd223aa49a9c84547685ce6facc0b49514ce3675351d1",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.9,
+  "budget": 1100,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

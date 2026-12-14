@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.48. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.49. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -176,7 +176,7 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace, a pine, a pavilion, a water mill, a treadle mill,
   guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike and bottle crates, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
-  a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol and a lifeguard tower,
+  a well, a hay cart, a blacksmith's forge, a chapel, a gatehouse, a bread oven, beehives, a vegetable garden and a flying dragon, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol and a lifeguard tower,
   and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock and a pocket park, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
@@ -272,6 +272,13 @@ The medieval village pack:
 | `market-stall@1` | 2×1 | Stall with a striped awning in three colors; open 7:00 to 19:00 with goods out, covered while closed. People shop here |
 | `well@1` | 1×1 | Stone well with a small shingle roof, a crank, a rope and a bucket, snow on the roof |
 | `hay-cart@1` | 1×2 | Two-wheeled cart piled with hay, darker in rain and a little browner in autumn |
+| `blacksmith@1` | 2×1 | Stone forge under a lean-to roof (slate or tile) with a chimney, glowing coals that flicker all day and brighter at night, an anvil, a water trough and a tool rack; snow on the roof |
+| `chapel@1` | 2×2 | Small stone chapel with a bell tower and spire; the windows glow after dark and in rain or fog, and the bell swings at 6, 12 and 18 o'clock; two stone colors, snow on the roofs |
+| `gatehouse@1` | 2×1 | Two stone towers over an arch, with battlements; the wooden portcullis is raised by day and comes down at dusk, and torches burn at night |
+| `bread-oven@1` | 1×1 | Clay bread oven under a shingle roof with firewood and a peel; the fire is bright from 4:00 to 10:00 while the bread bakes and low the rest of the day |
+| `beehives@1` | 1×1 | Three straw skeps on a bench under a thatched shelter among flowers; the flowers brown in autumn and the skeps are hooded in winter |
+| `vegetable-garden@1` | 2×1 | Fenced garden with cabbages, leeks, bean poles and a scarecrow; small plants in spring, yellow leaves and pumpkins in autumn, bare beds under snow in winter |
+| `dragon@1` | 2×3 | Small flying dragon (an air mover) that flaps its bat wings and sways its tail and head; its eyes, mouth and chest ember glow at dusk and at night |
 
 The seaside town pack:
 
@@ -367,7 +374,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner, beach-front)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance, halt-corner, steam-yard, apartment-corner, green-corner, town-corner, beach-front, village-green)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -394,14 +401,14 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, sixteen
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, seventeen
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
 place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set.
 
 Next, one version at a time:
 

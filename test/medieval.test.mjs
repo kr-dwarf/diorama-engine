@@ -26,7 +26,7 @@ test('the medieval village opens whole, and people go home and to the market sta
   const e = makeEngine();
   await e.loadScene(readScene('medieval-village'));
   assert.deepEqual(e.brokenList(), []);
-  assert.equal(e.count, 68);
+  assert.equal(e.count, readScene('medieval-village').parts.length); // 68 parts before 0.49, 74 after
   const places = e.placesState();
   assert.equal(places.filter(p => p.does.includes('shop')).length, 4, 'four stalls');
   assert.equal(places.filter(p => p.does.includes('home')).length, 9, 'nine houses');

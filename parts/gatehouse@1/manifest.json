@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "gatehouse@1",
+  "file": "part.js",
+  "sha256": "5ed117ccb4084fa27cb8213376db2a7cbe08a60bb8074810ab752f9385b01a31",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 2,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

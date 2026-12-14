@@ -418,7 +418,9 @@ turbines, a parcel locker with a drone pad, e-scooter docks, two sweeping robots
 lamps, a bus stop and charging posts), and `town-corner` (0.47: a fire station, a convenience store with vending
 machines and a recycling corner, a filling station, an outdoor gym, a shop, two houses, trees, benches, a postbox,
 lamps, a bus stop and a fence with a gate), and `beach-front` (0.48: two raw fish restaurants, fishing gear piles, gulls
-on their posts, two huts, lamps, benches, a pine, a lifeguard tower and five striped beach parasols).
+on their posts, two huts, lamps, benches, a pine, a lifeguard tower and five striped beach parasols), and `village-green` (0.49: a stone
+chapel, a blacksmith's forge, a bread oven, beehives, a market stall, a well, benches, two vegetable gardens, a hay cart
+and a tree).
 
 ## Where the time goes
 

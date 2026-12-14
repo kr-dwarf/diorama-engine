@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "blacksmith@1",
+  "file": "part.js",
+  "sha256": "ad65572670abd4cc281a400a46ab5c18dae4a057bd7272e77001334e80853c2c",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 1100,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "chapel@1",
+  "file": "part.js",
+  "sha256": "0f9ab8cd0e27be7b3d7db2bbbb2ceb471fe5e25856be9394590617d2e4ebf292",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.4,
+  "budget": 1300,
+  "listens": [
+    "time",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}
