@@ -115,7 +115,12 @@ test('the rough copy of a shape has fewer triangles, and small shapes are left a
 test('the example scenes draw exactly as before from all three looks', async () => {
   for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json'))) {
     const c = await costs(JSON.parse(readFileSync(join(root, 'scenes', f), 'utf8')));
-    for (const [v] of VIEWS) assert.deepEqual(c[v].on, c[v].off, `${f} ${v}`);
+    for (const [v] of VIEWS) {
+      // 0.40: the picture is the same; the shadow pass may only get lighter
+      assert.equal(c[v].on.triangles, c[v].off.triangles, `${f} ${v}`);
+      assert.equal(c[v].on.copies, c[v].off.copies, `${f} ${v}`);
+      if (c[v].on.shadow) assert.ok(c[v].on.shadow.triangles <= c[v].off.shadow.triangles, `${f} ${v} shadow`);
+    }
   }
 });
 

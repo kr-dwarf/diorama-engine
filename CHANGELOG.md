@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.40.0 — a lighter shadow pass, and a shop street
+
+One more step on both tracks of the roadmap.
+
+- **Far copies throw no shadow.** Copies that 0.39 draws rough (smaller than 8 pixels on the screen) no longer cast a
+  shadow, and neither do parts drawn alone that small; their shadow would cover a few pixels at most.
+- **Copies in the middle distance throw their shadow from a rough copy.** Copies drawn together that would cover less
+  than 32 pixels (48 in light mode) are still drawn in full, but their shadow is drawn from the rough copy of their
+  shape, which only the sun's shadow camera sees (layer 1). Clicking still finds the full copy.
+- Measured with `viewCost().shadow` (new) at noon, triangles in the shadow pass: a 200 x 200 town 303,000 to 169,000
+  from the whole ground, 304,000 to 220,000 half way in, 148,000 to 132,000 close to a street; a 400 x 400 town
+  725,000 to 8,000 from the whole ground, 1.18 million to 661,000 half way in, 535,000 to 377,000 close to a street.
+  About half the shadow work over both towns. The picture draws the same triangles as in 0.39; draw calls go up a
+  little in big towns (for example 451 to 498 close to a street in the 400 x 400 town) because the middle band is one
+  more mesh per piece.
+- Seen from the whole ground, a big town now shows almost no shadows under trees and houses, the way games stop
+  drawing shadows past a set distance; zoom in and they come back. Every example scene draws the same picture as
+  before from all three looks, and its shadow pass is the same or lighter.
+- **Shop street set.** The Sets chip has a ninth set: **Shop street** (14 x 10: shops with awnings, corner stores, a
+  villa, a market stall and a bus stop on both sides of a road, with lamps, benches, a postbox and trees). Like the
+  others it uses only checked parts, turns, goes down on empty land and goes away in one undo.
+- An 8-minute long run with every set put down and undone each minute kept memory and meshes level (about 0.26 ms a
+  step). Scenes open as fast as in 0.39.
+- Scene format and part contract: no changes. `engine.viewCost()` also gives `shadow: { calls, copies, triangles }`
+  for the sun's shadow pass, `drawStats()` gives `roughShadow` (copies whose shadow comes from a rough copy), and
+  `engine.trimView()` gives `midPx`.
+
 ## 0.39.0 — lighter on a weak laptop, and a station square
 
 One more step on both tracks of the roadmap.

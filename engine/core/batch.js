@@ -146,6 +146,8 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   // from it, is drawn. Copies it turns down are left out of the instance buffers, so neither the picture nor the
   // shadows draw them. null draws every copy.
   let keep = null, viewChanged = false;
+  // Far copies throw no shadow (0.40): their shadow would cover a few pixels at most
+  let farShade = false;
   const box = new THREE.Box3(), corner = new THREE.Vector3();
   function reachOf(root) {
     root.updateMatrixWorld(true);
@@ -189,12 +191,12 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
       if (!obj || !obj.isObject3D) throw new Error('build did not return a 3D object');
       const root = new THREE.Group();
       root.add(obj);
-      const v = { root, obj, pieces: [], base: null, ids: [], places: new Float32Array(0), show: null, packed: new Float32Array(0), far: [], packedFar: new Float32Array(0), farIds: [] };
+      const v = { root, obj, pieces: [], base: null, ids: [], places: new Float32Array(0), show: null, packed: new Float32Array(0), far: [], packedFar: new Float32Array(0), farIds: [], mid: [], packedMid: new Float32Array(0), midIds: [] };
       b.reach = Math.max(b.reach, reachOf(root));
       root.updateMatrixWorld(true);
       obj.traverse(o => {
         if (!o.isMesh || !o.geometry) return;
-        v.pieces.push({ mesh: o, rel: new Float32Array(16).fill(NaN), im: null, cap: 0, shown: true, moved: true, far: null, fim: null, fcap: 0 });
+        v.pieces.push({ mesh: o, rel: new Float32Array(16).fill(NaN), im: null, cap: 0, shown: true, moved: true, far: null, fim: null, fcap: 0, mim: null, sim: null, mcap: 0 });
       });
       b.variants.push(v);
     }
@@ -214,6 +216,12 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   function dropPiece(p) {
     if (p.im) { group.remove(p.im); p.im.dispose(); p.im = null; p.cap = 0; }
     if (p.fim) { group.remove(p.fim); p.fim.dispose(); p.fim = null; p.fcap = 0; }
+    dropMid(p);
+  }
+  function dropMid(p) {
+    if (p.mim) { group.remove(p.mim); p.mim.dispose(); p.mim = null; }
+    if (p.sim) { group.remove(p.sim); p.sim.dispose(); p.sim = null; }
+    p.mcap = 0;
   }
 
   function dispose(key) {
@@ -289,24 +297,26 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   // Before each picture: copy each variant's pieces to every copy that uses it.
   // Copies only change when a part is added, removed or seated again (dirty); pieces move when a variant's tick moves them.
   // Which copies of a variant the camera draws in full (v.show, null for all of them) and which as a rough copy
-  // (v.far). keep() answers 0 (not drawn), 1 (rough) or 2 (in full); true counts as 2. Returns true when that changed.
+  // (v.far), and which in full with a shadow cast from the rough copy (v.mid, 0.40). keep() answers 0 (not drawn),
+  // 1 (rough, no shadow), 2 (in full, rough shadow) or 3 (in full); true counts as 3. Returns true when that changed.
   const same = (x, y) => x.length === y.length && x.every((k, i) => k === y[i]);
   function pickShown(b, v) {
-    const oldShow = v.show, oldFar = v.far;
-    if (!keep) { v.show = null; v.far = []; return oldShow !== null || oldFar.length > 0; }
-    const n = v.ids.length, pl = v.places, near = [], far = [];
+    const oldShow = v.show, oldFar = v.far, oldMid = v.mid;
+    if (!keep) { v.show = null; v.far = []; v.mid = []; return oldShow !== null || oldFar.length > 0 || oldMid.length > 0; }
+    const n = v.ids.length, pl = v.places, near = [], far = [], mid = [];
     for (let k = 0; k < n; k++) {
       const c = keep(pl[k * 16 + 12], pl[k * 16 + 13], pl[k * 16 + 14], b.reach);
-      if (c === 1) far.push(k); else if (c) near.push(k);
+      if (c === 1) far.push(k); else if (c === 2) mid.push(k); else if (c) near.push(k);
     }
     v.show = near.length === n ? null : near;
     v.far = far;
-    if (!same(oldFar, far)) return true;
+    v.mid = mid;
+    if (!same(oldFar, far) || !same(oldMid, mid)) return true;
     if (oldShow === null || v.show === null) return oldShow !== v.show;
     return !same(oldShow, v.show);
   }
   function pack(v, list, key) {
-    const buf = key === 'far' ? 'packedFar' : 'packed';
+    const buf = key === 'far' ? 'packedFar' : key === 'mid' ? 'packedMid' : 'packed';
     if (v[buf].length < list.length * 16) v[buf] = new Float32Array(Math.max(16, list.length) * 16);
     for (let k = 0; k < list.length; k++) v[buf].set(v.places.subarray(list[k] * 16, list[k] * 16 + 16), k * 16);
     return v[buf];
@@ -356,8 +366,13 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
           if (b.dirty || reshown || !v.shownIds) { pack(v, v.show, 'near'); v.shownIds = v.show.map(k => v.ids[k]); }
           places = v.packed; ids = v.shownIds;
         } else v.shownIds = null;
-        if (b.dirty || reshown) { if (v.far.length) pack(v, v.far, 'far'); v.farIds = v.far.map(k => v.ids[k]); }
-        const n = ids.length, nf = v.far.length;
+        if (b.dirty || reshown) {
+          if (v.far.length) pack(v, v.far, 'far');
+          v.farIds = v.far.map(k => v.ids[k]);
+          if (v.mid.length) pack(v, v.mid, 'mid');
+          v.midIds = v.mid.map(k => v.ids[k]);
+        }
+        const n = ids.length, nf = v.far.length, nm = v.mid.length;
         for (const p of v.pieces) {
           if (!total) { dropPiece(p); continue; }
           let fresh = false;
@@ -371,10 +386,10 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
           p.im.visible = p.shown && n > 0;
           if (b.dirty || p.moved || fresh || reshown) fill(p.im, places, p.rel, ids, n);
           // Rough copies far away (0.39), made the first time a copy is that far
+          if ((nf || nm) && !p.far) p.far = roughShape(p.mesh.geometry, b.reach / 5, p.mesh.material) || p.mesh.geometry;
           if (nf || p.fim) {
             let ffresh = false;
             if (nf && (!p.fim || p.fcap < total)) {
-              if (!p.far) p.far = roughShape(p.mesh.geometry, b.reach / 5, p.mesh.material) || p.mesh.geometry;
               if (p.fim) { group.remove(p.fim); p.fim.dispose(); }
               p.fcap = Math.max(16, 1 << Math.ceil(Math.log2(total)));
               p.fim = instanced(b, p, p.far, p.fcap);
@@ -382,7 +397,37 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
             }
             p.fim.material = p.mesh.material;
             p.fim.visible = p.shown && nf > 0;
+            p.fim.castShadow = farShade && p.mesh.castShadow;
             if (b.dirty || p.moved || ffresh || reshown) fill(p.fim, v.packedFar, p.rel, v.farIds, nf);
+          }
+          // Copies in full whose shadow is drawn from the rough copy (0.40): one mesh for the picture, with no shadow,
+          // and one the picture never draws (layer 1, which only the sun's shadow camera sees) for the shadow.
+          // A piece with no rough copy keeps its own shadow and needs no second mesh.
+          if (nm || p.mim) {
+            const rough = !!(p.far && p.far !== p.mesh.geometry && p.mesh.castShadow);
+            let mfresh = false;
+            if (nm && (!p.mim || p.mcap < total || !!p.sim !== rough)) {
+              dropMid(p);
+              p.mcap = Math.max(16, 1 << Math.ceil(Math.log2(total)));
+              p.mim = instanced(b, p, p.mesh.geometry, p.mcap);
+              if (rough) {
+                p.sim = instanced(b, p, p.far, p.mcap);
+                p.sim.layers.set(1);
+                p.sim.receiveShadow = false;
+              }
+              mfresh = true;
+            }
+            if (p.mim) {
+              p.mim.material = p.mesh.material;
+              p.mim.visible = p.shown && nm > 0;
+              p.mim.castShadow = p.mesh.castShadow && !p.sim;
+              if (b.dirty || p.moved || mfresh || reshown) fill(p.mim, v.packedMid, p.rel, v.midIds, nm);
+            }
+            if (p.sim) {
+              p.sim.material = p.mesh.material;
+              p.sim.visible = p.shown && nm > 0;
+              if (b.dirty || p.moved || mfresh || reshown) fill(p.sim, v.packedMid, p.rel, v.midIds, nm);
+            }
           }
         }
       }
@@ -396,19 +441,20 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     create, variant, add, remove, react, tick, sync, dispose,
     markDirty() { for (const b of batches.values()) b.dirty = true; },
     setView(fn) { keep = fn || null; viewChanged = true; },
+    setFarShadow(on) { farShade = !!on; },
     reachOf: key => (batches.has(key) ? batches.get(key).reach : 0),
     keys: () => [...batches.keys()],
     stats() {
-      let meshes = 0, copies = 0, exact = 0, hidden = 0, far = 0;
+      let meshes = 0, copies = 0, exact = 0, hidden = 0, far = 0, roughShadow = 0;
       for (const b of batches.values()) {
         copies += b.members.size; if (b.exact) exact += b.members.size;
         for (const v of b.variants) {
-          far += v.far.length;
-          if (v.show) hidden += v.ids.length - v.show.length - v.far.length;
-          for (const p of v.pieces) { if (p.im) meshes++; if (p.fim) meshes++; }
+          far += v.far.length; roughShadow += v.mid.length;
+          if (v.show) hidden += v.ids.length - v.show.length - v.far.length - v.mid.length;
+          for (const p of v.pieces) { if (p.im) meshes++; if (p.fim) meshes++; if (p.mim) meshes++; if (p.sim) meshes++; }
         }
       }
-      return { batches: batches.size, copies, meshes, exact, hidden, far };
+      return { batches: batches.size, copies, meshes, exact, hidden, far, roughShadow };
     },
   };
 }

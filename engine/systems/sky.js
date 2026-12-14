@@ -50,6 +50,9 @@ export function createSky(THREE, scene) {
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.05;
   sun.shadow.radius = 3;
+  // Layer 1 holds meshes drawn only into the shadow map (0.40): rough copies that throw the shadow of a part drawn in
+  // full. The picture's camera sees layer 0 only.
+  sun.shadow.camera.layers.enable(1);
   scene.add(sun, sun.target);
   const moon = new THREE.DirectionalLight(0x9fb4ff, 0.4);
   scene.add(moon, moon.target);
@@ -93,6 +96,17 @@ export function createSky(THREE, scene) {
       fz = Math.round(z / texel) * texel;
     },
     get shadowBox() { return { x: fx, z: fz, half }; },
+    // The space the sun's shadow map covers now, for counting what the shadow pass draws (0.40); null when the sun
+    // throws no shadow (night, heavy cloud)
+    shadowFrustum() {
+      if (!sun.castShadow) return null;
+      sun.position.x += fx - sun.target.position.x; sun.position.z += fz - sun.target.position.z;
+      sun.target.position.set(fx, 0, fz);
+      sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+      sun.shadow.updateMatrices(sun);
+      return { frustum: sun.shadow.getFrustum(), layers: sun.shadow.camera.layers };
+    },
+    get sunDirection() { return sun.position.clone().sub(sun.target.position).normalize(); },
     // Light mode (0.29): a smaller shadow map is cheaper to draw on a weak laptop
     setShadowMapSize(n) {
       if (sun.shadow.mapSize.x === n) return;

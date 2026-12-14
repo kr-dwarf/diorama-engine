@@ -130,7 +130,8 @@ with nothing new to do. A part that wants every copy to look different keeps tha
 Since 0.38 a part that uses `ctx.rng` and comes 32 times or more is shown from look-alikes for the first pictures of a
 big scene and then takes its exact shape; nothing changes for the part. Since 0.39 copies drawn together that are far
 from the camera are drawn from a rough copy of their shape, and parts too small to see or off screen are left out of
-the picture while `tick` and `react` keep running; nothing changes for the part either.
+the picture while `tick` and `react` keep running; nothing changes for the part either. Since 0.40 far copies throw no
+shadow and middle-distance copies throw theirs from the rough copy; a part's `castShadow` choices are still kept up close.
 
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and

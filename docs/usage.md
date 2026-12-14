@@ -406,7 +406,8 @@ The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-s
 `farmstead` (0.37: two thatched houses, crock stands, a well, a pine, a tree and a hay cart behind a fence with a
 gate), `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach huts, benches and lamps) and
 `station-square` (0.39: an old station, a bus stop, a market stall, a shop, a corner store, a phone booth, a postbox,
-benches, a tree and lamps along a road).
+benches, a tree and lamps along a road) and `shop-street` (0.40: shops with awnings, corner stores, a villa, a market
+stall and a bus stop on both sides of a road, with lamps, benches, a postbox and trees).
 
 ## Where the time goes
 
@@ -428,6 +429,13 @@ working while left out. `createEngine(canvas, { trim: false })` or `engine.setTr
 from where the camera is, and `drawStats()` gives `hidden` and `far`. `node tools/view-cost.mjs [scene.json ...]
 [--light]` prints those numbers with it off and on for every example scene and two big towns, from the whole ground,
 half way in and close to a street.
+
+Since 0.40 the sun's shadow pass is lighter too. Copies drawn rough throw no shadow, and neither do parts drawn alone
+that small. Copies drawn together that would cover less than 32 pixels (48 in light mode) are drawn in full but throw
+their shadow from the rough copy, which only the shadow camera sees (layer 1, so clicking finds the full copy). From the
+whole ground a big town shows almost no shadows under its trees and houses; they come back as you zoom in.
+`engine.viewCost()` also gives `shadow: { calls, copies, triangles }`, `drawStats()` gives `roughShadow`, and
+`engine.trimView()` gives `midPx`.
 
 `node --expose-gc tools/soak.mjs [scene.json] [--minutes N] [--edit]` is the long-run check (0.34). It runs a scene
 (railway town if none is named) for N minutes of running time (30 by default), turning the weather and seasons, and

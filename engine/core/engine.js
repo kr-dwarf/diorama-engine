@@ -2033,10 +2033,22 @@ export function createEngine(canvas, opts = {}) {
     }
     return (h.userData.reach = r);
   }
+  // A part far enough away to cover under 8 pixels (14 in light mode) throws no shadow (0.40); its meshes get their
+  // own setting back when it comes closer
+  function farShadow(h, far) {
+    if (!!h.userData.farShade === far) return;
+    h.userData.farShade = far;
+    h.traverse(o => {
+      if (!o.isMesh) return;
+      if (far) { o.userData.castShadow0 = o.castShadow; o.castShadow = false; }
+      else if (o.userData.castShadow0 !== undefined) { o.castShadow = o.userData.castShadow0; delete o.userData.castShadow0; }
+    });
+    shadowDirty = true;
+  }
   function trimView() {
     if (!trimOn || !ground) {
       batcher.setView(null);
-      for (const inst of instances.values()) if (inst.holder && !inst.batch) inst.holder.visible = true;
+      for (const inst of instances.values()) if (inst.holder && !inst.batch) { inst.holder.visible = true; farShadow(inst.holder, false); }
       for (const g of details.group.children) g.visible = true;
       trimInfo.alone = trimInfo.details = 0;
       return trimInfo;
@@ -2046,7 +2058,7 @@ export function createEngine(canvas, opts = {}) {
     trimFrustum.setFromProjectionMatrix(trimM);
     const px = (canvas.clientHeight || 600) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1);
     const focal = px / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    const minPx = light ? 3 : 1.5, farPx = light ? 14 : 8;
+    const minPx = light ? 3 : 1.5, farPx = light ? 14 : 8, midPx = light ? 48 : 32;
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     const sb = sky.shadowBox, cam = camera.position;
     const keep = (x, y, z, r) => {
@@ -2055,15 +2067,17 @@ export function createEngine(canvas, opts = {}) {
       trimBall.center.set(x, y, z); trimBall.radius = r;
       // Outside the view: kept only where the sun's shadow square reaches, so its shadow can still fall into view
       if (!trimFrustum.intersectsSphere(trimBall) && !(sb.half > 0 && Math.abs(x - sb.x) <= sb.half + r && Math.abs(z - sb.z) <= sb.half + r)) return 0;
-      return size < farPx * d ? 1 : 2;
+      // Under farPx: a rough copy and no shadow; under midPx: in full, with its shadow from the rough copy (0.40)
+      return size < farPx * d ? 1 : size < midPx * d ? 2 : 3;
     };
     batcher.setView(keep);
     let hidden = 0;
     for (const inst of instances.values()) {
       if (!inst.holder || inst.batch) continue;
-      const h = inst.holder, on = keep(h.position.x, h.position.y, h.position.z, aloneReach(h)) > 0;
-      h.visible = on;
-      if (!on) hidden++;
+      const h = inst.holder, k = keep(h.position.x, h.position.y, h.position.z, aloneReach(h));
+      h.visible = k > 0;
+      if (!k) hidden++;
+      farShadow(h, k === 1);
     }
     // Flower heads and washing on the line are tiny: drawn only while the camera is close to where it looks
     const near = camera.position.distanceTo(controls.target);
@@ -2073,7 +2087,7 @@ export function createEngine(canvas, opts = {}) {
       g.visible = r * focal >= minPx * near;
       if (!g.visible) dh++;
     }
-    trimInfo.minPx = minPx; trimInfo.farPx = farPx; trimInfo.alone = hidden; trimInfo.details = dh;
+    trimInfo.minPx = minPx; trimInfo.farPx = farPx; trimInfo.midPx = midPx; trimInfo.alone = hidden; trimInfo.details = dh;
     return trimInfo;
   }
   // Run when the camera moved, and every half second or so for parts that came or went
@@ -2097,21 +2111,27 @@ export function createEngine(canvas, opts = {}) {
     trimFrustum.setFromProjectionMatrix(trimM);
     batcher.sync();
     let calls = 0, copies = 0, triangles = 0;
+    if (clock) sky.update(clock.time, 0); // puts the sun where the next picture has it
+    const shade = sky.shadowFrustum(), sh = { calls: 0, copies: 0, triangles: 0 };
     scene.updateMatrixWorld(true);
+    const seen = (o, f) => {
+      if (!o.frustumCulled) return true;
+      if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); costBall.copy(o.boundingSphere); }
+      else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); costBall.copy(o.geometry.boundingSphere); }
+      costBall.applyMatrix4(o.matrixWorld);
+      return f.intersectsSphere(costBall);
+    };
     scene.traverseVisible(o => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
       const n = o.isInstancedMesh ? o.count : 1;
       if (!n) return;
-      if (o.frustumCulled) {
-        if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); costBall.copy(o.boundingSphere); }
-        else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); costBall.copy(o.geometry.boundingSphere); }
-        costBall.applyMatrix4(o.matrixWorld);
-        if (!trimFrustum.intersectsSphere(costBall)) return;
-      }
       const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      if (shade && o.castShadow && o.layers.test(shade.layers) && seen(o, shade.frustum)) { sh.calls++; sh.copies += n; sh.triangles += t * n; }
+      if (!o.layers.test(camera.layers) || !seen(o, trimFrustum)) return;
       calls++; copies += n; triangles += t * n;
     });
-    return { calls, copies, triangles: Math.round(triangles) };
+    sh.triangles = Math.round(sh.triangles);
+    return { calls, copies, triangles: Math.round(triangles), shadow: sh };
   }
 
   // How long the last pictures took, for the page to suggest light mode (0.29)
