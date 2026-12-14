@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.38. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.39. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -308,7 +308,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -340,7 +340,7 @@ pieces drawn together (fewer meshes, the same triangles in the same colors) and 
 
 Version 0.5 was the first public release, 0.6 added the terrain generator, 0.7 boats and planes, 0.8 smooth cars and
 0.9 the foundation, 0.10 the first detailed parts and auto details, 0.11 people, 0.12 video and sharing, 0.13 grounds up to 200 x 200, 0.14 part packs and parts made in the page, 0.15 the 1980s city pack, 0.16 a cleaner panel with a part
-picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, 0.32 junction signals, double track, bridges and a steam railway pack, 0.33 the first step on both tracks below (architecture sets, and still pieces drawn together), 0.34 a market square set, pieces joined inside moving groups and a long-run check, 0.35 people drawn with fewer meshes and a 1980s alley set, 0.36 colors joined into corners for every part (fewer vehicle meshes) and a near-future block set, 0.37 copies that come out the same drawn together and a country farmstead set, and 0.38 big towns that open fast again and a fishing quay set. Next, one version at a time:
+picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them, 0.19 undo and redo, 0.20 undo for the land, 0.21 copy and paste, 0.22 rows, 0.23 walls that join, 0.24 gates, 0.25 children who walk to school, 0.26 fishing at the harbor, 0.27 more things to carry and a Windows launcher, 0.28 grounds up to 400 x 400 0.29 a medieval village pack, a tidier panel, camera feel and light mode, 0.30 a seaside town, a near-future city and painting placed parts, 0.31 trains, rails, stations and level crossings with a lighter picture on laptops, 0.32 junction signals, double track, bridges and a steam railway pack, 0.33 the first step on both tracks below (architecture sets, and still pieces drawn together), 0.34 a market square set, pieces joined inside moving groups and a long-run check, 0.35 people drawn with fewer meshes and a 1980s alley set, 0.36 colors joined into corners for every part (fewer vehicle meshes) and a near-future block set, 0.37 copies that come out the same drawn together and a country farmstead set, 0.38 big towns that open fast again and a fishing quay set, and 0.39 leaving out what the camera cannot see, rough far copies and a station square set. Next, one version at a time:
 
 1. **Foundation (0.9, done; edge connectors, color slots and era tags come with the detailed parts):** a fixed time step, separate seeds per system (weather, movers, details), an event log of what was
    placed, erased and changed so a scene can replay from the start, a declarative manifest beside each part
@@ -362,7 +362,7 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
 6. **Two tracks together, after 0.32:** each version takes one step on both.
    - **Architecture sets:** bundles of buildings and props that belong together (a street of shops, a farmstead, a
      temple yard, a station square and so on), placed as one set and then edited piece by piece. 0.33 did the set
-     format and the first two sets (a hanok yard and a bus corner), 0.34 a market square, 0.35 a 1980s alley, 0.36 a near-future block, 0.37 a country farmstead, 0.38 a fishing quay; more sets come one or two
+     format and the first two sets (a hanok yard and a bus corner), 0.34 a market square, 0.35 a 1980s alley, 0.36 a near-future block, 0.37 a country farmstead, 0.38 a fishing quay, 0.39 a station square; more sets come one or two
      at a time.
    - **Stability, speed and structure:** fewer draw calls and less work per picture, steady memory on long runs,
      and a cleaner way for sets to declare their parts, their layout and what they connect to, so adding a set does
@@ -374,7 +374,8 @@ picker that has pictures and search, 0.17 editing placed parts, 0.18 moving them
      versions of the person parts (60 to 100 fewer meshes per scene). 0.36 joins pieces that differ only in color
      for every part (a car in 5 meshes, a steam train in about 15; busy scenes 70 to 230 fewer meshes). 0.37 draws copies that come out exactly the same together from two
      copies on, with the same picture (8 to 80 fewer meshes per scene). 0.38 opens big towns as fast as 0.36 again by drawing
-     them from look-alikes first and refining to exact shapes over the next pictures. Next on this
+     them from look-alikes first and refining to exact shapes over the next pictures. 0.39 leaves out parts too small to see or off screen and draws
+     far copies from a rough shape (a 400 x 400 town draws 35 percent fewer triangles from the whole ground and 44 percent fewer close to a street). Next on this
      track: checking a long run on a weak laptop.
    - **Bigger ground only after that:** grounds larger than 400 x 400 wait until the stability track shows that
      big worlds stay smooth on an ordinary laptop.

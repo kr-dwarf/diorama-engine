@@ -404,7 +404,9 @@ The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-s
 (0.35: brick villas, a corner store, coal briquettes, utility poles, a phone booth, a bench and a postbox on a lane)
 `future-block` (0.36: glass towers, an unstaffed kiosk, drone pads, EV chargers, lamps and benches on a wide road)
 `farmstead` (0.37: two thatched houses, crock stands, a well, a pine, a tree and a hay cart behind a fence with a
-gate) and `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach huts, benches and lamps).
+gate), `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach huts, benches and lamps) and
+`station-square` (0.39: an old station, a bus stop, a market stall, a shop, a corner store, a phone booth, a postbox,
+benches, a tree and lamps along a road).
 
 ## Where the time goes
 
@@ -416,6 +418,16 @@ pieces that only move with their group (a sail, a wheel, a leg) are joined insid
 pieces whose plain palette materials differ only in color are joined into one mesh with the colors in its corners.
 Since 0.37 copies of a part that come out exactly the same are drawn together from two copies on, and since 0.38 big towns
 open from look-alikes first and refine to exact shapes over the next pictures (the `refine` section of the profile).
+
+Since 0.39 the engine leaves out of the picture what the camera cannot see: a part that would cover less than one and
+a half pixels (three in light mode), and one outside the view whose shadow could not fall into it. Copies drawn
+together that would cover less than 8 pixels (14 in light mode) are drawn from a rough copy of their shape. It is
+worked out again when the camera moves and about every half second (the `trim` section of the profile). Parts keep
+working while left out. `createEngine(canvas, { trim: false })` or `engine.setTrim(false)` turns it off,
+`engine.trimView()` works it out at once, `engine.viewCost()` gives `{ calls, copies, triangles }` for the picture
+from where the camera is, and `drawStats()` gives `hidden` and `far`. `node tools/view-cost.mjs [scene.json ...]
+[--light]` prints those numbers with it off and on for every example scene and two big towns, from the whole ground,
+half way in and close to a street.
 
 `node --expose-gc tools/soak.mjs [scene.json] [--minutes N] [--edit]` is the long-run check (0.34). It runs a scene
 (railway town if none is named) for N minutes of running time (30 by default), turning the weather and seasons, and

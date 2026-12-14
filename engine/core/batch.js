@@ -93,11 +93,71 @@ export function batchable(mod) {
   return !(mod.meta.listens || []).includes('traffic');
 }
 
+// A rough copy of a piece for copies far away (0.39): corners that fall in the same small cube (cell wide) become one
+// corner at their middle, and triangles that fold away are dropped. Each triangle keeps its own corner colors, so a
+// piece joined from several colors keeps them. Returns null when that would not save much, or for a piece drawn
+// with a picture on it.
+export function roughShape(geo, cell, material) {
+  const pos = geo.attributes.position;
+  if (!pos || !(cell > 0) || (material && (material.map || Array.isArray(material)))) return null;
+  const idx = geo.index, col = geo.attributes.color;
+  const tris = idx ? idx.count / 3 : pos.count / 3;
+  if (tris < 8) return null;
+  const at = new Map(), sum = [], of = new Int32Array(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const k = `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
+    let c = at.get(k);
+    if (c === undefined) { c = sum.length / 4; at.set(k, c); sum.push(0, 0, 0, 0); }
+    sum[c * 4] += x; sum[c * 4 + 1] += y; sum[c * 4 + 2] += z; sum[c * 4 + 3]++;
+    of[i] = c;
+  }
+  const seen = new Set(), outP = [], outC = [];
+  const corner = i => idx ? idx.getX(i) : i;
+  for (let t = 0; t < tris; t++) {
+    const a = corner(t * 3), b = corner(t * 3 + 1), c = corner(t * 3 + 2);
+    const ca = of[a], cb = of[b], cc = of[c];
+    if (ca === cb || cb === cc || ca === cc) continue;
+    // the same three corners the same way round once; turned the other way it faces elsewhere and stays
+    const m = Math.min(ca, cb, cc), key = m === ca ? `${ca},${cb},${cc}` : m === cb ? `${cb},${cc},${ca}` : `${cc},${ca},${cb}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    for (const [v, cl] of [[a, ca], [b, cb], [c, cc]]) {
+      const n = sum[cl * 4 + 3];
+      outP.push(sum[cl * 4] / n, sum[cl * 4 + 1] / n, sum[cl * 4 + 2] / n);
+      if (col) outC.push(col.getX(v), col.getY(v), col.getZ(v));
+    }
+  }
+  if (outP.length / 9 > tris * 0.6) return null;
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(outP, 3));
+  if (col) out.setAttribute('color', new THREE.Float32BufferAttribute(outC, 3));
+  if (geo.attributes.normal) out.computeVertexNormals();
+  out.computeBoundingSphere();
+  return out;
+}
+
 // group: where the instanced meshes go (the parts group, so picking finds them).
 // makeVariant(batchKey, i) -> Object3D, or throws. variantOf(id) -> whole number.
 // state(name) -> the current value of a signal. onFail(key, why): a variant broke; the engine draws the copies one by one again.
 export function createBatcher({ group, makeVariant, variantOf, state, onFail }) {
   const batches = new Map();
+  // What the camera can see (0.39): keep(x, y, z, reach) says whether a copy at that place, reaching that far
+  // from it, is drawn. Copies it turns down are left out of the instance buffers, so neither the picture nor the
+  // shadows draw them. null draws every copy.
+  let keep = null, viewChanged = false;
+  const box = new THREE.Box3(), corner = new THREE.Vector3();
+  function reachOf(root) {
+    root.updateMatrixWorld(true);
+    box.setFromObject(root);
+    if (box.isEmpty()) return 0;
+    let r = 0;
+    for (let k = 0; k < 8; k++) {
+      corner.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z);
+      r = Math.max(r, corner.length());
+    }
+    return r;
+  }
 
   function relMatrices(v) {
     v.root.updateMatrixWorld(true);
@@ -123,17 +183,18 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   // exact: null for look-alike variants, or { seed, shape }: one variant built from the copy named seed, whose
   // shape every copy that joins must have.
   function create(key, mod, exact = null) {
-    const b = { key, mod, variants: [], members: new Map(), dirty: true, failed: null, exact };
+    const b = { key, mod, variants: [], members: new Map(), dirty: true, failed: null, exact, reach: 0 };
     for (let i = 0; i < (exact ? 1 : BATCH_VARIANTS); i++) {
       const obj = makeVariant(key, i, exact);
       if (!obj || !obj.isObject3D) throw new Error('build did not return a 3D object');
       const root = new THREE.Group();
       root.add(obj);
-      const v = { root, obj, pieces: [], base: null, ids: [], places: new Float32Array(0) };
+      const v = { root, obj, pieces: [], base: null, ids: [], places: new Float32Array(0), show: null, packed: new Float32Array(0), far: [], packedFar: new Float32Array(0), farIds: [] };
+      b.reach = Math.max(b.reach, reachOf(root));
       root.updateMatrixWorld(true);
       obj.traverse(o => {
         if (!o.isMesh || !o.geometry) return;
-        v.pieces.push({ mesh: o, rel: new Float32Array(16).fill(NaN), im: null, cap: 0, shown: true, moved: true });
+        v.pieces.push({ mesh: o, rel: new Float32Array(16).fill(NaN), im: null, cap: 0, shown: true, moved: true, far: null, fim: null, fcap: 0 });
       });
       b.variants.push(v);
     }
@@ -148,14 +209,21 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
   }
 
   function dropMeshes(b) {
-    for (const v of b.variants) for (const p of v.pieces) if (p.im) { group.remove(p.im); p.im.dispose(); p.im = null; p.cap = 0; }
+    for (const v of b.variants) for (const p of v.pieces) dropPiece(p);
+  }
+  function dropPiece(p) {
+    if (p.im) { group.remove(p.im); p.im.dispose(); p.im = null; p.cap = 0; }
+    if (p.fim) { group.remove(p.fim); p.fim.dispose(); p.fim = null; p.fcap = 0; }
   }
 
   function dispose(key) {
     const b = batches.get(key);
     if (!b) return;
     dropMeshes(b);
-    for (const v of b.variants) v.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    for (const v of b.variants) {
+      v.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      for (const p of v.pieces) if (p.far && p.far !== p.mesh.geometry) p.far.dispose();
+    }
     batches.delete(key);
   }
 
@@ -220,7 +288,53 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
 
   // Before each picture: copy each variant's pieces to every copy that uses it.
   // Copies only change when a part is added, removed or seated again (dirty); pieces move when a variant's tick moves them.
+  // Which copies of a variant the camera draws in full (v.show, null for all of them) and which as a rough copy
+  // (v.far). keep() answers 0 (not drawn), 1 (rough) or 2 (in full); true counts as 2. Returns true when that changed.
+  const same = (x, y) => x.length === y.length && x.every((k, i) => k === y[i]);
+  function pickShown(b, v) {
+    const oldShow = v.show, oldFar = v.far;
+    if (!keep) { v.show = null; v.far = []; return oldShow !== null || oldFar.length > 0; }
+    const n = v.ids.length, pl = v.places, near = [], far = [];
+    for (let k = 0; k < n; k++) {
+      const c = keep(pl[k * 16 + 12], pl[k * 16 + 13], pl[k * 16 + 14], b.reach);
+      if (c === 1) far.push(k); else if (c) near.push(k);
+    }
+    v.show = near.length === n ? null : near;
+    v.far = far;
+    if (!same(oldFar, far)) return true;
+    if (oldShow === null || v.show === null) return oldShow !== v.show;
+    return !same(oldShow, v.show);
+  }
+  function pack(v, list, key) {
+    const buf = key === 'far' ? 'packedFar' : 'packed';
+    if (v[buf].length < list.length * 16) v[buf] = new Float32Array(Math.max(16, list.length) * 16);
+    for (let k = 0; k < list.length; k++) v[buf].set(v.places.subarray(list[k] * 16, list[k] * 16 + 16), k * 16);
+    return v[buf];
+  }
+  function instanced(b, p, geo, cap) {
+    const im = new THREE.InstancedMesh(geo, p.mesh.material, cap);
+    im.name = `batch:${b.key}`;
+    im.castShadow = p.mesh.castShadow;
+    im.receiveShadow = p.mesh.receiveShadow;
+    im.renderOrder = p.mesh.renderOrder;
+    im.userData.batch = b.key;
+    group.add(im);
+    return im;
+  }
+  function fill(im, places, rel, ids, n) {
+    im.count = n;
+    placeAll(places, rel, im.instanceMatrix.array, n);
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.ids = ids;
+    im.boundingSphere = null;
+    im.boundingBox = null;
+  }
+
+  // Before each picture: copy each variant's pieces to every copy that uses it.
+  // Copies only change when a part is added, removed or seated again (dirty); pieces move when a variant's tick moves them.
   function sync() {
+    const looked = viewChanged;
+    viewChanged = false;
     for (const b of [...batches.values()]) {
       if (b.failed) continue;
       if (b.dirty) {
@@ -234,31 +348,41 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
       }
       for (const v of b.variants) {
         relMatrices(v);
-        const n = v.ids.length;
+        const total = v.ids.length;
+        const reshown = (b.dirty || looked) && pickShown(b, v);
+        // The copies drawn, packed side by side, and their ids in the same order (picking reads them)
+        let places = v.places, ids = v.ids;
+        if (v.show) {
+          if (b.dirty || reshown || !v.shownIds) { pack(v, v.show, 'near'); v.shownIds = v.show.map(k => v.ids[k]); }
+          places = v.packed; ids = v.shownIds;
+        } else v.shownIds = null;
+        if (b.dirty || reshown) { if (v.far.length) pack(v, v.far, 'far'); v.farIds = v.far.map(k => v.ids[k]); }
+        const n = ids.length, nf = v.far.length;
         for (const p of v.pieces) {
-          if (!n) { if (p.im) { group.remove(p.im); p.im.dispose(); p.im = null; p.cap = 0; } continue; }
+          if (!total) { dropPiece(p); continue; }
           let fresh = false;
-          if (!p.im || p.cap < n) {
+          if (!p.im || p.cap < total) {
             if (p.im) { group.remove(p.im); p.im.dispose(); }
-            p.cap = Math.max(16, 1 << Math.ceil(Math.log2(n)));
-            p.im = new THREE.InstancedMesh(p.mesh.geometry, p.mesh.material, p.cap);
-            p.im.name = `batch:${b.key}`;
-            p.im.castShadow = p.mesh.castShadow;
-            p.im.receiveShadow = p.mesh.receiveShadow;
-            p.im.renderOrder = p.mesh.renderOrder;
-            p.im.userData.batch = b.key;
-            group.add(p.im);
+            p.cap = Math.max(16, 1 << Math.ceil(Math.log2(total)));
+            p.im = instanced(b, p, p.mesh.geometry, p.cap);
             fresh = true;
           }
           p.im.material = p.mesh.material;
-          p.im.visible = p.shown;
-          if (b.dirty || p.moved || fresh) {
-            p.im.count = n;
-            placeAll(v.places, p.rel, p.im.instanceMatrix.array, n);
-            p.im.instanceMatrix.needsUpdate = true;
-            p.im.userData.ids = v.ids;
-            p.im.boundingSphere = null;
-            p.im.boundingBox = null;
+          p.im.visible = p.shown && n > 0;
+          if (b.dirty || p.moved || fresh || reshown) fill(p.im, places, p.rel, ids, n);
+          // Rough copies far away (0.39), made the first time a copy is that far
+          if (nf || p.fim) {
+            let ffresh = false;
+            if (nf && (!p.fim || p.fcap < total)) {
+              if (!p.far) p.far = roughShape(p.mesh.geometry, b.reach / 5, p.mesh.material) || p.mesh.geometry;
+              if (p.fim) { group.remove(p.fim); p.fim.dispose(); }
+              p.fcap = Math.max(16, 1 << Math.ceil(Math.log2(total)));
+              p.fim = instanced(b, p, p.far, p.fcap);
+              ffresh = true;
+            }
+            p.fim.material = p.mesh.material;
+            p.fim.visible = p.shown && nf > 0;
+            if (b.dirty || p.moved || ffresh || reshown) fill(p.fim, v.packedFar, p.rel, v.farIds, nf);
           }
         }
       }
@@ -271,11 +395,20 @@ export function createBatcher({ group, makeVariant, variantOf, state, onFail }) 
     exactOf: key => (batches.has(key) ? batches.get(key).exact : null),
     create, variant, add, remove, react, tick, sync, dispose,
     markDirty() { for (const b of batches.values()) b.dirty = true; },
+    setView(fn) { keep = fn || null; viewChanged = true; },
+    reachOf: key => (batches.has(key) ? batches.get(key).reach : 0),
     keys: () => [...batches.keys()],
     stats() {
-      let meshes = 0, copies = 0, exact = 0;
-      for (const b of batches.values()) { copies += b.members.size; if (b.exact) exact += b.members.size; for (const v of b.variants) for (const p of v.pieces) if (p.im) meshes++; }
-      return { batches: batches.size, copies, meshes, exact };
+      let meshes = 0, copies = 0, exact = 0, hidden = 0, far = 0;
+      for (const b of batches.values()) {
+        copies += b.members.size; if (b.exact) exact += b.members.size;
+        for (const v of b.variants) {
+          far += v.far.length;
+          if (v.show) hidden += v.ids.length - v.show.length - v.far.length;
+          for (const p of v.pieces) { if (p.im) meshes++; if (p.fim) meshes++; }
+        }
+      }
+      return { batches: batches.size, copies, meshes, exact, hidden, far };
     },
   };
 }

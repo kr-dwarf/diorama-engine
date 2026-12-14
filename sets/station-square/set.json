@@ -1,0 +1,137 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "station-square",
+ "title": {
+  "en": "Station square",
+  "ko": "역 앞 광장"
+ },
+ "era": "Railway",
+ "about": {
+  "en": "The square in front of an old country station: the station on the left with its platform side free for the rails, a tree, a phone booth, a postbox and a shop at the back, benches and a market stall in the middle, and a bus stop, a corner store and lamps along the road at the front.",
+  "ko": "오래된 시골 역 앞 광장이에요. 왼쪽에 역이 있고 승강장 쪽은 철길을 놓을 수 있게 비워 뒀어요. 뒤쪽에는 나무와 공중전화, 우체통, 가게가 있고, 가운데에는 의자와 장터 좌판이 있어요. 앞쪽 길가에는 버스 정류장과 구멍가게, 가로등이 늘어서 있어요."
+ },
+ "size": [
+  12,
+  8
+ ],
+ "items": [
+  {
+   "ref": "old-station@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    3,
+    5
+   ]
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "phone-booth@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "postbox@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "shop-basic@1",
+   "at": [
+    10,
+    0
+   ],
+   "params": {
+    "awning": 1
+   }
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    5,
+    3
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    6,
+    3
+   ]
+  },
+  {
+   "ref": "market-stall@1",
+   "at": [
+    8,
+    3
+   ]
+  },
+  {
+   "ref": "bus-stop@1",
+   "at": [
+    4,
+    5
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    7,
+    5
+   ]
+  },
+  {
+   "ref": "corner-store@1",
+   "at": [
+    9,
+    5
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    11,
+    5
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    7
+   ],
+   "to": [
+    12,
+    7
+   ],
+   "width": 2
+  }
+ ]
+}

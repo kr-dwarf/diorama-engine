@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.39.0 — lighter on a weak laptop, and a station square
+
+One more step on both tracks of the roadmap.
+
+- **What the camera cannot see is left out of the picture.** A part whose whole size would cover less than one and a
+  half pixels on the screen is not drawn, and neither is one outside the view whose shadow could not fall into it.
+  Close to a street in a 400 x 400 town of 14,000 parts, about 35,000 of the 64,000 copies drawn before are now left
+  out. Nothing is taken out of the world: parts still work, move, react to weather and can be clicked when in view.
+- **Far copies are drawn rough.** Copies drawn together (trees, houses, lamps) that would cover less than 8 pixels
+  are drawn from a rough copy of their shape with fewer triangles. Up close nothing changes.
+- Measured with the new `node tools/view-cost.mjs` (the picture pass, not counting shadows), triangles drawn in a
+  400 x 400 town: the whole ground 2.07 million to 1.34 million, close to a street 2.06 million to 1.15 million; a
+  200 x 200 town close to a street 553,000 to 340,000. In light mode the limits are 3 and 14 pixels, and the whole
+  400 x 400 town drops to 1.25 million. Over all example scenes and both towns, 24 percent fewer triangles (32
+  percent in light mode). Every example scene draws exactly the same as before from all three looks, because the
+  sun's shadow already covers the whole of a small ground. Working out what to leave out takes about 2.5 ms when the
+  camera moves in the 400 x 400 town, and the same about every half second while it stands still. Scenes open as fast as in 0.38.
+- Flower heads and washing on the line are drawn only while the camera is close enough to see them.
+- **Station square set.** The Sets chip has an eighth set: **Station square** (12 x 8: an old station, a bus stop,
+  a market stall, a shop and a corner store, a phone booth, a postbox, benches, a tree and lamps along a road). Like
+  the others it uses only checked parts, turns, goes down on empty land and goes away in one undo.
+- An 8-minute long run with every set put down and undone each minute kept memory and meshes level (about 0.29 ms
+  a step).
+- Scene format and part contract: no changes. `createEngine(canvas, { trim: false })` or `engine.setTrim(false)`
+  draws everything as before; `engine.trimView()` works out what to leave out now; `engine.viewCost()` gives the
+  meshes, copies and triangles the picture would draw; `drawStats()` also gives `hidden` (copies left out) and `far`
+  (copies drawn rough).
+
 ## 0.38.0 — big towns open fast again, and a fishing quay
 
 One more step on both tracks of the roadmap.

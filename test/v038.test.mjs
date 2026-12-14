@@ -132,7 +132,7 @@ test('shapes worked out with remembered text still tell builds apart', () => {
 test('the fishing quay set is named, frozen, goes down in every turn and away in one undo', async () => {
   const idx = JSON.parse(readFileSync(join(root, 'sets/index.json'), 'utf8'));
   assert.ok(idx.sets.includes('fishing-quay'));
-  assert.equal(idx.sets.length, 7);
+  assert.ok(idx.sets.length >= 7);
   const set = JSON.parse(readFileSync(join(root, 'sets/fishing-quay/set.json'), 'utf8'));
   assert.ok(set.title.en && set.title.ko && set.about.en && set.about.ko);
   const frozen = JSON.parse(readFileSync(join(root, 'parts/frozen.json'), 'utf8')).parts;
