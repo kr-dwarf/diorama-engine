@@ -1,0 +1,164 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "village-entrance",
+ "title": {
+  "en": "Village entrance",
+  "ko": "마을 어귀"
+ },
+ "era": "Joseon",
+ "about": {
+  "en": "Where a Joseon village begins: two pairs of guardian posts and two bird poles on each side of the way in, a pavilion between pines at the back, a treadle mill under its shed and straw stacks from the harvest.",
+  "ko": "조선 마을이 시작되는 어귀예요. 들어오는 길 양쪽에 장승 두 쌍과 솟대가 서 있고, 뒤쪽 소나무 사이에 정자가, 옆에는 디딜방아 헛간과 짚가리가 있어요."
+ },
+ "size": [
+  9,
+  8
+ ],
+ "roads": [],
+ "items": [
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "height": 4
+   }
+  },
+  {
+   "ref": "jeongja@1",
+   "at": [
+    3,
+    0
+   ],
+   "params": {
+    "roof": 0,
+    "lantern": 1
+   }
+  },
+  {
+   "ref": "straw-stack@1",
+   "at": [
+    6,
+    0
+   ],
+   "params": {
+    "size": 1.1
+   }
+  },
+  {
+   "ref": "straw-stack@1",
+   "at": [
+    6,
+    1
+   ],
+   "params": {
+    "size": 0.9
+   }
+  },
+  {
+   "ref": "pine-tree@1",
+   "at": [
+    7,
+    0
+   ],
+   "params": {
+    "height": 3.4
+   }
+  },
+  {
+   "ref": "treadle-mill@1",
+   "at": [
+    0,
+    3
+   ],
+   "params": {
+    "shed": 1
+   }
+  },
+  {
+   "ref": "straw-stack@1",
+   "at": [
+    7,
+    3
+   ],
+   "params": {
+    "size": 1
+   }
+  },
+  {
+   "ref": "straw-stack@1",
+   "at": [
+    8,
+    3
+   ],
+   "params": {
+    "size": 0.85
+   }
+  },
+  {
+   "ref": "sotdae@1",
+   "at": [
+    2,
+    5
+   ],
+   "params": {
+    "birds": 1,
+    "height": 2.1
+   }
+  },
+  {
+   "ref": "jangseung@1",
+   "at": [
+    3,
+    5
+   ],
+   "params": {
+    "paint": 0
+   }
+  },
+  {
+   "ref": "jangseung@1",
+   "at": [
+    5,
+    5
+   ],
+   "params": {
+    "paint": 1
+   }
+  },
+  {
+   "ref": "sotdae@1",
+   "at": [
+    6,
+    5
+   ],
+   "params": {
+    "birds": 3,
+    "height": 1.9
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    0,
+    6
+   ],
+   "params": {
+    "height": 3
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    7,
+    6
+   ],
+   "params": {
+    "height": 3
+   }
+  }
+ ]
+}

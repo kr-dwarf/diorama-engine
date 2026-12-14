@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "watermill@1",
+  "file": "part.js",
+  "sha256": "c1b523d363fcd1e2ee61137c3545316ce3e9f8d036e3c6ee04042631de452c85",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.2,
+  "budget": 2600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "speed": {
+      "type": "number",
+      "min": 0.5,
+      "max": 1.5,
+      "default": 1
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "jeongja@1",
+  "file": "part.js",
+  "sha256": "00442b0c6e24e0f24dfdb9b4a21d6665b7b39c9ecf78f444e2a392201a93e867",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.4,
+  "budget": 2400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    "lantern": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

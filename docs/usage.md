@@ -211,7 +211,8 @@ two bus stops, a bench, a post box, a shop, twelve people, a bus, two trucks, tw
 flower beds and washing lines between the houses. Try `?scene=harbor&season=winter&t=18` for smoking chimneys and snow banks, or `?scene=harbor&t=9` to watch people head out.
 
 `scenes/joseon-village.scene.json` is a 32×24 Joseon-era village on an autumn evening: two tiled-roof houses inside stone walls
-with crock terraces, four thatched houses, pines on the hills and a stream. Try `?scene=joseon-village&season=winter&t=7`
+with crock terraces, four thatched houses, pines on the hills and a stream with a water mill. Since 0.42 it also has a
+pavilion, a treadle mill, straw stacks, and guardian posts and a bird pole at the way in. Try `?scene=joseon-village&season=winter&t=7`
 for snow on the roofs and smoke from the chimneys.
 
 `scenes/city-1980s.scene.json` is a 32×24 city street of the 1980s on a winter evening: red-brick row houses along a
@@ -407,7 +408,8 @@ The sets that come with the engine: `hanok-yard`, `bus-corner` (0.33), `market-s
 gate), `fishing-quay` (0.38: a lighthouse, two fish markets, net racks, beach huts, benches and lamps) and
 `station-square` (0.39: an old station, a bus stop, a market stall, a shop, a corner store, a phone booth, a postbox,
 benches, a tree and lamps along a road) and `shop-street` (0.40: shops with awnings, corner stores, a villa, a market
-stall and a bus stop on both sides of a road, with lamps, benches, a postbox and trees).
+stall and a bus stop on both sides of a road, with lamps, benches, a postbox and trees), and `village-entrance` (0.42: two pairs of guardian posts and two bird poles by the way in, a pavilion
+between pines, a treadle mill under its shed and straw stacks).
 
 ## Where the time goes
 

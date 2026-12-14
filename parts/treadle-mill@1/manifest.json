@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "treadle-mill@1",
+  "file": "part.js",
+  "sha256": "2548afddf25e1e818de7748c093cd12d717e642ee6c5120bbc03327db8158052",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.6,
+  "budget": 1800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "shed": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

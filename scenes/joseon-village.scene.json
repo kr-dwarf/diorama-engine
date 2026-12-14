@@ -916,6 +916,92 @@
       "params": {
         "height": 3
       }
+    },
+    {
+      "id": "watermill-1",
+      "part": "watermill@1",
+      "at": [
+        5,
+        1
+      ],
+      "rotate": 180,
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "id": "jeongja-1",
+      "part": "jeongja@1",
+      "at": [
+        12,
+        15
+      ],
+      "rotate": 0,
+      "params": {
+        "roof": 0,
+        "lantern": 1
+      }
+    },
+    {
+      "id": "treadle-mill-1",
+      "part": "treadle-mill@1",
+      "at": [
+        8,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "shed": 1
+      }
+    },
+    {
+      "id": "jangseung-1",
+      "part": "jangseung@1",
+      "at": [
+        14,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "paint": 1
+      }
+    },
+    {
+      "id": "sotdae-1",
+      "part": "sotdae@1",
+      "at": [
+        13,
+        4
+      ],
+      "rotate": 0,
+      "params": {
+        "birds": 3,
+        "height": 2
+      }
+    },
+    {
+      "id": "straw-stack-1",
+      "part": "straw-stack@1",
+      "at": [
+        12,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "size": 1.1
+      }
+    },
+    {
+      "id": "straw-stack-2",
+      "part": "straw-stack@1",
+      "at": [
+        13,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "size": 0.9
+      }
     }
   ],
   "movers": []

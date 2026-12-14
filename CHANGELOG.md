@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.42.0 — more parts for the Joseon village
+
+The first of the versions that fill the packs that exist (0.42 to 0.50). The Joseon village pack had the fewest parts
+(seven); it now has thirteen.
+
+- **Six new Joseon parts.** `jeongja@1` (2×2 open pavilion with a raised floor, a low rail and a hipped tile roof whose
+  corners turn up; a paper lantern under the eave glows after dark), `watermill@1` (2×2 straw-roofed mill house with a
+  big wheel under a wooden trough; the wheel turns, and in winter the water freezes and the wheel stops),
+  `treadle-mill@1` (2×1 treadle mill whose pestle rises and drops into a stone mortar by day and rests at night and in
+  rain or snow, with or without its straw shed), `jangseung@1` (1×1 pair of carved guardian posts, plain or painted
+  faces, no writing), `sotdae@1` (1×1 bird pole with one to three wooden birds) and `straw-stack@1` (1×1 round rice-straw
+  stack, golden in autumn). All take snow in winter, all are frozen, and all are named in English and Korean.
+- **The Joseon village scene uses them.** A water mill by the stream, guardian posts and a bird pole where the way
+  comes in, a pavilion, a treadle mill and two straw stacks.
+- **Village entrance set.** The Sets chip has a tenth set: **Village entrance** (9 x 8: two pairs of guardian posts and
+  two bird poles by the way in, a pavilion between two pines, a treadle mill under its shed, straw stacks and trees).
+- Tests: `test/v042.test.mjs` (the pack and the names, the mill wheel and frozen water, the treadle mill by day and at
+  night, the lantern and the snow, the straw color by season, the scene loading every part, the set in all four turns
+  with one undo).
+
 ## 0.41.0 — a full check of the engine
 
 A version spent on the engine itself, after a check of what to clean up and speed up. Scenes, parts and pictures are

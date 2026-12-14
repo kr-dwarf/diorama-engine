@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.41. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.42. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -173,7 +173,8 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
   clear, cloudy, rain, snow and fog with a strength slider.
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
-  holds a tiled-roof house, a thatched house, a stone wall, a crock terrace and a pine, and **1980s city** holds a red-brick row house, a corner store,
+  holds a tiled-roof house, a thatched house, a stone wall, a crock terrace, a pine, a pavilion, a water mill, a treadle mill,
+  guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
   a phone booth, a utility pole, coal briquettes and an old sedan, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
   a well and a hay cart, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack and a squid boat,
   and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad and an unstaffed shop. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
@@ -231,6 +232,12 @@ The Joseon village pack:
 | `wall-gate@1` | 1×1 | Roofed wooden gate with stone piers that fits into a run of stone walls; doors open by day and shut at night (or always open or shut); people walk through; snow on the roof |
 | `jangdokdae@1` | 2×1 | Crock terrace: three to six lidded crocks on a stone stand, snow on the lids |
 | `pine-tree@1` | 2×2 | Bent pine with layered branches, green all year, snow in winter, sways a little |
+| `jeongja@1` | 2×2 | Open pavilion: raised wooden floor with a low rail, four round posts, a hipped tile roof with upturned corners, a paper lantern that glows after dark, snow on the roof |
+| `watermill@1` | 2×2 | Water mill: a small straw-roofed mill house, a big wheel that turns under a wooden trough, a stone basin; in winter the water freezes and the wheel stops |
+| `treadle-mill@1` | 2×1 | Treadle mill: a long beam on a pivot whose pestle rises and drops into a stone mortar by day and rests at night and in rain, under a straw shed or in the open |
+| `jangseung@1` | 1×1 | A pair of carved guardian posts with big eyes and grins, one with a tall hat, plain or painted faces, no writing; snow on the heads |
+| `sotdae@1` | 1×1 | Bird pole: a tall pole in a heap of stones with one to three carved birds on top; snow on their backs |
+| `straw-stack@1` | 1×1 | Round rice-straw stack with a pointed cap and two ropes, golden in autumn and grayer the rest of the year, snow on the cap |
 
 The 1980s city pack:
 
@@ -308,7 +315,7 @@ engine/validator/     part validator
 engine/palette/       shared colors and materials
 parts/<name@ver>/     parts
 packs/                part packs by era and style (today, joseon, eighties)
-sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street)
+sets/                 architecture sets: parts and roads laid out together (hanok-yard, bus-corner, market-square, alley-1980s, future-block, farmstead, fishing-quay, station-square, shop-street, village-entrance)
 scenes/               example scenes (demo, small-town, island, harbor, joseon-village, city-1980s, railway-town, steam-valley, ...)
 docs/                 usage guide and part contract
 prompts/              the part request and the video script request to give an AI
@@ -335,10 +342,11 @@ moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
 What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
 people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, nine
+near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, ten
 architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
 pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
-place and a smaller engine file.
+place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
+entrance set.
 
 Next, one version at a time:
 

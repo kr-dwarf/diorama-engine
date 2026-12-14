@@ -4,7 +4,7 @@
   "name": "joseon",
   "title": { "en": "Joseon village", "ko": "조선 마을" },
   "era": "joseon",
-  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls that join at corners with roofed gates, crock stands and pine trees.", "ko": "조선 시대 마을: 기와집, 초가집, 모퉁이까지 이어지는 돌담과 대문, 장독대, 소나무." },
+  "about": { "en": "A Korean village of the Joseon era: tiled-roof and thatched houses, stone walls that join at corners with roofed gates, crock stands, pine trees, a pavilion, a water mill and a treadle mill, guardian posts, a bird pole and straw stacks.", "ko": "조선 시대 마을: 기와집, 초가집, 모퉁이까지 이어지는 돌담과 대문, 장독대, 소나무, 정자, 물레방아와 디딜방아, 장승, 솟대, 짚가리." },
   "style": "A Korean village of the Joseon era (1392-1897). Wooden posts, white or mud walls, paper doors that glow at night, curved dark gray tile roofs with upturned corners or round straw roofs, stone walls and platforms, brown earthenware, pine trees. Earth colors: brown wood, gray stone, straw yellow. No modern things (no glass windows, cars or lamps).",
   "parts": [
     { "ref": "hanok@1", "names": { "en": "Tiled house", "ko": "기와집" } },
@@ -13,6 +13,12 @@
     { "ref": "wall-gate@1", "names": { "en": "Wall gate", "ko": "대문" } },
     { "ref": "jangdokdae@1", "names": { "en": "Crock stand", "ko": "장독대" } },
     { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
+    { "ref": "jeongja@1", "names": { "en": "Pavilion", "ko": "정자" } },
+    { "ref": "watermill@1", "names": { "en": "Water mill", "ko": "물레방아" } },
+    { "ref": "treadle-mill@1", "names": { "en": "Treadle mill", "ko": "디딜방아" } },
+    { "ref": "jangseung@1", "names": { "en": "Guardian posts", "ko": "장승" } },
+    { "ref": "sotdae@1", "names": { "en": "Bird pole", "ko": "솟대" } },
+    { "ref": "straw-stack@1", "names": { "en": "Straw stack", "ko": "짚가리" } },
     "tree-basic@1"
   ]
 }

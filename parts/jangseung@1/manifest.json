@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "jangseung@1",
+  "file": "part.js",
+  "sha256": "6c812181547bc10e2c1f0afcd69e212cde4ffb902bb46faf9bff0d4c0b8bc77d",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.9,
+  "budget": 1600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "manifest": 1,
+  "ref": "sotdae@1",
+  "file": "part.js",
+  "sha256": "417ee2d01d0b5f491a7c697225047a025181c6e561f5f9b19746ebfec3783636",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.6,
+  "budget": 1200,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "birds": {
+      "type": "number",
+      "min": 1,
+      "max": 3,
+      "default": 1
+    },
+    "height": {
+      "type": "number",
+      "min": 1.6,
+      "max": 2.2,
+      "default": 2
+    }
+  }
+}

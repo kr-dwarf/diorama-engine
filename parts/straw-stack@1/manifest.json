@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "straw-stack@1",
+  "file": "part.js",
+  "sha256": "45c8df924b418eb1e506eb03621fa35d4c54caeca156a7cee5ebdbea572fec65",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.5,
+  "budget": 800,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "size": {
+      "type": "number",
+      "min": 0.8,
+      "max": 1.2,
+      "default": 1
+    }
+  }
+}
