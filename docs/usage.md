@@ -222,7 +222,7 @@ down, or `?scene=city-1980s&season=summer&t=14` for a summer afternoon.
 
 `scenes/medieval-village.scene.json` is a 36×28 medieval village on a spring morning: a stone wall with two castle
 towers and a gap for the road, timber-framed houses around a well, four market stalls, benches, hay carts, a windmill by
-the fields, a fenced garden with a gate, a pond with a boat, and people going between their homes, the stalls and the
+the fields, a fenced garden with a gate, a pond with a cog ship under sail, and people going between their homes, the stalls and the
 benches. Try `?scene=medieval-village&weather=rain` to see the windmill speed up, or `?scene=medieval-village&t=22` for
 the lit windows and arrow slits at night.
 
@@ -236,6 +236,12 @@ taken in.
 glass towers of different heights, a school with a small park, drone pads, unstaffed shops, EV chargers, driverless
 shuttles, cars, a bus and people. Try `?scene=future-city&t=21` for the lit towers and chargers, or
 `?scene=future-city&t=12&weather=fog` to see the drones stay down.
+
+Since 0.50 the scenes also have movers of their own time: a taxi and a helicopter in the small town, a sailing
+boat on the Joseon stream, a three-wheeled truck and a city bus in the 1980s street, a cog ship on the medieval pond, a
+car ferry and a seaplane at the seaside, an air taxi and a delivery pod in the near-future city, a container truck in
+the railway town, and a biplane and a paddle steamer in the steam valley. Carts need a road, so the ox cart and the
+horse cart wait for roads you draw in the Joseon and medieval villages.
 
 Open any of them from the panel's example list, or copy one as a starting point for your own scene.
 

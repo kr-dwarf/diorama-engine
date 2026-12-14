@@ -4,7 +4,7 @@
   "name": "seaside",
   "title": { "en": "Seaside town", "ko": "바닷가 마을" },
   "era": "today",
-  "about": { "en": "A small fishing harbor town: a banded lighthouse, an open fish market, painted huts on stilts, squid drying on racks, piers and night-fishing boats strung with big lamps, a tetrapod breakwater, a raw fish restaurant with lit tanks, heaps of fishing gear, gulls on the mooring posts, and a beach with parasols and a lifeguard tower.", "ko": "작은 어촌 항구 마을: 줄무늬 등대, 지붕만 있는 어시장, 기둥 위 색칠한 오두막, 덕장에 마르는 오징어, 낚시 부두, 집어등을 단 어선, 방파제 테트라포드, 불 켜진 수조가 있는 횟집, 어구 더미, 말뚝 위 갈매기, 파라솔과 망루가 있는 해변." },
+  "about": { "en": "A small fishing harbor town: a banded lighthouse, an open fish market, painted huts on stilts, squid drying on racks, piers and night-fishing boats strung with big lamps, a tetrapod breakwater, a raw fish restaurant with lit tanks, heaps of fishing gear, gulls on the mooring posts, a beach with parasols and a lifeguard tower, a car ferry and a seaplane.", "ko": "작은 어촌 항구 마을: 줄무늬 등대, 지붕만 있는 어시장, 기둥 위 색칠한 오두막, 덕장에 마르는 오징어, 낚시 부두, 집어등을 단 어선, 방파제 테트라포드, 불 켜진 수조가 있는 횟집, 어구 더미, 말뚝 위 갈매기, 파라솔과 망루가 있는 해변, 카페리, 수상비행기." },
   "style": "A small fishing harbor town on the Korean coast today. Painted wooden huts and low concrete buildings, corrugated metal roofs in blue, green or rust, red rubber tubs and white foam boxes, blue tarps, coiled ropes, green nets with orange floats, stilts and piers of weathered wood, lighthouses in red and white or green and white bands, small boats with white wheelhouses and rows of big lamp bulbs. Bright but sea-worn colors. No brands, logos or readable text.",
   "parts": [
     { "ref": "lighthouse@1", "names": { "en": "Lighthouse", "ko": "등대" } },
@@ -28,6 +28,8 @@
     { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } },
     "truck-basic@1",
     "person-basic@2",
-    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } }
+    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
+    { "ref": "car-ferry@1", "names": { "en": "Car ferry", "ko": "카페리" } },
+    { "ref": "seaplane@1", "names": { "en": "Seaplane", "ko": "수상비행기" } }
   ]
 }

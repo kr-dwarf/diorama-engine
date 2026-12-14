@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "helicopter@1",
+  "file": "part.js",
+  "sha256": "17544591ea8f35c65f4044843ea51c4f98da33ba5084bde3ea5ca04ce730dad3",
+  "kind": "mover",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1,
+  "travel": "air",
+  "speed": 2.6,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

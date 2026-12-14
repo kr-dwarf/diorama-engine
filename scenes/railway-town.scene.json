@@ -966,6 +966,14 @@
       "params": {
         "top": 2
       }
+    },
+    {
+      "id": "container-truck-1",
+      "part": "container-truck@1",
+      "at": [
+        24.5,
+        12.5
+      ]
     }
   ]
 }

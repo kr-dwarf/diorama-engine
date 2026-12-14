@@ -1004,5 +1004,14 @@
       }
     }
   ],
-  "movers": []
+  "movers": [
+    {
+      "id": "sail-boat-1",
+      "part": "sail-boat@1",
+      "at": [
+        2.5,
+        9.5
+      ]
+    }
+  ]
 }

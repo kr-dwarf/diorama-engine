@@ -1080,10 +1080,10 @@
       }
     },
     {
-      "id": "boat-basic-1",
-      "part": "boat-basic@1",
+      "id": "cog-ship-1",
+      "part": "cog-ship@1",
       "at": [
-        32.5,
+        33,
         11.5
       ],
       "params": {}

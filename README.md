@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.49. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.50. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -174,10 +174,10 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 - **Validator:** every part is read, checked and built 9 times in a sandbox before it can enter a scene.
 - **Part packs:** parts come in packs by era and style. **Today's town** holds the parts above and **Joseon village**
   holds a tiled-roof house, a thatched house, a stone wall, a crock terrace, a pine, a pavilion, a water mill, a treadle mill,
-  guardian posts, a bird pole and a straw stack, and **1980s city** holds a red-brick row house, a corner store,
-  a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike and bottle crates, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
-  a well, a hay cart, a blacksmith's forge, a chapel, a gatehouse, a bread oven, beehives, a vegetable garden and a flying dragon, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol and a lifeguard tower,
-  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock and a pocket park, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers and a freight shed, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
+  guardian posts, a bird pole, a straw stack, an ox cart and a sailing boat, and **1980s city** holds a red-brick row house, a corner store,
+  a phone booth, a utility pole, coal briquettes, an old sedan, a bathhouse, an apartment block, a tent bar, a playground, a delivery motorbike, bottle crates, a three-wheeled truck and a city bus, and **Medieval village** holds a timber-framed house, a castle tower, a windmill, a market stall,
+  a well, a hay cart, a blacksmith's forge, a chapel, a gatehouse, a bread oven, beehives, a vegetable garden, a horse cart, a cog ship and a flying dragon, and **Seaside town** holds a lighthouse, a fish market, a beach hut, a squid drying rack, a squid boat, a tetrapod breakwater, a raw fish restaurant, a fishing gear pile, gulls on posts, a beach parasol, a lifeguard tower, a car ferry and a seaplane,
+  and **Near-future city** holds a glass tower, a driverless shuttle, an EV charger, a drone pad, an unstaffed shop, a vertical farm, a small wind turbine, a parcel locker, a sweeping robot, an e-scooter dock, a pocket park, an air taxi and a delivery pod, and **Railway** holds a commuter train, a diesel train, a station, a halt platform, buffer stops, noise barriers, a bike rack, containers, a freight shed and a container truck, and **Steam railway** holds a steam train, an old station, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage, a goods shed, a biplane and a paddle steamer. The Place tool picks a pack, then a part. **Recent** shows the last parts you placed.
 - **Your own parts from the page:** **My parts** turns what you want into a request for any AI, copies it, takes the code back,
   checks it with the same validator and keeps it in this browser. Such parts are named `my-<name>@<version>` and travel
   inside the scene file, so a scene you share still works elsewhere. Code that came with someone else's scene is held
@@ -227,6 +227,8 @@ URL options: `?scene=small-town`, `?scene=island`, `?scene=harbor`, `?scene=jose
 | `child@1` | 1×1 mover (foot) | A child with the same look choices, a backpack and a yellow cap; walks to the nearest school in the morning and comes out in the afternoon |
 | `person-basic@2`, `child@2` | 1×1 mover (foot) | The same person and child drawn in 7 meshes instead of 14 and 15 (0.35); used by the example scenes, the packs and new people |
 | `test-too-tall@1` | 1×1 | Fails the checks on purpose, to show the gray box |
+| `taxi@1` | 1×1 mover | Taxi with a roof sign that lights after dark and in rain or fog; three colors |
+| `helicopter@1` | 2×2 mover (air) | Small helicopter with a spinning main and tail rotor and a blinking beacon; three colors |
 
 The Joseon village pack:
 
@@ -244,6 +246,8 @@ The Joseon village pack:
 | `jangseung@1` | 1×1 | A pair of carved guardian posts with big eyes and grins, one with a tall hat, plain or painted faces, no writing; snow on the heads |
 | `sotdae@1` | 1×1 | Bird pole: a tall pole in a heap of stones with one to three carved birds on top; snow on their backs |
 | `straw-stack@1` | 1×1 | Round rice-straw stack with a pointed cap and two ropes, golden in autumn and grayer the rest of the year, snow on the cap |
+| `ox-cart@1` | 1×2 mover | Ox pulling a two-wheeled cart of rice sacks or firewood; the ox nods, a paper lantern glows at night |
+| `sail-boat@1` | 1×2 mover (water) | Flat-bottomed wooden boat with a ribbed cloth sail that sways; a mast lantern at night |
 
 The 1980s city pack:
 
@@ -261,6 +265,8 @@ The 1980s city pack:
 | `playground@1` | 2×2 | Sand lot with a slide, a two-seat swing and a seesaw; three colors; snow on the sand |
 | `delivery-bike@1` | 1×1 | Parked step-through motorbike with a red delivery box (no name); three colors; snow on the seat and box |
 | `bottle-crates@1` | 1×1 | Plastic bottle crates in four piles, one to three high, bottle tops showing; snow on top |
+| `three-wheeler@1` | 1×1 mover | Three-wheeled light truck carrying crates; three colors, lights at night |
+| `retro-bus@1` | 1×2 mover | Boxy 1980s city bus with a colored band and a blank route board; the windows light up after dark |
 
 The medieval village pack:
 
@@ -279,6 +285,8 @@ The medieval village pack:
 | `beehives@1` | 1×1 | Three straw skeps on a bench under a thatched shelter among flowers; the flowers brown in autumn and the skeps are hooded in winter |
 | `vegetable-garden@1` | 2×1 | Fenced garden with cabbages, leeks, bean poles and a scarecrow; small plants in spring, yellow leaves and pumpkins in autumn, bare beds under snow in winter |
 | `dragon@1` | 2×3 | Small flying dragon (an air mover) that flaps its bat wings and sways its tail and head; its eyes, mouth and chest ember glow at dusk and at night |
+| `horse-cart@1` | 1×2 mover | Horse pulling a four-wheeled wagon, open with sacks and barrels or under a canvas cover; the head bobs, a lantern at night |
+| `cog-ship@1` | 1×2 mover (water) | Round-hulled cog with fore and aft castles and a square sail that swells; plain, striped or patched sail |
 
 The seaside town pack:
 
@@ -295,6 +303,8 @@ The seaside town pack:
 | `gull-post@1` | 1×1 | Three mooring posts tied with a sagging rope and a gull on each; now and then a gull stretches its wings and flaps, and at night and in rain or snow they sit still |
 | `beach-parasol@1` | 1×1 | Striped beach parasol over two sun loungers, a towel and a cool box on the sand; furled round its pole in winter with snow on the loungers. Three stripe colors |
 | `lifeguard-tower@1` | 1×1 | Tall white lookout on four legs with a ladder, a seat under a red roof and a life ring; its flag streams in the wind and shows green on clear days, yellow when cloudy and red in rain, fog or snow |
+| `car-ferry@1` | 1×2 mover (water) | Small car ferry with two cars on deck and a bridge to one side; lit windows and navigation lights at night |
+| `seaplane@1` | 2×2 mover (air) | High-wing seaplane on two floats with a spinning propeller; wingtip lights and a blinking beacon |
 
 The near-future city pack:
 
@@ -311,6 +321,8 @@ The near-future city pack:
 | `robot-sweeper@1` | 1×1 | Round sweeping robot that goes round its patch and parks on its pad in rain and snow; its eyes glow after dark |
 | `scooter-dock@1` | 1×1 | Docking rail with 1 to 4 shared e-scooters and status lights, three colors |
 | `pocket-park@1` | 2×2 | Small green square with a lawn, a pool with a bubbling jet, planters, a bench under a pergola and four light posts |
+| `air-taxi@1` | 2×2 mover (air) | Two-seat air taxi with four ducted rotors that spin and a glowing light strip |
+| `cargo-pod@1` | 1×1 mover | Driverless delivery pod on four small wheels with a glowing front bar and sensor dome |
 
 The railway pack (it also holds everyday parts from Today's town):
 
@@ -325,6 +337,7 @@ The railway pack (it also holds everyday parts from Today's town):
 | `bike-rack@1` | 2×1 | Covered bike rack with two to six bikes in different colors; snow on the roof |
 | `container-stack@1` | 2×1 | One or two plain freight containers on timber blocks, in varied colors (no names or numbers); snow on top |
 | `freight-shed@1` | 2×2 | Corrugated freight shed with a gable roof, two roll-up doors, lamps over them and a loading dock; three colors; snow on the roof |
+| `container-truck@1` | 1×2 mover | Tractor unit with one plain ribbed container, in four colors; lights at night |
 
 The steam railway pack (it also holds country parts such as timber houses, pines, a well, a hay cart and fences):
 
@@ -339,6 +352,8 @@ The steam railway pack (it also holds country parts such as timber houses, pines
 | `platform-cart@1` | 1×1 | Station barrow loaded with trunks, milk churns or sacks; snow on the load |
 | `coal-stage@1` | 2×1 | Timber bin heaped with coal, a hand crane with its bucket, a wheelbarrow and a shovel; snow on the heap |
 | `goods-shed@1` | 2×2 | Board goods shed with a sliding door, a canopy lamp that lights after dark and a loading bank with crates; three colors; snow on the roof |
+| `biplane@1` | 2×2 mover (air) | Early biplane with fabric wings and a wooden propeller that spins; no lights or markings |
+| `paddle-steamer@1` | 1×2 mover (water) | River paddle steamer whose stern wheel turns and whose funnel puffs smoke; lit windows at night |
 
 The `@1` parts are frozen: they never change. A new look or behavior becomes a new version (`tree-basic@2`).
 `parts/frozen.json` keeps their fingerprints and `npm test` checks them.
@@ -408,7 +423,7 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi.
 
 Next, one version at a time:
 

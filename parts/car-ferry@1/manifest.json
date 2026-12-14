@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "car-ferry@1",
+  "file": "part.js",
+  "sha256": "ad47d472cff221903a09a003ae486e3272e115e18c2e5ca6c4ddc84fda793ec7",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1,
+  "travel": "water",
+  "speed": 1,
+  "draft": 0.12,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

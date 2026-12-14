@@ -4,7 +4,7 @@
   "name": "future",
   "title": { "en": "Near-future city", "ko": "가까운 미래 도시" },
   "era": "near future",
-  "about": { "en": "A city a little ahead of today: slim glass towers with roof gardens, driverless shuttles, charging posts, delivery drones on landing pads, unmanned corner shops, vertical farms, small wind turbines, parcel lockers, sweeping robots, e-scooter docks and pocket parks.", "ko": "오늘보다 조금 앞선 도시: 옥상 정원이 있는 날씬한 유리 탑, 운전석 없는 셔틀, 충전기, 착륙장의 배송 드론, 무인 가게, 수직 농장, 소형 풍력 발전기, 무인 택배함, 청소 로봇, 전동 킥보드 거치대, 쌈지 공원." },
+  "about": { "en": "A city a little ahead of today: slim glass towers with roof gardens, driverless shuttles, charging posts, delivery drones on landing pads, unmanned corner shops, vertical farms, small wind turbines, parcel lockers, sweeping robots, e-scooter docks, pocket parks, air taxis and driverless delivery pods.", "ko": "오늘보다 조금 앞선 도시: 옥상 정원이 있는 날씬한 유리 탑, 운전석 없는 셔틀, 충전기, 착륙장의 배송 드론, 무인 가게, 수직 농장, 소형 풍력 발전기, 무인 택배함, 청소 로봇, 전동 킥보드 거치대, 쌈지 공원, 에어택시, 무인 배송 포드." },
   "style": "A clean city of the near future (about 2040). Slim towers of tinted glass between thin white floor slabs, vertical fins, roof gardens and solar panels everywhere, rounded driverless pods with light strips instead of headlights, charging posts with glowing rings, small four-rotor delivery drones, unmanned glass shops with a colored light band. White, light gray, glass in sea green, bronze or blue, with green planting and one bright accent color. No brands, logos, readable text or screens with words.",
   "parts": [
     { "ref": "glass-tower@1", "names": { "en": "Glass tower", "ko": "유리 타워" } },
@@ -27,6 +27,8 @@
     "bus-basic@1",
     "school@1",
     "person-basic@2",
-    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } }
+    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
+    { "ref": "air-taxi@1", "names": { "en": "Air taxi", "ko": "에어택시" } },
+    { "ref": "cargo-pod@1", "names": { "en": "Delivery pod", "ko": "배송 포드" } }
   ]
 }

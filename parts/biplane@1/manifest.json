@@ -1,0 +1,24 @@
+{
+  "manifest": 1,
+  "ref": "biplane@1",
+  "file": "part.js",
+  "sha256": "2cda976d466654cd98f46147417db98a7094ed43545339de0214ce55006cf958",
+  "kind": "mover",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 0.8,
+  "travel": "air",
+  "speed": 2,
+  "budget": 1000,
+  "listens": [],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

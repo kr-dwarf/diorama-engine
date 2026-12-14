@@ -786,6 +786,22 @@
         "color": 1,
         "cab": 0
       }
+    },
+    {
+      "id": "car-ferry-1",
+      "part": "car-ferry@1",
+      "at": [
+        12,
+        27
+      ]
+    },
+    {
+      "id": "seaplane-1",
+      "part": "seaplane@1",
+      "at": [
+        22,
+        20
+      ]
     }
   ]
 }

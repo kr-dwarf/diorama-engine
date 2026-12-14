@@ -4,7 +4,7 @@
   "name": "railway",
   "title": { "en": "Railway", "ko": "철길" },
   "era": "today",
-  "about": { "en": "Trains and the things around them: an electric commuter train, a diesel train with coaches and an island station with a roof, a small halt platform, buffer stops, noise barriers, a bike rack, freight containers and a freight shed. Lay rails with the Road tool's Rail chip, then place a train on them.", "ko": "기차와 그 둘레: 전철, 객차를 끄는 디젤 기차, 지붕 있는 섬식 기차역, 작은 간이 승강장, 차막이, 방음벽, 자전거 거치대, 화물 컨테이너와 화물 창고. 길 도구의 철길 칩으로 철길을 깔고, 그 위에 기차를 놓아요." },
+  "about": { "en": "Trains and the things around them: an electric commuter train, a diesel train with coaches and an island station with a roof, a small halt platform, buffer stops, noise barriers, a bike rack, freight containers, a freight shed and a container truck. Lay rails with the Road tool's Rail chip, then place a train on them.", "ko": "기차와 그 둘레: 전철, 객차를 끄는 디젤 기차, 지붕 있는 섬식 기차역, 작은 간이 승강장, 차막이, 방음벽, 자전거 거치대, 화물 컨테이너와 화물 창고, 컨테이너 트럭. 길 도구의 철길 칩으로 철길을 깔고, 그 위에 기차를 놓아요." },
   "style": "A small local railway today. Silver or white commuter cars with a colored stripe band, blunt cab fronts with dark windows, a diesel locomotive in a solid color pulling plain coaches, gravel track beds with dark sleepers and steel rails, island platforms in light concrete with a yellow edge line, slim steel roofs, simple benches and lamps. Generic look-alikes only. No brands, logos or readable text.",
   "parts": [
     { "ref": "train@1", "names": { "en": "Commuter train", "ko": "전철" } },
@@ -24,6 +24,7 @@
     { "ref": "noise-barrier@1", "names": { "en": "Noise barrier", "ko": "방음벽" } },
     { "ref": "bike-rack@1", "names": { "en": "Bike rack", "ko": "자전거 거치대" } },
     { "ref": "container-stack@1", "names": { "en": "Containers", "ko": "컨테이너" } },
-    { "ref": "freight-shed@1", "names": { "en": "Freight shed", "ko": "화물 창고" } }
+    { "ref": "freight-shed@1", "names": { "en": "Freight shed", "ko": "화물 창고" } },
+    { "ref": "container-truck@1", "names": { "en": "Container truck", "ko": "컨테이너 트럭" } }
   ]
 }

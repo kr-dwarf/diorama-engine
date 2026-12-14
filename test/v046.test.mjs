@@ -28,7 +28,7 @@ const box = obj => { obj.updateMatrixWorld(true); return new THREE.Box3().setFro
 test('the near-future city pack holds the six new parts, named in both languages, and every one is frozen', () => {
   const pack = normalizePack(json('packs/future/pack.json'));
   const frozen = json('parts/frozen.json').parts;
-  assert.equal(pack.parts.length, 21);
+  assert.ok(pack.parts.length >= 21, `${pack.parts.length} parts`); // later versions add more
   for (const ref of NEW) {
     const e = pack.parts.find(p => p.ref === ref);
     assert.ok(e && e.names.en && e.names.ko, `${ref} is named`);

@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "taxi@1",
+  "file": "part.js",
+  "sha256": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "road",
+  "speed": 2.6,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

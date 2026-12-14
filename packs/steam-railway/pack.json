@@ -4,7 +4,7 @@
   "name": "steam-railway",
   "title": { "en": "Steam railway", "ko": "증기 철도" },
   "era": "early 1900s",
-  "about": { "en": "A country branch line from the steam days: a steam train with wooden coaches, an old wooden station beside the track, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage and a goods shed. Lay rails with the Rail or Double rail chip; rails can cross a river on a bridge.", "ko": "증기기관차 시절의 시골 철길: 나무 객차를 끄는 증기기관차, 철길 옆 옛 나무 기차역, 급수탑, 신호소, 완목 신호기, 석유등, 역 손수레, 급탄대, 옛 화물 창고. 철길이나 두 줄 철길 칩으로 철길을 깔고, 강은 다리로 건널 수 있어요." },
+  "about": { "en": "A country branch line from the steam days: a steam train with wooden coaches, an old wooden station beside the track, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage, a goods shed, a biplane and a river paddle steamer. Lay rails with the Rail or Double rail chip; rails can cross a river on a bridge.", "ko": "증기기관차 시절의 시골 철길: 나무 객차를 끄는 증기기관차, 철길 옆 옛 나무 기차역, 급수탑, 신호소, 완목 신호기, 석유등, 역 손수레, 급탄대, 옛 화물 창고, 복엽기, 외륜 증기선. 철길이나 두 줄 철길 칩으로 철길을 깔고, 강은 다리로 건널 수 있어요." },
   "style": "A country branch line in the early 1900s. A small steam engine in black, green or maroon with brass bands and red wheels, a coal tender, wooden coaches with a raised roof, a board-and-batten station with a steep roof and an awning over a plank platform, a wooden water tank on timber legs, oil lamps on posts. Generic look-alikes only. No brands, logos or readable text.",
   "parts": [
     { "ref": "steam-train@1", "names": { "en": "Steam train", "ko": "증기기관차" } },
@@ -24,6 +24,8 @@
     "fence-gate@1",
     "person-basic@2",
     { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
-    "tree-basic@1"
+    "tree-basic@1",
+    { "ref": "biplane@1", "names": { "en": "Biplane", "ko": "복엽기" } },
+    { "ref": "paddle-steamer@1", "names": { "en": "Paddle steamer", "ko": "외륜 증기선" } }
   ]
 }

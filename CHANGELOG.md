@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.50.0 — movers for every pack
+
+The ninth and last of the versions that fill the packs that exist. Every pack now has cars, planes or boats of its
+own time. Movers are drawn one by one, so each new one joins its pieces into a handful of meshes (two to seven,
+three to five for most): the plain pieces share one painted material, and only lights and turning parts keep
+their own.
+
+- **Fifteen new movers.** For the town of today, `taxi@1` (roof sign lit at night and in rain or fog) and
+  `helicopter@1` (2×2, main and tail rotors spin, a blinking beacon). For the Joseon village, `ox-cart@1` (1×2, rice
+  sacks or firewood, the ox nods, a paper lantern) and `sail-boat@1` (1×2, a ribbed cloth sail that sways). For the
+  1980s city, `three-wheeler@1` (a three-wheeled truck with crates) and `retro-bus@1` (1×2, a boxy city bus whose
+  windows light up after dark). For the medieval village, `horse-cart@1` (1×2, open or under a canvas cover, the
+  horse's head bobs) and `cog-ship@1` (1×2, a square sail that swells; plain, striped or patched). For the seaside
+  town, `car-ferry@1` (1×2, two cars on deck, navigation lights) and `seaplane@1` (2×2, floats and a spinning
+  propeller). For the near-future city, `air-taxi@1` (2×2, four ducted rotors and a light strip) and `cargo-pod@1`
+  (a driverless delivery pod). For the railway, `container-truck@1` (1×2, four container colors). For the steam
+  railway, `biplane@1` (2×2, a wooden propeller, no lights or markings) and `paddle-steamer@1` (1×2, the stern wheel
+  turns and the funnel puffs smoke). Lights come on at dusk, night and dawn and in rain or fog. All are frozen, all are
+  named in English and Korean with a Korean counting word, and none carries a brand, logo, number or writing.
+- **The scenes use them.** A taxi and a helicopter in the small town, a sailing boat on the Joseon stream, a
+  three-wheeled truck and a city bus in the 1980s street, a car ferry and a seaplane at the seaside, an air taxi and a
+  delivery pod in the near-future city, a container truck in the railway town, and a biplane and a paddle steamer
+  in the steam valley. The medieval pond's modern boat is now a cog ship. The Joseon and medieval villages have no
+  roads, so their carts wait for roads you draw.
+- Tests: `test/v050.test.mjs` (the packs, names and counting words; each mover's way of travel, mesh count, cells
+  and height at every setting; lights at night and in fog; rotors, propellers, paddles, sails and heads moving; the
+  scenes loading every new mover; a cart refused off the road and a boat refused on land). The earlier pack tests now
+  check for at least the parts they added rather than an exact count, so a later version can add more.
+
 ## 0.49.0 — more parts for the medieval village
 
 The eighth of the versions that fill the packs that exist. The medieval village pack had six parts of its own; it now

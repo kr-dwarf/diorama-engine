@@ -1,0 +1,73 @@
+{
+  "part": "air-taxi@1",
+  "ok": true,
+  "triangles": 1174,
+  "checks": [
+    {
+      "id": "forbidden",
+      "label": "Nothing forbidden",
+      "ok": true,
+      "detail": "no network, page, global or timer access"
+    },
+    {
+      "id": "exports",
+      "label": "Exports meta and build",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "id": "onlyAllowed",
+      "label": "Exports only the allowed names",
+      "ok": true,
+      "detail": "meta, build, react, tick"
+    },
+    {
+      "id": "meta",
+      "label": "meta format",
+      "ok": true,
+      "detail": "air-taxi@1, mover (air), 2×2 cells, height <= 0.7"
+    },
+    {
+      "id": "fits",
+      "label": "Fits its cells",
+      "ok": true,
+      "detail": "largest 1.82×1.62 (allowed 2×2)"
+    },
+    {
+      "id": "height",
+      "label": "Height limit",
+      "ok": true,
+      "detail": "tallest 0.57 (allowed 0.7)"
+    },
+    {
+      "id": "floating",
+      "label": "No floating pieces",
+      "ok": true,
+      "detail": "every piece touches the ground or another piece"
+    },
+    {
+      "id": "budget",
+      "label": "Triangle budget",
+      "ok": true,
+      "detail": "1174 / 1300"
+    },
+    {
+      "id": "react",
+      "label": "Signal reactions",
+      "ok": true,
+      "detail": "4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs: no errors"
+    },
+    {
+      "id": "builds",
+      "label": "Repeated builds",
+      "ok": true,
+      "detail": "3 param sets × 3 seeds, all 9 passed"
+    },
+    {
+      "id": "time",
+      "label": "Time taken",
+      "ok": true,
+      "detail": "41.2ms (limit 500ms)"
+    }
+  ]
+}

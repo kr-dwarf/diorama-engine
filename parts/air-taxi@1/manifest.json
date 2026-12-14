@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "air-taxi@1",
+  "file": "part.js",
+  "sha256": "ffc63cbb2631dad47e2dfeaaa4ae8bd65acdbd80d0e3dfd0519f0853c366b134",
+  "kind": "mover",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 0.7,
+  "travel": "air",
+  "speed": 2.8,
+  "budget": 1300,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

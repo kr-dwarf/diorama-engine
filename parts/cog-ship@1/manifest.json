@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "cog-ship@1",
+  "file": "part.js",
+  "sha256": "703d3f3e7142d14fa6dbc380e791167a8301ab66d2b4fd9fe8170984914eeded",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.7,
+  "travel": "water",
+  "speed": 0.9,
+  "draft": 0.14,
+  "budget": 1100,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "sail": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

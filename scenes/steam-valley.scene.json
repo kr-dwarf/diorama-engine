@@ -1552,6 +1552,22 @@
       "params": {
         "top": 3
       }
+    },
+    {
+      "id": "paddle-steamer-1",
+      "part": "paddle-steamer@1",
+      "at": [
+        22.5,
+        22
+      ]
+    },
+    {
+      "id": "biplane-1",
+      "part": "biplane@1",
+      "at": [
+        26,
+        6
+      ]
     }
   ]
 }

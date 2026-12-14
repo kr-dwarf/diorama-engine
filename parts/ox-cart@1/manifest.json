@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "ox-cart@1",
+  "file": "part.js",
+  "sha256": "841fa7fb54bc916191822eb961a67c1013e4e5a258d468fdeee2d8ec2a5cbc69",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.9,
+  "travel": "road",
+  "speed": 0.9,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "load": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

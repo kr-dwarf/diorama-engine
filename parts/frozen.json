@@ -106,6 +106,21 @@
     "chapel@1": "0f9ab8cd0e27be7b3d7db2bbbb2ceb471fe5e25856be9394590617d2e4ebf292",
     "dragon@1": "5081a2b72db7990eba28be78ef747a9671a9fb4f8539dc550cbedde5851eed5d",
     "gatehouse@1": "5ed117ccb4084fa27cb8213376db2a7cbe08a60bb8074810ab752f9385b01a31",
-    "vegetable-garden@1": "9267f56fbe8f6ec5ea64771307f2f9f737dd2f4ffd4694daae3136ead02296cf"
+    "vegetable-garden@1": "9267f56fbe8f6ec5ea64771307f2f9f737dd2f4ffd4694daae3136ead02296cf",
+    "air-taxi@1": "ffc63cbb2631dad47e2dfeaaa4ae8bd65acdbd80d0e3dfd0519f0853c366b134",
+    "biplane@1": "2cda976d466654cd98f46147417db98a7094ed43545339de0214ce55006cf958",
+    "car-ferry@1": "ad47d472cff221903a09a003ae486e3272e115e18c2e5ca6c4ddc84fda793ec7",
+    "cargo-pod@1": "dd31889e51864928202cbb72f6895a1d9e8f8cdd084acbffc14838348259505e",
+    "cog-ship@1": "703d3f3e7142d14fa6dbc380e791167a8301ab66d2b4fd9fe8170984914eeded",
+    "container-truck@1": "bacd3ff59dfd94740f7effa5fcce02b319491116529df2def8e468f63ad52f6b",
+    "helicopter@1": "17544591ea8f35c65f4044843ea51c4f98da33ba5084bde3ea5ca04ce730dad3",
+    "horse-cart@1": "d362b979b8f42eb816155fe5582d1190e0e934c74d4d9c7118abeae549b833c4",
+    "ox-cart@1": "841fa7fb54bc916191822eb961a67c1013e4e5a258d468fdeee2d8ec2a5cbc69",
+    "paddle-steamer@1": "1b0f644bd61446aeac105ebdeca8efefa0b73cebb46b9d4c24fb846acdd20d96",
+    "retro-bus@1": "82f63a851748eef1310928bab331da23d6762a8951d41345d490031d538fb880",
+    "sail-boat@1": "593dcc9af9a1be87c110c20ada05fef17ee65dcf9908f970316424c17b2f76f3",
+    "seaplane@1": "111dca5d4b61c9f07f318b069a976b096ceda8d2f044d2a75e99adfddaa39120",
+    "taxi@1": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+    "three-wheeler@1": "52f52f73e8123d6916e2410d0ec35d8c4b63161642bad9b102df65e19551757c"
   }
 }

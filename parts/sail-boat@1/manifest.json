@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "sail-boat@1",
+  "file": "part.js",
+  "sha256": "593dcc9af9a1be87c110c20ada05fef17ee65dcf9908f970316424c17b2f76f3",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1.6,
+  "travel": "water",
+  "speed": 1,
+  "draft": 0.12,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "sail": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

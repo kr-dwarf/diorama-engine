@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "cargo-pod@1",
+  "file": "part.js",
+  "sha256": "dd31889e51864928202cbb72f6895a1d9e8f8cdd084acbffc14838348259505e",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "travel": "road",
+  "speed": 1.6,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

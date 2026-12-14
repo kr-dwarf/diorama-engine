@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "retro-bus@1",
+  "file": "part.js",
+  "sha256": "82f63a851748eef1310928bab331da23d6762a8951d41345d490031d538fb880",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.95,
+  "travel": "road",
+  "speed": 2,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "band": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

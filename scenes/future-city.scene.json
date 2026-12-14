@@ -909,6 +909,22 @@
       "params": {
         "color": 2
       }
+    },
+    {
+      "id": "air-taxi-1",
+      "part": "air-taxi@1",
+      "at": [
+        20,
+        12
+      ]
+    },
+    {
+      "id": "cargo-pod-1",
+      "part": "cargo-pod@1",
+      "at": [
+        24.06,
+        8.06
+      ]
     }
   ]
 }

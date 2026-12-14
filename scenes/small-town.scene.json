@@ -769,6 +769,22 @@
         "color": 2,
         "style": 1
       }
+    },
+    {
+      "id": "taxi-1",
+      "part": "taxi@1",
+      "at": [
+        3.94,
+        12.06
+      ]
+    },
+    {
+      "id": "helicopter-1",
+      "part": "helicopter@1",
+      "at": [
+        16,
+        10
+      ]
     }
   ]
 }

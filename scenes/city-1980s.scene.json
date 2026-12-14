@@ -895,6 +895,22 @@
         "bottom": 2,
         "hat": 0
       }
+    },
+    {
+      "id": "three-wheeler-1",
+      "part": "three-wheeler@1",
+      "at": [
+        20,
+        12.5
+      ]
+    },
+    {
+      "id": "retro-bus-1",
+      "part": "retro-bus@1",
+      "at": [
+        16.5,
+        9
+      ]
     }
   ]
 }

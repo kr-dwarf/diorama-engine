@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "container-truck@1",
+  "file": "part.js",
+  "sha256": "bacd3ff59dfd94740f7effa5fcce02b319491116529df2def8e468f63ad52f6b",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.85,
+  "travel": "road",
+  "speed": 1.6,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}
