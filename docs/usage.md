@@ -413,7 +413,9 @@ between pines, a treadle mill under its shed and straw stacks), and `halt-corner
 barriers, a bike rack, a freight shed, containers, a bus stop, a bench, lamps and a tree by a road), and `steam-yard` (0.44: a signal box, two semaphores, a coal stage
 with barrows, oil lamps, a goods shed, a water tower, a hay cart, a timber house, trees and a fence with a gate), and `apartment-corner` (0.45: two apartment blocks, a bathhouse, a
 playground, a corner store with bottle crates and a motorbike, two tent bars, a briquette stack, a phone booth, trees,
-utility poles and a postbox).
+utility poles and a postbox), and `green-corner` (0.46: a vertical farm, a glass tower, a pocket park, two wind
+turbines, a parcel locker with a drone pad, e-scooter docks, two sweeping robots, an unstaffed shop, trees, a bench,
+lamps, a bus stop and charging posts).
 
 ## Where the time goes
 

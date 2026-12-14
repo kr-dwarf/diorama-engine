@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "vertical-farm@1",
+  "file": "part.js",
+  "sha256": "22d9b71d4fb3ca5b7232bc2bad14a46029f28df3842e38ffa1b3e1ebc32dd8e2",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tiers": {
+      "type": "number",
+      "min": 4,
+      "max": 6,
+      "default": 6
+    }
+  }
+}

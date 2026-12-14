@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.46.0 — more parts for the near-future city
+
+The fifth of the versions that fill the packs that exist. The near-future city pack had five parts of its own; it
+now has eleven.
+
+- **Six new near-future parts.** `vertical-farm@1` (2×2 open white tower of four to six growing floors with planter
+  rows of greens, glass rails and solar panels on the roof; its grow lights glow violet after dark and in rain or
+  fog), `wind-turbine@1` (1×1 small turbine on a slim mast whose three blades turn all the time, faster in rain and
+  snow and slower in fog; a red light on top blinks after dark), `parcel-locker@1` (2×1 bank of parcel lockers in
+  three door sizes with a blank screen and a light strip, under a solar canopy; three accent colors),
+  `robot-sweeper@1` (1×1 round street-sweeping robot with spinning side brushes that goes round its patch and parks on
+  its charging pad in rain and snow; its eyes glow after dark), `scooter-dock@1` (1×1 docking rail with one to four
+  shared e-scooters and status lights; three colors) and `pocket-park@1` (2×2 small square with a lawn, a round pool
+  with a bubbling jet, planters, a bench under a green pergola and four light posts). All take snow in winter, all
+  are frozen, and all are named in English and Korean. No brands, logos or readable text.
+- **The future city scene uses them.** Two vertical farms, a pair of wind turbines, a parcel locker near the towers,
+  two scooter docks by the roads and a pocket park with a sweeping robot.
+- **Green corner set.** The Sets chip has a fourteenth set: **Green corner** (10 x 5: a vertical farm, a glass tower,
+  a pocket park, two wind turbines, a parcel locker with a drone pad, e-scooter docks, two sweeping robots, an
+  unstaffed shop, trees, a bench, lamps, a bus stop and charging posts).
+- Tests: `test/v046.test.mjs` (the pack and the names, the farm floors and grow lights, the turbine speeds and light,
+  the robot staying in its cell and going home in rain, the scooter count, snow and lights on the locker, dock and
+  park, the scene loading every part, the set in all four turns with one undo).
+
 ## 0.45.0 — more parts for the 1980s city
 
 The fourth of the versions that fill the packs that exist. The 1980s city pack had six parts of its own; it now has

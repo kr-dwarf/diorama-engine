@@ -581,6 +581,103 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "vertical-farm-1",
+      "part": "vertical-farm@1",
+      "at": [
+        2,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "vertical-farm-2",
+      "part": "vertical-farm@1",
+      "at": [
+        18,
+        22
+      ],
+      "rotate": 0,
+      "params": {
+        "tiers": 5
+      }
+    },
+    {
+      "id": "wind-turbine-1",
+      "part": "wind-turbine@1",
+      "at": [
+        32,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "wind-turbine-2",
+      "part": "wind-turbine@1",
+      "at": [
+        34,
+        2
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "parcel-locker-1",
+      "part": "parcel-locker@1",
+      "at": [
+        15,
+        2
+      ],
+      "rotate": 0,
+      "params": {
+        "accent": 0
+      }
+    },
+    {
+      "id": "scooter-dock-1",
+      "part": "scooter-dock@1",
+      "at": [
+        10,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "scooter-dock-2",
+      "part": "scooter-dock@1",
+      "at": [
+        31,
+        17
+      ],
+      "rotate": 0,
+      "params": {
+        "count": 2,
+        "paint": 1
+      }
+    },
+    {
+      "id": "pocket-park-1",
+      "part": "pocket-park@1",
+      "at": [
+        7,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "robot-sweeper-1",
+      "part": "robot-sweeper@1",
+      "at": [
+        9,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [

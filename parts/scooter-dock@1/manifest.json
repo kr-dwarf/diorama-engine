@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "scooter-dock@1",
+  "file": "part.js",
+  "sha256": "69a8f2292b4e90f7df7d922739632d6a3e93c3962221dfd964c0441f64851c83",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "count": {
+      "type": "number",
+      "min": 1,
+      "max": 4,
+      "default": 4
+    },
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

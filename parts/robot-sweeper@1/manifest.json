@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "robot-sweeper@1",
+  "file": "part.js",
+  "sha256": "8f560d00cb7896d208bf565d54ff50bb28966bd3171e6ffb93383dc0b58bdda4",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.4,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

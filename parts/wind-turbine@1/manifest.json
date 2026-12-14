@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "wind-turbine@1",
+  "file": "part.js",
+  "sha256": "86c94f410d3896555ea2105ebf103cc1b4a127ce524c7047dad5ce32b0c6a870",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.6,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

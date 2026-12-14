@@ -1,0 +1,223 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "green-corner",
+ "title": {
+  "en": "Green corner",
+  "ko": "초록 쉼터 골목"
+ },
+ "era": "Near future",
+ "about": {
+  "en": "A green corner of the near-future city: a vertical farm, a glass tower, a pocket park, two small wind turbines and a parcel locker with a drone pad along the back. In the middle: e-scooter docks, two sweeping robots, an unstaffed shop, trees and a bench. Lamps, a bus stop and charging posts along the front.",
+  "ko": "가까운 미래 도시의 초록 쉼터 골목이에요. 뒤쪽에 수직 농장, 유리 빌딩, 쌈지 공원, 소형 풍력 발전기 두 대, 드론 착륙장 옆 무인 택배함이 있어요. 가운데에는 전동 킥보드 거치대, 청소 로봇 두 대, 무인 가게, 나무와 의자가 있고, 맨 앞에는 가로등, 버스 정류장, 충전기가 있어요."
+ },
+ "size": [
+  10,
+  5
+ ],
+ "items": [
+  {
+   "ref": "vertical-farm@1",
+   "at": [
+    0,
+    0
+   ],
+   "params": {
+    "tiers": 6
+   }
+  },
+  {
+   "ref": "glass-tower@1",
+   "at": [
+    2,
+    0
+   ],
+   "params": {
+    "floors": 6,
+    "tint": 0
+   }
+  },
+  {
+   "ref": "pocket-park@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "wind-turbine@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "wind-turbine@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "parcel-locker@1",
+   "at": [
+    8,
+    0
+   ],
+   "params": {
+    "accent": 1
+   }
+  },
+  {
+   "ref": "robot-sweeper@1",
+   "at": [
+    6,
+    1
+   ]
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    7,
+    1
+   ],
+   "params": {
+    "wood": 1
+   }
+  },
+  {
+   "ref": "drone-pad@1",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "charger@1",
+   "at": [
+    9,
+    1
+   ],
+   "params": {
+    "ring": 1
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    0,
+    2
+   ],
+   "params": {
+    "height": 3.4
+   }
+  },
+  {
+   "ref": "scooter-dock@1",
+   "at": [
+    2,
+    2
+   ],
+   "params": {
+    "count": 4,
+    "paint": 0
+   }
+  },
+  {
+   "ref": "scooter-dock@1",
+   "at": [
+    3,
+    2
+   ],
+   "params": {
+    "count": 3,
+    "paint": 2
+   }
+  },
+  {
+   "ref": "robot-sweeper@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "smart-kiosk@1",
+   "at": [
+    5,
+    2
+   ],
+   "params": {
+    "band": 2
+   }
+  },
+  {
+   "ref": "tree-basic@1",
+   "at": [
+    7,
+    2
+   ],
+   "params": {
+    "height": 3.8
+   }
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    9,
+    2
+   ]
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "bus-stop@1",
+   "at": [
+    2,
+    4
+   ]
+  },
+  {
+   "ref": "charger@1",
+   "at": [
+    5,
+    4
+   ],
+   "params": {
+    "ring": 0
+   }
+  },
+  {
+   "ref": "charger@1",
+   "at": [
+    6,
+    4
+   ],
+   "params": {
+    "ring": 2
+   }
+  },
+  {
+   "ref": "bench@1",
+   "at": [
+    8,
+    4
+   ],
+   "params": {
+    "wood": 2
+   }
+  },
+  {
+   "ref": "streetlamp@1",
+   "at": [
+    9,
+    4
+   ]
+  }
+ ]
+}
