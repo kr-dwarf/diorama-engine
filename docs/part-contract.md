@@ -199,7 +199,7 @@ the water, or too much water) and `spanCrossing` (a road or rail would cross on 
   and leaves the shared palette materials alone.
 - `ctx.palette.colors`: the palette (`engine/palette/palette.js`).
 - `ctx.rng()`: a random number from 0 to 1. It comes from the scene seed and the part id, so the same scene always looks the same. Use it instead of `Math.random()`.
-- `ctx.cell`: size of one cell (currently 1).
+- `ctx.cell`: size of one cell (currently 1). One cell stands for 2.5 m; see [the size chart](size-chart.md) (0.78) for how big people, vehicles and floors should be.
 
 ## Coordinates
 

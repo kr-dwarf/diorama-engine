@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.78.0 — size chart
+
+The first step of sizes, features and UI/UX: one size chart, so that parts made by different hands look right side by
+side. No part changes yet.
+
+- **A size chart:** one cell is 2.5 m and a grown person about 1.7 m (0.68 cells). The chart gives a range for each
+  kind of thing: people, cars, vans, buses, lorries, trains, boats, aircraft, a floor of a building, trees, lamps,
+  poles and a few street things. Big things are shortened, as on a model railway. It is in `engine/core/sizes.js`,
+  with `docs/size-chart.md` and `docs/size-chart.ko.md`.
+- **Measuring every part:** `node tools/size-chart.mjs` builds the newest version of every part and holds it against
+  the chart; `--write` writes the whole list to `docs/size-table.md`. 113 parts are checked and 54 are outside the
+  chart today: most vehicles are about half as long as they should be next to people, buses and lorries are too low,
+  trains too low, and a few buildings have floors lower than a person needs. People and trees are inside.
+- The part contract now says that a cell stands for 2.5 m and points to the chart.
+- 0.79 brings the parts outside the chart in line as new versions (`name@2`), so saved scenes open as before.
+
 ## 0.77.0 — alive check
 
 The last step of people and connections: 0.70 to 0.76 were run together in every example for a day or more, and
