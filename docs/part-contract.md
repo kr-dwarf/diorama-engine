@@ -86,7 +86,7 @@ When sitting, the engine lifts the person to the seat; bend the hips and knees s
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
 
 A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`,
-`'post'`, `'school'` (0.25), `'fish'` (0.26), `'work'` (0.53) and `'visit'` (0.60). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+`'post'`, `'school'` (0.25), `'fish'` (0.26), `'work'` (0.53), `'visit'` (0.60) and `'portal'` (0.61). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
 it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
 engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
 
@@ -95,7 +95,7 @@ nearest part that does `'school'` in the morning, goes in, comes out between 14:
 others; children post no letters and take no bus. See `child@1` and `school@1`.
 
 **Work (0.53).** A grown-up person can say `job`, one of `'police'`, `'firefighter'`, `'doctor'`, `'nurse'`, `'cook'`,
-`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'`, (0.57) `'pilot'` and `'ground'`, (0.58) `'soldier'`, and (0.60) `'guide'`. A part that stays put and does `'work'` says which jobs it
+`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'`, (0.57) `'pilot'` and `'ground'`, (0.58) `'soldier'`, (0.60) `'guide'`, and (0.61) `'wizard'`. A part that stays put and does `'work'` says which jobs it
 takes with `jobs`, a list of the same names; `does: ['work']` needs `jobs`, and `jobs` is only for such parts. In their
 working hours (starting between 8:00 and 9:30, ending between 16:30 and 18:30) a worker goes to the nearest place that
 takes its job; mail carriers, cleaners and farmers make rounds between places instead. Older parts take workers too
@@ -114,6 +114,12 @@ fewer for a narrow part. They go home when rain or snow starts. A landmark that 
 `'guide'` gets one working spot at its front corner, where a tour guide stands in working hours. Spots on cells that
 cannot be walked on are left out. Scenes without landmarks choose exactly as before. See `lattice-tower@1` and
 `tour-guide@1`.
+
+**Portals (0.61).** A part that does `'portal'` is a magic gate, with one spot on the cell just in front of it. Where
+a scene has two portals or more, people now and then walk into one, are out of sight for a moment, and come out at
+the spot of another portal chosen by chance, facing away from it, then choose what to do next from there. One person
+uses a portal at a time. Scenes with fewer than two portals choose exactly as before. See `stone-portal@1`; wizards
+(`wizard@1`, job `'wizard'`) work at `wizard-tower@1`.
 
 **Pieces drawn together (0.33).** After a part is built, the engine tries every signal value it listens to and lets
 `tick` run a few seconds under each (for a person, every pose and everything it can carry). Pieces whose place, size,

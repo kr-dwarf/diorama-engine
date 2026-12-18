@@ -8,9 +8,9 @@ export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot, trains on rails (0.31)
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
 // and work (0.53), where people with a job go in their working hours, and visit (0.60), a landmark people come to see
-export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work', 'visit'];
+export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work', 'visit', 'portal'];
 // Jobs (0.53, clerk 0.56, pilot and ground 0.57, soldier 0.58, guide 0.60): a person's meta.job, and the jobs a workplace takes (meta.jobs)
-export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground', 'soldier', 'guide'];
+export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground', 'soldier', 'guide', 'wizard'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
@@ -294,7 +294,13 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   let man = null;
   try {
     const mres = await fetch(url.replace(/part\.js$/, 'manifest.json'));
-    if (mres.ok) man = JSON.parse(await mres.text());
+    if (mres.ok) {
+      // A host that answers a missing file with its own page (HTML) has no manifest for this part:
+      // the part then gets the full check, as with a 404.
+      const mtext = await mres.text();
+      const html = /html/i.test((mres.headers && mres.headers.get && mres.headers.get('content-type')) || '') || /^\s*</.test(mtext);
+      man = html ? null : JSON.parse(mtext);
+    }
     else if (mres.status === 0 || mres.status === 408 || mres.status === 429 || mres.status >= 500) report.retry = true;
   } catch (e) { man = { broken: true }; if (!(e instanceof SyntaxError)) report.retry = true; }
   if (report.retry) {

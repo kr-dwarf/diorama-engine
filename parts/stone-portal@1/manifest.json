@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "stone-portal@1",
+  "file": "part.js",
+  "sha256": "7038a8344c67a4cdfd2fedaa86919b2623636c17de08041dc1ef2d7acca02b55",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 2.2,
+  "does": [
+    "portal"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

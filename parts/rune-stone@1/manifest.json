@@ -1,0 +1,24 @@
+{
+  "manifest": 1,
+  "ref": "rune-stone@1",
+  "file": "part.js",
+  "sha256": "07131ce10961291e63d96a66412f3600a7d0f37b7556c50a599785c09a3df0ba",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.5,
+  "budget": 500,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

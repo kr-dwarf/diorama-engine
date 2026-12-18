@@ -75,6 +75,9 @@ const SPOTS = {
   barracks: { work: [{ x: -0.55, z: 0.55, pose: 'work', face: 0 }, { x: 0.55, z: 0.55, pose: 'work', face: 0 }, { x: 0, z: 0.6, pose: 'stand', face: Math.PI, inside: true }] },
   'guard-post': { work: [{ x: 0.3, z: 0.62, pose: 'work', face: 0 }] },
   'obstacle-course': { work: [{ x: -1.1, z: 0.32, pose: 'work', face: Math.PI / 2 }, { x: 0.55, z: 0.32, pose: 'work', face: Math.PI / 2 }] },
+  // Wizards (0.61): one at work in front of the tower door, the others inside; the potion seller behind the counter
+  'wizard-tower': { work: [{ x: 0.55, z: 1.25, pose: 'work', face: 0 }, { x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true }] },
+  'potion-stall': { work: [{ x: 0, z: -0.15, pose: 'stand', face: 0 }] },
   'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };
@@ -86,6 +89,12 @@ function landmarkDefs(it, act) {
   if (act === 'visit') return (lw >= 3 ? [-1, 0, 1] : lw === 2 ? [-0.5, 0.5] : [0]).map(x => ({ x, z: ld / 2 + 0.5, pose: 'stand', face: Math.PI, check: true }));
   if (act === 'work') return [{ x: lw / 2 + 0.3, z: ld / 2 + 0.3, pose: 'work', face: 0, check: true }];
   return null;
+}
+// The spot at a portal (0.61): in the cell just in front of the gate, facing it. check: that cell must be free.
+function portalDefs(it) {
+  const q = ((Math.round((it.rotate || 0) / 90) % 4) + 4) % 4;
+  const ld = q % 2 ? it.fw : it.fd;
+  return [{ x: 0, z: ld / 2 + 0.5, pose: 'stand', face: Math.PI, check: true }];
 }
 const INSIDE = { home: 99, shop: 3, school: 99, work: 4 };
 // Places where work is done in the open, at a spot in front of the part (0.53); elsewhere people work inside
@@ -107,7 +116,7 @@ export function buildPlaces(list, walk) {
     for (const act of it.does) {
       const sights = it.does.includes('visit');
       const out = act === 'work' && (OUTDOOR_WORK.has(it.name) || sights);
-      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
+      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);
@@ -343,6 +352,8 @@ function decide(p, ctx, avoid) {
   if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : p.child ? 0.5 : 1);
   // Likewise only where there is a landmark to see (0.60)
   if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : p.child ? 0.8 : 1.4);
+  // And only where there are two portals or more, one to go in and another to come out of (0.61)
+  if ([...places.values()].filter(pl => pl.spots.portal).length >= 2) add('portal', wet ? 0.3 : p.child ? 0.5 : 0.7);
   if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1));
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
@@ -376,6 +387,8 @@ function arrive(p, ctx) {
   const act = p.goal.act, r = p.rng();
   if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 10 + r * 20; return; }
   if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
+  // Into the light of the portal: gone for a moment, then out of another one (see hop)
+  if (act === 'portal') { p.state = 'inside'; p.visible = false; p.action = 'stand'; p.timer = 1 + r; return; }
   if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 5 + r * 5; return; }
   if (act === 'work') {
     p.lastWork = pl.id;
@@ -405,6 +418,26 @@ function leave(p, ctx, avoid) {
   p.goal = null;
   p.state = 'idle';
   decide(p, ctx, avoid);
+}
+
+// Through a portal (0.61): come out at another portal in the scene, chosen by chance, and walk on from there.
+// With no other portal left (it was taken away), just step back out.
+function hop(p, ctx) {
+  const from = p.goal.place;
+  const others = [...ctx.places.values()].filter(pl => pl.spots.portal && pl.id !== from);
+  if (!others.length) { leave(p, ctx, 'portal'); return; }
+  const to = others[Math.min(others.length - 1, Math.floor(p.rng() * others.length))];
+  const sp = to.spots.portal[0];
+  release(p, ctx.places);
+  p.goal = null;
+  p.x = sp.x; p.z = sp.z; p.heading = sp.heading + Math.PI;
+  p.exitAt = sp.access;
+  p.visible = true;
+  p.lift = 0;
+  p.action = 'stand';
+  p.state = 'idle';
+  p.hops = (p.hops || 0) + 1;
+  decide(p, ctx, 'portal');
 }
 
 // Is it safe to step onto the road at (x, z)? No vehicle close, none coming this way.
@@ -454,6 +487,8 @@ export function stepPerson(p, dt, ctx) {
         // In class until school is out (or night falls)
         if (schoolTime(p, ctx)) { p.timer = 5 + p.rng() * 5; return; }
         leave(p, ctx, 'school');
+      } else if (p.goal && p.goal.act === 'portal') {
+        hop(p, ctx);
       } else {
         // Now and then the shop sells flowers instead (0.27)
         p.shops = (p.shops || 0) + 1;

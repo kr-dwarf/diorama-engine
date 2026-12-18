@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "fairy-ring@1",
+  "file": "part.js",
+  "sha256": "d97a4216d2ed1ea0731bbe4b9c916cfc7930520a31e92249894faedfe6d31e6a",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1,
+  "budget": 900,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

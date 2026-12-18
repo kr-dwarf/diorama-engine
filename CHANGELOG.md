@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.61.0 — fantasy
+
+- **Nine fantasy places:** an original storybook world, not taken from any book, game or film: a round stone wizard
+  tower with a pointed roof, a little balcony and a glowing orb that floats above the spire (three roof colors); a stone
+  portal of leaning standing stones with a turning disc of light (blue, violet or green); a crystal cluster (four
+  colors, two sizes); a mushroom house with a spotted cap, a round door and glowing windows; a floating island with a
+  tree, a boulder and a thin waterfall down to a pool, bobbing slowly; a fairy ring with little lights drifting over it
+  after dark; a huge elder tree hung with lanterns that follows the season; a potion stall with a striped awning,
+  shelves of bright bottles and a bubbling pot; and a standing stone carved with plain glowing grooves (no real script).
+  They glow softly by day and brightly after dark.
+- **Wizards and a griffin:** a new person with the job `wizard`, in a long robe and a tall pointed hat, who lifts a
+  staff high and turns slow circles with the other hand while working at the wizard tower; and a griffin that flies,
+  with a bird's front, a cat's back and broad feathered wings.
+- **Portals:** a part can say `does: ['portal']`. Where a scene has two portals or more, people now and then walk into
+  one, vanish in its light for a moment and come out of another one chosen by chance, then go on from there. Scenes
+  with fewer than two portals choose exactly as before.
+- **Packs:** a new **Fantasy** pack. The elder tree is a sight people walk over to look at, like a landmark.
+- **Example:** a Fantasy glade on a summer morning: two wizard towers, three portals, mushroom houses, a potion stall,
+  the elder tree, a floating island over a pond, crystals and glowing stones along the paths, wizards, villagers and
+  children, with a griffin and a dragon in the sky.
+- **Fix:** a web host that answers a missing manifest with its own page (HTML) no longer stops the part from loading;
+  the part gets the full check, as when the manifest is simply not there.
+
 ## 0.60.0 — landmarks
 
 - **Ten landmarks:** look-alikes of famous places, with no logos, flags, plaques or lettering: a lattice iron tower

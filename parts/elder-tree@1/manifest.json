@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "elder-tree@1",
+  "file": "part.js",
+  "sha256": "4a43e35c4705d53e9a544078cdd4958dff39ad8066ba453c76eac960858cb493",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4.2,
+  "does": [
+    "visit"
+  ],
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "leaves": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

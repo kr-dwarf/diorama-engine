@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "mushroom-house@1",
+  "file": "part.js",
+  "sha256": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.6,
+  "does": [
+    "home"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "cap": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

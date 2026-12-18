@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "griffin@1",
+  "file": "part.js",
+  "sha256": "9471448b5a353e1e21641acb7ec3cdbfc15678072fb988e0135712ec0ac243bd",
+  "kind": "mover",
+  "footprint": [
+    2,
+    3
+  ],
+  "maxHeight": 2.1,
+  "travel": "air",
+  "speed": 2.4,
+  "budget": 1800,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "wingSpan": {
+      "type": "number",
+      "min": 0.8,
+      "max": 1,
+      "default": 0.9
+    }
+  }
+}

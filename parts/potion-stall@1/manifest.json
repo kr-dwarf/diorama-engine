@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "potion-stall@1",
+  "file": "part.js",
+  "sha256": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "shopkeeper"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "cloth": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

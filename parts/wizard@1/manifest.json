@@ -1,0 +1,43 @@
+{
+  "manifest": 1,
+  "ref": "wizard@1",
+  "file": "part.js",
+  "sha256": "e4b210bcd37603e4f80533840da916c3ff3978b42a25e88d458568aeedc974e0",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.05,
+  "travel": "foot",
+  "speed": 0.55,
+  "job": "wizard",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 4
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

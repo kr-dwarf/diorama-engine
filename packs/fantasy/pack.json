@@ -1,0 +1,103 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "fantasy",
+  "title": {
+    "en": "Fantasy",
+    "ko": "판타지"
+  },
+  "era": "fantasy",
+  "about": {
+    "en": "A storybook world of its own: a wizard's tower with a floating orb, stone gates whose light carries people from one gate to another, glowing crystals, a mushroom house, a little floating island, a fairy ring, a huge old tree hung with lanterns, a potion stall, carved glowing stones, wizards with their staffs and a griffin in the sky. Things glow softly by day and brightly after dark.",
+    "ko": "동화책 같은 판타지 세계: 공중에 구슬이 뜬 마법사 탑, 빛 속으로 들어가면 다른 문으로 나오는 돌 마법 문, 빛나는 수정, 버섯 집, 떠 있는 작은 섬, 요정의 고리, 등불이 걸린 커다란 고목, 물약 가게, 빛나는 무늬 돌, 지팡이를 든 마법사, 하늘을 나는 그리핀. 낮에는 은은하게, 밤에는 환하게 빛나요."
+  },
+  "style": "An original storybook fantasy, not taken from any book, game or film: no named characters, crests, symbols, runes of a real script, letters or numbers. Soft, rounded shapes and warm stone, wood and moss, with glowing light in blues, violets and greens.",
+  "parts": [
+    {
+      "ref": "wizard-tower@1",
+      "names": {
+        "en": "Wizard tower",
+        "ko": "마법사 탑"
+      }
+    },
+    {
+      "ref": "stone-portal@1",
+      "names": {
+        "en": "Stone portal",
+        "ko": "돌 마법 문"
+      }
+    },
+    {
+      "ref": "crystal-cluster@1",
+      "names": {
+        "en": "Crystal cluster",
+        "ko": "수정 무리"
+      }
+    },
+    {
+      "ref": "mushroom-house@1",
+      "names": {
+        "en": "Mushroom house",
+        "ko": "버섯 집"
+      }
+    },
+    {
+      "ref": "floating-isle@1",
+      "names": {
+        "en": "Floating island",
+        "ko": "떠 있는 섬"
+      }
+    },
+    {
+      "ref": "fairy-ring@1",
+      "names": {
+        "en": "Fairy ring",
+        "ko": "요정의 고리"
+      }
+    },
+    {
+      "ref": "elder-tree@1",
+      "names": {
+        "en": "Elder tree",
+        "ko": "등불 고목"
+      }
+    },
+    {
+      "ref": "potion-stall@1",
+      "names": {
+        "en": "Potion stall",
+        "ko": "물약 가게"
+      }
+    },
+    {
+      "ref": "rune-stone@1",
+      "names": {
+        "en": "Glowing stone",
+        "ko": "빛나는 무늬 돌"
+      }
+    },
+    {
+      "ref": "griffin@1",
+      "names": {
+        "en": "Griffin",
+        "ko": "그리핀"
+      }
+    },
+    {
+      "ref": "wizard@1",
+      "names": {
+        "en": "Wizard",
+        "ko": "마법사"
+      }
+    },
+    "dragon@1",
+    "person-basic@2",
+    "child@2",
+    "shopkeeper@1",
+    "oak-tree@1",
+    "pine-tree@1",
+    "well@1",
+    "bench@1",
+    "fence@1"
+  ]
+}

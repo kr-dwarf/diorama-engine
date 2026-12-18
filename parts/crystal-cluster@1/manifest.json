@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "crystal-cluster@1",
+  "file": "part.js",
+  "sha256": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 500,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "size": {
+      "type": "number",
+      "min": 0.7,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

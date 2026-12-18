@@ -1,0 +1,31 @@
+{
+  "manifest": 1,
+  "ref": "wizard-tower@1",
+  "file": "part.js",
+  "sha256": "d60c53f4c3b3195474f8acdbed4388a77576933c0de5e4db0af19b8874e279d2",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 4.6,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "wizard"
+  ],
+  "budget": 1800,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
