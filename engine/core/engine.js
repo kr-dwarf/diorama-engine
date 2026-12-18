@@ -22,7 +22,7 @@ import { roadCut, railCut, doubleRailPlan } from '../roads/plans.js';
 import { createEditPreviews } from './previews.js';
 import { createTraffic } from '../systems/traffic.js';
 import { placeMover as seatMover, stepMovers, moverPose, driverStyle } from '../systems/movers.js';
-import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose, runwayOf, planeState } from '../systems/vessels.js';
+import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipRouteTo, shipPose, seatPlane, stepPlanes, planePose, runwayOf, planeState } from '../systems/vessels.js';
 import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
 import { createClock } from '../systems/clock.js';
@@ -30,7 +30,7 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether, stepTrainRiders, stepFerryCalls, stepFlights, pierLandings, isFerry } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -1077,6 +1077,8 @@ export function createEngine(canvas, opts = {}) {
     walk.kind = cells.kind; walk.foot = cells.foot; walk.cross = cells.cross;
     const list = [...instances.values()].filter(i => i.mod && !i.broken).map(i => ({ id: i.entry.id, name: i.mod.meta.name, does: doesOf(i.mod.meta), jobs: jobsOf(i.mod.meta), at: i.entry.at, fw: i.fw, fd: i.fd, rotate: i.entry.rotate }));
     const places = buildPlaces(list, walk);
+    // Riding (0.74): where a boat stops off the end of each pier
+    pierLandings(places, (x, z) => x >= 0 && z >= 0 && x < w && z < ground.depth && ground.isWater(x, z));
     // Spots taken by people already there carry over
     if (peopleWorld) for (const [id, pl] of places) { const old = peopleWorld.places.get(id); if (old) for (const act of Object.keys(pl.users)) if (old.users[act] && old.users[act].length === pl.users[act].length) pl.users[act] = old.users[act].map(u => (Array.isArray(u) ? [...u] : u)); }
     peopleVer++;
@@ -1304,6 +1306,9 @@ export function createEngine(canvas, opts = {}) {
       light: traffic ? axis => traffic.state[axis] : null,
       closedNear: closedNow.size ? (x, z) => [...closedNow].some(c => Math.abs(c.x - x) < 1.6 && Math.abs(c.z - z) < 1.6) : null,
       vehicles: [], buses: [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).length,
+      // Riding (0.74): trains, ferries and planes that land carry people too
+      trains: [...movers.values()].filter(mv => mv.travel === 'rail').length, boats: [...movers.values()].filter(mv => mv.travel === 'water' && isFerry(mv.mod.meta)).length,
+      planes: [...movers.values()].filter(mv => mv.travel === 'air' && mv.m.lands).length,
     };
   }
   // One fixed step of every mover. The pose before and after the step is kept so the screen
@@ -1318,7 +1323,7 @@ export function createEngine(canvas, opts = {}) {
     const roads = list.filter(mv => mv.travel === 'road');
     const trains = list.filter(mv => mv.travel === 'rail');
     let pt = prof ? performance.now() : 0;
-    const pctx = people.length || roads.some(mv => mv.m.riders && mv.m.riders.length) ? peopleCtx(dt) : null;
+    const pctx = people.length || list.some(mv => mv.m.riders && mv.m.riders.length) ? peopleCtx(dt) : null;
     // Level crossings: closed while a train is on them or coming (cars wait); a car still on one holds the trains
     let closed = [];
     if (crossings.length) {
@@ -1341,6 +1346,8 @@ export function createEngine(canvas, opts = {}) {
       for (const mv of trains) mv.c0 = mv.c1 || carPoses(mv.m, mv.cars.lengths);
       const blocked = crossings.length ? crossings.filter(c => roads.some(mv => { const p = mv.p0; return Math.abs(p.x - c.x) < (c.railAxis === 'x' ? c.roadHalf : 0.75) && Math.abs(p.z - c.z) < (c.railAxis === 'z' ? c.roadHalf : 0.75); })) : [];
       stepTrains(trains.map(mv => mv.m), dt, { stops: stopsNow(), blocked });
+      // Riding (0.74): at each station a train stops at, riders get off and people on the platform get on
+      if (pctx) stepTrainRiders(trains.map(mv => { const h = trainHead(mv.m); return { id: mv.entry.id, m: mv.m, x: h.x, z: h.z }; }), pctx);
       for (const mv of trains) mv.c1 = carPoses(mv.m, mv.cars.lengths);
       // Signal lamps, a few times a second
       signalClock -= dt;
@@ -1356,8 +1363,20 @@ export function createEngine(canvas, opts = {}) {
       } else stepMovers(by('road'), dt, light, sharedRng);
     }
     if (prof) pt = lap('movers.cars', pt);
-    if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
+    if (wgrid) {
+      // Riding (0.74): a ferry or steamer calls at a pier where someone waits, or where a rider gets off
+      if (pctx) {
+        const ferries = list.filter(mv => mv.travel === 'water' && isFerry(mv.mod.meta)).map(mv => ({ id: mv.entry.id, m: mv.m }));
+        if (ferries.length) stepFerryCalls(ferries, pctx, dt, (x, z, tx, tz) => shipRouteTo(wgrid, x, z, tx, tz));
+      }
+      stepShips(by('water'), dt, wgrid, sharedRng);
+    }
     stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z), runwaysNow());
+    // Riding (0.74): a plane waiting on the runway lets its passengers off and takes the people waiting at the terminal
+    if (pctx) {
+      const flights = list.filter(mv => mv.travel === 'air' && mv.m.lands).map(mv => ({ id: mv.entry.id, m: mv.m, x: mv.m.x, z: mv.m.z }));
+      if (flights.length) stepFlights(flights, pctx);
+    }
     if (prof) pt = lap('movers.boatsPlanes', pt);
     if (pctx && people.length) {
       pctx.vehicles = roads.map(mv => { const p = poseOf(mv); return { x: p.x, z: p.z, heading: p.heading, v: mv.m.v }; });
@@ -2963,14 +2982,16 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, riding: p.state === 'ride' ? (p.rideMode || 'bus') : null, rides: { ...(p.rides || {}) }, rodeThere: p.rodeThere || 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
     },
     // Buses and their riders
+    // Riding (0.74): who is on each train, ferry and plane, and how often a ferry has called at a pier
+    ridersState() { return [...movers.values()].filter(mv => mv.m.riders && (mv.travel !== 'road' || isBus(mv.mod.meta))).map(mv => ({ id: mv.entry.id, travel: mv.travel, riders: [...mv.m.riders], calls: mv.m.calls || 0, callAt: mv.m.callAt || null })); },
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
     // Places people can go: part id, what can be done there and how many are using it
     // What a cell is to a person on foot (0.73): 'ground', 'pave', 'crosswalk', 'road', 'box', 'rail', 'trackCrossing', 'footway', 'platform', 'gate' or 'none'
     walkAt(x, z) { if (!ground || !data) return null; const pw = ensurePeopleWorld(); const k = Math.floor(z) * ground.width + Math.floor(x); return x < 0 || z < 0 || x >= ground.width || z >= ground.depth ? null : { kind: WALK_KIND[pw.walk.kind[k]], cost: pw.walk.cost[k], cross: pw.walk.cross[k] }; },
-    placesState() { if (!ground || !data) return []; return [...ensurePeopleWorld().places.values()].map(pl => ({ id: pl.id, does: [...pl.does], jobs: [...pl.jobs], spots: Object.fromEntries(Object.entries(pl.spots).map(([a, l]) => [a, l.map(sp => ({ x: sp.x, z: sp.z, access: [...sp.access] }))])), using: Object.fromEntries(Object.entries(pl.users).map(([a, us]) => [a, us.reduce((n, u) => n + (Array.isArray(u) ? u.length : u ? 1 : 0), 0)])) })); },
+    placesState() { if (!ground || !data) return []; return [...ensurePeopleWorld().places.values()].map(pl => ({ id: pl.id, does: [...pl.does], jobs: [...pl.jobs], spots: Object.fromEntries(Object.entries(pl.spots).map(([a, l]) => [a, l.map(sp => ({ x: sp.x, z: sp.z, access: [...sp.access] }))])), using: Object.fromEntries(Object.entries(pl.users).map(([a, us]) => [a, us.reduce((n, u) => n + (Array.isArray(u) ? u.length : u ? 1 : 0), 0)])), board: pl.board || null, landing: pl.landing ? [...pl.landing] : null })); },
     walkable(x, z) { return ground ? ensurePeopleWorld().walk.at(Math.floor(x), Math.floor(z)) : 0; },
     get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
     // Rails (0.31): the rail lines, the level crossings (closed: a train near) and the trains on them

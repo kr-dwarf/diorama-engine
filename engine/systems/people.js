@@ -50,6 +50,16 @@
 // red (looking one step on, for a corner), and at a level crossing they wait while it is closed. Over a road bridge
 // they walk on the footway along its side wall, and they walk across open station platforms. Once on the road they
 // keep going in front of a vehicle that is holding for them, and only stop for one passing across their way.
+//
+// Riding (0.74): someone going far (RIDE_FAR cells or more) takes a bus, a train or a boat when that saves most
+// of the walk: they walk to the nearest stop, station platform or pier, wait there, get on, get off at the one
+// nearest where they are going (or, after a long ride, at one nearer to it than where they got on) and walk the
+// rest of the way. Buses stop where people wait (as before), trains at every station, and a ferry or steamer calls
+// at a pier where someone waits or a rider wants to get off. At an airport people now and then fly away from the
+// terminal: they wait outside it, board a plane waiting on the runway, are away while it flies, and come back with
+// it at a later landing. Where trains or ferries run, people also take one now and then for a trip and come back.
+// Children do not ride, and nor does anyone walking out with family (0.71). Whether a far trip goes by a ride comes
+// from distances only, never from a person's own stream.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
 
@@ -128,6 +138,19 @@ function portalDefs(it) {
   return [{ x: 0, z: ld / 2 + 0.5, pose: 'stand', face: Math.PI, check: true }];
 }
 const INSIDE = { home: 99, shop: 3, school: 99, work: 4 };
+// Where people wait to board (0.74): on a station's platform by the track, at the end of a pier, outside an
+// airport terminal. mode: what calls there. Places do not 'do' board; it is only ever chosen as the way to go.
+export const BOARD = {
+  'rail-station': { mode: 'train', spots: [-0.62, 0.62].flatMap(x => [0.6, 1.5].map(z => ({ x, z, lift: 0.16, pose: 'wait', face: x < 0 ? -Math.PI / 2 : Math.PI / 2 }))) },
+  'halt-platform': { mode: 'train', spots: [-1.2, -0.4, 0.4, 1.2].map(z => ({ x: 0, z, lift: 0.1, pose: 'wait', face: Math.PI / 2 })) },
+  'old-station': { mode: 'train', spots: [-1.95, 1.95].flatMap(x => [-1, 1].map(z => ({ x, z, pose: 'wait', face: x < 0 ? Math.PI / 2 : -Math.PI / 2, check: true }))) },
+  'fishing-pier': { mode: 'boat', spots: [-0.19, 0.19].map(x => ({ x, z: 0.12, lift: 0.1, pose: 'wait', face: 0, reach: [0, -1.5] })) },
+  'airport-terminal': { mode: 'plane', spots: [-1.2, -0.4, 0.4, 1.2].map(x => ({ x, z: 1.5, pose: 'wait', face: Math.PI, check: true })) },
+};
+export const RIDE_FAR = 14;
+const RIDE_MOST = 240, TRAIN_SEATS = 40, BOAT_SEATS = 16, PLANE_SEATS = 30;
+// A boat that carries people: a ferry or a steamer, or any boat whose part says passengers: true (0.74)
+export const isFerry = meta => !!meta && meta.kind === 'mover' && meta.travel === 'water' && (meta.passengers === true || /ferry|steamer/.test(meta.name || ''));
 // Places where work is done in the open, at a spot in front of the part (0.53); elsewhere people work inside
 const OUTDOOR_WORK = new Set(['postbox', 'bench', 'bus-stop', 'streetlamp', 'recycling-bins', 'vegetable-garden', 'straw-stack', 'beehives', 'well']);
 
@@ -144,10 +167,10 @@ export function buildPlaces(list, walk) {
     if (!it.does.length) continue;
     const pl = { id: it.id, name: it.name, does: it.does, jobs: it.jobs || [], cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
     const own = (x, z) => x >= it.at[0] && x < it.at[0] + it.fw && z >= it.at[1] && z < it.at[1] + it.fd;
-    for (const act of it.does) {
+    for (const act of BOARD[it.name] ? [...it.does, 'board'] : it.does) {
       const sights = it.does.includes('visit');
       const out = act === 'work' && (OUTDOOR_WORK.has(it.name) || sights);
-      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
+      const defs = (act === 'board' && BOARD[it.name].spots) || (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);
@@ -180,6 +203,7 @@ export function buildPlaces(list, walk) {
       if (!pl.spots[act].length) delete pl.spots[act];
     }
     if (pl.spots.shop) lineSpots(pl, walk, own);
+    if (pl.spots.board) pl.board = BOARD[it.name].mode;
     if (Object.keys(pl.spots).length) places.set(pl.id, pl);
   }
   return places;
@@ -524,13 +548,16 @@ function decide(p, ctx, avoid) {
   if (!p.home || !places.has(p.home) || !places.get(p.home).spots.home) p.home = nearestHome(p, places);
   const homePl = p.home ? places.get(p.home) : null;
   const awake = awakeAt(p, ctx);
-  const goHome = () => homePl && goTo(p, homePl, 'home', 0, ctx);
+  // Riding (0.74): far places by bus, train or boat when that saves most of the walk
+  p.onward = null; p.viaRide = null;
+  const go = (pl, act, i) => rideThere(p, pl, act, i, ctx) || goTo(p, pl, act, i, ctx);
+  const goHome = () => homePl && go(homePl, 'home', 0);
   if (!awake) { p.lunch = false; if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
   // Back from lunch, or its time is over: lunch is done
   if (p.lunch && (avoid === 'shop' || avoid === 'sit' || !workTime(p, ctx) || ctx.hour >= lunchAt(p) + 1.25)) p.lunch = false;
   if (avoid !== 'work' && !p.lunch && workTime(p, ctx)) {
     const w = findWork(p, places);
-    if (w && goTo(p, w[1], 'work', w[2], ctx)) return;
+    if (w && go(w[1], 'work', w[2])) return;
   }
   if (avoid !== 'school' && schoolTime(p, ctx)) {
     const sc = nearestSchool(p, places);
@@ -558,6 +585,11 @@ function decide(p, ctx, avoid) {
     if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : (p.child ? 0.8 : 1.4) * (wk ? 1.8 : 1));
     // And only where there are two portals or more, one to go in and another to come out of (0.61)
     if ([...places.values()].filter(pl => pl.spots.portal).length >= 2) add('portal', wet ? 0.3 : (p.child ? 0.5 : 0.7) * (wk ? 1.3 : 1));
+    // Only where people can fly from (0.74): an airport terminal and a plane that lands
+    if (ctx.planes > 0 && !p.child && [...places.values()].some(pl => pl.board === 'plane')) add('fly', p.carry || ctx.hour < 7 || ctx.hour > 18 ? 0 : 0.6 * (wk ? 1.5 : 1));
+    // A trip on a train or boat and back (0.74), only where one can be taken, so other scenes choose as before
+    const tripBy = [...places.values()].some(pl => (pl.board === 'train' && ctx.trains > 0) || (pl.board === 'boat' && ctx.boats > 0));
+    if (tripBy) add('board', p.carry || p.child || ctx.hour < 7 || ctx.hour > 20 ? 0 : 1.2 * (wet ? 0.7 : 1) * (wk ? 1.4 : 1));
     if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1) * (errand ? 0.3 : 1) * (wk ? 0.7 : 1));
   }
   for (let tries = 0; tries < 4 && opts.length; tries++) {
@@ -566,10 +598,13 @@ function decide(p, ctx, avoid) {
     while (k < opts.length - 1 && (r -= opts[k][1]) > 0) k++;
     const [act] = opts.splice(k, 1)[0];
     if (act === 'home') { if (goHome()) return; continue; }
+    if (act === 'fly') { if (toFly(p, ctx)) return; continue; }
     // Places for it with room, nearest first; usually the nearest, sometimes the second or third
     const cands = [];
     for (const pl of places.values()) {
       if (!pl.spots[act] || (p.goal && p.goal.place === pl.id && avoid)) continue;
+      // A trip goes from a station with trains or a pier with a ferry, not from the airport
+      if (act === 'board' && !(pl.board === 'train' ? ctx.trains > 0 : pl.board === 'boat' && ctx.boats > 0)) continue;
       // Nobody walks in past a line (0.72)
       if (act === 'shop' && lineOf(pl, p.id)) continue;
       // A stall keeper on a break does not shop at their own counter
@@ -583,7 +618,7 @@ function decide(p, ctx, avoid) {
     if (!cands.length) continue;
     // At the weekend a little farther afield: up to the fifth nearest
     const pickI = Math.min(cands.length - 1, Math.floor(p.rng() * p.rng() * (ctx.weekend && !p.lunch ? 5 : 3)));
-    for (const [, pl, i] of [cands[pickI], ...cands.filter((_, j) => j !== pickI)].slice(0, 3)) if (goTo(p, pl, act, i, ctx)) return;
+    for (const [, pl, i] of [cands[pickI], ...cands.filter((_, j) => j !== pickI)].slice(0, 3)) if (go(pl, act, i)) return;
   }
   if (!goHome()) pause(p, 6 + p.rng() * 10);
 }
@@ -604,6 +639,7 @@ function arrive(p, ctx) {
     return;
   }
   p.trips++;
+  if (p.viaRide) { p.rodeThere = (p.rodeThere || 0) + 1; p.viaRide = null; }
   const act = p.goal.act, r = p.rng();
   if (act === 'home') { p.with = null; p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
   if (act === 'shop' && sp.inside) { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
@@ -629,7 +665,7 @@ function arrive(p, ctx) {
   }
   p.state = 'do';
   p.qLeft = null;
-  p.timer = act === 'sit' ? stay(ctx, 12 + r * 18, 20 + r * 40, 3) : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? stay(ctx, 40 + r * 60, 40 + r * 80, 4) : act === 'visit' ? stay(ctx, 18 + r * 22, 15 + r * 25, 3) : 6 + r * 6;
+  p.timer = act === 'sit' ? stay(ctx, 12 + r * 18, 20 + r * 40, 3) : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'board' ? 90 + r * 90 : act === 'fish' ? stay(ctx, 40 + r * 60, 40 + r * 80, 4) : act === 'visit' ? stay(ctx, 18 + r * 22, 15 + r * 25, 3) : 6 + r * 6;
   if (act === 'sit') nextTo(p, ctx);
 }
 
@@ -650,6 +686,8 @@ function leave(p, ctx, avoid) {
   p.action = 'stand';
   p.goal = null;
   p.state = 'idle';
+  // Tired of waiting for a bus, train or boat (0.74): walk the whole way after all
+  if (p.onward && walkOn(p, ctx, false)) return;
   decide(p, ctx, avoid);
   if (p.with) homeTogether(p, from, ctx);
 }
@@ -1151,7 +1189,17 @@ export function stopAlong(e, pl) {
 
 // Does rider r get off at stop stId? At their own stop after a short ride; after a long ride at any stop
 // (the bus's route may never pass their stop on the right side).
-function wantsOff(r, stId) {
+function wantsOff(r, stId, ctx) {
+  // Riding somewhere (0.74): off at the stop nearest the place, or after a long ride at one nearer to it than where
+  // they got on; after a very long ride anywhere
+  if (r.onward) {
+    if (stId === r.onward.to) return r.rideT >= 4;
+    if (r.rideT >= RIDE_MOST && stId !== r.rideFrom) return true;
+    if (r.rideT < 40) return false;
+    const dest = ctx.places.get(r.onward.place), st = ctx.places.get(stId), from = ctx.places.get(r.rideFrom);
+    if (!dest || !st) return true;
+    return !from || Math.hypot(st.cx - dest.cx, st.cz - dest.cz) < Math.hypot(from.cx - dest.cx, from.cz - dest.cz) - 4;
+  }
   if (r.rideTo === stId) return r.rideT >= (r.rideFrom === stId ? 25 : 6);
   return r.rideT >= (stId === r.rideFrom ? 90 : 40);
 }
@@ -1181,7 +1229,7 @@ export function stepBuses(buses, people, dt, ctx) {
       const needed = m.busStop === st.id || (s - m.t) >= (m.v * m.v) / (2 * 2.0) + 0.15;
       if (!needed || s < m.t - 0.15) continue;
       const waiting = people.some(p => p.state === 'do' && p.goal && p.goal.place === st.id && p.goal.act === 'wait');
-      const off = m.riders.some(id => { const r = ctx.byId.get(id); return r && wantsOff(r, st.id); });
+      const off = m.riders.some(id => { const r = ctx.byId.get(id); return r && wantsOff(r, st.id, ctx); });
       if ((waiting && m.riders.length < BUS_SEATS) || off) if (s < ts) { ts = s; target = st; }
     }
     if (!target) { m.busStop = null; continue; }
@@ -1193,12 +1241,12 @@ export function stepBuses(buses, people, dt, ctx) {
       const sp = target.spots.wait[Math.min(2, target.spots.wait.length - 1)];
       for (const id of [...m.riders]) {
         const r = ctx.byId.get(id);
-        if (!r || !wantsOff(r, target.id)) continue;
+        if (!r || !wantsOff(r, target.id, ctx)) continue;
         m.riders.splice(m.riders.indexOf(id), 1);
-        r.bus = null; r.rideTo = null; r.goal = null;
+        r.bus = null; r.rideTo = null; r.goal = null; r.rideMode = null;
         r.x = sp.access[0] + 0.5 + r.ox; r.z = sp.access[1] + 0.5 + r.oz;
         r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
-        decide(r, ctx, 'wait');
+        if (!(r.onward && walkOn(r, ctx, true))) decide(r, ctx, 'wait');
       }
       const others = stops.filter(s => s.id !== target.id);
       for (const p of people) {
@@ -1206,11 +1254,199 @@ export function stepBuses(buses, people, dt, ctx) {
         if (p.state !== 'do' || !p.goal || p.goal.place !== target.id || p.goal.act !== 'wait') continue;
         release(p, ctx.places);
         p.goal = null;
-        p.state = 'ride'; p.visible = false; p.bus = b.id; p.rideT = 0; p.rideFrom = target.id;
+        p.state = 'ride'; p.visible = false; p.bus = b.id; p.rideT = 0; p.rideFrom = target.id; p.rideMode = 'bus';
         p.rideTo = others.length ? others[Math.floor(p.rng() * others.length)].id : target.id;
+        if (p.onward) p.rideTo = p.onward.to;
+        p.rides = { ...p.rides, bus: ((p.rides && p.rides.bus) || 0) + 1 };
         m.riders.push(p.id);
       }
     }
+  }
+}
+
+// Riding (0.74). The stops of a kind: bus stops (places people wait at), or station platforms, piers and terminals.
+function stopsFor(mode, ctx) {
+  const n = mode === 'bus' ? ctx.buses : mode === 'train' ? ctx.trains : ctx.boats;
+  if (!(n > 0)) return [];
+  return [...ctx.places.values()].filter(pl => (mode === 'bus' ? pl.spots.wait : pl.board === mode && pl.spots.board));
+}
+// Going to place pl (spot i for act): by bus, train or boat when the walk to the nearest stop and from the stop
+// nearest pl is well under the whole way. Sets p.onward and starts the walk to the stop; false when walking is better.
+function rideThere(p, pl, act, i, ctx) {
+  if (p.child || p.with || !ctx.walk || act === 'wait' || act === 'board') return false;
+  const D = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+  if (D < RIDE_FAR) return false;
+  let best = null;
+  for (const mode of ['bus', 'train', 'boat']) {
+    const st = stopsFor(mode, ctx);
+    if (st.length < 2) continue;
+    const bact = mode === 'bus' ? 'wait' : 'board';
+    const near = (x, z, free) => {
+      let b = null, bd = Infinity;
+      for (const s of st) {
+        if (free && freeSpot(s, bact, p.id) < 0) continue;
+        const d = Math.hypot(s.cx - x, s.cz - z);
+        if (d < bd - 1e-9 || (Math.abs(d - bd) <= 1e-9 && s.id < b.id)) { bd = d; b = s; }
+      }
+      return b && [b, bd];
+    };
+    const from = near(p.x, p.z, true), to = near(pl.cx, pl.cz, false);
+    if (!from || !to || from[0] === to[0]) continue;
+    const walk = from[1] + to[1];
+    if (walk <= 0.7 * D && (!best || walk < best.walk)) best = { mode, bact, from: from[0], to: to[0], walk };
+  }
+  if (!best) return false;
+  if (!goTo(p, best.from, best.bact, freeSpot(best.from, best.bact, p.id), ctx)) return false;
+  p.onward = { place: pl.id, act, i, mode: best.mode, to: best.to.id };
+  return true;
+}
+// Off the bus, train or boat (or tired of waiting for it): on to the place they were going. false when it is gone.
+function walkOn(p, ctx, rode) {
+  const o = p.onward;
+  p.onward = null;
+  const pl = o && ctx.places.get(o.place);
+  if (!pl || !pl.spots[o.act]) return false;
+  const i = INSIDE[o.act] ? o.i : freeSpot(pl, o.act, p.id);
+  if (i < 0 || i >= pl.spots[o.act].length || !goTo(p, pl, o.act, i, ctx)) return false;
+  if (rode) p.viaRide = rode === true ? 'yes' : rode;
+  return true;
+}
+// To the airport to fly away (0.74): the nearest terminal with a free place to wait outside it
+function toFly(p, ctx) {
+  const ts = [...ctx.places.values()].filter(pl => pl.board === 'plane' && pl.spots.board).sort((a, b) => Math.hypot(a.cx - p.x, a.cz - p.z) - Math.hypot(b.cx - p.x, b.cz - p.z) || (a.id < b.id ? -1 : 1));
+  for (const t of ts) { const i = freeSpot(t, 'board', p.id); if (i >= 0 && goTo(p, t, 'board', i, ctx)) return true; }
+  return false;
+}
+function boardOn(p, m, id, st, mode, ctx) {
+  release(p, ctx.places);
+  p.goal = null; p.state = 'ride'; p.visible = false; p.lift = 0; p.bus = id; p.rideMode = mode; p.rideT = 0; p.rideFrom = st.id;
+  p.rideTo = p.onward ? p.onward.to : null;
+  p.rides = { ...p.rides, [mode]: ((p.rides && p.rides[mode]) || 0) + 1 };
+  m.riders.push(p.id);
+}
+function alight(r, st, ctx) {
+  const sp = st.spots.board[0], mode = r.rideMode;
+  r.bus = null; r.rideTo = null; r.goal = null; r.rideMode = null;
+  r.x = sp.access[0] + 0.5 + r.ox; r.z = sp.access[1] + 0.5 + r.oz;
+  r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
+  if (!(r.onward && walkOn(r, ctx, true))) decide(r, ctx, mode === 'plane' ? 'fly' : 'board');
+}
+// Riders who have been on longer than most (seconds) get off at the walkable cell nearest (x, z)
+function stepOff(m, ctx, x, z, most) {
+  for (const rid of [...m.riders]) {
+    const r = ctx.byId.get(rid);
+    if (r && r.rideT < most) continue;
+    m.riders.splice(m.riders.indexOf(rid), 1);
+    if (!r) continue;
+    const c = nearestWalkable(ctx.walk, x, z);
+    r.bus = null; r.rideTo = null; r.rideMode = null; r.goal = null; r.onward = null;
+    r.x = c[0] + 0.5; r.z = c[1] + 0.5; r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
+    decide(r, ctx, 'board');
+  }
+}
+// At a stop: riders who want to get off do, then people waiting there get on, up to the seats
+function exchange(m, id, st, mode, ctx, seats, off) {
+  m.riders = m.riders || [];
+  for (const rid of [...m.riders]) {
+    const r = ctx.byId.get(rid);
+    if (r && !off(r)) continue;
+    m.riders.splice(m.riders.indexOf(rid), 1);
+    if (r) alight(r, st, ctx);
+  }
+  for (const p of ctx.people) {
+    if (m.riders.length >= seats) break;
+    if (p.state === 'do' && p.goal && p.goal.place === st.id && p.goal.act === 'board') boardOn(p, m, id, st, mode, ctx);
+  }
+}
+// Trains (0.74): at every station they stop at, riders get off and people waiting on the platform get on.
+// trains: [{ id, m }] with m.dwell and m.served (the station's id) from stepTrains.
+export function stepTrainRiders(trains, ctx) {
+  for (const t of trains) {
+    const m = t.m;
+    // A train that has not stopped at a station for a long while (it runs round a loop): riders who have been on it
+    // longer than the longest ride step off beside the track the next time it stands still
+    if (m.riders && m.riders.length && m.v < 0.05 && Number.isFinite(t.x)) stepOff(m, ctx, t.x, t.z, RIDE_MOST);
+    if (!(m.dwell > 0) || !m.served || m.exchanged === m.servedOdo) continue;
+    m.exchanged = m.servedOdo;
+    const st = ctx.places.get(m.served);
+    if (st && st.board === 'train') exchange(m, t.id, st, 'train', ctx, TRAIN_SEATS, r => wantsOff(r, st.id, ctx));
+  }
+}
+// Boats (0.74): a ferry or steamer calls at the nearest pier where someone waits or a rider wants off, stops at
+// its landing for a few seconds while people get off and on, then goes on its way. boats: [{ id, m }] with the
+// ship's x, z and route; routeTo(x, z, tx, tz) is a route over the water or null. Piers have pl.landing.
+export function stepFerryCalls(boats, ctx, dt, routeTo) {
+  const piers = [...ctx.places.values()].filter(pl => pl.board === 'boat' && pl.landing);
+  for (const b of boats) {
+    const s = b.m;
+    s.riders = s.riders || [];
+    if (s.dwell > 0) {
+      s.dwell -= dt; s.v = 0;
+      if (s.dwell <= 0) { s.dwell = 0; s.lastCall = s.callAt; s.callAt = null; s.route = []; }
+      continue;
+    }
+    if (s.lastCall) { const lc = ctx.places.get(s.lastCall); if (!lc || !lc.landing || Math.hypot(lc.landing[0] - s.x, lc.landing[1] - s.z) > 4) s.lastCall = null; }
+    if (s.callAt) {
+      const pl = ctx.places.get(s.callAt);
+      if (!pl || !pl.landing) { s.callAt = null; s.route = []; continue; }
+      if (Math.hypot(pl.landing[0] - s.x, pl.landing[1] - s.z) < 0.9) {
+        s.dwell = 4; s.v = 0; s.calls = (s.calls || 0) + 1;
+        exchange(s, b.id, pl, 'boat', ctx, BOAT_SEATS, r => wantsOff(r, pl.id, ctx));
+      } else if (!s.route || !s.route.length) s.route = [[pl.landing[0], pl.landing[1]]];
+      continue;
+    }
+    let best = null, bd = Infinity;
+    for (const pl of piers) {
+      if (pl.id === s.lastCall || (s.noRoute && s.noRoute.has(pl.id))) continue;
+      const waiting = s.riders.length < BOAT_SEATS && ctx.people.some(p => p.state === 'do' && p.goal && p.goal.place === pl.id && p.goal.act === 'board');
+      const off = s.riders.some(id => { const r = ctx.byId.get(id); return r && wantsOff(r, pl.id, ctx); });
+      if (!waiting && !off) continue;
+      const d = Math.hypot(pl.landing[0] - s.x, pl.landing[1] - s.z);
+      if (d < bd || (d === bd && pl.id < best.id)) { bd = d; best = pl; }
+    }
+    if (!best) continue;
+    const r = routeTo(s.x, s.z, best.landing[0], best.landing[1]);
+    if (r) { s.callAt = best.id; s.route = r; } else (s.noRoute = s.noRoute || new Set()).add(best.id);
+  }
+}
+// Planes (0.74): while a plane waits on the runway, the passengers it brought back get off at the nearest terminal
+// and the people waiting outside it get on. planes: [{ id, m, x, z }] with m.phase from the landing planes.
+export function stepFlights(planes, ctx) {
+  const terms = [...ctx.places.values()].filter(pl => pl.board === 'plane' && pl.spots.board);
+  for (const f of planes) {
+    const m = f.m;
+    m.riders = m.riders || [];
+    const term = terms.slice().sort((a, b) => Math.hypot(a.cx - f.x, a.cz - f.z) - Math.hypot(b.cx - f.x, b.cz - f.z) || (a.id < b.id ? -1 : 1))[0];
+    // A plane that cannot land any more (no runway, no terminal) lets its passengers off at the terminal after a while
+    if (m.riders.length && (!term || m.phase === 'fly')) {
+      if (term) {
+        for (const rid of [...m.riders]) {
+          const r = ctx.byId.get(rid);
+          if (r && r.rideT < 2 * RIDE_MOST) continue;
+          m.riders.splice(m.riders.indexOf(rid), 1);
+          if (r) alight(r, term, ctx);
+        }
+      } else stepOff(m, ctx, f.x, f.z, 2 * RIDE_MOST);
+    }
+    if (m.phase !== 'wait') { m.boarded = false; continue; }
+    if (m.boarded || !term || Math.hypot(term.cx - f.x, term.cz - f.z) > 40) continue;
+    m.boarded = true;
+    exchange(m, f.id, term, 'plane', ctx, PLANE_SEATS, r => r.rideT >= 30);
+  }
+}
+// Piers' landings (0.74): the water cell just off the end of each pier, where a boat stops. isWater(x, z) on cells.
+export function pierLandings(places, isWater) {
+  for (const pl of places.values()) {
+    if (pl.board !== 'boat') continue;
+    const end = toGrid(pl, 0, 1.6);
+    let best = null, bd = Infinity;
+    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+      const x = Math.floor(end.x) + dx, z = Math.floor(end.z) + dz;
+      if (!isWater(x, z)) continue;
+      const d = Math.hypot(x + 0.5 - end.x, z + 0.5 - end.z);
+      if (d < bd) { bd = d; best = [x + 0.5, z + 0.5]; }
+    }
+    pl.landing = best;
   }
 }
 
@@ -1220,7 +1456,7 @@ export function dropRiders(m, ctx, x, z) {
     const r = ctx.byId.get(id);
     if (!r) continue;
     const c = nearestWalkable(ctx.walk, x, z);
-    r.bus = null; r.rideTo = null; r.goal = null;
+    r.bus = null; r.rideTo = null; r.goal = null; r.rideMode = null; r.onward = null;
     r.x = c[0] + 0.5; r.z = c[1] + 0.5; r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
   }
   m.riders = [];

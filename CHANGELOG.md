@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.74.0 — riding
+
+The fifth step of people and connections: people now ride buses, trains, boats and planes to get places, and
+take trips on them. No new parts.
+
+- **Far trips:** someone going far takes a bus, a train or a boat when the walk to the nearest stop and from the
+  stop nearest where they are going is well under the whole walk. They walk to the stop, wait, get on, get off at
+  the stop nearest where they are going (or, after a long ride, at one nearer to it than where they got on) and
+  walk the rest of the way.
+- **Stations:** station platforms (rail-station, halt-platform, old-station) have places to wait; every train that
+  stops at a station lets its riders off and takes the people waiting there. A train that runs round a loop
+  without a station lets riders who have been on a long while off beside the track when it stands still.
+- **Piers:** fishing piers have places to wait and a landing on the water off their end. A ferry or steamer calls
+  at the nearest pier where someone waits or a rider wants to get off, stops at its landing for a few seconds and
+  goes on its way.
+- **Trips:** where trains or ferries run, people now and then take one for a trip and come back.
+- **Flying:** at an airport people now and then fly away: they wait outside the terminal, board a plane waiting on
+  the runway, are away while it flies and come back with it at a later landing.
+- **Who rides:** children do not ride, and nor does anyone walking out with family. Nobody rides forever.
+- **Counts:** peopleState gives what each person is riding now, rides by kind and trips that went by a ride;
+  placesState gives each place's kind of ride and a pier's landing; ridersState gives who is on each vehicle and
+  how often a ferry has called.
+
 ## 0.73.0 — walking routes
 
 The fourth step of people and connections: people now walk the way people do in a town, on pavements and across

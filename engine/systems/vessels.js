@@ -94,6 +94,11 @@ export function shipRoute(grid, x, z, rng, away = null, pull = true) {
   }
   const pickFrom = far.length ? far : pool;
   const goal = pickFrom[Math.floor(rng() * pickFrom.length) % pickFrom.length];
+  return routeAlong(grid, x, z, start, goal, prev, useOpen, pull);
+}
+
+// The turn points from start to goal over the bfs tree (prev)
+function routeAlong(grid, x, z, start, goal, prev, useOpen, pull) {
   const cells = [];
   for (let i = goal; i >= 0 && i !== start; i = prev[i]) cells.push(i);
   cells.reverse();
@@ -111,6 +116,18 @@ export function shipRoute(grid, x, z, rng, away = null, pull = true) {
   return out;
 }
 
+// A route from (x, z) to the water cell at (tx, tz) (0.74: a boat calling at a pier), or null when there is no way
+export function shipRouteTo(grid, x, z, tx, tz) {
+  const start = cellOf(grid, x, z), goal = cellOf(grid, tx, tz);
+  if (start < 0 || goal < 0 || !grid.water[start] || !grid.water[goal]) return null;
+  if (start === goal) return [[tx, tz]];
+  const { dist, prev } = bfs(grid, start);
+  if (!(dist[goal] >= 0)) return null;
+  const r = routeAlong(grid, x, z, start, goal, prev, false, true);
+  if (r.length) r[r.length - 1] = [tx, tz];
+  return r;
+}
+
 // s: { x, z, h, v, vmax, len, route, wait, id }
 export function seatShip(s, grid, x, z, rng) {
   const p = isWaterAt(grid, x, z) ? [x, z] : nearestWater(grid, x, z, 3);
@@ -124,6 +141,8 @@ export function seatShip(s, grid, x, z, rng) {
 export function stepShips(list, dt, grid, rng) {
   if (dt <= 0) return;
   for (const s of list) {
+    // Stopped at a pier, or arrived at one and about to stop there (0.74, see stepFerryCalls)
+    if (s.dwell > 0 || (s.callAt && (!s.route || !s.route.length))) { s.v = 0; continue; }
     if (!s.route || !s.route.length) {
       s.route = shipRoute(grid, s.x, s.z, s.rng || rng);
       if (!s.route.length) { s.v = 0; continue; }
