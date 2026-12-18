@@ -1,0 +1,41 @@
+# Try it yourself
+
+A short list to try on a phone and on a computer. The tests run the engine without a screen, so how things look and
+feel under a finger or a mouse is checked here, by hand. Each line says what to do and what should happen.
+In Korean: [`try-it.ko.md`](try-it.ko.md).
+
+## On a phone
+
+1. **Open** the page and pick the small town example. The scene shows, and a hint says what one and two fingers do.
+   Close it; it does not come back.
+2. **Look around:** one finger turns the view, two fingers zoom and slide. The **Back to the whole view** button on the
+   scene brings the whole town back.
+3. **Panel:** touch the scene. The panel folds down to the clock, the tools and the tool's settings.
+4. **Place with two taps:** pick a house and tap the ground once. A green or red outline shows where it would go, and
+   a strip at the top says to tap again. Tap the same spot: the house is placed. Tap a road: the outline turns red and
+   nothing is placed.
+5. **End button:** start a row or a road, then press **End** on the strip. The strip goes away and nothing is left
+   half done.
+6. **Buttons:** every button, chip and arrow can be hit with a thumb without hitting the one next to it.
+7. **Pick several:** in the edit tool, **Pick several**, tap three parts, then move them with two taps. Undo once:
+   all three go back.
+8. **Failure message:** try to place a house on the sea twice. A red message shows a little longer, with "(×2)" the
+   second time.
+9. **Save and open:** save under a name, open another example, then open the saved one. It is the same as before.
+
+## On a computer
+
+1. **Open** the page in a browser at full width. The clock, the tools and the tool's settings stay at the top of the
+   panel while the sections under them scroll.
+2. **Mouse:** drag to turn, right-drag to slide, wheel to zoom toward the pointer. A part is placed with one click,
+   with a green or red preview under the pointer first.
+3. **Keys:** R turns the part, Esc ends a line of roads, Delete removes a picked part, Ctrl+Z and Ctrl+Y undo and redo.
+4. **Pick several:** drag a box over a few parts, Ctrl+C, Ctrl+V and click to paste them. Undo takes the paste back in
+   one step.
+5. **Painting:** in the water tool, drag across the ground; one undo takes the whole drag back.
+6. **Your scene is kept:** change something, then open an example. It asks first, and **Go back to the scene before**
+   brings your scene back.
+7. **Files:** **Save to a file**, then **Open a file** with it. The scene is the same.
+8. **A long run:** leave a busy example running for ten minutes. It keeps moving smoothly, and people go home at night.
+
+If something does not happen as written, note which line and on what phone or browser.

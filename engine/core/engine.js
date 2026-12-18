@@ -1750,7 +1750,8 @@ export function createEngine(canvas, opts = {}) {
       const mv = movers.get(t.id);
       if (!mv) return { ok: false, code: 'notFound', reason: 'nothing there to change' };
       if (!ch.params || typeof ch.params !== 'object') return { ok: true, same: true };
-      const params = withColors({ ...(mv.entry.params || {}), ...ch.params });
+      // exact (0.82): undo and redo put the settings back as they were, so none are merged in or filled with defaults
+      const params = withColors(ch.exact ? { ...ch.params } : { ...(mv.entry.params || {}), ...ch.params });
       let obj = null;
       try { obj = mv.mod.build(makeCtx(mv.entry.id), paramsFor(mv.mod, params)); } catch { obj = null; }
       if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
@@ -1774,7 +1775,7 @@ export function createEngine(canvas, opts = {}) {
     const old = inst.entry;
     const rotate = ch.rotate === undefined || ch.rotate === null ? old.rotate : ((Math.round(Number(ch.rotate) / 90) * 90) % 360 + 360) % 360;
     if (!Number.isFinite(rotate)) return { ok: false, code: 'badRotate', reason: 'turn by 0, 90, 180 or 270 degrees' };
-    const params = withColors(ch.params && typeof ch.params === 'object' ? { ...(old.params || {}), ...ch.params } : { ...(old.params || {}) });
+    const params = withColors(ch.params && typeof ch.params === 'object' ? (ch.exact ? { ...ch.params } : { ...(old.params || {}), ...ch.params }) : { ...(old.params || {}) });
     const [fw, fd] = footprintOf(inst.mod, rotate);
     const cx = old.at[0] + inst.fw / 2, cz = old.at[1] + inst.fd / 2;
     let at;
@@ -2632,6 +2633,7 @@ export function createEngine(canvas, opts = {}) {
     undoStack = []; redoStack = [];
     historyChanged();
   }
+  const clone = v => JSON.parse(JSON.stringify(v));
   // What it takes to put a thing back exactly as it is now
   function snapshotOf(target) {
     const t = target || {};
@@ -2639,20 +2641,20 @@ export function createEngine(canvas, opts = {}) {
       const inst = instances.get(t.id);
       if (!inst) return null;
       const e = inst.entry;
-      return { kind: 'part', id: e.id, ref: e.part, g: { gx: e.at[0] + inst.fw / 2, gz: e.at[1] + inst.fd / 2 }, at: [...e.at], rotate: e.rotate || 0, params: { ...describe(t).params, colors: colorsOf(e) } };
+      // the settings as written (0.82), not filled with defaults, so undo gives back the same file
+      return { kind: 'part', id: e.id, ref: e.part, g: { gx: e.at[0] + inst.fw / 2, gz: e.at[1] + inst.fd / 2 }, at: [...e.at], rotate: e.rotate || 0, params: clone(e.params || {}) };
     }
     if (t.kind === 'mover') {
       const mv = movers.get(t.id);
       if (!mv) return null;
       const p = poseOf(mv);
-      return { kind: 'mover', id: mv.entry.id, ref: mv.entry.part, g: { gx: p.x, gz: p.z }, rotate: 0, params: { ...describe(t).params, colors: colorsOf(mv.entry) } };
+      return { kind: 'mover', id: mv.entry.id, ref: mv.entry.part, g: { gx: p.x, gz: p.z }, rotate: 0, params: clone(mv.entry.params || {}) };
     }
     return null;
   }
   const putBack = s => api.place(s.ref, s.g, s.params, s.rotate, s.id);
   const takeAway = s => api.remove({ kind: s.kind, id: s.id });
-  const editTo = (s, v) => api.edit({ kind: s.kind, id: s.id }, s.kind === 'part' ? { params: v.params, rotate: v.rotate, at: v.at } : { params: v.params });
-  const clone = v => JSON.parse(JSON.stringify(v));
+  const editTo = (s, v) => api.edit({ kind: s.kind, id: s.id }, s.kind === 'part' ? { params: v.params, rotate: v.rotate, at: v.at, exact: true } : { params: v.params, exact: true });
   const landNow = () => ({ hills: ground.hills, terrain: data.ground.terrain ? clone(data.ground.terrain) : null, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width, ...(r.tunnel ? { tunnel: true } : {}) })), rails: (data.ground.rails || []).map(r => ({ from: [...r.from], to: [...r.to] })) });
   // Every part and vehicle as it is, cheaply: what a land change may take away
   function thingsNow() {
@@ -2713,7 +2715,16 @@ export function createEngine(canvas, opts = {}) {
     }
     return any ? { ok: true } : { ok: false, code: 'failed', reason: 'none of it could be done' };
   }
-  const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before), land: landBack,
+  // Undoing a remove puts the part back at its old place in the list too (0.82), so the saved file is the same as before
+  async function backInPlace(t) {
+    const r = await putBack(t);
+    if (okRes(r) && t.kind === 'part' && Number.isInteger(t.index)) {
+      const i = data.parts.findIndex(p => p.id === t.id);
+      if (i >= 0 && i !== t.index) { const [e] = data.parts.splice(i, 1); data.parts.splice(Math.min(t.index, data.parts.length), 0, e); }
+    }
+    return r;
+  }
+  const UNDO = { place: s => takeAway(s.thing), remove: s => backInPlace(s.thing), edit: s => editTo(s.thing, s.before), land: landBack,
     row: s => runGroup([...s.steps].reverse(), UNDO), set: s => runGroup([...s.steps].reverse(), UNDO), group: s => runGroup([...s.steps].reverse(), UNDO) };
   const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after), land: s => api.setLand(s.after),
     row: s => runGroup(s.steps, REDO), set: s => runGroup(s.steps, REDO), group: s => runGroup(s.steps, REDO) };
@@ -2958,6 +2969,7 @@ export function createEngine(canvas, opts = {}) {
     },
     remove(target) {
       const thing = snapshotOf(target);
+      if (thing && thing.kind === 'part') thing.index = data.parts.findIndex(p => p.id === thing.id);
       const res = removeThing(target);
       if (okRes(res)) { rec('remove', { kind: target.kind, id: target.id }); if (thing) remember({ op: 'remove', thing }); }
       return res;
@@ -2969,7 +2981,7 @@ export function createEngine(canvas, opts = {}) {
         const after = snapshotOf(target);
         if (before && after) remember({ op: 'edit', thing: { kind: before.kind, id: before.id }, before, after });
         const c = change || {};
-        rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}), ...(res.moved ? { at: res.at } : {}) });
+        rec('edit', { kind: target.kind, id: target.id, ...(c.params ? { params: c.params } : {}), ...(c.params && c.exact ? { exact: true } : {}), ...(c.rotate !== undefined && c.rotate !== null ? { rotate: c.rotate } : {}), ...(res.moved ? { at: res.at } : {}) });
       }
       return res;
     },
@@ -2994,7 +3006,7 @@ export function createEngine(canvas, opts = {}) {
   const REPLAY_OPS = {
     place: a => api.place(a.ref, P(a.at), a.params || {}, a.rotate || 0, a.id),
     remove: a => api.remove(a),
-    edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate, at: a.at }),
+    edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate, at: a.at, ...(a.exact ? { exact: true } : {}) }),
     road: a => api.addRoad(P(a.a), P(a.b), a.width, typeof a.tunnel === 'boolean' ? { tunnel: a.tunnel } : {}),
     cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
     rail: a => api.addRail(P(a.a), P(a.b)),

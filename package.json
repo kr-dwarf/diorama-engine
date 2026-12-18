@@ -1,6 +1,6 @@
 {
   "name": "diorama-engine",
-  "version": "0.81.0",
+  "version": "0.82.0",
   "description": "A tiny web 3D diorama engine: type a grid size, plug in AI-made parts, and the engine runs time, seasons, weather, roads and traffic.",
   "license": "MIT",
   "type": "module",

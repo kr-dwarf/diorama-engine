@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.82.0 — final check
+
+The final check after sizes, features and UI/UX. Nothing big came up; three small things were fixed. No new parts.
+
+- **Undo gives back the same file:** undoing a move, a settings change or a move of several parts used to write each
+  part's default settings into the scene file (a traffic light got `"height": 2.5`), and undoing a remove put the part
+  back at the end of the list. The scene looked the same, but the file was not. Undo and redo now keep the settings
+  exactly as they were written, an undone change takes away a setting it had added, and a part put back goes to its
+  old place in the list. Replays record this too.
+- **Usage guide:** `docs/usage.md` and `docs/usage.ko.md` have a new section on what came in 0.70 to 0.81: daily
+  life, the size chart and `name@2`, the 0.80 tools and the 0.81 mouse and touch changes.
+- **Try it yourself:** `docs/try-it.md` and `docs/try-it.ko.md` list what to try on a phone and on a computer, since
+  the tests run without a screen.
+- One unused text (`edit.paintNone`) was taken out of both languages.
+- **The check itself:** every example saves and opens again the same, random edits in four examples undo and redo
+  to the same file and all the way back to the start, long runs keep memory flat, English and Korean texts match,
+  and no brand names were found. `test/v082.test.mjs` checks the undo fixes and the new guides.
+
 ## 0.81.0 — UI/UX
 
 The last step of sizes, features and UI/UX before the final check: the screen made easier to use with a mouse and with fingers.

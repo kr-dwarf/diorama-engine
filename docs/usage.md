@@ -511,6 +511,68 @@ stayed level, measured from the fifth minute, after the first trains, weather an
 exits with 1 if memory grew by more than 15 percent, the scene meshes by more than 10 percent, or the set world did
 not come back to the same meshes.
 
+## What came in 0.70 to 0.81
+
+A short tour of what changed for someone using the page. The full list is in `CHANGELOG.md`.
+
+### Daily life (0.70 to 0.77)
+
+- **Days and the Weekend:** the clock counts days from day 0, a Monday. Days 5 and 6 of each week are the weekend: no
+  school, and clerks, teachers and mail carriers have the day off, while shopkeepers, cooks, police, doctors and the rest
+  keep their hours. People off work sleep in and go out more.
+- **A working day:** people go to work or school, step out for lunch on working days, often stop at a shop on the way home, and go home
+  at night. In a scene with no houses they walk off the edge of the ground at night and come back in the morning.
+- **People together:** family and friends wave when they pass, stop to talk when nobody is in a hurry, and sometimes go
+  out together. People wait in a short line outside a full shop and sit on a bench near someone they know.
+- **Walking routes:** people keep to the pavement, cross at crosswalks and wait for the light, walk over bridges on the
+  footway and cross the railway at level crossings and stations.
+- **Riding:** for a far trip people walk to a bus stop, station or pier, ride, and walk the rest of the way.
+- **Weather and seasons:** in rain people without an umbrella hurry and plans change; snow and fog slow everyone; in
+  winter people go home earlier.
+- **Small events:** delivery trucks go round the shops, a house now and then catches fire and the fire engine comes,
+  and someone taken ill is fetched by the ambulance. A scene with no fire engine has no fires, and one with no
+  ambulance has nobody taken ill.
+- **The clock:** the examples and new scenes pass a day in 12 minutes (clock speed 120).
+
+### Sizes (0.78 and 0.79)
+
+- **The size chart:** one cell is 2.5 m and a grown person about 1.7 m. `docs/size-chart.md` gives the range for each
+  kind of thing, and `node tools/size-chart.mjs` measures every part against it.
+- **`name@2`:** the 54 parts that were outside the chart have a second version, such as `bus-basic@2`, stretched to fit.
+  Packs, sets and examples use `@2`. The `@1` versions stay as they were, so an old scene opens and drives exactly as
+  before.
+
+### Easier tools (0.80)
+
+- **Your scene is kept:** opening an example, a file, a pasted scene or a new ground over your own changes asks first,
+  and keeps your scene as the scene before. **Go back to the scene before** swaps them.
+- **Files and names:** **Save to a file** and **Open a file** in the panel, and up to 8 scenes saved under names in the
+  browser (**Save under this name**).
+- **Roads in one go:** each road, rail or double rail starts where the last one ended. Tap the same point again, press
+  Esc or **Stop joining** to end.
+- **Painting by dragging:** water, hills and erasing paint while you drag; the whole drag is one undo step. In those
+  tools the right button or two fingers turn the view.
+- **Keys:** R turns, Delete or Backspace removes what the edit tool picked, Esc ends a line of roads or picking several.
+- **Pick several:** in the edit tool, drag a box or tap parts (Shift adds). Move, copy and paste (Ctrl+C, Ctrl+V) or
+  remove them together, each as one undo step. If one of them does not fit, none move.
+
+### Mouse and touch (0.81)
+
+- **Placing with two taps:** on a touch screen the first tap shows where the part, set, row, copy, move or road end
+  would go, green if it fits and red if not. A second tap on the same spot does it; a tap somewhere else shows that
+  spot instead. A mouse places at once.
+- **On a phone** touching the scene folds the panel, so more of the scene shows.
+- **Back to the whole view:** touch screens get a button for it on the scene, and a one-time hint of what one and two
+  fingers do.
+- **Bigger buttons:** on touch screens buttons and chips are at least 44 px.
+- **On a computer** the clock, the tools and the tool's settings stay at the top of the panel, and the sections under
+  them scroll.
+- **Failure messages** stay longer and are drawn in red; the same message again shows "(×2)".
+- **The mode strip:** while roads are joined, a row waits for its end, parts are picked, moved or pasted, or a touch
+  waits for its second tap, a strip on the scene says so. Its **End** button stops it.
+
+To check these on your own phone and computer, see [`try-it.md`](try-it.md).
+
 ## 7. Tests
 
 ```
