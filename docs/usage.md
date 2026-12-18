@@ -149,7 +149,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 
 | Field | Meaning |
 |---|---|
-| `engine` | scene format version. 0.2 to 0.8 all open |
+| `engine` | scene format version. 0.2 to 0.9 all open. The page saves 0.9 (0.65): 0.8 with runs of like parts (below) |
 | `seed` | fixes every random choice, so the same file always looks the same |
 | `ground.width`, `ground.depth` | grid size in cells, 4-400 (bigger is cut to 400; 0.28) |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
@@ -167,6 +167,15 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `pins` | `{ "name@version": sha256 }`, written on save. A part whose file no longer matches its pin becomes a gray box (a mover is left out), so a changed part never silently changes your scene |
 
 Cell (x, z) is the cell in column x and row z, counted from 0. A 2×2 part at `[5, 9]` covers cells 5-6 and 9-10.
+
+Runs of like parts (format 0.9, 0.65). Parts placed one after another with the same `part`, `params` and `rotate` (a
+row of trees, a street of houses) may be written once: `{ "part": "tree-basic@1", "params": { "height": 3 }, "run":
+[x1, z1, x2, z2, ...], "ids": 3 }`. `ids` is a number when the ids count up from it as `<name>-3`, `<name>-4`, ... (the
+way the editor names parts), or a list where a number n stands for `<name>-n` and text is the id itself. `params` and
+`rotate` may be left out when empty or 0, here and on a single part. The page writes files, the autosave and share
+links this way, each part or run on one line, so a big town's file is about a tenth of its 0.64 size;
+`engine.serialize({ compact: true })` gives it, and `engine.serialize()` still gives one entry per part. A 0.9 file
+needs engine 0.65 or later.
 
 Roads cover whole cells. A width-2 road's center line sits on a cell edge (like 12), a width-3 road's
 on a cell center (like 14.5). The engine snaps roads that do not line up and merges overlapping ones.
@@ -387,6 +396,9 @@ the phone's graphics and has to be tried there). On a ground up to 120 cells acr
 ground. On a bigger one they cover a square around what the camera looks at, which shrinks as the camera comes closer,
 so shadows stay sharp up close; zoomed right out, the square covers the whole ground again (0.28).
 Grounds over 200 cells across can be slow on a phone; a computer handles 400 x 400 with ten thousand trees.
+Since 0.65, on a ground of more than 16 squares (more than 256 x 256 cells) a kind is drawn from look-alikes from 12
+copies instead of 32, because a big land holds many kinds, a few dozen of each; smaller grounds, every example scene
+among them, are drawn as before.
 
 ## Sets
 

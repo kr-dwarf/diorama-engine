@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.65.0 — copies drawn together sooner, smaller scene files
+
+The third step to big land.
+
+- **Drawn together sooner on big land:** on a ground of more than 16 squares (more than 256 x 256 cells) a kind whose
+  copies differ (a tree) is drawn from look-alikes from 12 copies instead of 32. A big land holds many kinds, a few
+  dozen of each, and each copy drawn alone costs a handful of draw calls: a 400 x 400 test with 145 kinds, 20 of each,
+  went from 608 parts drawn alone to 60, and from 3271 meshes to 1824. Smaller grounds, every example scene among them,
+  are drawn as before.
+- **Smaller scene files (format 0.9):** parts placed one after another with the same settings and turn are written
+  once, as a run of places and the number their ids start from; empty settings and a turn of 0 are left out. The page's
+  file, autosave and share links use it, with each part, run or mover on one line. A 400 x 400 test town of 4500 parts
+  went from 730 KB to 59 KB. The order of the parts stays the same, so a scene opens exactly as it was saved. Files
+  from 0.2 to 0.8 still open; a 0.9 file needs 0.65 or later.
+- `engine.serialize({ compact: true })` gives format 0.9; `engine.serialize()` still gives one entry per part.
+  `packParts`, `unpackParts`, `compactScene` and `sceneText` are in `engine/core/scene.js`.
+
 ## 0.64.0 — far things drawn simpler
 
 The second step to big land. Up close nothing changes, and every example scene looks as before from where the camera

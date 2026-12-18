@@ -1,6 +1,6 @@
 // Control panel: the engine's user. It never reaches inside the engine, only calls its public API.
 import { createEngine } from '../engine/core/engine.js';
-import { formatHM, LIMITS } from '../engine/core/scene.js';
+import { formatHM, LIMITS, sceneText, compactScene } from '../engine/core/scene.js';
 import { SEASONS } from '../engine/systems/season.js';
 import { WEATHERS } from '../engine/systems/weather.js';
 import { createI18n } from './i18n.js';
@@ -648,7 +648,7 @@ $('partwarn-close').onclick = () => { $('partwarn').hidden = true; };
 
 // Scene file
 $('copy').onclick = async () => {
-  const text = JSON.stringify(engine.serialize(), null, 2);
+  const text = sceneText(engine.serialize({ compact: true }));
   $('json').value = text;
   try { await navigator.clipboard.writeText(text); toast(t('toast.copied')); }
   catch { $('json').select(); toast(t('toast.copyManual')); }
@@ -809,7 +809,7 @@ $('v-save').addEventListener('click', ev => {
 // Share links: the scene and the camera packed after "#s=" (that part of a link never reaches a server)
 $('share').onclick = async () => {
   let url;
-  try { url = `${location.origin}${location.pathname}#s=${await packShare(engine.serialize(), engine.view())}`; }
+  try { url = `${location.origin}${location.pathname}#s=${await packShare(engine.serialize({ compact: true }), engine.view())}`; }
   catch (e) { toast(t('video.fail', e.message)); return; }
   try { await navigator.clipboard.writeText(url); toast(url.length > LONG_LINK ? t('share.long', url.length) : t('share.copied')); }
   catch { $('json').value = url; $('json').closest('details').open = true; $('json').select(); toast(t('toast.copyManual')); }
@@ -880,7 +880,7 @@ engine.onChange(() => {
   if (tool === 'terrain') showTerrain();
   // what was being edited went away (a new scene, or removed some other way)
   if (editing && !engine.selected) { editing = null; showEdit(); }
-  $('json').value = JSON.stringify(sc, null, 2);
+  $('json').value = sceneText(compactScene(sc));
   try { localStorage.setItem(SAVE_KEY, $('json').value); } catch { /* keep going without saving */ }
   clearTimeout(repTimer);
   repTimer = setTimeout(renderReports, 300);

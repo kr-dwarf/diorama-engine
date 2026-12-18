@@ -15,6 +15,10 @@
 import * as THREE from 'three';
 
 export const BATCH_FROM = 32;
+// On a big ground (0.65: more than 16 squares, see engine/ground/ground.js) a kind joins look-alikes from fewer copies:
+// a big land holds many kinds, a few dozen of each, and every copy drawn alone costs a handful of draw calls.
+// Small grounds (every example scene) keep BATCH_FROM, so they look as before.
+export const BIG_BATCH_FROM = 12;
 export const BATCH_VARIANTS = 6;
 export const EXACT_FROM = 2;
 

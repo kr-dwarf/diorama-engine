@@ -11,7 +11,7 @@ import { CAMERA_FEEL, feelControls, createCameraSteps } from './camera.js';
 import { makeRng, hashString, streamFor } from './rng.js';
 import { createStepper, STEP } from './sim.js';
 import { createJournal, isReplay } from './journal.js';
-import { normalizeScene, normalizeRoads, normalizeRails, roadAxis, SCENE_VERSION } from './scene.js';
+import { normalizeScene, normalizeRoads, normalizeRails, roadAxis, SCENE_VERSION, compactScene } from './scene.js';
 import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
 import { buildRoadMarks, roadEndCaps, buildRoadCaps } from '../roads/marks.js';
@@ -34,7 +34,7 @@ import { PEOPLE_LIMIT, doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerso
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
-import { createBatcher, batchable, shapeOf, roughShape, BATCH_FROM, EXACT_FROM } from './batch.js';
+import { createBatcher, batchable, shapeOf, roughShape, BATCH_FROM, BIG_BATCH_FROM, EXACT_FROM } from './batch.js';
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
@@ -492,7 +492,7 @@ export function createEngine(canvas, opts = {}) {
   // Exact copies (0.37): the copy is built once and its shape taken; copies of the same kind and shape are drawn
   // from one variant built like them, so the picture does not change. A kind whose first copies all come out
   // different (it uses its random numbers, like a tree) stops being tried and goes back to look-alike variants
-  // from BATCH_FROM copies on, as before.
+  // from BATCH_FROM copies on, as before (BIG_BATCH_FROM on a big ground, 0.65).
   function placeCopy(inst) {
     const { entry, mod, key } = inst;
     inst.prebuilt = null;
@@ -503,7 +503,7 @@ export function createEngine(canvas, opts = {}) {
       if (!batcher.has(key)) {
         if (batchOff.has(key)) return false;
         const n = Math.max(keyCounts.get(key) || 0, loadCounts ? loadCounts.get(key) || 0 : 0);
-        if (n < BATCH_FROM) return false;
+        if (n < batchFrom()) return false;
         try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
         gather(key, o => o.key === key);
       }
@@ -516,7 +516,7 @@ export function createEngine(canvas, opts = {}) {
     // While a scene loads, a kind that uses its random numbers and comes 32 times or more is drawn from look-alikes
     // first, as before 0.37, so the scene opens fast; each copy then moves to its own exact shape a few at a time
     // over the next pictures (0.38). The first copy is built to learn whether the kind uses random numbers.
-    if (loadCounts && !joins && randomKinds.has(key) && (loadCounts.get(key) || 0) >= BATCH_FROM && !batchOff.has(key)) {
+    if (loadCounts && !joins && randomKinds.has(key) && (loadCounts.get(key) || 0) >= batchFrom() && !batchOff.has(key)) {
       if (!batcher.has(key)) {
         try { batcher.create(key, mod); } catch (e) { batchOff.add(key); return false; }
         // the first copy, built alone to learn the kind, joins the look-alikes too and is refined with the rest
@@ -560,6 +560,7 @@ export function createEngine(canvas, opts = {}) {
     drop();
     return joinBatch(inst, bkey);
   }
+  const batchFrom = () => (ground && ground.lazyChunks ? BIG_BATCH_FROM : BATCH_FROM);
   const shapesSeen = new Map();
   const pure = new Map(); // key -> the one shape of a kind that built without random numbers
   const randomKinds = new Set(); // keys whose build asked for random numbers
@@ -1819,7 +1820,9 @@ export function createEngine(canvas, opts = {}) {
   }
   function checkSource(ref, src) { return loadPartSource(THREE, ref, src, makeCtx); }
 
-  function serialize() {
+  // compact: true gives format 0.9 (0.65), with runs of like parts written once; for files and links
+  function serialize(opts = {}) {
+    if (opts.compact) return compactScene(serialize());
     const hills = ground.hills;
     return {
       engine: SCENE_VERSION,
