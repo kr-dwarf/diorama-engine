@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.71.0 — people together
+
+The second step of people and connections: people now know each other and meet as they go about their day.
+
+- **Who knows whom:** people who share a home are family, up to four to a family (a house that everyone nearby
+  counts as home holds several families), people who work at the same place are workmates, and about one pair in
+  five are friends. All of it comes from the ids, so it is the same every time the scene opens.
+- **Passing on foot:** when two who know each other pass, both wave. When neither is in a hurry (on the way to work
+  or school, out for lunch or due home) and it is dry, they often stop, face each other and talk for a little while,
+  taking turns, then walk on to where they were going. Friends stop most often, then workmates, then family.
+  Nobody stops on a road, and the same two meet again only after a minute. Strangers pass as before.
+- **Going out together:** now and then, when someone leaves home for a shop, a bench, a landmark, fishing, the bus
+  or a portal, another of their family who is home and free comes along, more often with a child and at the weekend.
+  They walk side by side at the slower one's pace, the one ahead waiting a moment when the other falls behind, and
+  if they are still there together when one heads home, they go home together. Someone walking with a person who
+  stops to talk waits and listens.
+- **Gestures:** person parts are frozen, so the engine raises the free arm for a wave and moves a hand while someone
+  speaks, on any person part that names its arms.
+- **For people who read the code:** `knows(a, b, sizes)`, `familyOf` and `stepTogether(people, ctx)` in people.js.
+  The people list from the engine also gives who each person is talking to (`talk`), walking with (`with`), whether
+  they are waving, and how many meetings and talks they have had.
+- One recorded check from 0.61 changed: in the medieval village the fourth person now stops to talk with a friend
+  on the way home.
+
 ## 0.70.0 — daily life
 
 The first step of people and connections: a day that goes home, work, shops and home again, and a weekend.

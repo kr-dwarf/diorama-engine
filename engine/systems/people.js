@@ -26,6 +26,13 @@
 // stay out half an hour later, and they choose benches, landmarks, fishing and places a little farther away more
 // often, and the bus less. People who work at the weekend keep their weekday hours. All of it comes from a hash of
 // each person's id, so their own random stream draws what it drew before.
+// People together (0.71): people know each other. Those who share a home are family, those who work at the same
+// place are workmates, and about one pair in five are friends (from a hash of the two ids). When two who know each
+// other pass on foot they wave, and when neither is in a hurry and it is dry they often stop, face each other and
+// talk for a little while before walking on. Family members at home now and then go out together: the second one
+// comes along to the same place at the pace of the slower, walking beside the first, and if they are still there
+// together when one heads home, both go home together. Strangers pass as before. All of it comes from hashes of the
+// ids, never from a person's own stream, so the rest of their day draws what it drew before.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -379,6 +386,14 @@ function goTo(p, pl, act, i, ctx) {
 }
 
 function pause(p, s) { p.state = 'pause'; p.timer = s; p.action = 'stand'; p.goal = null; }
+// Step out of a place without choosing what to do next (the caller chooses)
+function stepOut(p, ctx) {
+  const pl = p.goal && ctx.places.get(p.goal.place);
+  const sp = pl && pl.spots[p.goal.act] && pl.spots[p.goal.act][p.goal.i];
+  if (sp) { p.x = sp.x; p.z = sp.z; p.exitAt = sp.access; }
+  release(p, ctx.places);
+  p.visible = true; p.lift = 0; p.action = 'stand'; p.goal = null; p.state = 'idle';
+}
 
 // How long a stay lasts (0.70). Stays were counted in seconds on the screen, so on a fast clock a person was home
 // for hours of the day and a whole day went by in one or two trips. With the clock running (ctx.rate, its speed),
@@ -516,7 +531,7 @@ function arrive(p, ctx) {
   p.trips++;
   p.action = sp.pose;
   const act = p.goal.act, r = p.rng();
-  if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
+  if (act === 'home') { p.with = null; p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
   if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
   // Into the light of the portal: gone for a moment, then out of another one (see hop)
   if (act === 'portal') { p.state = 'inside'; p.visible = false; p.action = 'stand'; p.timer = 1 + r; return; }
@@ -535,6 +550,7 @@ function arrive(p, ctx) {
 
 // Leave a place: back out to its access cell, then choose again
 function leave(p, ctx, avoid) {
+  const from = p.goal ? p.goal.place : null;
   const pl = p.goal && ctx.places.get(p.goal.place);
   const sp = pl && pl.spots[p.goal.act] && pl.spots[p.goal.act][p.goal.i];
   if (sp) {
@@ -549,6 +565,7 @@ function leave(p, ctx, avoid) {
   p.goal = null;
   p.state = 'idle';
   decide(p, ctx, avoid);
+  if (p.with) homeTogether(p, from, ctx);
 }
 
 // Through a portal (0.61): come out at another portal in the scene, chosen by chance, and walk on from there.
@@ -587,7 +604,20 @@ function curbClear(x, z, vehicles, patient) {
 export function stepPerson(p, dt, ctx) {
   // An open umbrella in rain and snow, for those who own one (0.27)
   p.umbrella = umbrellaWeather(ctx) && ownsUmbrella(p);
+  if (p.waveT > 0) p.waveT -= dt;
   switch (p.state) {
+    case 'talk': {
+      // Talking (0.71): until the time is up, the other walks off, rain starts or it gets late
+      const q = p.talk && ctx.byId && ctx.byId.get(p.talk.with);
+      p.timer -= dt;
+      p.phase = (p.phase + dt * 4) % (Math.PI * 2);
+      if (q && q.state === 'talk' && p.timer > 0 && !rainy(ctx) && awakeAt(p, ctx)) return;
+      p.talk = null;
+      p.action = 'walk';
+      p.state = p.goal && p.path ? 'walk' : 'idle';
+      if (p.state === 'idle') decide(p, ctx);
+      return;
+    }
     case 'ride':
       p.rideT += dt;
       return;
@@ -611,6 +641,7 @@ export function stepPerson(p, dt, ctx) {
         p.trips = 0;
         p.carry = !p.child && p.rng() < 0.3 ? 'letter' : null;
         leave(p, ctx, 'home');
+        takeAlong(p, ctx);
       } else if (p.goal && p.goal.act === 'work') {
         // Out for lunch once a working day (0.70)
         if (lunchTime(p, ctx)) { goToLunch(p, ctx); return; }
@@ -665,7 +696,23 @@ export function stepPerson(p, dt, ctx) {
         if (i < 0 || !goTo(p, pl, g.act, i, ctx)) { p.state = 'idle'; decide(p, ctx); }
         return;
       }
-      let left = p.pace * dt;
+      // Walking together (0.71): at the slower one's pace, and wait when the other has fallen behind
+      const mate = togetherWith(p, ctx);
+      if (mate) {
+        // The one nearer the end of the way waits once the other is a step behind, until they are side by side
+        // again; never on a road, and not for long (a car or a curb can keep the other back)
+        const gap = Math.hypot(mate.x - p.x, mate.z - p.z);
+        const toEnd = q => { const e = q.path[q.path.length - 1]; return Math.hypot(e[0] - q.x, e[1] - q.z); };
+        const ahead = mate.path && toEnd(p) < toEnd(mate) - 0.05;
+        if (ahead && !ctx.roadAt(Math.floor(p.x), Math.floor(p.z)) && (gap > 0.6 || (p.waitMate > 0 && gap > 0.25))) {
+          p.waitMate = (p.waitMate || 0) + dt;
+          if (p.waitMate < 5) { p.action = 'stand'; return; }
+          // Waited long enough: each goes on alone
+          p.with = null; if (mate.with === p.id) mate.with = null;
+        }
+        if (p.waitMate < 5) p.waitMate = 0;
+      } else p.waitMate = 0;
+      let left = (mate ? Math.min(p.pace, mate.pace) : p.pace) * dt;
       while (left > 0 && p.path && p.pi < p.path.length) {
         const [tx, tz] = p.path[p.pi];
         // Before stepping onto a road: wait at the curb while a vehicle is close
@@ -695,7 +742,139 @@ export function stepPerson(p, dt, ctx) {
 
 // Where a person is drawn
 export function personPose(p) {
-  return { x: p.x, z: p.z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella };
+  // Side by side when walking together (0.71): each a little to their own side of the path
+  let x = p.x, z = p.z;
+  if (p.side && p.with && p.state === 'walk') { x += Math.cos(p.heading) * p.side; z -= Math.sin(p.heading) * p.side; }
+  return { x, z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella, wave: p.waveT > 0, talking: p.state === 'talk' && !!p.talk && !p.talk.listen };
+}
+
+// ---- People together (0.71) ----
+const pairKey = (a, b) => (a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`);
+export const FRIEND_SHARE = 0.2;
+// A home with many people (everyone placed nearby counts the nearest house as home) holds several families of up
+// to four: which one a person is in comes from a hash of their id. sizes: Map of home id -> people living there.
+export const FAMILY_MOST = 4;
+export function familyOf(p, sizes) {
+  const n = sizes && p.home ? sizes.get(p.home) || 1 : 1;
+  const k = Math.max(1, Math.ceil(n / FAMILY_MOST));
+  return `${p.home}#${k > 1 ? hashString(`family|${p.id}`) % k : 0}`;
+}
+const homeSizes = ctx => {
+  if (ctx.homeSizes) return ctx.homeSizes;
+  const m = new Map();
+  for (const p of ctx.people || []) if (p.home) m.set(p.home, (m.get(p.home) || 0) + 1);
+  return (ctx.homeSizes = m);
+};
+// How two people know each other: 'family' (the same family at home), 'work' (they have worked at the same place),
+// 'friend' (about one pair in five, from a hash of the two ids) or null for strangers
+export function knows(a, b, sizes) {
+  if (!a || !b || a === b) return null;
+  if (a.home && a.home === b.home && familyOf(a, sizes) === familyOf(b, sizes)) return 'family';
+  if (a.job && b.job && a.lastWork && a.lastWork === b.lastWork) return 'work';
+  return hashString(`friend|${pairKey(a, b)}`) / 4294967296 < FRIEND_SHARE ? 'friend' : null;
+}
+const TALK_SHARE = { family: 0.3, friend: 0.55, work: 0.4 };
+const TOGETHER_ACTS = new Set(['shop', 'sit', 'visit', 'fish', 'wait', 'portal']);
+// In a hurry: on the way to work or school, out for lunch, due at work or school, or due home
+const busy = (p, ctx) => !!(p.goal && (p.goal.act === 'work' || p.goal.act === 'school')) || !!p.lunch || workTime(p, ctx) || schoolTime(p, ctx) || !awakeAt(p, ctx);
+// The person this one is walking with, while both walk to the same place
+function togetherWith(p, ctx) {
+  if (!p.with || !ctx.byId) return null;
+  const q = ctx.byId.get(p.with);
+  return q && q.with === p.id && q.state === 'walk' && q.goal && p.goal && q.goal.place === p.goal.place ? q : null;
+}
+// Leaving home: now and then someone else at home comes along (one draw a trip, from a hash)
+function takeAlong(p, ctx) {
+  if (p.state !== 'walk' || !p.goal || !TOGETHER_ACTS.has(p.goal.act) || !ctx.people) return;
+  p.outs = (p.outs || 0) + 1;
+  const sizes = homeSizes(ctx), fam = familyOf(p, sizes);
+  const mates = ctx.people.filter(q => q !== p && q.home && q.home === p.home && familyOf(q, sizes) === fam && !q.with && q.state === 'inside' && q.goal && q.goal.act === 'home'
+    && awakeAt(q, ctx) && !workTime(q, ctx) && !schoolTime(q, ctx)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (!mates.length) return;
+  const q = mates[Math.floor(chance(p, 'mate', p.outs) * mates.length)];
+  const odds = (p.child || q.child ? 0.5 : 0.3) * (ctx.weekend ? 1.6 : 1) * (rainy(ctx) ? 0.4 : 1);
+  if (chance(p, 'together', p.outs) >= odds) return;
+  const pl = ctx.places.get(p.goal.place);
+  const i = freeSpot(pl, p.goal.act, q.id);
+  if (i < 0) return;
+  const back = { x: q.x, z: q.z, goal: q.goal };
+  stepOut(q, ctx);
+  if (!goTo(q, pl, p.goal.act, i, ctx)) { goTo(q, ctx.places.get(back.goal.place), 'home', back.goal.i, ctx); return; }
+  q.trips = 0;
+  q.carry = null;
+  q.exitAt = null;
+  // Start from the same door, side by side
+  q.path[0] = p.path[0].slice();
+  pairUp(p, q);
+}
+function pairUp(p, q) {
+  p.with = q.id; q.with = p.id;
+  const s = p.id < q.id ? 0.17 : -0.17;
+  p.side = s; q.side = -s;
+}
+// Leaving a place that the two came to together: if this one heads home and the other is still there and lives
+// there too, both go home together; otherwise they go their own ways
+function homeTogether(p, from, ctx) {
+  const q = ctx.byId && ctx.byId.get(p.with);
+  const ok = q && q.with === p.id && from && q.goal && q.goal.place === from && (q.state === 'inside' || q.state === 'do')
+    && p.state === 'walk' && p.goal && p.goal.act === 'home' && q.home === p.home && awakeAt(q, ctx);
+  if (!ok) { if (q && q.with === p.id) q.with = null; p.with = null; return; }
+  const home = ctx.places.get(p.goal.place);
+  const i = freeSpot(home, 'home', q.id);
+  stepOut(q, ctx);
+  if (i < 0 || !goTo(q, home, 'home', i, ctx)) { q.with = null; p.with = null; if (q.state === 'idle') decide(q, ctx); return; }
+  q.path[0] = p.path[0].slice();
+}
+// Two who know each other pass: a wave, and often a talk. Call once a step, after every person has stepped.
+// ctx.now is the time in seconds on the screen; the same two meet again only after a minute.
+export function stepTogether(people, ctx) {
+  const now = ctx.now || 0;
+  const walkers = people.filter(p => p.visible && p.state === 'walk' && !p.bus && !ctx.roadAt(Math.floor(p.x), Math.floor(p.z)));
+  if (walkers.length < 2) return;
+  const cell = p => Math.floor(p.x / 1.5) * 65536 + Math.floor(p.z / 1.5);
+  const grid = new Map();
+  for (const p of walkers) { const k = cell(p); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
+  walkers.sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const p of walkers) {
+    if (p.state !== 'walk') continue;
+    const cx = Math.floor(p.x / 1.5), cz = Math.floor(p.z / 1.5);
+    for (let dx = -1; dx <= 1 && p.state === 'walk'; dx++) for (let dz = -1; dz <= 1 && p.state === 'walk'; dz++) {
+      const here = grid.get((cx + dx) * 65536 + cz + dz);
+      if (!here) continue;
+      for (const q of here) {
+        if (q.id <= p.id || q.state !== 'walk' || p.with === q.id) continue;
+        if (Math.hypot(q.x - p.x, q.z - p.z) > 1.1) continue;
+        p.seen = p.seen || {}; q.seen = q.seen || {};
+        if (now - (p.seen[q.id] ?? -Infinity) < 60) continue;
+        p.seen[q.id] = now; q.seen[p.id] = now;
+        if (Object.keys(p.seen).length > 24) for (const k of Object.keys(p.seen)) if (now - p.seen[k] >= 60) delete p.seen[k];
+        if (Object.keys(q.seen).length > 24) for (const k of Object.keys(q.seen)) if (now - q.seen[k] >= 60) delete q.seen[k];
+        const k = knows(p, q, homeSizes(ctx));
+        if (!k) continue;
+        meet(p, q, k, ctx);
+        break;
+      }
+    }
+  }
+}
+function meet(p, q, kind, ctx) {
+  p.meets = (p.meets || 0) + 1; q.meets = (q.meets || 0) + 1;
+  p.waveT = q.waveT = 1.4;
+  const n = p.meets + q.meets;
+  const roll = hashString(`talk|${pairKey(p, q)}|${n}`) / 4294967296;
+  if (busy(p, ctx) || busy(q, ctx) || rainy(ctx) || roll >= TALK_SHARE[kind]) return;
+  const h = hashString(`talkfor|${pairKey(p, q)}|${n}`) / 4294967296;
+  const t = stay(ctx, 6 + h * 10, 4 + h * 10, 3);
+  const face = (a, b) => { a.heading = Math.atan2(b.x - a.x, b.z - a.z); };
+  for (const [a, b] of [[p, q], [q, p]]) {
+    a.state = 'talk'; a.timer = t; a.action = 'talk'; a.talk = { with: b.id }; face(a, b);
+    a.talks = (a.talks || 0) + 1;
+    // Someone walking with them waits too, and listens
+    const m = togetherWith(a, ctx);
+    if (m && m.state === 'walk') { m.state = 'talk'; m.timer = t; m.action = 'stand'; m.talk = { with: a.id, listen: true }; face(m, b); }
+  }
+  // They take turns: one speaks while the other listens
+  q.phase = (p.phase + Math.PI) % (Math.PI * 2);
 }
 
 // Bus stops: where a stop sits beside edge e, as a distance along it (the bus's center stops there), or null.

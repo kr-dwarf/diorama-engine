@@ -46,13 +46,14 @@ function makeUmbrella(color, s) {
   return g;
 }
 
-// Called after the part's own pose. p: { action, phase, carry, umbrella }
+// Called after the part's own pose. p: { action, phase, carry, umbrella, wave, talking }
+// Waving and talking (0.71): a wave raises the free arm high; whoever is speaking moves a hand as they talk.
 export function poseHeld(mv, p) {
   const obj = mv.obj;
   if (!obj) return;
   let h = mv.held;
   const carry = p.carry === 'fish' || p.carry === 'flowers' ? p.carry : null;
-  if (!h && !carry && !p.umbrella) return;
+  if (!h && !carry && !p.umbrella && !p.wave && !p.talking) return;
   if (!h || h.owner !== obj) {
     // New person, or the part was rebuilt (its meshes went with the old body)
     const s = (Number.isFinite(mv.mod.meta.maxHeight) ? mv.mod.meta.maxHeight : 0.8) / 0.8;
@@ -89,4 +90,9 @@ export function poseHeld(mv, p) {
   const swing = action === 'walk' && Number.isFinite(p.phase) ? Math.sin(p.phase) * 0.5 : 0;
   if (carry && action !== 'post' && action !== 'fish') h.arms[1].rotation.x = sit ? -0.35 : swing * 0.3;
   if (p.umbrella && h.arms[0] && h.arms[0].isObject3D) h.arms[0].rotation.x = -0.6;
+  // The free arm: the left one unless it holds the umbrella, then the right one unless it carries something
+  const free = !p.umbrella ? h.arms[0] : !carry ? h.arms[1] : null;
+  if (!free || !free.isObject3D) return;
+  if (p.wave) free.rotation.x = -2.5 + 0.25 * Math.sin((p.phase || 0) * 3);
+  else if (p.talking) free.rotation.x = -0.55 + Math.max(0, Math.sin(p.phase || 0)) * -0.45;
 }

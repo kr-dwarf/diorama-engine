@@ -30,7 +30,7 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -1242,6 +1242,8 @@ export function createEngine(canvas, opts = {}) {
       day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false,
       // rate: the clock's speed while it runs, so stays last their time of day (0.70); 0 when it is stopped
       rate: clock && clock.playing ? clock.speed : 0,
+      // now: seconds on the screen, so two who met do not stop again straight away (0.71)
+      now: moverTime,
       places: pw.places, walk: pw.walk, ver: pw.ver, people, byId: new Map(people.map(p => [p.id, p])),
       roadAt: (x, z) => !!(x >= 0 && z >= 0 && x < w && z < ground.depth && ((roadGrid && roadGrid[z * w + x]) || (railGrid && railGrid[z * w + x]))),
       vehicles: [], buses: [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).length,
@@ -1313,6 +1315,8 @@ export function createEngine(canvas, opts = {}) {
           for (const mv of b.items) stepPerson(mv.m, dt, zctx);
         }
       } else for (const mv of people) stepPerson(mv.m, dt, pctx);
+      // People together (0.71): those who know each other wave as they pass, and often stop to talk
+      stepTogether(pctx.people, pctx);
     }
     if (prof) pt = lap('movers.people', pt);
     for (const mv of list) mv.p1 = poseOf(mv);
@@ -2902,7 +2906,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
     },
     // Buses and their riders
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
