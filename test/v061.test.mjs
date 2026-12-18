@@ -79,10 +79,12 @@ test('with a single portal nobody goes in, and old scenes choose exactly as in 0
   e.clock.set(10);
   for (let i = 0; i < 80; i++) { e.step(6); assert.ok(!e.peopleState().some(p => p.goal && p.goal.act === 'portal'), 'one portal leads nowhere'); }
   // Where the first people are after four minutes from 10:30, recorded with the 0.60 engine. Since 0.71 the fourth
-  // person in the medieval village stops on the way home to talk with a friend, so is a little farther back.
+  // person in the medieval village stops on the way home to talk with a friend, so is a little farther back. Since 0.72
+  // the third person in the landmark park passes the bench where a stranger sits and walks to an empty one, and in
+  // the medieval village the third and sixth people walk to the counter in front of a market stall, not its side.
   const was = {
-      "landmark-park": "guide-1:8.41,9.39:work guide-2:21.30,26.30:work guide-3:40.79,27.38:work person-1:8.99,12.78:sit person-2:11.50,9.50:visit person-3:15.91,14.24:sit",
-      "medieval-village": "person-basic-1:17.94,9.46:sit person-basic-2:19.73,12.79:sit person-basic-3:11.60,11.62:shop person-basic-4:16.72,19.35:home person-basic-5:9.67,15.54:shop person-basic-6:22.95,13.03:shop",
+      "landmark-park": "guide-1:8.41,9.39:work guide-2:21.30,26.30:work guide-3:40.79,27.38:work person-1:8.99,12.78:sit person-2:11.50,9.50:visit person-3:19.63,13.54:sit",
+      "medieval-village": "person-basic-1:17.94,9.46:sit person-basic-2:19.73,12.79:sit person-basic-3:13.53,13.55:shop person-basic-4:16.72,19.35:home person-basic-5:9.67,15.54:shop person-basic-6:23.24,13.74:shop",
       "airport": "pilot-1:5.89,22.98:work pilot-2:25.17,24.25:work crew-1:35.06,24.49:work crew-2:38.17,22.82:work crew-3:27.97,18.07:work person-1:13.50,19.50:wait"
     };
   for (const [name, line] of Object.entries(was)) {

@@ -33,6 +33,14 @@
 // comes along to the same place at the pace of the slower, walking beside the first, and if they are still there
 // together when one heads home, both go home together. Strangers pass as before. All of it comes from hashes of the
 // ids, never from a person's own stream, so the rest of their day draws what it drew before.
+// People and places (0.72): when the nearest shop is full, people often wait in a line outside its door instead of
+// walking on to another one; they move up as people come out and go in when it is their turn, and give up and go
+// elsewhere if it takes too long. Nobody walks in past a line. At a market stall people stand at the counter in the
+// open and are served one at a time, first come first served, while the stall keeper is there (the two take turns
+// talking); with no keeper at the stall they wait a while and then go. People choose a bench where someone they
+// know sits, and keep away from one where a stranger sits if another is free nearby. Two who know each other side
+// by side on a bench or in a line turn toward each other and chat. The line and the bench choice come from hashes
+// of the ids, never from a person's own stream.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -82,7 +90,8 @@ const SPOTS = {
   clinic: { work: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true }] },
   // Firefighters work on the apron: one beside the parked engine, one in front of the right door
   'fire-station': { work: [{ x: -0.24, z: 0.55, pose: 'work', face: -Math.PI / 2 }, { x: 0.32, z: 0.55, pose: 'work', face: 0 }, { x: 0.09, z: 0.15, pose: 'stand', face: Math.PI, inside: true }] },
-  'market-stall': { work: [{ x: 0, z: -0.25, pose: 'stand', face: 0 }] },
+  // Customers stand in the open at the stall's counter (0.72), facing the keeper behind it
+  'market-stall': { work: [{ x: 0, z: -0.25, pose: 'stand', face: 0 }], shop: [{ x: -0.35, z: 0.56, pose: 'stand', face: Math.PI }, { x: 0.35, z: 0.56, pose: 'stand', face: Math.PI }] },
   // Ground crew (0.57): one out in front of the hangar guiding planes in with the wands, the others inside
   hangar: { work: [{ x: 0.9, z: 1.62, pose: 'work', face: 0 }, { x: 0, z: 1.2, pose: 'stand', face: Math.PI, inside: true }] },
   // Soldiers (0.58): drill on the square in front of the barracks, stand guard by the guard post, train on the course
@@ -162,10 +171,39 @@ export function buildPlaces(list, walk) {
       pl.users[act] = pl.spots[act].map(() => (INSIDE[act] ? [] : null));
       if (!pl.spots[act].length) delete pl.spots[act];
     }
+    if (pl.spots.shop) lineSpots(pl, walk, own);
     if (Object.keys(pl.spots).length) places.set(pl.id, pl);
   }
   return places;
 }
+
+// The line outside a shop (0.72): up to QUEUE_MOST places from the shop's door cell outward, a short step apart,
+// each looking at the door. Only on open ground, never on a road or in a part; along the front when straight out
+// is blocked.
+export const QUEUE_MOST = 3;
+const LINE_STEP = 0.42;
+function lineSpots(pl, walk, own) {
+  // Straight out from the door (or from behind the people at the counter), the way the shop's customers face
+  const door = pl.spots.shop[0], ox = -Math.sin(door.heading), oz = -Math.cos(door.heading);
+  const a = { x: door.x + ox * (door.inside ? 0.6 : 0.45), z: door.z + oz * (door.inside ? 0.6 : 0.45) };
+  let best = [];
+  for (const [dx, dz] of [[ox, oz], [-oz, ox], [oz, -ox]]) {
+    const row = [];
+    for (let k = 0; k < QUEUE_MOST; k++) {
+      const x = a.x + dx * k * LINE_STEP, z = a.z + dz * k * LINE_STEP, cx = Math.floor(x), cz = Math.floor(z);
+      if (own(cx, cz) || walk.at(cx, cz) !== 1) break;
+      row.push({ x, z, heading: Math.atan2(door.x - x, door.z - z), lift: 0, pose: 'wait', inside: false, access: [cx, cz] });
+    }
+    if (row.length > best.length) best = row;
+    if (best.length === QUEUE_MOST) break;
+  }
+  // Each one after the first looks at the back of the one in front
+  for (let k = 1; k < best.length; k++) best[k].heading = Math.atan2(best[k - 1].x - best[k].x, best[k - 1].z - best[k].z);
+  if (!best.length) return;
+  pl.spots.queue = best;
+  pl.users.queue = best.map(() => null);
+}
+const lineOf = (pl, pid) => !!pl.users.queue && pl.users.queue.some(u => u !== null && u !== pid);
 
 // Walk grid: 0 = cannot walk, else the cost of stepping into the cell
 export function makeWalk(w, d, cellCost) {
@@ -344,8 +382,10 @@ function freeSpot(pl, act, pid) {
 function reserve(pl, act, i, pid) { const us = pl.users[act]; if (Array.isArray(us[i])) { if (!us[i].includes(pid)) us[i].push(pid); } else us[i] = pid; }
 export function releasePerson(p, places) { release(p, places); }
 function release(p, places) {
+  p.talkNow = false;
   if (!p.goal) return;
   const pl = places.get(p.goal.place);
+  if (pl && pl.serving === p.id) pl.serving = null;
   if (pl && pl.users[p.goal.act]) {
     const us = pl.users[p.goal.act], i = p.goal.i;
     if (Array.isArray(us[i])) { const k = us[i].indexOf(p.id); if (k >= 0) us[i].splice(k, 1); } else if (us[i] === p.id) us[i] = null;
@@ -510,10 +550,16 @@ function decide(p, ctx, avoid) {
     const cands = [];
     for (const pl of places.values()) {
       if (!pl.spots[act] || (p.goal && p.goal.place === pl.id && avoid)) continue;
+      // Nobody walks in past a line (0.72)
+      if (act === 'shop' && lineOf(pl, p.id)) continue;
+      // A stall keeper on a break does not shop at their own counter
+      if (act === 'shop' && p.lastWork === pl.id && !pl.spots.shop[0].inside) continue;
       const i = freeSpot(pl, act, p.id);
-      if (i >= 0) cands.push([Math.hypot(pl.cx - p.x, pl.cz - p.z), pl, i]);
+      // A bench where someone they know sits counts as nearer, one where a stranger sits as farther (0.72)
+      if (i >= 0) cands.push([Math.hypot(pl.cx - p.x, pl.cz - p.z) + (act === 'sit' ? benchPull(p, pl, ctx) : 0), pl, i]);
     }
     cands.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1));
+    if (act === 'shop' && lineUp(p, ctx, cands)) return;
     if (!cands.length) continue;
     // At the weekend a little farther afield: up to the fifth nearest
     const pickI = Math.min(cands.length - 1, Math.floor(p.rng() * p.rng() * (ctx.weekend && !p.lunch ? 5 : 3)));
@@ -528,11 +574,28 @@ function arrive(p, ctx) {
   const sp = pl.spots[p.goal.act][p.goal.i];
   p.x = sp.x; p.z = sp.z; p.heading = sp.heading; p.lift = sp.lift;
   p.path = null;
-  p.trips++;
   p.action = sp.pose;
+  // In line (0.72): wait, keeping the patience left from the places behind
+  if (p.goal.act === 'queue') {
+    if (p.qLeft == null) { p.lines = (p.lines || 0) + 1; const u = chance(p, 'patience', p.lines); p.qLeft = stay(ctx, 35 + u * 30, 25 + u * 25, 6); }
+    p.state = 'do';
+    p.timer = p.qLeft;
+    nextTo(p, ctx);
+    return;
+  }
+  p.trips++;
   const act = p.goal.act, r = p.rng();
   if (act === 'home') { p.with = null; p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
-  if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
+  if (act === 'shop' && sp.inside) { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
+  // At a counter in the open (0.72): wait for the keeper, then be served
+  if (act === 'shop') {
+    p.state = 'do'; p.qLeft = null;
+    p.counterAt = (ctx.now || 0) + (p.trips % 97) * 1e-6;
+    p.served = 0;
+    p.serveFor = stay(ctx, 5 + r * 5, 3 + r * 4, 2);
+    p.timer = stay(ctx, 20 + r * 15, 10 + r * 10, 4);
+    return;
+  }
   // Into the light of the portal: gone for a moment, then out of another one (see hop)
   if (act === 'portal') { p.state = 'inside'; p.visible = false; p.action = 'stand'; p.timer = 1 + r; return; }
   if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 5 + r * 5, 20 + r * 20, 1); return; }
@@ -545,12 +608,15 @@ function arrive(p, ctx) {
     return;
   }
   p.state = 'do';
+  p.qLeft = null;
   p.timer = act === 'sit' ? stay(ctx, 12 + r * 18, 20 + r * 40, 3) : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? stay(ctx, 40 + r * 60, 40 + r * 80, 4) : act === 'visit' ? stay(ctx, 18 + r * 22, 15 + r * 25, 3) : 6 + r * 6;
+  if (act === 'sit') nextTo(p, ctx);
 }
 
 // Leave a place: back out to its access cell, then choose again
 function leave(p, ctx, avoid) {
   const from = p.goal ? p.goal.place : null;
+  dropChat(p, ctx);
   const pl = p.goal && ctx.places.get(p.goal.place);
   const sp = pl && pl.spots[p.goal.act] && pl.spots[p.goal.act][p.goal.i];
   if (sp) {
@@ -605,6 +671,7 @@ export function stepPerson(p, dt, ctx) {
   // An open umbrella in rain and snow, for those who own one (0.27)
   p.umbrella = umbrellaWeather(ctx) && ownsUmbrella(p);
   if (p.waveT > 0) p.waveT -= dt;
+  if (p.serveT > 0) p.serveT -= dt;
   switch (p.state) {
     case 'talk': {
       // Talking (0.71): until the time is up, the other walks off, rain starts or it gets late
@@ -675,6 +742,10 @@ export function stepPerson(p, dt, ctx) {
         leave(p, ctx, onRounds(p) || (workTime(p, ctx) && p.rng() < 0.6) ? undefined : 'work');
         return;
       }
+      // In line, at a counter, or side by side with someone they know (0.72)
+      if (p.goal.act === 'queue') { stepLine(p, dt, ctx); return; }
+      if (p.goal.act === 'shop') { stepCounter(p, dt, ctx); return; }
+      if (p.nb) keepChat(p, dt, ctx);
       // Time to go home: get up from the bench or leave the stop early
       // Rain or snow sends people fishing home early
       if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !((p.goal.act === 'fish' || p.goal.act === 'visit') && rainy(ctx))) return;
@@ -745,7 +816,143 @@ export function personPose(p) {
   // Side by side when walking together (0.71): each a little to their own side of the path
   let x = p.x, z = p.z;
   if (p.side && p.with && p.state === 'walk') { x += Math.cos(p.heading) * p.side; z -= Math.sin(p.heading) * p.side; }
-  return { x, z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella, wave: p.waveT > 0, talking: p.state === 'talk' && !!p.talk && !p.talk.listen };
+  return { x, z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella, wave: p.waveT > 0, talking: (p.state === 'talk' && !!p.talk && !p.talk.listen) || !!p.talkNow || p.serveT > 0 };
+}
+
+// ---- People and places (0.72) ----
+// The nearest shop is full or has a line: often wait in line there rather than walk on to one much farther away.
+// The odds come from a hash, so a person's own stream draws what it drew before.
+function lineUp(p, ctx, cands) {
+  let near = null, nd = Infinity;
+  for (const pl of ctx.places.values()) {
+    if (!pl.spots.shop || !pl.spots.queue || (p.goal && p.goal.place === pl.id) || p.lastWork === pl.id) continue;
+    const d = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+    if (d < nd - 1e-9) { nd = d; near = pl; }
+  }
+  if (!near || (!lineOf(near, p.id) && freeSpot(near, 'shop', p.id) >= 0)) return false;
+  if (cands.length && cands[0][0] < nd + 3) return false;
+  const k = near.users.queue.indexOf(null);
+  if (k < 0) return false;
+  p.lineTries = (p.lineTries || 0) + 1;
+  if (chance(p, 'line', p.lineTries) >= (rainy(ctx) ? 0.35 : 0.8)) return false;
+  p.qLeft = null;
+  return goTo(p, near, 'queue', k, ctx);
+}
+// One step in line: move up when the place in front is free, go in at the front when there is room, give up when
+// it takes too long, it rains hard or it is time to go home
+function stepLine(p, dt, ctx) {
+  const pl = ctx.places.get(p.goal.place), k = p.goal.i;
+  if (!pl.spots.queue || k >= pl.spots.queue.length || !pl.spots.shop) { p.qLeft = null; leave(p, ctx, 'shop'); return; }
+  p.qLeft -= dt;
+  p.timer = p.qLeft;
+  if (p.nb) keepChat(p, dt, ctx);
+  if (p.qLeft <= 0 || !awakeAt(p, ctx) || (rainy(ctx) && p.qLeft < 10)) {
+    p.qLeft = null; p.gaveUp = (p.gaveUp || 0) + 1;
+    leave(p, ctx, 'shop');
+    return;
+  }
+  if (k > 0) {
+    if (pl.users.queue[k - 1] === null) { p.nb = null; goTo(p, pl, 'queue', k - 1, ctx); }
+    return;
+  }
+  const i = freeSpot(pl, 'shop', p.id);
+  if (i >= 0) { p.nb = null; p.inLine = (p.inLine || 0) + 1; const left = p.qLeft; p.qLeft = null; if (!goTo(p, pl, 'shop', i, ctx)) p.qLeft = left; }
+}
+// The keeper at a place: someone at work there, in the open
+function keeperAt(pl, ctx) {
+  for (const q of ctx.people || []) if (q.state === 'do' && q.goal && q.goal.place === pl.id && q.goal.act === 'work') return q;
+  return null;
+}
+const keptHere = (pl, ctx) => {
+  if (!pl.jobs.length) return false;
+  if (!ctx.jobsHere) { ctx.jobsHere = new Set(); for (const q of ctx.people || []) if (q.job) ctx.jobsHere.add(q.job); }
+  return pl.jobs.some(j => ctx.jobsHere.has(j));
+};
+// One step at a counter: first come first served while the keeper is there; they take turns talking
+function stepCounter(p, dt, ctx) {
+  const pl = ctx.places.get(p.goal.place);
+  if (!pl.spots.shop || !pl.spots.shop[p.goal.i]) { leave(p, ctx, 'shop'); return; }
+  p.timer -= dt;
+  // A stall nobody in the scene could keep is self-service: people take their turn and buy without a keeper
+  const kept = keptHere(pl, ctx);
+  const keeper = kept ? keeperAt(pl, ctx) : null;
+  const atCounter = q => q && q.state === 'do' && q.goal && q.goal.place === pl.id && q.goal.act === 'shop';
+  if (!atCounter(ctx.byId && ctx.byId.get(pl.serving))) {
+    pl.serving = null;
+    let first = null;
+    for (const us of pl.users.shop) for (const id of us) {
+      const q = ctx.byId && ctx.byId.get(id);
+      if (atCounter(q) && (!first || q.counterAt < first.counterAt || (q.counterAt === first.counterAt && q.id < first.id))) first = q;
+    }
+    if (first && (keeper || !kept)) pl.serving = first.id;
+  }
+  if (pl.serving !== p.id) {
+    p.talkNow = false;
+    if (p.timer <= 0 || !awakeAt(p, ctx) || rainy(ctx)) { p.gaveUp = (p.gaveUp || 0) + 1; leave(p, ctx, 'shop'); }
+    return;
+  }
+  p.served += dt;
+  p.phase = (p.phase + dt * 4) % (Math.PI * 2);
+  const mine = Math.sin(p.served * 1.6) > 0;
+  p.talkNow = !!keeper && mine;
+  if (keeper) keeper.serveT = mine ? 0 : 0.25;
+  if (p.served < p.serveFor) return;
+  if (keeper) keeper.serveT = 0;
+  p.shops = (p.shops || 0) + 1;
+  p.bought = (p.bought || 0) + 1;
+  if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
+  leave(p, ctx, 'shop');
+}
+// A bench where someone they know sits pulls them closer; one where only strangers sit pushes them away
+export function benchPull(p, pl, ctx) {
+  let known = false, other = false;
+  for (const id of pl.users.sit || []) {
+    if (id === null || id === p.id) continue;
+    const q = ctx.byId && ctx.byId.get(id);
+    if (!q) continue;
+    other = true;
+    if (knows(p, q, homeSizes(ctx))) known = true;
+  }
+  return known ? -3 : other ? 2.5 : 0;
+}
+// Just sat down or stepped into line: with someone they know right beside them (on the same bench, or just in front
+// or behind in line), both turn a little toward each other and chat, taking turns
+function nextTo(p, ctx) {
+  p.nb = null;
+  const pl = ctx.places.get(p.goal.place), act = p.goal.act, us = pl.users[act];
+  for (let j = 0; j < us.length; j++) {
+    const id = us[j];
+    if (id === null || id === p.id || Array.isArray(id) || (act === 'queue' && Math.abs(j - p.goal.i) !== 1)) continue;
+    const q = ctx.byId && ctx.byId.get(id);
+    if (!q || q.state !== 'do' || !q.goal || q.goal.place !== pl.id || q.goal.act !== act || q.nb) continue;
+    if (Math.hypot(q.x - p.x, q.z - p.z) > 1 || !knows(p, q, homeSizes(ctx))) continue;
+    p.nb = q.id; q.nb = p.id;
+    p.chatT = q.chatT = 0;
+    p.chatSide = p.id < q.id ? 0 : 1; q.chatSide = 1 - p.chatSide;
+    p.waveT = q.waveT = 1.2;
+    p.chats = (p.chats || 0) + 1; q.chats = (q.chats || 0) + 1;
+    for (const [a, b] of [[p, q], [q, p]]) {
+      const to = Math.atan2(b.x - a.x, b.z - a.z);
+      let d = to - a.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+      a.heading += Math.max(-0.5, Math.min(0.5, d));
+    }
+    // On a bench they get up at about the same time
+    if (act === 'sit') { const t = (p.timer + q.timer) / 2; p.timer = q.timer = t; }
+    return;
+  }
+}
+function dropChat(p, ctx) {
+  if (!p.nb) return;
+  const q = ctx.byId && ctx.byId.get(p.nb);
+  if (q && q.nb === p.id) { q.nb = null; q.talkNow = false; }
+  p.nb = null;
+}
+function keepChat(p, dt, ctx) {
+  const q = ctx.byId && ctx.byId.get(p.nb);
+  if (!q || q.nb !== p.id || q.state !== 'do' || !q.goal || !p.goal || q.goal.place !== p.goal.place || q.goal.act !== p.goal.act || rainy(ctx)) { p.nb = null; p.talkNow = false; return; }
+  p.chatT += dt;
+  p.phase = (p.phase + dt * 4) % (Math.PI * 2);
+  p.talkNow = Math.floor(p.chatT / 3) % 2 === p.chatSide;
 }
 
 // ---- People together (0.71) ----

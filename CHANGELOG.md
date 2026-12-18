@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.72.0 — people and places
+
+The third step of people and connections: people now use places the way people do, in turn and with company.
+
+- **Lines at shops:** when the nearest shop is full, people often wait in a line of up to three outside its door
+  instead of walking on to one much farther away. They stand a short step apart looking toward the door, move up
+  as people come out, and the one at the front goes in when there is room. Anyone who waits too long, gets caught
+  in the rain or is due home gives up and goes elsewhere. Nobody walks in past a line, and a shopkeeper on a break
+  does not line up at their own shop.
+- **Counters:** at a market stall people now stand at the counter in the open instead of disappearing into it. The
+  keeper serves one at a time, first come first served, and the two take turns talking; the customer then walks
+  off with a bag. With the keeper away (off shift) people wait a while and leave with nothing. A stall that nobody
+  in the scene could keep works as self-service, as it did before.
+- **Benches:** a bench where someone they know already sits counts as nearer, and one where only strangers sit as
+  farther, so people sit with people they know and keep a free bench between themselves and strangers when they
+  can. Two who know each other side by side on a bench, or one behind the other in a line, wave, turn a little
+  toward each other and chat in turns; on a bench they get up at about the same time.
+- **For people who read the code:** each shop place gets `spots.queue`; `benchPull` and `QUEUE_MOST` in people.js.
+  The people list from the engine also gives each person's place in a line (`line`), who they are chatting with
+  (`chat`), whether they are talking, and how many lines, purchases at a counter and give-ups they have had.
+- One recorded check from 0.61 changed: in the landmark park the third person passes a bench where a stranger sits
+  and walks to an empty one.
+
 ## 0.71.0 — people together
 
 The second step of people and connections: people now know each other and meet as they go about their day.
