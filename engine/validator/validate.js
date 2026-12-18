@@ -144,6 +144,8 @@ export function metaCheck(meta) {
   if (meta.lands !== undefined && (meta.lands !== true || kind !== 'mover' || meta.travel !== 'air')) errs.push('lands: true on a plane (travel air)');
   // convoy (0.58): a road vehicle that keeps with the convoy vehicle in front of it, taking the same turns.
   if (meta.convoy !== undefined && (meta.convoy !== true || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push('convoy: true on a road vehicle (travel road)');
+  // emergency (0.76): a fire engine ('fire') or an ambulance ('medical') that answers calls
+  if (meta.emergency !== undefined && (!['fire', 'medical'].includes(meta.emergency) || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push("emergency: 'fire' or 'medical' on a road vehicle (travel road)");
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 

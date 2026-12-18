@@ -837,6 +837,24 @@
       ]
     },
     {
+      "id": "fire-engine-1",
+      "part": "fire-engine@1",
+      "at": [
+        17,
+        20
+      ],
+      "params": {}
+    },
+    {
+      "id": "ambulance-1",
+      "part": "ambulance@1",
+      "at": [
+        13,
+        20
+      ],
+      "params": {}
+    },
+    {
       "id": "police-officer-1",
       "part": "police-officer@1",
       "at": [

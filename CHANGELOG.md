@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.76.0 — small events
+
+The seventh step of people and connections: small things now happen in town. Two new parts, a fire engine and an
+ambulance; everything else uses what was already there.
+
+- **Deliveries:** trucks, three-wheelers, carts and cargo pods go round the shops between 7 and 19, stop beside
+  each shop they can reach, drop goods off for a few seconds and drive on to the next. `deliveriesState()` and
+  `shopDeliveries()` count the drops.
+- **Fires:** between 8 and 21 on a running clock a house now and then catches fire, with flames and smoke. The
+  people inside come out. The fire engine drives there with its lights flashing, sprays for a while until the fire
+  is out, and goes back to the fire station. With no fire engine nearby in time, a fire burns out by itself.
+- **Someone falls ill:** a person out walking now and then sits down ill. The ambulance picks them up and takes them
+  to the clinic, where they stay a while and then walk home. With no clinic in reach the crew helps them up where
+  they are.
+- **On a call** both vehicles drive a little faster, take the shortest roads and go on red once the crossing is
+  clear; other traffic drives as before.
+- **Only with crews:** a scene with no fire engine has no fires, and one with no ambulance has nobody falling ill.
+  Events are never saved; a reopened scene starts calm.
+- **New parts:** `fire-engine@1` (1×2, red, ladder and lockers) in the today pack, and `ambulance@1` (1×2, white
+  with a red band) in the today and future packs. Parts mark this with `emergency: 'fire'` or `'medical'`; the
+  engine sets `userData.call` while one is on a call.
+- **Examples:** the small town gets a fire engine by the fire station and an ambulance by the clinic; the
+  near-future city gets an ambulance.
+- **Counts:** `eventsState()`, `crewsState()`, `startFire(id)` and `takeIll(id)`; `peopleState()` gives each person
+  `sick`, `care`, `ill`, `cared`, `recovered` and `evacuated`.
+
 ## 0.75.0 — weather and time
 
 The sixth step of people and connections: rain, snow and fog, and the seasons, now change what people do. Summer

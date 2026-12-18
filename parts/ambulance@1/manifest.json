@@ -1,0 +1,20 @@
+{
+  "manifest": 1,
+  "ref": "ambulance@1",
+  "file": "part.js",
+  "sha256": "259740d292ff4a1a3bf50d8854472eba6e04adb985fb2df13f45ee3d7c645402",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.8,
+  "travel": "road",
+  "speed": 2.5,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

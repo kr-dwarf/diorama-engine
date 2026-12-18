@@ -209,7 +209,8 @@ export function stepMovers(list, dt, light, rng, others = null) {
     // to crossing. A committed mover ignores a light that turns yellow or red, and claims the crossing.
     if (e.to.cross && m.commit !== e) {
       const st = stopT(e, m.len);
-      const go = e.to.signal ? light(e.axis) !== 'red' : true;
+      // A fire engine or an ambulance on a call (m.urgent, 0.76) goes on red too, once the crossing is clear
+      const go = e.to.signal ? light(e.axis) !== 'red' || !!m.urgent : true;
       if (go && m.v > 0.05 && m.t <= st + 0.05 && (st - m.t) <= (m.v * m.v) / (2 * B) * 1.6) {
         if (!boxBusy(m, e, seen) && !exitBlocked(m, e, seen)) m.commit = e;
       }
@@ -218,7 +219,7 @@ export function stepMovers(list, dt, light, rng, others = null) {
     // Held by the engine: a bus at its stop, or a person on the road ahead (m.holdAt is a t on this edge)
     if (Number.isFinite(m.holdAt)) stopAt(m.holdAt);
     // Signal: stop at the stop line on yellow and red, unless committed
-    if (e.to.cross && e.to.signal && !committed && light(e.axis) !== 'green') {
+    if (e.to.cross && e.to.signal && !committed && !m.urgent && light(e.axis) !== 'green') {
       const st = stopT(e, m.len);
       if (m.t <= st + 0.05) stopAt(st);
     }

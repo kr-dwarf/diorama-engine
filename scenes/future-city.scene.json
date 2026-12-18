@@ -957,6 +957,15 @@
       ]
     },
     {
+      "id": "ambulance-1",
+      "part": "ambulance@1",
+      "at": [
+        10,
+        8
+      ],
+      "params": {}
+    },
+    {
       "id": "doctor-1",
       "part": "doctor@1",
       "at": [

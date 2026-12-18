@@ -176,6 +176,13 @@ close behind another (within about 7 cells along the road) it takes the same tur
 its slowest vehicle, and when one drops back the ones in front of it ease off until it catches up. A vehicle needs
 nothing more; the engine steers it. Vehicles without `convoy` drive as before. See `military-truck@1` and `tank@1`.
 
+**Emergency vehicles (0.76).** A road vehicle with `emergency: 'fire'` is a fire engine and one with
+`emergency: 'medical'` an ambulance. Between 8 and 21 on a running clock a house now and then catches fire or someone
+out walking falls ill, but only in a scene that has a crew of that kind. The engine drives the vehicle there by the
+shortest roads, a little faster than usual and through red lights once the crossing is clear, and back to its base
+afterwards. While it is on a call the engine sets `obj.userData.call` to true, so the part's `tick` can flash its
+lights; the rest is up to the engine. See `fire-engine@1` and `ambulance@1`.
+
 **Bridges and tunnels (0.59).** Road vehicles need nothing new for these; the engine lifts them over bridges, tilts
 them on the slopes and hides them inside tunnels. A road in a scene may carry `tunnel: true` (kept only when true):
 where the road runs through ground higher than its two ends, it goes into a tunnel instead of over the top. A road

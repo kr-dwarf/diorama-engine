@@ -581,7 +581,8 @@ function decide(p, ctx, avoid) {
   // Riding (0.74): far places by bus, train or boat when that saves most of the walk
   p.onward = null; p.viaRide = null;
   const go = (pl, act, i) => rideThere(p, pl, act, i, ctx) || goTo(p, pl, act, i, ctx);
-  const goHome = () => homePl && go(homePl, 'home', 0);
+  // Not into a house on fire (0.76)
+  const goHome = () => homePl && !homePl.burning && go(homePl, 'home', 0);
   if (!awake) { p.lunch = false; if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
   // Back from lunch, or its time is over: lunch is done
   if (p.lunch && (avoid === 'shop' || avoid === 'sit' || !workTime(p, ctx) || ctx.hour >= lunchAt(p) + 1.25)) p.lunch = false;
@@ -805,6 +806,13 @@ export function stepPerson(p, dt, ctx) {
     case 'ride':
       p.rideT += dt;
       return;
+    case 'sick':
+      // Taken ill (0.76): sitting at the side of the road until the ambulance comes; one that never comes, they get up
+      p.timer -= dt;
+      if (p.timer > 0) return;
+      p.state = 'idle'; p.action = 'stand'; p.lift = 0; p.recovered = (p.recovered || 0) + 1;
+      decide(p, ctx);
+      return;
     case 'pause':
       p.timer -= dt;
       if (p.timer <= 0) { p.state = 'idle'; decide(p, ctx); }
@@ -813,6 +821,16 @@ export function stepPerson(p, dt, ctx) {
       decide(p, ctx);
       return;
     case 'inside': {
+      // Back out of the clinic after the ambulance brought them (0.76), and home
+      if (p.care) {
+        p.timer -= dt;
+        if (p.timer > 0) return;
+        p.care = false; p.visible = true; p.lift = 0; p.action = 'stand'; p.state = 'idle';
+        const h = p.home && ctx.places.get(p.home);
+        if (h && h.spots.home && !h.burning && goTo(p, h, 'home', 0, ctx)) return;
+        decide(p, ctx);
+        return;
+      }
       const atHome = p.goal && p.goal.act === 'home';
       if (p.goal && !ctx.places.has(p.goal.place)) { p.goal = null; p.state = 'idle'; p.visible = true; decide(p, ctx); return; }
       p.timer -= dt;
@@ -1538,4 +1556,46 @@ export function pedestrianHold(m, peds) {
   look(m.edge, 0);
   look(m.next, m.edge.len);
   return hold;
+}
+
+// ---- Small events (0.76) ----
+// Taken ill: someone out walking sits down where they are, at the side of the road, and waits for the ambulance.
+// Nobody comes within WAIT_ILL seconds: they feel better and walk on.
+export const WAIT_ILL = 240;
+export function fallIll(p, ctx) {
+  dropChat(p, ctx);
+  release(p, ctx.places);
+  p.goal = null; p.path = null; p.talk = null; p.with = null; p.onward = null; p.viaRide = null;
+  p.state = 'sick'; p.action = 'sit'; p.lift = -0.13; p.carry = null; p.visible = true; p.umbrella = false;
+  p.timer = WAIT_ILL;
+  p.ill = (p.ill || 0) + 1;
+}
+// Into the ambulance: out of sight, riding it as on a bus
+export function boardAmbulance(p, id) {
+  p.goal = null; p.state = 'ride'; p.visible = false; p.lift = 0; p.bus = id; p.rideMode = 'ambulance'; p.rideT = 0; p.action = 'stand';
+}
+// Helped on the spot, where there is no clinic: they get up and go on
+export function helpUp(p, ctx) {
+  p.state = 'idle'; p.action = 'stand'; p.lift = 0; p.visible = true; p.helped = (p.helped || 0) + 1;
+  decide(p, ctx);
+}
+// At the clinic: in through its door for a while, then out of it and home
+export function admit(p, pl, ctx) {
+  const list = Object.values(pl.spots)[0] || [];
+  const sp = list[0];
+  p.bus = null; p.rideTo = null; p.rideMode = null; p.onward = null; p.goal = null;
+  if (sp) { p.x = sp.x; p.z = sp.z; p.exitAt = sp.access; }
+  p.state = 'inside'; p.visible = false; p.lift = 0; p.care = true;
+  p.timer = stay(ctx, 20, 60, 6);
+  p.cared = (p.cared || 0) + 1;
+}
+// A house on fire: everyone at home in it comes out
+export function evacuate(placeId, ctx) {
+  let n = 0;
+  for (const p of ctx.people) {
+    if (p.state !== 'inside' || !p.goal || p.goal.place !== placeId || p.goal.act !== 'home') continue;
+    p.timer = 0; p.evacuated = (p.evacuated || 0) + 1; n++;
+    leave(p, ctx, 'home');
+  }
+  return n;
 }
