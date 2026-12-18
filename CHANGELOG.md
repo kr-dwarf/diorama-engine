@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.63.0 — chunks
+
+The first step to big land (0.66 opens grounds up to 2000 x 2000). The top of the ground is drawn in squares of
+64 x 64 cells instead of one mesh:
+
+- **Only what the camera sees is drawn:** each time the view is trimmed (0.39), the squares outside the view are hidden.
+  Road marks, round road ends, bridges and tunnels and the rail bed are cut into one mesh per square the same way, so
+  the picture leaves those out too. Parts and copies were already left out by the view trimming.
+- **Only what the camera sees is built:** a ground of more than 16 squares (over 256 x 256 cells) builds a square's
+  shape only once the camera sees it, and lets the oldest unseen shapes go once more than 48 are built. New hills
+  rebuild the squares on show at once and the rest when they are next seen.
+- **Clicks land everywhere:** a click on a square whose shape is not built yet still finds the ground, from the
+  heights, at the same point the shape would give.
+- **Nothing changes on small grounds:** a ground up to 64 x 64 cells is one square, so every example scene has
+  exactly the shape it had. `createEngine(canvas, { trim: false })` or `setTrim(false)` shows every square.
+- `ground.chunkInfo()` and the `chunks` field of `trimView()` say how many squares there are, are built and are shown.
+
 ## 0.62.0 — full check
 
 A third round of checking, like 0.41 and 0.51: every example scene ran for three minutes with nothing broken, stuck

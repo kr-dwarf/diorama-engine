@@ -456,6 +456,13 @@ whole ground a big town shows almost no shadows under its trees and houses; they
 `engine.viewCost()` also gives `shadow: { calls, copies, triangles }`, `drawStats()` gives `roughShadow`, and
 `engine.trimView()` gives `midPx`.
 
+Since 0.63 the top of the ground is drawn in squares of 64 x 64 cells, and squares outside the view are hidden each
+time the view is trimmed. Road marks, round road ends, bridges and tunnels and the rail bed are cut into one mesh per
+square too. A ground of more than 16 squares builds a square's shape only once the camera sees it and lets the oldest
+unseen shapes go once more than 48 are built; a click on a square not built yet still lands, from the heights. A
+ground up to 64 x 64 cells is one square, exactly as before. `engine.trimView()` gives `chunks: { size, across, down,
+total, built, shown, lazy }`.
+
 Since 0.41 the engine rests when nothing on the screen can change: no clock running, no movers, no rain or snow, no
 camera move and no edit. It then draws no new picture; parts that move by themselves (trees in the wind, a windmill)
 are drawn every second picture. Every call to the engine wakes it, so a page never sees an old picture after an edit.

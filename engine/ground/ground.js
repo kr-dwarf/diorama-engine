@@ -4,6 +4,10 @@ import { roadAxis } from '../core/scene.js';
 import { mountainHills, shoreField, waterField, shapeHeight, SEA_LEVEL, SEA_DEPTH, BEACH, ROCK_AT, SNOW_AT } from './terrain.js';
 const KINDS = ['grass', 'path', 'soil', 'water', 'road', 'sand', 'rock', 'snow', 'seabed'];
 export const MAX_HEIGHT = 12;
+// Ground chunks (0.63): the top surface is drawn as squares of CHUNK x CHUNK cells. A ground up to CHUNK cells on a
+// side is one square, as before. A ground with more than LAZY_OVER squares builds a square's shape only when the
+// camera can see it, and lets the shapes of squares out of view go again once more than KEEP_BUILT are built.
+export const CHUNK = 64, LAZY_OVER = 16, KEEP_BUILT = 48;
 const POND_LEVEL = -0.08, POND_BANK = -0.18, POND_DEPTH = -0.55;
 const SEASON_GROUND = {
   spring: { grass: '#98c96c', path: '#d0c3a4', water: '#64a8cb' },
@@ -21,7 +25,7 @@ export function createGround(THREE, g, rng, palette) {
 
   // Top surface (0.41): the shape comes from the heights (topShape below) and each cell's color from a small
   // texture with one texel per cell, so a flat stretch of ground is a few big triangles, not two per cell.
-  let geo = new THREE.BufferGeometry();
+  // 0.63: in squares of CHUNK cells (chunks below), all in the group `top`.
   // Tile kind per cell (later areas paint over earlier ones). Terrain (sand, rock, snow, seabed) is laid over these
   // from the heights, in applyHeights, so baseKinds keeps what the scene file painted.
   const baseKinds = new Array(w * d).fill('grass');
@@ -124,18 +128,65 @@ export function createGround(THREE, g, rng, palette) {
       shownKinds[i] = k;
     }
   }
-  let minHeight = 0, top = null;
+  let minHeight = 0, H = null;
+  const W1 = w + 1;
+  // The squares (0.63), row by row from low z. Each knows its cells, its lowest and highest corner and its mesh,
+  // which is null while its shape is not built. A shape stops at its square's edge: flat stretches are joined only
+  // inside one square, and two squares share the corner heights on their common edge, so they meet with no crack.
+  const cw = Math.ceil(w / CHUNK), cdn = Math.ceil(d / CHUNK);
+  const lazy = cw * cdn > LAZY_OVER;
+  const top = new THREE.Group();
+  top.name = 'ground-top';
+  const chunks = [];
+  for (let cz = 0; cz < cdn; cz++) for (let cx = 0; cx < cw; cx++) {
+    const x0 = cx * CHUNK, z0 = cz * CHUNK;
+    chunks.push({ cx, cz, x0, z0, x1: Math.min(w, x0 + CHUNK), z1: Math.min(d, z0 + CHUNK), lo: 0, hi: 0, mesh: null, wanted: !lazy, seen: 0 });
+  }
+  let topMat = null, viewTick = 0;
+  function buildChunk(ch) {
+    const geo = topShape(THREE, w, d, H, ch.x0, ch.z0, ch.x1, ch.z1);
+    if (ch.mesh) { ch.mesh.geometry.dispose(); ch.mesh.geometry = geo; return; }
+    const m = new THREE.Mesh(geo, topMat);
+    m.receiveShadow = true;
+    m.name = chunks.length === 1 ? 'ground-top' : `ground-top ${ch.cx},${ch.cz}`;
+    m.userData.chunk = [ch.cx, ch.cz];
+    ch.mesh = m;
+    top.add(m);
+  }
+  function dropChunk(ch) {
+    if (!ch.mesh) return;
+    top.remove(ch.mesh); ch.mesh.geometry.dispose(); ch.mesh = null;
+  }
+  function chunkHeights() {
+    for (const ch of chunks) {
+      let lo = Infinity, hi = -Infinity;
+      for (let z = ch.z0; z <= ch.z1; z++) for (let x = ch.x0; x <= ch.x1; x++) { const y = H[z * W1 + x]; if (y < lo) lo = y; if (y > hi) hi = y; }
+      ch.lo = lo; ch.hi = hi;
+    }
+  }
+  // Builds what is wanted, shows only that, and lets the oldest shapes out of view go past KEEP_BUILT
+  function syncChunks() {
+    if (!topMat) return;
+    for (const ch of chunks) {
+      if (ch.wanted) { if (!ch.mesh) buildChunk(ch); ch.mesh.visible = true; ch.seen = viewTick; }
+      else if (ch.mesh) ch.mesh.visible = false;
+    }
+    if (!lazy) return;
+    const built = chunks.filter(ch => ch.mesh && !ch.wanted).sort((a, b) => a.seen - b.seen);
+    let n = chunks.filter(ch => ch.mesh).length;
+    for (const ch of built) { if (n <= KEEP_BUILT) break; dropChunk(ch); n--; }
+  }
   // The ground's shape from the height at every cell corner (0.41). A cell whose four corners are level is flat;
   // flat cells at the same height are joined into rectangles, each drawn as a fan around its middle through every
   // grid point on its edge (so it meets its neighbours point for point and leaves no cracks). A single flat cell
   // and every sloped cell keep the two triangles they always had, split the same way.
   function applyHeights() {
-    const W1 = w + 1, H = new Float32Array(W1 * (d + 1));
+    H = new Float32Array(W1 * (d + 1));
     minHeight = 0;
     for (let z = 0; z <= d; z++) for (let x = 0; x <= w; x++) { const y = heightAt(x, z); H[z * W1 + x] = y; if (y < minHeight) minHeight = y; }
-    const next = topShape(THREE, w, d, H);
-    if (top) { top.geometry = next; geo.dispose(); }
-    geo = next;
+    chunkHeights();
+    // New heights: the squares on show get their new shape now, the rest let theirs go and build it when seen
+    for (const ch of chunks) { if (ch.wanted && topMat) buildChunk(ch); else dropChunk(ch); }
     layKinds();
     shown = to = from = cellColors(season); blend = 1; paint(shown);
     if (sides) updateSides();
@@ -153,10 +204,11 @@ export function createGround(THREE, g, rng, palette) {
   // Grid lines are a repeating mipmapped texture, not Line objects,
   // so they fade smoothly at a distance instead of shimmering on phones.
   const gridTex = makeGridTexture(THREE, w, d);
-  top = new THREE.Mesh(geo, cellColored(THREE, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, map: gridTex }), cellTex, w, d));
-  top.receiveShadow = true;
-  top.name = 'ground-top';
+  topMat = cellColored(THREE, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, map: gridTex }), cellTex, w, d);
+  syncChunks();
   group.add(top);
+  const chunkBall = new THREE.Sphere(), chunkBox = new THREE.Box3();
+  const hitPoint = new THREE.Vector3();
 
   // Soil sides and plinth, for the diorama look
   // The soil top sat almost level with the grass and flickered on phones (z-fighting),
@@ -291,13 +343,59 @@ export function createGround(THREE, g, rng, palette) {
     // The material of the round road ends (0.59, engine/roads/marks.js): each vertex reads its color from one cell of
     // the ground's cell colors (its cellUv), so a cap matches the road next to it through every season change.
     roadCapMaterial() { return capColored(THREE, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), cellTex); },
-    setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },
+    setGridVisible(v) { topMat.map = v ? gridTex : null; topMat.needsUpdate = true; },
+    // The squares of the top surface (0.63). setView(see): see(box) is asked for each square with its box in world
+    // coordinates and says whether the camera can see it; null shows every square. A lazy ground builds the squares
+    // seen and lets go of the oldest unseen shapes past KEEP_BUILT; a small one keeps all built and only hides them.
+    chunkSize: CHUNK,
+    get lazyChunks() { return lazy; },
+    setView(see) {
+      viewTick++;
+      for (const ch of chunks) {
+        if (!see) { ch.wanted = true; continue; }
+        chunkBox.min.set(ch.x0 - w / 2, ch.lo - 0.05, ch.z0 - d / 2);
+        chunkBox.max.set(ch.x1 - w / 2, ch.hi + 0.05, ch.z1 - d / 2);
+        ch.wanted = !!see(chunkBox, chunkBox.getBoundingSphere(chunkBall));
+      }
+      syncChunks();
+      return this.chunkInfo();
+    },
+    chunkInfo() {
+      let built = 0, shown = 0;
+      for (const ch of chunks) { if (ch.mesh) built++; if (ch.mesh && ch.mesh.visible) shown++; }
+      return { size: CHUNK, across: cw, down: cdn, total: chunks.length, built, shown, lazy };
+    },
+    // Where a ray meets the top surface (world point) or null: the squares on show first, then for a square whose
+    // shape is not built, walking along the ray over the heights, so a click lands even before the square is drawn.
+    raycast(ray) {
+      const meshes = top.children.filter(m => m.visible);
+      const hit = meshes.length ? ray.intersectObjects(meshes, false)[0] : null;
+      if (hit) return hit.point.clone();
+      const o = ray.ray.origin, dir = ray.ray.direction;
+      if (dir.y >= 0) return null;
+      const steps = Math.ceil(Math.max(w, d) * 4), far = (o.y - minHeight + 1) / -dir.y;
+      let prev = 0;
+      for (let i = 1; i <= steps; i++) {
+        const t = far * i / steps;
+        hitPoint.copy(dir).multiplyScalar(t).add(o);
+        const gx = hitPoint.x + w / 2, gz = hitPoint.z + d / 2;
+        if (gx < 0 || gz < 0 || gx > w || gz > d) { prev = t; continue; }
+        if (hitPoint.y <= heightAt(gx, gz)) {
+          let a = prev, b = t;
+          for (let k = 0; k < 20; k++) { const m = (a + b) / 2; hitPoint.copy(dir).multiplyScalar(m).add(o); if (hitPoint.y <= heightAt(hitPoint.x + w / 2, hitPoint.z + d / 2)) b = m; else a = m; }
+          return hitPoint.copy(dir).multiplyScalar(b).add(o).clone();
+        }
+        prev = t;
+      }
+      return null;
+    },
     // Grid coordinates (continuous, 0..w) to world coordinates
     gridToWorld(gx, gz) { return new THREE.Vector3(gx - w / 2, 0, gz - d / 2); },
     worldToGrid(p) { return { gx: p.x + w / 2, gz: p.z + d / 2 }; },
     dispose() {
       group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-      top.material.dispose();
+      for (const ch of chunks) dropChunk(ch);
+      topMat.dispose();
       seaMat.dispose(); waterSide.material.dispose();
       gridTex.dispose(); cellTex.dispose();
     },
@@ -307,24 +405,29 @@ export function createGround(THREE, g, rng, palette) {
 }
 
 // The ground's top shape from corner heights H ((w+1) x (d+1), row by row from low z), see applyHeights
-export function topShape(THREE, w, d, H) {
+// 0.63: only the cells x0..x1, z0..z1 (a square of the ground; the whole ground when left out), with flat stretches
+// joined inside it alone. Positions and uv stay those of the whole ground, so the pieces fit together.
+export function topShape(THREE, w, d, H, X0 = 0, Z0 = 0, X1 = w, Z1 = d) {
   const W1 = w + 1, pos = [], uv = [], index = [];
-  const vid = new Int32Array(W1 * (d + 1)).fill(-1);
+  // Corner and cell marks for this square alone (lw x ld cells), so a square of a big ground needs little memory
+  const lw = X1 - X0, ld = Z1 - Z0, L1 = lw + 1;
+  const vid = new Int32Array(L1 * (ld + 1)).fill(-1);
   const add = (gx, gz, y) => { pos.push(gx - w / 2, y, gz - d / 2); uv.push(gx / w, 1 - gz / d); return pos.length / 3 - 1; };
-  const at = (x, z) => { const i = z * W1 + x; return vid[i] >= 0 ? vid[i] : (vid[i] = add(x, z, H[i])); };
+  const at = (x, z) => { const k = (z - Z0) * L1 + (x - X0); return vid[k] >= 0 ? vid[k] : (vid[k] = add(x, z, H[z * W1 + x])); };
   const level = (x, z) => { const i = z * W1 + x, h = H[i]; return h === H[i + 1] && h === H[i + W1] && h === H[i + W1 + 1]; };
-  const used = new Uint8Array(w * d);
+  const usedL = new Uint8Array(lw * ld);
+  const used = { at: (x, z) => usedL[(z - Z0) * lw + (x - X0)], row: (z, xa, xb) => usedL.fill(1, (z - Z0) * lw + (xa - X0), (z - Z0) * lw + (xb - X0)) };
   // Two triangles a b d and b c d, as PlaneGeometry splits a cell: a (x, z), b (x, z+1), c (x+1, z+1), d (x+1, z)
   const cell = (x, z) => { const a = at(x, z), b = at(x, z + 1), c = at(x + 1, z + 1), dd = at(x + 1, z); index.push(a, b, dd, b, c, dd); };
-  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
-    if (used[z * w + x]) continue;
+  for (let z = Z0; z < Z1; z++) for (let x = X0; x < X1; x++) {
+    if (used.at(x, z)) continue;
     if (!level(x, z)) { cell(x, z); continue; }
-    const h = H[z * W1 + x], fits = (cx, cz) => !used[cz * w + cx] && level(cx, cz) && H[cz * W1 + cx] === h;
+    const h = H[z * W1 + x], fits = (cx, cz) => !used.at(cx, cz) && level(cx, cz) && H[cz * W1 + cx] === h;
     let x1 = x + 1;
-    while (x1 < w && fits(x1, z)) x1++;
+    while (x1 < X1 && fits(x1, z)) x1++;
     let z1 = z + 1;
-    for (; z1 < d; z1++) { let ok = true; for (let cx = x; cx < x1 && ok; cx++) ok = fits(cx, z1); if (!ok) break; }
-    for (let cz = z; cz < z1; cz++) used.fill(1, cz * w + x, cz * w + x1);
+    for (; z1 < Z1; z1++) { let ok = true; for (let cx = x; cx < x1 && ok; cx++) ok = fits(cx, z1); if (!ok) break; }
+    for (let cz = z; cz < z1; cz++) used.row(cz, x, x1);
     if (x1 - x === 1 && z1 - z === 1) { cell(x, z); continue; }
     // The edge from (x, z) up the low-x side, along the high-z side, down the high-x side and back: seen from above,
     // each fan triangle then faces up, as the cells' do

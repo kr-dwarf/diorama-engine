@@ -17,6 +17,7 @@ import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
 import { buildRoadMarks, roadEndCaps, buildRoadCaps } from '../roads/marks.js';
 import { roadSpans, roadHeight, roadWaterRuns, hillRise, inTunnel, tunnelCell, spanAt, overSpan, crossingOnSpan, deckAt, bridgeSupports, ROAD_BRIDGE_MAX, TUNNEL_AUTO } from '../roads/spans.js';
 import { createRoadStructures } from '../roads/structures.js';
+import { splitByChunks } from './chunks.js';
 import { roadCut, railCut, doubleRailPlan } from '../roads/plans.js';
 import { createEditPreviews } from './previews.js';
 import { createTraffic } from '../systems/traffic.js';
@@ -718,7 +719,7 @@ export function createEngine(canvas, opts = {}) {
     signalsNow = signals.map(() => true);
     bridges = railBridges(rails, ground.width, ground.depth, ground);
     trackY = trackHeight(bridges, (x, z) => ground.heightAt(x, z));
-    if (rails.length) railDecor.build(world, rails, crossings, ground, (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < ground.width && z < ground.depth && roadGrid[z * ground.width + x]), { trackY, bridges, signals });
+    if (rails.length) splitByChunks(THREE, railDecor.build(world, rails, crossings, ground, (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < ground.width && z < ground.depth && roadGrid[z * ground.width + x]), { trackY, bridges, signals }), ground.width, ground.depth);
     else railDecor.dispose(world);
   }
   // Runways (0.57): parts with meta.runway, where planes that land come down
@@ -765,8 +766,10 @@ export function createEngine(canvas, opts = {}) {
     roadCaps = caps;
     const capMesh = buildRoadCaps(THREE, caps, ground, ground.roadCapMaterial(), roadY);
     if (capMesh) roadDecor.add(capMesh);
+    // 0.63: on a ground of more than one square, cut into one mesh per square, so off-screen squares are left out
+    splitByChunks(THREE, roadDecor, ground.width, ground.depth);
     world.add(roadDecor);
-    roadStructures.build(world, spans, ground, bus.state.dayPhase);
+    splitByChunks(THREE, roadStructures.build(world, spans, ground, bus.state.dayPhase), ground.width, ground.depth);
   }
 
   // When roads change: repaint the ground (hills and season kept), rebuild the network, move movers to the nearest road.
@@ -1390,9 +1393,10 @@ export function createEngine(canvas, opts = {}) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObject(ground.top, false)[0];
+    // 0.63: the ground's squares on show, or its heights where a square is not built yet
+    const hit = ground.raycast(ray);
     if (!hit) return null;
-    return ground.worldToGrid(hit.point);
+    return ground.worldToGrid(hit);
   }
   function pickPart(clientX, clientY) {
     const r = canvas.getBoundingClientRect();
@@ -1974,6 +1978,7 @@ export function createEngine(canvas, opts = {}) {
       for (const inst of instances.values()) if (inst.holder && !inst.batch) { inst.holder.visible = true; farShadow(inst.holder, false); }
       for (const g of details.group.children) g.visible = true;
       trimInfo.alone = trimInfo.details = 0;
+      if (ground) trimInfo.chunks = ground.setView(null);
       return trimInfo;
     }
     camera.updateMatrixWorld();
@@ -2020,6 +2025,8 @@ export function createEngine(canvas, opts = {}) {
       if (!g.visible) dh++;
     }
     trimInfo.minPx = minPx; trimInfo.farPx = farPx; trimInfo.midPx = midPx; trimInfo.alone = hidden; trimInfo.details = dh;
+    // Ground squares (0.63): only those the camera can see are drawn, and on a big ground only those are built
+    trimInfo.chunks = ground.setView(box => trimFrustum.intersectsBox(box));
     return trimInfo;
   }
   // Run when the camera moved, and every half second or so for parts that came or went
