@@ -242,7 +242,7 @@ export function createEngine(canvas, opts = {}) {
     if (at[0] < 0 || at[1] < 0 || at[0] + fw > ground.width || at[1] + fd > ground.depth) return false;
     for (let x = at[0]; x < at[0] + fw; x++) for (let z = at[1]; z < at[1] + fd; z++) {
       const o = occupancy[z * ground.width + x];
-      if (o && o !== ignoreId) return false;
+      if (o && (ignoreId instanceof Set ? !ignoreId.has(o) : o !== ignoreId)) return false;
       if (roadGrid && roadGrid[z * ground.width + x]) return false;
       if (railGrid && railGrid[z * ground.width + x]) return false;
       if (ground.isWater(x, z) !== !!(wet && wet(x, z))) return false;
@@ -1493,6 +1493,7 @@ export function createEngine(canvas, opts = {}) {
       registry.delete(ref);
     }
     select(null);
+    many = []; manyFrames.children.forEach(f => { f.visible = false; }); manyGhosts.visible = false;
     undoStack = []; redoStack = [];
     for (const id of [...instances.keys()]) removeInstance(id, true);
     refining.length = 0;
@@ -1688,6 +1689,7 @@ export function createEngine(canvas, opts = {}) {
   function removeThing(target) {
     const t = target || {};
     if (sel && sel.id === t.id) select(null);
+    if (many.length && many.includes(t.id)) { many = many.filter(id => id !== t.id); showMany(); }
     if (t.kind === 'part' && instances.has(t.id)) {
       removeInstance(t.id);
       data.parts = data.parts.filter(p => p.id !== t.id);
@@ -1834,6 +1836,156 @@ export function createEngine(canvas, opts = {}) {
     showSelection();
     return !!sel;
   }
+
+  // Several parts picked at once (0.80): the parts whose middle is inside a box drawn on the screen.
+  // Each gets a frame like the one-part frame. Moving, copying and removing them is one undo step.
+  let many = [];
+  const manyFrames = new THREE.Group();
+  manyFrames.renderOrder = 3;
+  world.add(manyFrames);
+  const MANY_FRAMES = 400;
+  function showMany() {
+    many = many.filter(id => instances.has(id));
+    const n = Math.min(many.length, MANY_FRAMES);
+    while (manyFrames.children.length < n) { const f = new THREE.LineSegments(selBox.geometry, selMat); f.renderOrder = 3; manyFrames.add(f); }
+    manyFrames.children.forEach((f, i) => {
+      f.visible = i < n;
+      if (i >= n) return;
+      const inst = instances.get(many[i]);
+      const h = Math.max(0.4, inst.mod ? inst.mod.meta.maxHeight || 1 : 1);
+      f.scale.set(inst.fw + 0.1, h + 0.1, inst.fd + 0.1);
+      f.position.copy(inst.holder.position).setY(inst.holder.position.y + h / 2);
+    });
+  }
+  const boxV = new THREE.Vector3();
+  function thingsInBox(x1, y1, x2, y2) {
+    if (!ground) return [];
+    const r = canvas.getBoundingClientRect();
+    const l = Math.min(x1, x2), rt = Math.max(x1, x2), t = Math.min(y1, y2), b = Math.max(y1, y2);
+    const out = [];
+    for (const inst of instances.values()) {
+      const e = inst.entry;
+      boxV.copy(ground.gridToWorld(e.at[0] + inst.fw / 2, e.at[1] + inst.fd / 2));
+      boxV.y = inst.holder.position.y + 0.3;
+      boxV.project(camera);
+      if (boxV.z > 1 || boxV.z < -1) continue;
+      const sx = r.left + (boxV.x + 1) / 2 * r.width, sy = r.top + (1 - boxV.y) / 2 * r.height;
+      if (sx >= l && sx <= rt && sy >= t && sy <= b) out.push(e.id);
+    }
+    return out;
+  }
+  function selectMany(ids) {
+    many = [...new Set((Array.isArray(ids) ? ids : []).filter(id => typeof id === 'string' && instances.has(id)))];
+    if (many.length) select(null);
+    showMany();
+    return many.length;
+  }
+  // Where the picked parts sit: their cells' box and its middle
+  function manyBounds(list) {
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const inst of list) {
+      const a = inst.entry.at;
+      x0 = Math.min(x0, a[0]); z0 = Math.min(z0, a[1]); x1 = Math.max(x1, a[0] + inst.fw); z1 = Math.max(z1, a[1] + inst.fd);
+    }
+    return { x0, z0, x1, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
+  }
+  const manyList = ids => (Array.isArray(ids) ? ids : many).map(id => instances.get(id)).filter(Boolean);
+  // A copy of several parts: each with its settings, turn and place from the group's middle
+  function copyMany(ids) {
+    const list = manyList(ids);
+    if (!list.length) return null;
+    const b = manyBounds(list);
+    return { kind: 'many', items: list.map(inst => {
+      const d = describe({ kind: 'part', id: inst.entry.id });
+      return { part: d.part, params: { ...d.params }, rotate: d.rotate || 0, fw: inst.fw, fd: inst.fd,
+        off: [inst.entry.at[0] + inst.fw / 2 - b.cx, inst.entry.at[1] + inst.fd / 2 - b.cz] };
+    }), w: b.x1 - b.x0, d: b.z1 - b.z0, cx: b.cx, cz: b.cz };
+  }
+  // The grid point the group's middle lands on: whole cells away from where it was, so every part stays on its cells
+  const snapTo = (g, cx, cz) => ({ gx: Math.round(g.gx - cx) + cx, gz: Math.round(g.gz - cz) + cz });
+  async function pasteMany(copy, g) {
+    if (!copy || copy.kind !== 'many' || !Array.isArray(copy.items) || !copy.items.length) return { ok: false, code: 'nothingCopied', reason: 'nothing copied yet' };
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    const at = snapTo(g, copy.cx || 0, copy.cz || 0);
+    let placed = 0, skipped = 0;
+    const ids = [];
+    await asOneStep(async () => {
+      for (const it of copy.items) {
+        const res = await api.place(it.part, { gx: at.gx + it.off[0], gz: at.gz + it.off[1] }, { ...(it.params || {}) }, it.rotate || 0);
+        if (res && res.ok) { placed++; ids.push(res.id); } else skipped++;
+      }
+    });
+    if (!placed) return { ok: false, code: 'nothingFits', reason: 'none of the copies fit there', skipped };
+    return { ok: true, placed, skipped, ids };
+  }
+  // Moves the picked parts together. If any of them cannot go, none move.
+  async function moveMany(ids, g) {
+    const list = manyList(ids);
+    if (!list.length) return { ok: false, code: 'nothingPicked', reason: 'nothing picked' };
+    if (!g || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
+    const b = manyBounds(list);
+    const dx = Math.round(g.gx - b.cx), dz = Math.round(g.gz - b.cz);
+    if (!dx && !dz) return { ok: true, moved: 0, same: true };
+    const own = new Set(list.map(inst => inst.entry.id));
+    for (const inst of list) {
+      const a = [inst.entry.at[0] + dx, inst.entry.at[1] + dz];
+      if (!cellsFree(a, inst.fw, inst.fd, own, wetFor(inst.mod, inst.entry.rotate || 0, a, inst.fw, inst.fd))) return { ok: false, code: 'manyBlocked', reason: 'not all of them fit there' };
+    }
+    // the ones in front go first, so none steps onto one of the others
+    list.sort((p, q) => (q.entry.at[0] * dx + q.entry.at[1] * dz) - (p.entry.at[0] * dx + p.entry.at[1] * dz));
+    const steps = [];
+    let failed = null;
+    if (!openStep(steps)) return { ok: false, code: 'busy', reason: 'try again in a moment' };
+    try {
+      for (const inst of list) {
+        const r = await api.edit({ kind: 'part', id: inst.entry.id }, { at: [inst.entry.at[0] + dx, inst.entry.at[1] + dz] });
+        if (!r || !r.ok) { failed = r || { ok: false, code: 'failed' }; break; }
+      }
+    } finally { shutStep(steps, !failed); }
+    if (failed) {
+      // put back the ones already moved
+      stepping = true;
+      try { await runGroup([...steps].reverse(), UNDO); } finally { stepping = false; }
+      showMany();
+      return { ok: false, code: 'manyBlocked', reason: 'not all of them fit there' };
+    }
+    showMany();
+    return { ok: true, moved: list.length, by: [dx, dz] };
+  }
+  async function removeMany(ids) {
+    const list = manyList(ids).map(inst => inst.entry.id);
+    let removed = 0;
+    await asOneStep(async () => { for (const id of list) if (api.remove({ kind: 'part', id })) removed++; });
+    showMany();
+    return removed ? { ok: true, removed } : { ok: false, code: 'nothingPicked', reason: 'nothing picked' };
+  }
+  // Green or red frames on the ground where the group would go (moving, or pasting a copy)
+  const manyGhosts = new THREE.Group();
+  manyGhosts.visible = false;
+  world.add(manyGhosts);
+  const manyGhostMats = [new THREE.MeshBasicMaterial({ color: 0x2f9e44, transparent: true, opacity: 0.35, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0xe03131, transparent: true, opacity: 0.35, depthWrite: false })];
+  function showManyPreview(what, g) {
+    const copy = what && what.kind === 'many' ? what : copyMany(what);
+    if (!copy || !g || !ground) { manyGhosts.visible = false; return; }
+    const own = what && what.kind === 'many' ? null : new Set(manyList(what).map(inst => inst.entry.id));
+    const at = snapTo(g, copy.cx, copy.cz);
+    const items = copy.items.slice(0, MANY_FRAMES);
+    while (manyGhosts.children.length < items.length) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), manyGhostMats[0]); m.renderOrder = 2; manyGhosts.add(m); }
+    manyGhosts.children.forEach((m, i) => {
+      const it = items[i];
+      m.visible = !!it;
+      if (!it) return;
+      const a = [Math.round(at.gx + it.off[0] - it.fw / 2), Math.round(at.gz + it.off[1] - it.fd / 2)];
+      const inside = a[0] >= 0 && a[1] >= 0 && a[0] + it.fw <= ground.width && a[1] + it.fd <= ground.depth;
+      const free = inside && cellsFree(a, it.fw, it.fd, own || undefined);
+      m.material = manyGhostMats[free ? 0 : 1];
+      m.scale.set(it.fw, 1, it.fd);
+      m.position.copy(ground.gridToWorld(a[0] + it.fw / 2, a[1] + it.fd / 2)).setY((inside ? ground.topHeight(a, it.fw, it.fd) : 0) + 0.03);
+    });
+    manyGhosts.visible = true;
+  }
+  function hideManyPreview() { manyGhosts.visible = false; }
 
   // Raise (dir 1) or lower (dir -1) a hill. A nearby hill grows or shrinks instead of a new one.
   function shapeHill(g, dir) {
@@ -2456,6 +2608,25 @@ export function createEngine(canvas, opts = {}) {
     redoStack = [];
     historyChanged();
   }
+  // One undo step for several changes (0.80): a drag that paints water, a group of parts moved or copied.
+  function openStep(list) {
+    if (stepping || gathering) return false;
+    gathering = list;
+    return true;
+  }
+  function shutStep(list, keep = true) {
+    if (gathering === list) gathering = null;
+    if (!keep || !list.length) return;
+    remember(list.length === 1 ? list[0] : { op: 'group', steps: list });
+  }
+  async function asOneStep(fn) {
+    const list = [];
+    if (!openStep(list)) return fn();
+    try { return await fn(); } finally { shutStep(list); }
+  }
+  let strokeSteps = null;
+  const beginStroke = () => { if (strokeSteps) return true; const l = []; if (!openStep(l)) return false; strokeSteps = l; return true; };
+  const endStroke = () => { const l = strokeSteps; strokeSteps = null; if (l) shutStep(l); return !!(l && l.length); };
   function forgetHistory() {
     if (!undoStack.length && !redoStack.length) return;
     undoStack = []; redoStack = [];
@@ -2543,9 +2714,9 @@ export function createEngine(canvas, opts = {}) {
     return any ? { ok: true } : { ok: false, code: 'failed', reason: 'none of it could be done' };
   }
   const UNDO = { place: s => takeAway(s.thing), remove: s => putBack(s.thing), edit: s => editTo(s.thing, s.before), land: landBack,
-    row: s => runGroup([...s.steps].reverse(), UNDO), set: s => runGroup([...s.steps].reverse(), UNDO) };
+    row: s => runGroup([...s.steps].reverse(), UNDO), set: s => runGroup([...s.steps].reverse(), UNDO), group: s => runGroup([...s.steps].reverse(), UNDO) };
   const REDO = { place: s => putBack(s.thing), remove: s => takeAway(s.thing), edit: s => editTo(s.thing, s.after), land: s => api.setLand(s.after),
-    row: s => runGroup(s.steps, REDO), set: s => runGroup(s.steps, REDO) };
+    row: s => runGroup(s.steps, REDO), set: s => runGroup(s.steps, REDO), group: s => runGroup(s.steps, REDO) };
   function stepOver(from, to, how) {
     const run = async () => {
       const step = from().pop();
@@ -2623,6 +2794,7 @@ export function createEngine(canvas, opts = {}) {
     const ids = [];
     let skipped = 0;
     const group = [];
+    const outer = gathering;
     gathering = stepping ? null : group;
     try {
       for (const s of plan.spots) {
@@ -2630,7 +2802,7 @@ export function createEngine(canvas, opts = {}) {
         const res = await api.place(ref, { gx: s.at[0] + s.fw / 2, gz: s.at[1] + s.fd / 2 }, { ...(params || {}) }, rotate);
         if (res && res.ok) ids.push(res.id); else skipped++;
       }
-    } finally { gathering = null; }
+    } finally { gathering = outer; }
     if (group.length) remember({ op: 'row', steps: group });
     if (!ids.length) return { ok: false, code: 'nothingFits', reason: 'no spot along the line was free', skipped };
     return { ok: true, placed: ids.length, skipped, ids, ...(plan.more ? { cut: ROW_MAX } : {}) };
@@ -2735,6 +2907,7 @@ export function createEngine(canvas, opts = {}) {
     const ids = [];
     let roadsMade = 0, missed = 0;
     const group = [];
+    const outer = gathering;
     gathering = stepping ? null : group;
     try {
       // roads first, so the parts beside them see the road when they are built
@@ -2743,7 +2916,7 @@ export function createEngine(canvas, opts = {}) {
         const res = await api.place(it.ref, it.g, { ...it.params }, it.rotate);
         if (res && res.ok) ids.push(res.id); else missed++;
       }
-    } finally { gathering = null; }
+    } finally { gathering = outer; }
     if (group.length) remember({ op: 'set', steps: group });
     if (!ids.length && !roadsMade) return { ok: false, code: 'nothingFits', reason: 'none of the set could be placed' };
     return { ok: true, name: plan.name, placed: ids.length, roads: roadsMade, missed, ids, at: plan.at, size: plan.size, rotate: plan.rotate };
@@ -3088,6 +3261,17 @@ export function createEngine(canvas, opts = {}) {
     loadScene, place: api.place, removeAt, pick, showPreview,
     // Editing what is placed (0.17)
     thingAt, describe, paintSlots, edit: api.edit, select, get selected() { return sel ? { ...sel } : null; },
+    // Several at once (0.80)
+    thingsInBox, selectMany, get manySelected() { return [...many]; }, copyMany, pasteMany, moveMany, removeMany, showManyPreview, hideManyPreview,
+    // Several changes as one undo step: a whole drag (beginStroke, endStroke) or a call (asOneStep)
+    beginStroke, endStroke, asOneStep,
+    // While a drag paints (water, hills, erase, a box of parts), the left button and one finger do not turn the view (0.80)
+    setDragTool(on) {
+      if (on) { controls.mouseButtons = { LEFT: -1, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }; controls.touches = { ONE: -1, TWO: THREE.TOUCH.DOLLY_ROTATE }; }
+      else { controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }; }
+      return !!on;
+    },
+    get dragTool() { return controls.mouseButtons.LEFT === -1; },
     preload(refs) { return Promise.all(refs.map(ensurePart)); },
     // A part's meta once it has loaded and passed its checks, or null
     async partMeta(ref) { const r = await ensurePart(ref); return r.ok ? JSON.parse(JSON.stringify(r.mod.meta)) : null; },

@@ -10,6 +10,7 @@ import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/reco
 import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
 import { createPartsUI, setName } from './parts-ui.js';
 import { createThumbs } from './thumbs.js';
+import { createSlots, keepPrevious, readPrevious, sceneFileName, sameCell, cellsBetween } from './myscenes.js';
 
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
@@ -107,6 +108,12 @@ let tool = 'look';
 let hillDir = 1;
 let roadW = 2, roadStart = null, eraseMode = 'cell';
 function setRoadStep(text) { $('roadstep').textContent = text; }
+function stopRoad() {
+  roadStart = null;
+  engine.hideRoadPreview();
+  setRoadStep(t('road.start'));
+  $('road-stop').hidden = true;
+}
 // Rows (0.22): in the place tool, "In a row" places the picked part again and again from one tap to the next
 let placeMode = 'one', rowStart = null, rowGap = 0;
 function setRowStart(g) {
@@ -122,13 +129,15 @@ function showLang() {
   if (engine.bus.state.dayPhase) $('phase').textContent = t('phase.' + engine.bus.state.dayPhase);
   showDay();
   $('play').setAttribute('aria-label', t(engine.clock.playing ? 'aria.pause' : 'aria.play'));
-  setRoadStep(t(roadStart ? 'road.end' : 'road.start'));
+  setRoadStep(t(roadStart ? 'road.next' : 'road.start'));
   $('rowstep').textContent = t(rowStart ? 'row.end' : 'row.start');
   fillLookbar();
   updateCount();
   showTerrain();
   renderReports();
   if (tool === 'edit') showEdit();
+  showMany();
+  showSlots();
 }
 $('lang').onclick = () => i18n.set(i18n.lang === 'ko' ? 'en' : 'ko');
 i18n.onChange(showLang);
@@ -193,11 +202,12 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   $('terrainbar').hidden = tool !== 'terrain';
   $('waterbar').hidden = tool !== 'water';
   $('editbar').hidden = tool !== 'edit';
-  if (tool !== 'edit') stopEditing();
+  if (tool !== 'edit') { stopEditing(); setMany(false); }
   showLookbar();
   engine.hideErasePreview();
-  roadStart = null; engine.hideRoadPreview(); setRoadStep(t('road.start'));
+  stopRoad();
   setRowStart(null);
+  syncDrag();
   if (tool !== 'place') { engine.hidePreview(); engine.hideSetPreview(); }
   if (tool === 'place') toast(t('toast.place', partName(current)));
   if (tool === 'erase') toast(t('toast.erase'));
@@ -446,6 +456,7 @@ $('edit-done').onclick = () => stopEditing();
 $('edit-copy').onclick = () => {
   if (pasting) { setPasting(false); return; }
   if (!copyNow()) return;
+  lastClip = 'one';
   setPasting(true);
   toast(t('toast.partCopied', partName(clip.part)));
 };
@@ -461,7 +472,338 @@ $('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent
 // Tap versus drag: moving more than 6px turns the camera instead
 const canvas = $('view');
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+// Fingers and buttons down on the scene now (0.80): a second finger means the view is being turned or zoomed
+const pressed = new Set();
+canvas.addEventListener('pointerdown', e => {
+  pressed.add(e.pointerId);
+  down = { x: e.clientX, y: e.clientY };
+  if (pressed.size > 1) { endStroke(true); endBox(true); return; }
+  if (!engine.dragTool || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (tool === 'edit') { boxing = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, add: e.shiftKey }; return; }
+  stroke = { id: e.pointerId, x: e.clientX, y: e.clientY, started: false, last: null, lastDone: null, queue: [], done: 0, blocked: 0, err: null, what: null, ending: false };
+  // A mouse paints at once; a finger waits until it moves or lifts, so a pinch with two fingers paints nothing
+  if (e.pointerType === 'mouse') startStroke();
+});
+canvas.addEventListener('pointermove', e => {
+  if (stroke && e.pointerId === stroke.id && !stroke.ending) {
+    if (!stroke.started) {
+      if (pressed.size > 1 || Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y) <= 6) return;
+      startStroke();
+    }
+    paintAt(e.clientX, e.clientY);
+  }
+  if (boxing && e.pointerId === boxing.id) { boxing.x1 = e.clientX; boxing.y1 = e.clientY; drawBox(); }
+});
+const letGo = e => {
+  pressed.delete(e.pointerId);
+  if (stroke && e.pointerId === stroke.id) {
+    if (e.type === 'pointerup' && !stroke.started) startStroke();
+    endStroke(e.type !== 'pointerup');
+  }
+  if (boxing && e.pointerId === boxing.id) endBox(e.type !== 'pointerup', e);
+};
+canvas.addEventListener('pointerup', letGo);
+canvas.addEventListener('pointercancel', letGo);
+
+// Painting by dragging (0.80): water, hills and erasing keep going while the button or finger is held down.
+// The whole drag is one undo step. Cells the pointer skipped over on a fast drag are painted too.
+const DRAG_TOOLS = new Set(['water', 'hill', 'erase']);
+const HILL_GAP = 2, STROKE_MAX = 400;
+let stroke = null, boxing = null;
+function dragWanted() { return DRAG_TOOLS.has(tool) || (tool === 'edit' && manyMode && !manyAct); }
+function syncDrag() { engine.setDragTool(dragWanted()); }
+function startStroke() {
+  if (!stroke || stroke.started) return;
+  stroke.started = true;
+  stroke.grouped = engine.beginStroke();
+  if (tool === 'erase') engine.hideErasePreview();
+  paintAt(stroke.x, stroke.y);
+}
+function paintAt(x, y) {
+  const st = stroke;
+  if (!st || !st.started) return;
+  if (tool === 'erase') {
+    // what is under the pointer goes: a part, a vehicle, then a road or rail cell; each cell once
+    const g = engine.pick(x, y);
+    const key = g ? `${Math.floor(g.gx)},${Math.floor(g.gz)}` : `${Math.round(x)},${Math.round(y)}`;
+    if (st.last === key) return;
+    st.last = key;
+    const what = engine.removeAt(x, y, eraseMode);
+    if (what) { st.done++; st.what = st.what && st.what !== what ? 'many' : what; }
+    return;
+  }
+  const g = engine.pick(x, y);
+  if (!g) return;
+  const cell = { x: Math.floor(g.gx), z: Math.floor(g.gz) };
+  if (st.last && st.last.x === cell.x && st.last.z === cell.z) return;
+  const path = st.last ? cellsBetween({ gx: st.last.x + 0.5, gz: st.last.z + 0.5 }, g) : [cell];
+  st.last = cell;
+  for (const c of path) if (st.queue.length < STROKE_MAX) st.queue.push(c);
+  pump();
+}
+// One land change a frame, so a long drag on a big ground does not freeze the page
+function pump() {
+  const st = stroke;
+  if (!st || st.pumping) return;
+  st.pumping = true;
+  const next = () => {
+    if (stroke !== st) return;
+    const c = st.queue.shift();
+    if (!c) { st.pumping = false; if (st.ending) finishStroke(st); return; }
+    const g = { gx: c.x + 0.5, gz: c.z + 0.5 };
+    if (tool === 'hill') {
+      if (!st.lastDone || Math.hypot(c.x - st.lastDone.x, c.z - st.lastDone.z) >= HILL_GAP) {
+        const res = engine.shapeHill(g, hillDir);
+        if (res.ok) { st.done++; st.lastDone = c; } else if (!st.err) st.err = res;
+      }
+    } else if (tool === 'water') {
+      const res = engine.paintWater(g, waterMode === 'add', brush);
+      if (res.ok) { st.done++; st.blocked += res.blocked || 0; } else if (!st.err) st.err = res;
+    }
+    requestAnimationFrame(next);
+  };
+  next();
+}
+function endStroke(cancel) {
+  const st = stroke;
+  if (!st) return;
+  if (!st.started) { stroke = null; return; }
+  st.ending = true;
+  if (cancel) st.queue.length = 0;
+  if (!st.pumping) finishStroke(st);
+}
+function finishStroke(st) {
+  if (stroke === st) stroke = null;
+  if (st.grouped) engine.endStroke();
+  if (tool === 'erase') {
+    if (!st.done) toast(t('toast.nothing'));
+    else if (st.done > 1) toast(t('drag.erased', st.done));
+    else if (st.what === 'road') toast(t(eraseMode === 'cell' ? 'toast.roadCell' : 'toast.roadSegment'));
+    else if (st.what === 'rail') toast(t(eraseMode === 'cell' ? 'toast.railCell' : 'toast.railSegment'));
+    else toast(t('drag.erased', 1));
+    return;
+  }
+  if (st.err && !st.done) toast(i18n.reason(st.err));
+  else if (st.blocked) toast(t('toast.waterSkipped', st.blocked));
+  else if (st.err) toast(i18n.reason(st.err));
+}
+
+// Picking several parts (0.80): a box dragged on the screen, or taps that add and take out one part at a time
+function drawBox() {
+  const b = $('boxsel'), r = $('stage').getBoundingClientRect();
+  const l = Math.min(boxing.x0, boxing.x1), tp = Math.min(boxing.y0, boxing.y1);
+  b.style.left = `${l - r.left}px`; b.style.top = `${tp - r.top}px`;
+  b.style.width = `${Math.abs(boxing.x1 - boxing.x0)}px`; b.style.height = `${Math.abs(boxing.y1 - boxing.y0)}px`;
+  b.hidden = Math.hypot(boxing.x1 - boxing.x0, boxing.y1 - boxing.y0) <= 6;
+}
+function endBox(cancel, e) {
+  const bx = boxing;
+  boxing = null;
+  $('boxsel').hidden = true;
+  if (!bx || cancel) return;
+  const have = engine.manySelected;
+  if (Math.hypot(bx.x1 - bx.x0, bx.y1 - bx.y0) <= 6) {
+    const hit = engine.thingAt(bx.x0, bx.y0);
+    if (!hit || hit.kind !== 'part') { if (!bx.add) engine.selectMany([]); }
+    else engine.selectMany(have.includes(hit.id) ? have.filter(id => id !== hit.id) : [...have, hit.id]);
+  } else {
+    const ids = engine.thingsInBox(bx.x0, bx.y0, bx.x1, bx.y1);
+    engine.selectMany(bx.add ? [...have, ...ids] : ids);
+  }
+  showMany();
+}
+let manyMode = false, manyAct = null, manyClip = null, lastClip = 'one';
+function setMany(on) {
+  manyMode = !!on;
+  manyAct = null;
+  if (manyMode) { stopEditing(); } else engine.selectMany([]);
+  engine.hideManyPreview();
+  showMany();
+  syncDrag();
+}
+function setManyAct(act) {
+  manyAct = act || null;
+  engine.hideManyPreview();
+  showMany();
+  syncDrag();
+}
+function showMany() {
+  const n = manyMode ? engine.manySelected.length : 0;
+  $('edit-many').setAttribute('aria-pressed', String(manyMode));
+  $('edit-many').textContent = t(manyMode ? 'many.stop' : 'many.start');
+  $('many-info').textContent = manyMode ? t('many.count', n) : '';
+  $('many-card').hidden = !manyMode;
+  $('many-move').disabled = !n && manyAct !== 'move';
+  $('many-del').disabled = !n || !!manyAct;
+  $('many-copy').disabled = !n && manyAct !== 'paste';
+  $('many-move').setAttribute('aria-pressed', String(manyAct === 'move'));
+  $('many-move').textContent = t(manyAct === 'move' ? 'many.moveStop' : 'many.move');
+  $('many-copy').setAttribute('aria-pressed', String(manyAct === 'paste'));
+  $('many-copy').textContent = t(manyAct === 'paste' ? 'edit.pasteStop' : 'many.copy');
+  $('many-hint').textContent = t(manyAct === 'move' ? 'many.moveHint' : manyAct === 'paste' ? 'many.pasteHint' : 'many.hint');
+  if (manyMode) { $('edit-empty').hidden = true; $('edit-card').hidden = true; $('edit-pastehint').hidden = true; }
+  else if (tool === 'edit') showEdit();
+}
+async function removeManyNow() {
+  const res = await engine.removeMany(engine.manySelected);
+  toast(res.ok ? t('many.removed', res.removed) : i18n.reason(res));
+  showMany();
+}
+function copyManyNow() {
+  const c = engine.copyMany(engine.manySelected);
+  if (!c) return false;
+  manyClip = c; lastClip = 'many';
+  return true;
+}
+$('edit-many').onclick = () => setMany(!manyMode);
+$('many-done').onclick = () => setMany(false);
+$('many-del').onclick = () => removeManyNow();
+$('many-move').onclick = () => {
+  if (manyAct === 'move') { setManyAct(null); return; }
+  if (!engine.manySelected.length) return;
+  setManyAct('move');
+  toast(t('many.moveHint'));
+};
+$('many-copy').onclick = () => {
+  if (manyAct === 'paste') { setManyAct(null); return; }
+  if (!copyManyNow()) return;
+  setManyAct('paste');
+  toast(t('many.copied', manyClip.items.length));
+};
+
+// Asking before the scene is replaced (0.80). A scene the person changed is theirs; an example just opened, a new
+// empty ground, or a scene just opened from a file or a saved name has nothing new to lose yet.
+const SRC_KEY = 'diorama-engine-src';
+const store = (() => {
+  try { const s = window.localStorage; s.getItem(SRC_KEY); return s; }
+  catch { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } }; }
+})();
+let ownScene = store.getItem(SRC_KEY) !== 'example';
+function markOwn(own) { ownScene = !!own; try { store.setItem(SRC_KEY, own ? 'own' : 'example'); } catch { /* keep going */ } }
+const sceneNow = () => sceneText(engine.serialize({ compact: true }));
+function askBox(text, yes, no) {
+  return new Promise(done => {
+    $('ask-text').textContent = text;
+    $('ask-yes').textContent = yes;
+    $('ask-no').textContent = no;
+    $('askbox').hidden = false;
+    $('ask-no').focus();
+    const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish(false); } };
+    const finish = v => {
+      $('askbox').hidden = true;
+      $('ask-yes').onclick = $('ask-no').onclick = null;
+      document.removeEventListener('keydown', key, true);
+      done(v);
+    };
+    document.addEventListener('keydown', key, true);
+    $('ask-yes').onclick = () => finish(true);
+    $('ask-no').onclick = () => finish(false);
+  });
+}
+// Before an example, a new ground, a file, a pasted scene or a saved one takes the place of the scene:
+// ask when the scene is the person's own, and keep it as the scene before.
+async function mayReplace() {
+  if (!ownScene) return true;
+  const ok = await askBox(t('ask.replace'), t('ask.yes'), t('ask.no'));
+  if (ok) { keepPrevious(store, sceneNow()); showPrev(); }
+  return ok;
+}
+function showPrev() { $('prev-open').disabled = !readPrevious(store); }
+$('prev-open').onclick = async () => {
+  const text = readPrevious(store);
+  if (!text) return;
+  let data;
+  try { data = JSON.parse(text); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  const now = sceneNow();
+  try { await openScene(data); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  keepPrevious(store, now);
+  markOwn(true);
+  showPrev();
+  toast(t('prev.opened'));
+};
+
+// Scenes kept under a name in this browser, and scenes in files (0.80)
+const slots = createSlots(store);
+function showSlots(pick) {
+  const box = $('slot'), had = pick || box.value;
+  const list = slots.list();
+  box.innerHTML = '';
+  if (!list.length) {
+    const o = document.createElement('option');
+    o.value = ''; o.textContent = t('mine.none'); o.disabled = true; o.selected = true;
+    box.appendChild(o);
+  }
+  for (const it of list) {
+    const o = document.createElement('option');
+    o.value = it.name;
+    o.textContent = it.at ? `${it.name} · ${it.at.slice(0, 10)}` : it.name;
+    box.appendChild(o);
+  }
+  if (list.some(it => it.name === had)) box.value = had;
+  $('slot-open').disabled = $('slot-del').disabled = !list.length;
+}
+$('slot').onchange = () => { if ($('slot').value) $('slot-name').value = $('slot').value; };
+$('slot-save').onclick = async () => {
+  const name = $('slot-name').value.trim();
+  if (!name) { toast(t('mine.needName')); $('slot-name').focus(); return; }
+  if (slots.get(name) !== null && !(await askBox(t('mine.replaceAsk', name), t('mine.replaceYes'), t('ask.cancel')))) return;
+  const res = slots.save(name, sceneNow());
+  if (!res.ok) { toast(i18n.reason(res)); return; }
+  showSlots(res.name);
+  toast(t('mine.saved', res.name));
+};
+$('slot-open').onclick = async () => {
+  const name = $('slot').value;
+  const text = name && slots.get(name);
+  if (!text) return;
+  let data;
+  try { data = JSON.parse(text); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  if (!(await mayReplace())) return;
+  try { await openScene(data); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  markOwn(false);
+  $('slot-name').value = name;
+  toast(t('mine.opened', name));
+};
+$('slot-del').onclick = async () => {
+  const name = $('slot').value;
+  if (!name) return;
+  if (!(await askBox(t('mine.deleteAsk', name), t('mine.deleteYes'), t('ask.cancel')))) return;
+  const res = slots.remove(name);
+  showSlots();
+  toast(res.ok ? t('mine.deleted', name) : i18n.reason(res));
+};
+$('file-save').onclick = () => {
+  const filename = sceneFileName($('slot-name').value.trim() || (ownScene ? 'my-diorama' : $('example').value));
+  const blob = new Blob([sceneNow()], { type: 'application/json' });
+  if (saver) {
+    saver.save({ filename, data: blob }).then(() => toast(t('file.saved', filename)), e => {
+      if (e && e.code === 'declined') return;
+      toast(t(e && e.code === 'rate_limited' ? 'video.saveBusy' : 'video.saveFail'));
+    });
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(t('file.saved', filename));
+};
+$('file-open').onclick = () => $('file-pick').click();
+const FILE_MAX = 32 * 1048576;
+$('file-pick').onchange = async () => {
+  const f = $('file-pick').files && $('file-pick').files[0];
+  $('file-pick').value = '';
+  if (!f) return;
+  if (f.size > FILE_MAX) { toast(t('file.tooBig')); return; }
+  let text;
+  try { text = await f.text(); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  try { JSON.parse(text); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  if (!(await mayReplace())) return;
+  if (await openJsonText(text)) { markOwn(false); toast(t('file.opened', f.name)); }
+};
 canvas.addEventListener('pointermove', e => {
   if (tool === 'place' && e.pointerType === 'mouse' && !down) {
     if (setName(current)) engine.showSetPreview(setName(current), engine.pick(e.clientX, e.clientY), rotate);
@@ -470,6 +812,9 @@ canvas.addEventListener('pointermove', e => {
   }
   if (tool === 'road' && roadStart && e.pointerType === 'mouse' && !down) engine.showRoadPreview(roadStart, engine.pick(e.clientX, e.clientY), roadW);
   if (tool === 'erase' && e.pointerType === 'mouse' && !down) engine.showErasePreview(e.clientX, e.clientY, eraseMode);
+  if (tool === 'edit' && manyMode && manyAct && e.pointerType === 'mouse' && !down) {
+    engine.showManyPreview(manyAct === 'paste' ? manyClip : engine.manySelected, engine.pick(e.clientX, e.clientY));
+  }
   if (tool === 'edit' && pasting && clip && e.pointerType === 'mouse' && !down) {
     engine.showPreview(clip.part, engine.pick(e.clientX, e.clientY), clip.kind === 'part' ? clip.rotate : 0);
   }
@@ -478,12 +823,14 @@ canvas.addEventListener('pointermove', e => {
     if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
   }
 });
-canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideSetPreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideSetPreview(); engine.hideManyPreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
   if (moved > 6 || tool === 'look') return;
+  // a drag tool's taps are strokes (0.80), and the right button only turns the view
+  if (dragWanted() || (engine.dragTool && e.button === 2)) return;
   if (tool === 'place' && setName(current)) {
     // A set (0.33): placed whole, on empty land, as one undo step; a row of sets is not a thing
     const g = engine.pick(e.clientX, e.clientY);
@@ -525,6 +872,21 @@ canvas.addEventListener('pointerup', async e => {
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
     if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+  } else if (tool === 'edit' && manyMode && manyAct) {
+    const g = engine.pick(e.clientX, e.clientY);
+    if (!g) return;
+    if (manyAct === 'move') {
+      const res = await engine.moveMany(engine.manySelected, g);
+      if (!res.ok) { toast(i18n.reason(res)); return; }
+      setManyAct(null);
+      toast(t('many.moved', res.moved));
+    } else {
+      const res = await engine.pasteMany(manyClip, g);
+      toast(res.ok ? t('many.pasted', res.placed, res.skipped) : i18n.reason(res));
+      if (e.pointerType === 'mouse') engine.showManyPreview(manyClip, g);
+    }
+  } else if (tool === 'edit' && manyMode) {
+    return;
   } else if (tool === 'edit' && pasting && clip) {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
@@ -559,12 +921,16 @@ canvas.addEventListener('pointerup', async e => {
       roadStart = g;
       engine.showRoadPreview(g, g, roadW);
       setRoadStep(t('road.end'));
+      $('road-stop').hidden = false;
+    } else if (sameCell(roadStart, g)) {
+      // the same point again ends the line of roads (0.80)
+      stopRoad();
+      toast(t('road.stopped'));
     } else {
       const rail = roadW === 'rail', rail2 = roadW === 'rail2';
       const res = rail2 ? engine.addDoubleRail(roadStart, g) : rail ? engine.addRail(roadStart, g) : engine.addRoad(roadStart, g, roadW);
-      roadStart = null;
-      engine.hideRoadPreview();
-      setRoadStep(t('road.start'));
+      // 0.80: the end of a road is where the next one starts, until the same point is tapped again or Esc
+      if (res.ok) { roadStart = g; engine.showRoadPreview(g, g, roadW); setRoadStep(t('road.next')); }
       toast(res.ok ? t(rail2 ? 'toast.rail2Made' : rail ? 'toast.railMade' : 'toast.roadMade') : i18n.reason(res));
     }
   } else if (tool === 'hill') {
@@ -595,9 +961,11 @@ function readSize(el) {
 }
 $('make').onclick = async () => {
   const width = readSize($('w')), depth = readSize($('d'));
+  if (!(await mayReplace())) return;
   const cur = engine.serialize();
   await engine.loadScene({ ...cur, ground: { width, depth }, parts: [], movers: [] });
   stopEditing();
+  markOwn(false);
   toast(t('toast.made', width, depth));
 };
 
@@ -639,9 +1007,12 @@ async function loadExample(name) {
   await openScene(scene);
   if (START_VIEWS[name]) engine.setView(START_VIEWS[name]);
 }
-$('demo').onclick = () => {
+$('demo').onclick = async () => {
   const name = $('example').value;
-  loadExample(name).then(() => toast(t('toast.example', t('example.' + name))));
+  if (!(await mayReplace())) return;
+  await loadExample(name);
+  markOwn(false);
+  toast(t('toast.example', t('example.' + name)));
 };
 
 async function openScene(scene) {
@@ -684,21 +1055,28 @@ $('copyReplay').onclick = async () => {
   catch { $('json').select(); toast(t('toast.copyManual')); }
 };
 // The same box opens a scene or a replay; a replay rebuilds the world edit by edit
-$('open').onclick = async () => {
+// Opens a scene or a replay from its text; true when it opened (0.80: also from a file)
+async function openJsonText(text, quiet) {
   let data;
-  try { data = JSON.parse($('json').value); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  try { data = JSON.parse(text); } catch (e) { toast(t('toast.openFail', e.message)); return false; }
   try {
     if (isReplay(data)) {
       const r = await engine.replay(data);
-      if (!r.ok) { toast(t('toast.replayFail')); return; }
+      if (!r.ok) { toast(t('toast.replayFail')); return false; }
       $('w').value = engine.ground.width;
       $('d').value = engine.ground.depth;
       showPower(engine.weather.intensity);
       showTerrain();
       renderReports();
-      toast(t('toast.replayed', r.applied, r.failed + r.ignored));
-    } else { await openScene(data); toast(t('toast.opened')); }
-  } catch (e) { toast(t('toast.openFail', e.message)); }
+      if (!quiet) toast(t('toast.replayed', r.applied, r.failed + r.ignored));
+    } else { await openScene(data); if (!quiet) toast(t('toast.opened')); }
+  } catch (e) { toast(t('toast.openFail', e.message)); return false; }
+  return true;
+}
+$('open').onclick = async () => {
+  try { JSON.parse($('json').value); } catch (e) { toast(t('toast.openFail', e.message)); return; }
+  if (!(await mayReplace())) return;
+  if (await openJsonText($('json').value)) markOwn(false);
 };
 
 
@@ -924,6 +1302,7 @@ async function stepHistory(back) {
   if (editing && engine.describe(editing)) showEdit();
 }
 engine.history.onChange(showHistory);
+engine.history.onChange(() => { if (engine.history.canUndo && !ownScene) markOwn(true); });
 showHistory();
 $('undo').onclick = () => stepHistory(true);
 $('redo').onclick = () => stepHistory(false);
@@ -959,13 +1338,41 @@ document.addEventListener('keydown', ev => {
   }
   if (ev.key === 'Escape' && (pasting || moving)) { ev.preventDefault(); setPasting(false); setMoving(false); return; }
   if (ev.key === 'Escape' && rowStart) { ev.preventDefault(); setRowStart(null); return; }
+  // 0.80: Esc ends a line of roads; in "Pick several" it stops moving or pasting, then lets go of what is picked
+  if (ev.key === 'Escape' && roadStart) { ev.preventDefault(); stopRoad(); return; }
+  if (ev.key === 'Escape' && manyMode) {
+    ev.preventDefault();
+    if (manyAct) setManyAct(null);
+    else if (engine.manySelected.length) { engine.selectMany([]); showMany(); }
+    else setMany(false);
+    return;
+  }
+  const plain = !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+  // R turns what is being placed, or the part being edited (0.80)
+  if (onScene && plain && (ev.key === 'r' || ev.key === 'R')) {
+    if (tool === 'place') { ev.preventDefault(); $('rotate').click(); return; }
+    if (tool === 'edit' && editing && !$('edit-card').hidden && !$('edit-turn').hidden) { ev.preventDefault(); $('edit-rot').click(); return; }
+  }
+  // Delete (or Backspace) removes what the edit tool has picked (0.80)
+  if (onScene && plain && (ev.key === 'Delete' || ev.key === 'Backspace') && tool === 'edit') {
+    if (manyMode && engine.manySelected.length && !manyAct) { ev.preventDefault(); removeManyNow(); return; }
+    if (!manyMode && editing) { ev.preventDefault(); $('edit-del').click(); return; }
+  }
   if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
   const k = (ev.key || '').toLowerCase();
   if (k === 'z') { ev.preventDefault(); stepHistory(!ev.shiftKey); }
   else if (k === 'y') { ev.preventDefault(); stepHistory(false); }
   // Ctrl+C copies what the edit tool has picked; Ctrl+V starts pasting it (and opens the edit tool)
-  else if (k === 'c' && tool === 'edit' && editing && !(typeof getSelection === 'function' && String(getSelection()))) {
-    if (copyNow()) { ev.preventDefault(); toast(t('toast.partCopied', partName(clip.part))); }
+  else if (k === 'c' && tool === 'edit' && manyMode && engine.manySelected.length && !(typeof getSelection === 'function' && String(getSelection()))) {
+    if (copyManyNow()) { ev.preventDefault(); toast(t('many.copied', manyClip.items.length)); }
+  } else if (k === 'c' && tool === 'edit' && editing && !(typeof getSelection === 'function' && String(getSelection()))) {
+    if (copyNow()) { ev.preventDefault(); lastClip = 'one'; toast(t('toast.partCopied', partName(clip.part))); }
+  } else if (k === 'v' && lastClip === 'many' && manyClip) {
+    ev.preventDefault();
+    if (tool !== 'edit') document.querySelector('[data-tool="edit"]').click();
+    if (!manyMode) setMany(true);
+    setManyAct('paste');
+    toast(t('many.pasteHint'));
   } else if (k === 'v' && clip) {
     ev.preventDefault();
     if (tool !== 'edit') document.querySelector('[data-tool="edit"]').click();
@@ -1005,16 +1412,19 @@ document.querySelectorAll('details[data-sec]').forEach(d => {
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { saved = null; }
   const params = new URLSearchParams(location.search);
   try {
-    if (await openShared()) { /* opened from a share link */ }
-    else if (EXAMPLES.includes(params.get('scene'))) await loadExample(params.get('scene'));
+    // 0.80: a share link or ?scene= opening over the person's own saved scene keeps it as the scene before
+    if (saved && ownScene && (/[#&]s=/.test(location.hash) || EXAMPLES.includes(params.get('scene')))) keepPrevious(store, localStorage.getItem(SAVE_KEY));
+    if (await openShared()) { markOwn(false); }
+    else if (EXAMPLES.includes(params.get('scene'))) { await loadExample(params.get('scene')); markOwn(false); }
     else if (saved && !params.has('fresh')) await openScene(saved);
-    else await loadExample('demo');
+    else { await loadExample('demo'); markOwn(false); }
   } catch (e) {
     console.error(e);
     await loadExample('demo');
   }
   await engine.preload(parts.allRefs());
   showLang();
+  showPrev();
   if (SEASONS[params.get('season')]) engine.setSeason(params.get('season'));
   if (WEATHERS[params.get('weather')]) engine.setWeather(params.get('weather'));
   if (params.has('t')) engine.clock.set(Number(params.get('t')));

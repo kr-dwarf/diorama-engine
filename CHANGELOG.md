@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.80.0 — features
+
+The third step of sizes, features and UI/UX: the tools used most, made easier.
+
+- **Your own scene is kept:** opening an example, making a new ground, opening a file, pasting a scene or opening a
+  saved one over a scene with your own changes asks first. If you go ahead, your scene is kept as "the scene before",
+  and "Go back to the scene before" swaps them. A share link that opens over your saved scene keeps it the same way.
+- **Files and named saves:** "Save to a file" downloads the scene as `name-YYYY-MM-DD.scene.json`, and "Open a file"
+  opens one (or a replay). "My scenes" keeps up to 8 scenes under names in the browser; saving over a name or
+  deleting one asks first.
+- **Roads in one go:** after a road, rail or double rail is made, its end is the next one's start. Tap the same point
+  again, press Esc or "Stop joining" to end.
+- **Painting by dragging:** water, hills and erasing paint while the left button or one finger is held down, and every
+  cell a fast drag crosses is painted; the whole drag is one undo step. In those tools the view turns with the right
+  button or two fingers.
+- **Keys:** R turns what is being placed or edited, Delete or Backspace removes what the edit tool has picked, Esc ends
+  a line of roads and steps out of picking several.
+- **Picking several:** in the edit tool, "Pick several" lets a box dragged over the screen, or taps, pick parts (Shift
+  adds). They move, copy and paste (also Ctrl+C and Ctrl+V) or are removed together, each as one undo step; a move
+  that does not fit for every part moves nothing, and a green or red outline shows where they would go.
+
 ## 0.79.0 — sizes redone
 
 The second step of sizes, features and UI/UX: the 54 parts the size chart found outside it are brought inside it.

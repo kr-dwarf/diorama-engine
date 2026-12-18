@@ -218,3 +218,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .rec-box { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 240px; }
 #rec-bar { width: 260px; height: 10px; accent-color: var(--accent); }
+
+/* 0.80: a box drawn to pick several parts, the ask before a scene is replaced, drag hints */
+#boxsel { position: absolute; border: 2px solid #f2b33d; background: rgba(242, 179, 61, 0.15); pointer-events: none; z-index: 4; }
+#boxsel[hidden] { display: none; }
+#askbox { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line);
+  padding: 14px 16px; border-radius: 14px; max-width: min(440px, 90vw); box-shadow: var(--shadow); z-index: 6; }
+#askbox[hidden] { display: none; }
+#askbox p { margin: 0 0 10px; }
+.draghint { flex-basis: 100%; margin: 4px 0 0; }
+#many-bar { margin-bottom: 4px; }
+.mine .find { flex: 1; min-width: 0; }
