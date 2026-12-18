@@ -571,6 +571,14 @@ A short tour of what changed for someone using the page. The full list is in `CH
 - **The mode strip:** while roads are joined, a row waits for its end, parts are picked, moved or pasted, or a touch
   waits for its second tap, a strip on the scene says so. Its **End** button stops it.
 
+### On a phone, after a real try (0.83)
+
+- **The handle** at the top of the panel says what a tap does: **Fold**, **Unfold** or **Open the controls**.
+- **Lower** takes the panel all the way down to its handle row. While a part, road, hill, water, erasing, a move or a
+  paste is being placed, touching the scene lowers it by itself, so the spot is not hidden.
+- **The question** before an example replaces your scene shows above the panel, so its buttons can be reached.
+- **The mode strip** is one short line on a phone; the full words are in its tooltip.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests

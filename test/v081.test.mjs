@@ -54,7 +54,7 @@ test('a touch tap first shows where it goes, and the second tap on the same spot
 });
 
 test('on a phone, touching the scene folds the panel; touch screens get a home button and a one-time hint', () => {
-  const down = branch("canvas.addEventListener('pointerdown'", 400);
+  const down = branch("canvas.addEventListener('pointerdown'", 700);
   assert.ok(down.includes("e.pointerType !== 'mouse' && phone.matches") && down.includes('fold(true)'));
   assert.ok(app.includes("const phone = matchMedia('(max-width: 640px)');"));
   assert.ok(app.includes("const TOUCHHINT_KEY = 'diorama-engine-touchhint';"));

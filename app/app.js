@@ -497,7 +497,11 @@ const phone = matchMedia('(max-width: 640px)');
 canvas.addEventListener('pointerdown', e => {
   pressed.add(e.pointerId);
   down = { x: e.clientX, y: e.clientY };
-  if (e.pointerType !== 'mouse' && phone.matches && !$('panel').classList.contains('folded')) fold(true);
+  // while placing (0.83) it goes all the way down, so the spot being placed on is not hidden; Open brings it back
+  if (e.pointerType !== 'mouse' && phone.matches) {
+    if (placingNow()) { if (!$('panel').classList.contains('down')) lower(true); }
+    else if (!$('panel').classList.contains('folded')) fold(true);
+  }
   if (pressed.size > 1) { endStroke(true); endBox(true); return; }
   if (!engine.dragTool || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (tool === 'edit') { boxing = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, add: e.shiftKey }; return; }
@@ -1380,6 +1384,11 @@ engine.onCameraStart(() => { if (touchScreen.matches && !$('touchhint').hidden) 
 // Mode strip (0.81): while roads join, a row waits for its end, several are picked, something is moved
 // or pasted, or a touch waits for its second tap, a strip on the scene says so and has an End button
 // (a phone has no Esc). It reads the state four times a second and changes the page only when the mode changes.
+// Tools that put something on the scene where the finger lands (0.83): on a phone the panel goes down for them
+function placingNow() {
+  if (['place', 'road', 'erase', 'hill', 'water'].includes(tool)) return true;
+  return tool === 'edit' && (moving || pasting || (manyMode && !!manyAct));
+}
 function modeNow() {
   if (touchWait) return 'preview';
   if (tool === 'road' && roadStart) return 'road';
@@ -1390,13 +1399,15 @@ function modeNow() {
   return '';
 }
 let stripMode = null;
+// On a phone (0.83) the strip keeps only the words before the colon, so it stays one short line
 function showStrip() {
   const m = modeNow();
   if (m === stripMode) return;
   stripMode = m;
   $('modestrip').hidden = !m;
-  if (m) $('modestrip-text').textContent = t('strip.' + m);
+  if (m) { const full = t('strip.' + m); $('modestrip-text').textContent = phone.matches ? full.split(/\s*:\s*/)[0] : full; $('modestrip').title = full; }
 }
+phone.addEventListener('change', () => { stripMode = null; showStrip(); });
 function endMode() {
   const m = modeNow();
   if (m === 'preview') clearTouchWait();
@@ -1476,9 +1487,24 @@ document.addEventListener('keydown', ev => {
 function fold(on) {
   $('panel').classList.toggle('folded', on);
   $('fold').setAttribute('aria-expanded', String(!on));
+  syncGrab();
 }
-$('grab').onclick = () => fold(!$('panel').classList.contains('folded'));
+// On a phone the panel can also go all the way down (0.83): only the handle row stays, and the handle opens it again.
+// The handle says what a tap does: Fold, Unfold, or Open the controls.
+function lower(on) {
+  $('panel').classList.toggle('down', on);
+  syncGrab();
+}
+function syncGrab() {
+  const p = $('panel'), dn = p.classList.contains('down'), fd = p.classList.contains('folded');
+  $('grab-text').textContent = dn ? t('panel.open') : fd ? t('panel.unfold') : t('panel.fold');
+  $('grab').setAttribute('aria-expanded', String(!dn && !fd));
+  $('lower').hidden = dn;
+}
+$('grab').onclick = () => { if ($('panel').classList.contains('down')) lower(false); else fold(!$('panel').classList.contains('folded')); };
+$('lower').onclick = () => lower(true);
 $('fold').onclick = () => fold(!$('panel').classList.contains('folded'));
+i18n.onChange(syncGrab);
 fold(matchMedia('(max-width: 640px)').matches);
 
 // Sections open or shut as the person left them last time

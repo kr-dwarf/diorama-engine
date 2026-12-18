@@ -10,10 +10,13 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
    Close it; it does not come back.
 2. **Look around:** one finger turns the view, two fingers zoom and slide. The **Back to the whole view** button on the
    scene brings the whole town back.
-3. **Panel:** touch the scene. The panel folds down to the clock, the tools and the tool's settings.
+3. **Panel:** touch the scene. The panel folds down to the clock, the tools and the tool's settings. The handle at
+   its top says **Unfold**; tap it and it says **Fold**. **Lower** next to it takes the panel all the way down, so only
+   the handle row is left, and the handle then says **Open the controls**.
 4. **Place with two taps:** pick a house and tap the ground once. A green or red outline shows where it would go, and
-   a strip at the top says to tap again. Tap the same spot: the house is placed. Tap a road: the outline turns red and
-   nothing is placed.
+   a strip at the top says, in one short line, to tap again. The panel goes all the way down while you place, so the
+   spot is not hidden. Tap the same spot: the house is placed. Tap a road: the outline turns red and nothing is placed.
+   **Open the controls** brings the panel back.
 5. **End button:** start a row or a road, then press **End** on the strip. The strip goes away and nothing is left
    half done.
 6. **Buttons:** every button, chip and arrow can be hit with a thumb without hitting the one next to it.
@@ -22,6 +25,7 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 8. **Failure message:** try to place a house on the sea twice. A red message shows a little longer, with "(×2)" the
    second time.
 9. **Save and open:** save under a name, open another example, then open the saved one. It is the same as before.
+   When an example would replace your scene, the question shows above the panel, with its buttons in reach.
 
 ## On a computer
 

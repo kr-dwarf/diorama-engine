@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.83.0 — phone fixes
+
+Fixes from trying the 0.82 try-it list on a real phone. No new parts.
+
+- **The question shows above the panel:** before an example replaced your scene, the question sat under the panel on
+  a phone and its buttons could not be reached, so another example could not be opened. It now shows above everything.
+- **Lower the panel all the way:** a **Lower** button next to the handle takes the panel down to its handle row, so the
+  examples and the scene are not covered. The handle then says **Open the controls**.
+- **Lowered while placing:** on a phone, touching the scene while a part, road, hill, water, erasing, a move or a paste
+  is being placed lowers the panel by itself, so the spot is not hidden. Open the controls brings it back.
+- **A smaller mode strip:** on a phone the strip is one short line in smaller type; the full words are in its tooltip.
+- **The handle says what it does:** Fold, Unfold or Open the controls, in both languages.
+- `docs/try-it.md`, `docs/usage.md` and their Korean versions tell how to fold, unfold and lower the panel.
+
 ## 0.82.0 — final check
 
 The final check after sizes, features and UI/UX. Nothing big came up; three small things were fixed. No new parts.
