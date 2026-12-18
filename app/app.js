@@ -108,6 +108,7 @@ function showLang() {
   i18n.apply();
   $('lang').setAttribute('lang', i18n.lang === 'ko' ? 'en' : 'ko');
   if (engine.bus.state.dayPhase) $('phase').textContent = t('phase.' + engine.bus.state.dayPhase);
+  showDay();
   $('play').setAttribute('aria-label', t(engine.clock.playing ? 'aria.pause' : 'aria.play'));
   setRoadStep(t(roadStart ? 'road.end' : 'road.start'));
   $('rowstep').textContent = t(rowStart ? 'row.end' : 'row.start');
@@ -126,6 +127,14 @@ engine.bus.on('time', v => {
   if (document.activeElement !== $('slider') || engine.clock.playing) $('slider').value = v.toFixed(3);
 });
 engine.bus.on('dayPhase', p => { $('phase').textContent = t('phase.' + p); });
+// The day of the week (0.70): the weekend shows apart; a tap moves to the next day
+function showDay() {
+  if (!engine.clock) return;
+  $('wday').textContent = t('wday.' + engine.clock.weekday);
+  $('wday').classList.toggle('weekend', engine.clock.weekend);
+}
+engine.bus.on('day', showDay);
+$('wday').onclick = () => { if (engine.clock) engine.clock.setDay(engine.clock.day + 1); };
 engine.bus.on('clockPlaying', on => {
   $('ico-play').classList.toggle('off', on); $('ico-pause').classList.toggle('off', !on);
   $('play').setAttribute('aria-label', t(on ? 'aria.pause' : 'aria.play'));

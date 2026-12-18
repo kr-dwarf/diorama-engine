@@ -19,6 +19,13 @@
 // Sightseeing (0.60): a landmark does 'visit'. On dry days between 9:00 and 18:00 people out and about now and then walk
 // to one and stand in front of it, looking up at it, for a while. Tour guides (job 'guide') work out at its front
 // corner, facing the visitors. Scenes with no landmark choose exactly as before.
+// Daily life (0.70): the clock counts days, and days 5 and 6 of each week are the weekend. On weekdays a worker
+// steps out once for lunch, between 11:45 and 14:00, to a shop or, when it is dry, a bench, and goes back to work;
+// on the way home from work they are more likely to stop at a shop first. At the weekend children have no school,
+// clerks, teachers and mail carriers have the day off, people who are not working sleep in by one to two hours and
+// stay out half an hour later, and they choose benches, landmarks, fishing and places a little farther away more
+// often, and the bus less. People who work at the weekend keep their weekday hours. All of it comes from a hash of
+// each person's id, so their own random stream draws what it drew before.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -373,14 +380,43 @@ function goTo(p, pl, act, i, ctx) {
 
 function pause(p, s) { p.state = 'pause'; p.timer = s; p.action = 'stand'; p.goal = null; }
 
-// Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
-const awakeAt = (p, ctx) => ctx.hour >= p.wake && ctx.hour + (ctx.lead || 0) < p.back;
-// School time for a child: up, and before they are let out
-const schoolTime = (p, ctx) => p.child && ctx.hour >= p.wake && ctx.hour < p.out;
+// How long a stay lasts (0.70). Stays were counted in seconds on the screen, so on a fast clock a person was home
+// for hours of the day and a whole day went by in one or two trips. With the clock running (ctx.rate, its speed),
+// a stay now lasts its time of day in minutes, never longer than before and never under lo seconds, so the day's
+// rhythm shows at any speed. With the clock stopped, or slow enough, it is exactly the seconds it was.
+const stay = (ctx, secs, mins, lo) => (ctx && ctx.rate > 0 ? Math.max(Math.min(lo, secs), Math.min(secs, (mins * 60) / ctx.rate)) : secs);
 
-// In working hours: up, and between the start and end of their shift
-const workTime = (p, ctx) => !!p.job && ctx.hour >= Math.max(p.wake, p.workFrom) && ctx.hour < p.workTo && ctx.hour + (ctx.lead || 0) < p.back;
+// Jobs with the weekend off (0.70); every other job works every day
+export const WEEKDAY_JOBS = ['clerk', 'teacher', 'mail'];
+// A working day for this person: they have a job, and it is a weekday or a job that works at the weekend
+const worksToday = (p, ctx) => !!p.job && !(ctx.weekend && WEEKDAY_JOBS.includes(p.job));
+// When they get up and when they want to be home today. At the weekend, unless working, an hour or two later
+// (from a hash of the id) and home half an hour later.
+const restDay = (p, ctx) => !!ctx.weekend && !worksToday(p, ctx);
+const wakeAt = (p, ctx) => p.wake + (restDay(p, ctx) ? 0.8 + chance(p, 'lie', 0) * 1.2 : 0);
+const backAt = (p, ctx) => (restDay(p, ctx) ? Math.min(23, p.back + 0.5) : p.back);
+
+// Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
+const awakeAt = (p, ctx) => ctx.hour >= wakeAt(p, ctx) && ctx.hour + (ctx.lead || 0) < backAt(p, ctx);
+// School time for a child: a weekday, up, and before they are let out
+const schoolTime = (p, ctx) => p.child && !ctx.weekend && ctx.hour >= p.wake && ctx.hour < p.out;
+
+// In working hours: a working day, up, and between the start and end of their shift
+const workTime = (p, ctx) => worksToday(p, ctx) && ctx.hour >= Math.max(p.wake, p.workFrom) && ctx.hour < p.workTo && ctx.hour + (ctx.lead || 0) < p.back;
 const onRounds = p => ROUND_JOBS.includes(p.job);
+// Lunch (0.70): once a working day a worker at one workplace steps out at their own time between 11:45 and 13:00,
+// for up to an hour and a quarter
+const lunchAt = p => 11.75 + chance(p, 'lunch', 0) * 1.25;
+const lunchTime = (p, ctx) => workTime(p, ctx) && !onRounds(p) && ctx.hour >= lunchAt(p) && ctx.hour < lunchAt(p) + 1 && p.lunchDay !== (ctx.day || 0);
+const goToLunch = (p, ctx) => { p.lunchDay = ctx.day || 0; p.lunch = true; leave(p, ctx, 'work'); };
+// A person's day as the clock has it (0.70): when they get up and want to be home, whether they work (and their
+// hours) or go to school, and when they lunch (null unless they work at one place)
+export function dayOf(p, ctx) {
+  const works = worksToday(p, ctx);
+  return { wake: wakeAt(p, ctx), back: backAt(p, ctx), works, school: !!p.child && !ctx.weekend, lunch: works && !onRounds(p) ? lunchAt(p) : null, workFrom: works ? p.workFrom : null, workTo: works ? p.workTo : null };
+}
+// Just off work: in the hour and a half after the shift ends, on a working day
+const offWork = (p, ctx) => worksToday(p, ctx) && ctx.hour >= p.workTo && ctx.hour < p.workTo + 1.5;
 
 // A place to work at: the nearest with room that takes their job. On rounds, one of the three nearest, never the
 // place they just left, so they move along.
@@ -414,8 +450,10 @@ function decide(p, ctx, avoid) {
   const homePl = p.home ? places.get(p.home) : null;
   const awake = awakeAt(p, ctx);
   const goHome = () => homePl && goTo(p, homePl, 'home', 0, ctx);
-  if (!awake) { if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
-  if (avoid !== 'work' && workTime(p, ctx)) {
+  if (!awake) { p.lunch = false; if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
+  // Back from lunch, or its time is over: lunch is done
+  if (p.lunch && (avoid === 'shop' || avoid === 'sit' || !workTime(p, ctx) || ctx.hour >= lunchAt(p) + 1.25)) p.lunch = false;
+  if (avoid !== 'work' && !p.lunch && workTime(p, ctx)) {
     const w = findWork(p, places);
     if (w && goTo(p, w[1], 'work', w[2], ctx)) return;
   }
@@ -426,17 +464,27 @@ function decide(p, ctx, avoid) {
   const wet = rainy(ctx);
   const opts = [];
   const add = (act, wgt) => { if (wgt > 0 && act !== avoid) opts.push([act, wgt]); };
-  add('shop', 3 * (wet ? 0.6 : 1) * (homeward(p.carry) ? 0 : 1));
-  add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2);
-  add('post', p.carry === 'letter' ? 12 : 0);
-  add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) : 0);
-  // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
-  if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : p.child ? 0.5 : 1);
-  // Likewise only where there is a landmark to see (0.60)
-  if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : p.child ? 0.8 : 1.4);
-  // And only where there are two portals or more, one to go in and another to come out of (0.61)
-  if ([...places.values()].filter(pl => pl.spots.portal).length >= 2) add('portal', wet ? 0.3 : p.child ? 0.5 : 0.7);
-  if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1));
+  // Lunch: a shop, or a bench when it is dry, and nothing else
+  if (p.lunch) {
+    add('shop', 3);
+    add('sit', wet ? 0 : 1.5);
+  } else {
+    // Weekend outings (0.70): more benches, sights and fishing, a little more shopping, less of the bus
+    const wk = ctx.weekend ? 1 : 0;
+    // On the way home from work: usually a shop first
+    const errand = !p.child && offWork(p, ctx) && !homeward(p.carry) ? 1 : 0;
+    add('shop', 3 * (wet ? 0.6 : 1) * (homeward(p.carry) ? 0 : 1) * (errand ? 3 : 1) * (wk ? 1.2 : 1));
+    add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2 * (wk ? 1.6 : 1));
+    add('post', p.carry === 'letter' ? 12 : 0);
+    add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) * (wk ? 0.6 : 1) : 0);
+    // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
+    if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : (p.child ? 0.5 : 1) * (wk ? 1.5 : 1));
+    // Likewise only where there is a landmark to see (0.60)
+    if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : (p.child ? 0.8 : 1.4) * (wk ? 1.8 : 1));
+    // And only where there are two portals or more, one to go in and another to come out of (0.61)
+    if ([...places.values()].filter(pl => pl.spots.portal).length >= 2) add('portal', wet ? 0.3 : (p.child ? 0.5 : 0.7) * (wk ? 1.3 : 1));
+    if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1) * (errand ? 0.3 : 1) * (wk ? 0.7 : 1));
+  }
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
     let r = p.rng() * sum, k = 0;
@@ -452,7 +500,8 @@ function decide(p, ctx, avoid) {
     }
     cands.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1));
     if (!cands.length) continue;
-    const pickI = Math.min(cands.length - 1, Math.floor(p.rng() * p.rng() * 3));
+    // At the weekend a little farther afield: up to the fifth nearest
+    const pickI = Math.min(cands.length - 1, Math.floor(p.rng() * p.rng() * (ctx.weekend && !p.lunch ? 5 : 3)));
     for (const [, pl, i] of [cands[pickI], ...cands.filter((_, j) => j !== pickI)].slice(0, 3)) if (goTo(p, pl, act, i, ctx)) return;
   }
   if (!goHome()) pause(p, 6 + p.rng() * 10);
@@ -467,21 +516,21 @@ function arrive(p, ctx) {
   p.trips++;
   p.action = sp.pose;
   const act = p.goal.act, r = p.rng();
-  if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 10 + r * 20; return; }
-  if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = 6 + r * 8; return; }
+  if (act === 'home') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
+  if (act === 'shop') { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
   // Into the light of the portal: gone for a moment, then out of another one (see hop)
   if (act === 'portal') { p.state = 'inside'; p.visible = false; p.action = 'stand'; p.timer = 1 + r; return; }
-  if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = 5 + r * 5; return; }
+  if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 5 + r * 5, 20 + r * 20, 1); return; }
   if (act === 'work') {
     p.lastWork = pl.id;
-    if (sp.inside) { p.state = 'inside'; p.visible = false; p.timer = 10 + r * 10; return; }
+    if (sp.inside) { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 10 + r * 10, 30 + r * 30, 2); return; }
     p.state = 'do';
     p.carry = p.job === 'mail' ? 'letter' : null;
-    p.timer = p.job === 'mail' ? 2.5 : onRounds(p) ? 10 + r * 10 : 25 + r * 25;
+    p.timer = p.job === 'mail' ? 2.5 : onRounds(p) ? stay(ctx, 10 + r * 10, 20 + r * 20, 2) : stay(ctx, 25 + r * 25, 40 + r * 40, 3);
     return;
   }
   p.state = 'do';
-  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? 40 + r * 60 : act === 'visit' ? 18 + r * 22 : 6 + r * 6;
+  p.timer = act === 'sit' ? stay(ctx, 12 + r * 18, 20 + r * 40, 3) : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? stay(ctx, 40 + r * 60, 40 + r * 80, 4) : act === 'visit' ? stay(ctx, 18 + r * 22, 15 + r * 25, 3) : 6 + r * 6;
 }
 
 // Leave a place: back out to its access cell, then choose again
@@ -556,25 +605,28 @@ export function stepPerson(p, dt, ctx) {
       if (p.timer > 0) return;
       if (atHome) {
         const awake = awakeAt(p, ctx);
-        const stay = !awake || (rainy(ctx) && p.rng() < 0.5);
-        if (stay) { p.timer = 5 + p.rng() * 10; return; }
+        const keep = !awake || (rainy(ctx) && p.rng() < 0.5);
+        let u;
+        if (keep) { p.timer = stay(ctx, 5 + (u = p.rng()) * 10, 15 + u * 30, 1); return; }
         p.trips = 0;
         p.carry = !p.child && p.rng() < 0.3 ? 'letter' : null;
         leave(p, ctx, 'home');
       } else if (p.goal && p.goal.act === 'work') {
+        // Out for lunch once a working day (0.70)
+        if (lunchTime(p, ctx)) { goToLunch(p, ctx); return; }
         // At work until the shift ends, with now and then a break outside
-        if (workTime(p, ctx) && p.rng() < 0.85) { p.timer = 10 + p.rng() * 10; return; }
+        if (workTime(p, ctx) && p.rng() < 0.85) { const u = p.rng(); p.timer = stay(ctx, 10 + u * 10, 30 + u * 30, 2); return; }
         leave(p, ctx, 'work');
       } else if (p.goal && p.goal.act === 'school') {
         // In class until school is out (or night falls)
-        if (schoolTime(p, ctx)) { p.timer = 5 + p.rng() * 5; return; }
+        if (schoolTime(p, ctx)) { const u = p.rng(); p.timer = stay(ctx, 5 + u * 5, 20 + u * 20, 1); return; }
         leave(p, ctx, 'school');
       } else if (p.goal && p.goal.act === 'portal') {
         hop(p, ctx);
       } else {
-        // Now and then the shop sells flowers instead (0.27)
+        // Now and then the shop sells flowers instead (0.27); lunch is eaten there, nothing is carried back to work
         p.shops = (p.shops || 0) + 1;
-        if (!p.carry) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
+        if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
         leave(p, ctx, 'shop');
       }
       return;
@@ -587,6 +639,7 @@ export function stepPerson(p, dt, ctx) {
         p.phase = (p.phase + dt * 5) % (Math.PI * 2);
         if (p.timer > 0 && workTime(p, ctx)) return;
         if (p.job === 'mail') p.carry = null;
+        if (lunchTime(p, ctx)) { goToLunch(p, ctx); return; }
         // On rounds they go straight on to the next place; elsewhere they stay on or take a break
         leave(p, ctx, onRounds(p) || (workTime(p, ctx) && p.rng() < 0.6) ? undefined : 'work');
         return;

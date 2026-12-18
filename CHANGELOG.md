@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.70.0 — daily life
+
+The first step of people and connections: a day that goes home, work, shops and home again, and a weekend.
+
+- **Days:** the clock now counts days, from day 0, a Monday; past midnight is the next day. Days 5 and 6 of each
+  week are the weekend. The day of the week shows beside the clock, the weekend in color, and a tap moves to the
+  next day. A scene saves its day only when it is not day 0, so the examples are unchanged.
+- **Lunch:** once a working day, a worker at one workplace steps out at their own time between 11:45 and 13:00 to a
+  shop, or a bench when it is dry, carries nothing back and goes back to work. Workers on rounds keep going.
+- **On the way home:** in the hour and a half after a shift, a worker usually stops at a shop before going home.
+- **The weekend:** no school; clerks, teachers and mail carriers have the day off, while shopkeepers, cooks,
+  police, firefighters, doctors, nurses and the rest keep their hours. People who are not working sleep in by one
+  to two hours, stay out half an hour later, choose benches, landmarks and fishing more and the bus less, and go a
+  little farther: up to the fifth nearest place instead of the third.
+- **Stays on a fast clock:** a stay at home, a shop, a bench, work or school was counted in seconds on the screen,
+  so with the clock at 600 or 1200 times a person could stay home for hours of the day and the whole day went by in
+  one or two trips. With the clock running, a stay now lasts its time of day (half an hour to an hour and a half at
+  home, ten to twenty-five minutes in a shop), never longer than before. In a test, a person made 9 stops in the
+  time they made 5 before. With the clock stopped, or slow, nothing changes. Walking still takes the same time on
+  the screen, so on a very fast clock a long walk is still a big part of the day.
+- **For people who read the code:** `dayOf(person, { day, weekend })` in people.js gives a person's day: when they
+  get up and want to be home, their working hours, school and lunch. The people list from the engine carries it.
+
 ## 0.69.0 — speed
 
 Made for an ordinary laptop: the big land seen whole now asks for far less work in each picture, and the examples

@@ -30,7 +30,7 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -1238,6 +1238,10 @@ export function createEngine(canvas, opts = {}) {
     return {
       // lead: how many clock hours a short walk takes at this clock speed, so people head home in time
       dt, hour: clock ? clock.time : 12, lead: clock && clock.playing ? Math.min(2.5, (clock.speed * 15) / 3600) : 0, weather: weather.type, intensity: weather.intensity,
+      // The day (0.70): people keep weekdays and weekends
+      day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false,
+      // rate: the clock's speed while it runs, so stays last their time of day (0.70); 0 when it is stopped
+      rate: clock && clock.playing ? clock.speed : 0,
       places: pw.places, walk: pw.walk, ver: pw.ver, people, byId: new Map(people.map(p => [p.id, p])),
       roadAt: (x, z) => !!(x >= 0 && z >= 0 && x < w && z < ground.depth && ((roadGrid && roadGrid[z * w + x]) || (railGrid && railGrid[z * w + x]))),
       vehicles: [], buses: [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).length,
@@ -2309,6 +2313,10 @@ export function createEngine(canvas, opts = {}) {
     get time() { return clock ? clock.time : 12; },
     get playing() { return clock ? clock.playing : false; },
     get speed() { return clock ? clock.speed : 1; },
+    get day() { return clock ? clock.day : 0; },
+    get weekday() { return clock ? clock.weekday : 'mon'; },
+    get weekend() { return clock ? clock.weekend : false; },
+    setDay(n) { if (!clock) return; clock.setDay(n); rec('day', { d: clock.day }); },
     set(t) { if (!clock) return; clock.set(Number(t)); rec('time', { t: clock.time }); },
     play(on) { if (!clock) return; const want = on === undefined ? !clock.playing : !!on; clock.play(want); rec('play', { on: want }); },
     setSpeed(v) { if (!clock) return; clock.setSpeed(v); rec('speed', { v }); },
@@ -2719,6 +2727,7 @@ export function createEngine(canvas, opts = {}) {
     weather: a => api.setWeather(a.type),
     weatherPower: a => api.setWeatherIntensity(a.v),
     time: a => clockApi.set(a.t),
+    day: a => clockApi.setDay(a.d),
     play: a => clockApi.play(a.on),
     speed: a => clockApi.setSpeed(a.v),
   };
@@ -2893,7 +2902,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
     },
     // Buses and their riders
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
