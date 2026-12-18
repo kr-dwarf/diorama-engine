@@ -76,7 +76,7 @@ Your scene is saved in the browser after every change.
   Cells under parts and roads stay dry.
   Parts, roads and buses that end up in the water are removed, and so are boats left with no water close by.
   The panel says how many.
-- **Make ground:** a new empty ground of the size you type (4 to 400 cells per side; over 200 can be slow on a phone).
+- **Make ground:** a new empty ground of the size you type (4 to 2000 cells per side; over 200 can be slow on a phone, and over 400 is for a computer).
 - **Person (Place):** pick skin, hair, hair style, top, bottom and hat, or **Random**. **Save this look** keeps up to
   12 looks in this browser; pick one from **Saved looks** to place it again. Tap open ground to place the person.
   People find their nearest house as home and go about their day by themselves.
@@ -151,7 +151,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 |---|---|
 | `engine` | scene format version. 0.2 to 0.9 all open. The page saves 0.9 (0.65): 0.8 with runs of like parts (below) |
 | `seed` | fixes every random choice, so the same file always looks the same |
-| `ground.width`, `ground.depth` | grid size in cells, 4-400 (bigger is cut to 400; 0.28) |
+| `ground.width`, `ground.depth` | grid size in cells, 4-2000 (bigger is cut to 2000; 0.66, 400 before) |
 | `ground.heights` | `"flat"` or `{ "hills": [{ "at": [x, z], "radius", "height" }] }`, up to 64 hills, height up to 12. The 2 outer cells stay flat |
 | `ground.terrain` | mountains, sea and painted water (see below). Leave it out for flat land |
 | `ground.tiles` | `{ "area": [x, z, width, depth], "type" }` with type grass, path, soil, water or sand. Later entries paint over earlier ones |
@@ -396,6 +396,8 @@ the phone's graphics and has to be tried there). On a ground up to 120 cells acr
 ground. On a bigger one they cover a square around what the camera looks at, which shrinks as the camera comes closer,
 so shadows stay sharp up close; zoomed right out, the square covers the whole ground again (0.28).
 Grounds over 200 cells across can be slow on a phone; a computer handles 400 x 400 with ten thousand trees.
+
+Since 0.66 a ground can be up to 2000 x 2000 cells. On a ground bigger than 400 x 400 a person looks for a way only within a box around where they are and where they are going (48 cells of room), and a goal more than 640 cells away has no way, so people use what is near them. The ground is cut into zones of 256 x 256 cells (`engine/core/zones.js`): each zone's cars are stepped with the cars in it and the zones next to it, each person watches only the vehicles there, and cars, boats and people in squares the camera cannot see are not drawn (trains and planes always are). Such a ground holds 40 vehicles and 60 people per zone, up to 320 and 480 (`moverLimits(w, d)`); up to 400 x 400 it is 40 and 60. The camera's near plane follows how far it is from what it looks at. The big land example (`scenes/big-land.scene.json`, written by `node tools/big-land.mjs`) is 2000 x 2000 with four towns, and is for a computer. Grounds up to 400 x 400 work exactly as before.
 Since 0.65, on a ground of more than 16 squares (more than 256 x 256 cells) a kind is drawn from look-alikes from 12
 copies instead of 32, because a big land holds many kinds, a few dozen of each; smaller grounds, every example scene
 among them, are drawn as before.

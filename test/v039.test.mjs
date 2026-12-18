@@ -113,7 +113,8 @@ test('the rough copy of a shape has fewer triangles, and small shapes are left a
 });
 
 test('the example scenes draw exactly as before from all three looks', async () => {
-  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json'))) {
+  // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it
+  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json') && f !== 'big-land.scene.json')) {
     const c = await costs(JSON.parse(readFileSync(join(root, 'scenes', f), 'utf8')));
     for (const [v] of VIEWS) {
       // 0.40: the picture is the same; the shadow pass may only get lighter

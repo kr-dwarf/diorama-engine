@@ -22,11 +22,11 @@ function forest(w, d, n, extra = {}) {
   return s;
 }
 
-test('grounds go up to 400 x 400 cells, and no further', () => {
-  assert.equal(LIMITS.maxSize, 400);
-  const s = normalizeScene(flat(450, 399));
-  assert.equal(s.ground.width, 400);
-  assert.equal(s.ground.depth, 399);
+test('grounds go up to 2000 x 2000 cells (0.66; 400 before), and no further', () => {
+  assert.equal(LIMITS.maxSize, 2000);
+  const s = normalizeScene(flat(2050, 1999));
+  assert.equal(s.ground.width, 2000);
+  assert.equal(s.ground.depth, 1999);
 });
 
 test('a 200 x 200 ground loads, steps and keeps its size', async () => {

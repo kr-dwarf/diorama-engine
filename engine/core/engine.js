@@ -30,10 +30,11 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
-import { PEOPLE_LIMIT, doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
+import { isBig, moverLimits, byZone, aroundZone } from './zones.js';
 import { createBatcher, batchable, shapeOf, roughShape, BATCH_FROM, BIG_BATCH_FROM, EXACT_FROM } from './batch.js';
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
@@ -675,6 +676,15 @@ export function createEngine(canvas, opts = {}) {
   bus.on('season', v => { if (ground) ground.setSeason(v); });
   bus.on('weather', v => { sky.setWeather(v, weather.intensity); });
 
+  // On a big ground (0.66) the camera's near plane follows how far it is from what it looks at, so it can come
+  // down to a street without cutting off what is in front of it and still see the whole land from high up.
+  // Grounds up to 400 x 400 keep the fixed near plane fitCamera gives them.
+  function nearForDistance() {
+    if (!ground || !isBig(ground.width, ground.depth)) return;
+    const span = Math.max(ground.width, ground.depth);
+    const n = Math.min(Math.max(0.5, span * 0.02), Math.max(0.5, camera.position.distanceTo(controls.target) * 0.02));
+    if (Math.abs(n - camera.near) > n * 0.1) { camera.near = n; camera.updateProjectionMatrix(); }
+  }
   function fitCamera() {
     const span = Math.max(ground.width, ground.depth);
     camera.position.set(span * 0.95, span * 0.8, span * 1.05);
@@ -1031,7 +1041,8 @@ export function createEngine(canvas, opts = {}) {
     // Each mover draws its turns and routes from its own stream, so other movers never change its choices
     m.rng = streamFor(data.seed, `mover:${entry.id}`);
     if (travel === 'foot') {
-      if (countOf('foot') >= PEOPLE_LIMIT) return { ok: false, code: 'maxPeople', reason: `at most ${PEOPLE_LIMIT} people` };
+      const most = moverLimits(ground.width, ground.depth).people;
+      if (countOf('foot') >= most) return { ok: false, code: 'maxPeople', limit: most, reason: `at most ${most} people` };
       const pw = ensurePeopleWorld();
       const c = nearestWalkable(pw.walk, entry.at[0], entry.at[1]);
       if (!pw.walk.ok(c[0], c[1]) || Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) > 3) return { ok: false, code: 'needGround', reason: 'place a person on open ground' };
@@ -1184,6 +1195,8 @@ export function createEngine(canvas, opts = {}) {
     }
   }
   let moverTime = 0;
+  // Zones (0.66): only a ground bigger than 400 x 400 cells steps and draws its movers zone by zone
+  const zoned = () => !!ground && isBig(ground.width, ground.depth);
   // What people need to know this step: the time, the weather, the walk grid and places, roads and buses
   function peopleCtx(dt) {
     const pw = ensurePeopleWorld();
@@ -1238,7 +1251,14 @@ export function createEngine(canvas, opts = {}) {
       if (signals.length && signalClock <= 0) { signalClock = 0.25; signalsNow = signalStates(signals, trains.map(mv => mv.m)); }
     }
     if (prof) pt = lap('movers.trains', pt);
-    if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
+    if (traffic) {
+      const st = traffic.state, light = axis => st[axis];
+      // A big ground (0.66) steps its cars zone by zone: each zone's cars see only the cars in it and next to it
+      if (zoned()) {
+        const zones = byZone(roads, mv => [mv.p0.x, mv.p0.z]);
+        for (const b of [...zones.values()].sort((a, c) => a.zx - c.zx || a.zz - c.zz)) stepMovers(b.items.map(mv => mv.m), dt, light, sharedRng, aroundZone(zones, b.zx, b.zz).map(mv => mv.m));
+      } else stepMovers(by('road'), dt, light, sharedRng);
+    }
     if (prof) pt = lap('movers.cars', pt);
     if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
     stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z), runwaysNow());
@@ -1247,7 +1267,15 @@ export function createEngine(canvas, opts = {}) {
       pctx.vehicles = roads.map(mv => { const p = poseOf(mv); return { x: p.x, z: p.z, heading: p.heading, v: mv.m.v }; });
       // Trains: a point every cell along each, so people wait at the track while one goes by
       for (const mv of trains) for (const [i, q] of trainPoints(mv.m).entries()) if (i % 2 === 0) pctx.vehicles.push({ x: q.x, z: q.z, heading: Math.atan2(q.dx, q.dz), v: mv.m.v });
-      for (const mv of people) stepPerson(mv.m, dt, pctx);
+      if (zoned()) {
+        // Each person looks out only for the vehicles in their zone and the zones next to it (0.66)
+        const vz = byZone(pctx.vehicles, v => [v.x, v.z]), pz = byZone(people, mv => [mv.m.x, mv.m.z]);
+        for (const b of pz.values()) {
+          const here = vz.get(b.zx * 65536 + b.zz), near = aroundZone(vz, b.zx, b.zz);
+          const zctx = { ...pctx, vehicles: here ? here.items.concat(near) : near };
+          for (const mv of b.items) stepPerson(mv.m, dt, zctx);
+        }
+      } else for (const mv of people) stepPerson(mv.m, dt, pctx);
     }
     if (prof) pt = lap('movers.people', pt);
     for (const mv of list) mv.p1 = poseOf(mv);
@@ -1266,14 +1294,26 @@ export function createEngine(canvas, opts = {}) {
     if (!movers.size) return;
     const k = 1 - Math.exp(-dt * 10);
     const t = moverTime - (1 - alpha) * STEP;
-    for (const mv of movers.values()) { mv.alpha = alpha; poseMover(mv, k, t, dt, between(mv.p0, mv.p1 || poseOf(mv), alpha)); }
+    const far = zoned() && ground.lazyChunks;
+    for (const mv of movers.values()) {
+      mv.alpha = alpha;
+      // On a big ground a car, boat or person in a square the camera cannot see is not drawn (0.66); trains and
+      // planes, which reach across squares or fly over them, always are
+      if (far && (mv.travel === 'road' || mv.travel === 'foot' || mv.travel === 'water')) {
+        const q = mv.p1 || mv.p0;
+        if (q && !ground.shownAt(q.x, q.z)) { mv.holder.visible = false; mv.away = true; continue; }
+        if (mv.away) { mv.away = false; mv.holder.visible = true; mv.vis = null; }
+      }
+      poseMover(mv, k, t, dt, between(mv.p0, mv.p1 || poseOf(mv), alpha));
+    }
   }
   function moveAll(dt) { stepAllMovers(dt); drawMovers(1, dt); }
   async function placeMoverAt(ref, g, params = {}, id) {
     if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     const r = await ensurePart(ref);
     if (!r.ok) return { ok: false, code: 'failedChecks', reason: 'the part did not pass its checks' };
-    if (travelOf(r.mod) !== 'foot' && countOf('road') >= LIMITS.maxMovers) return { ok: false, code: 'maxMovers', reason: `at most ${LIMITS.maxMovers} movers` };
+    const most = moverLimits(ground.width, ground.depth).movers;
+    if (travelOf(r.mod) !== 'foot' && countOf('road') >= most) return { ok: false, code: 'maxMovers', limit: most, reason: `at most ${most} movers` };
     const entry = { id: freshId(ref, id), part: ref, at: [g.gx, g.gz], params: withColors(params) };
     const res = addMover(entry, r.mod);
     if (res.ok) { res.id = entry.id; changed(); }
@@ -2145,6 +2185,7 @@ export function createEngine(canvas, opts = {}) {
     easeCamera(dt);
     controls.update();
     keepTargetOnGround();
+    nearForDistance();
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     let tr = prof ? performance.now() : 0;
     if (refining.length) { refine(4); if (prof) tr = lap('refine', tr); }

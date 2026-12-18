@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.66.0 — grounds up to 2000 x 2000, traffic by zone, the big land example
+
+The fourth step to big land: the big ground opens.
+
+- **2000 x 2000:** a ground can now be up to 2000 cells a side (400 before). Grounds up to 400 x 400, every example
+  scene but the new one among them, work and look exactly as before.
+- **Ways found near:** on a ground bigger than 400 x 400 a person looks for a way only within a box around where they
+  are and where they are going (48 cells of room around both), led toward the goal, and a goal more than 640 cells
+  away has no way. Before, each walk read the whole ground: on a 2000 x 2000 test town one step of the world took
+  334 ms; now it takes about 1 ms.
+- **Traffic by zone:** a big ground is cut into zones of 256 x 256 cells. Each zone's cars are stepped with only the
+  cars in it and the zones next to it, and each person watches only the vehicles there, so a step grows with the
+  number of movers and not with their square. Cars, boats and people in squares the camera cannot see are not drawn;
+  trains and planes always are.
+- **More room for movers:** a big ground holds 40 vehicles and 60 people per zone, up to 320 and 480; up to 400 x 400
+  it is 40 and 60 as before. The page says how many when the limit is reached.
+- **Faster big grounds:** hills a point is out of reach of are skipped, the shore of painted water is worked out only
+  near the water, the sea's wavy shore keeps the points it has worked out, and the height of each cell is worked out
+  once until the heights change. The new example opened in 22 seconds before these and opens in about 5 now (without a
+  browser). A big ground keeps its color jitter in single precision, half the memory.
+- **Near plane:** on a big ground the camera's near plane follows how far it is from what it looks at, so it can come
+  down to a street and still see the whole land from high up.
+- **Big land example:** a 2000 x 2000 land with mountains to the north, the sea to the south and a lake, four towns
+  joined by long roads, farms and forests between them, 9418 parts, 51 vehicles and 72 people. It opens over the west
+  town. It is for a computer; `node tools/big-land.mjs` writes it again.
+- `engine/core/zones.js` has the zone size and limits (`moverLimits(w, d)`); `stepMovers` takes the movers next door as
+  a fifth argument; `ground.shownAt(x, z)` says whether a square is on show.
+
 ## 0.65.0 — copies drawn together sooner, smaller scene files
 
 The third step to big land.

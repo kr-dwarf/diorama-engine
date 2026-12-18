@@ -181,9 +181,12 @@ function followConvoy(list) {
 }
 
 // One step. light(axis) -> 'green' | 'yellow' | 'red' (signalized crossings only)
-export function stepMovers(list, dt, light, rng) {
+// others (0.66): movers from the zones next door, which this step moves nothing of but which the movers in list
+// still see, wait for and keep their distance from. A big ground steps its traffic zone by zone this way.
+export function stepMovers(list, dt, light, rng, others = null) {
   if (dt <= 0) return;
-  if (list.some(m => m.convoy)) followConvoy(list);
+  const seen = others && others.length ? list.concat(others) : list;
+  if (seen.some(m => m.convoy)) followConvoy(seen);
   // Move the front movers first, ordered by position on their edge
   const order = [...list].sort((a, b) => b.t - a.t);
   for (const m of order) {
@@ -208,7 +211,7 @@ export function stepMovers(list, dt, light, rng) {
       const st = stopT(e, m.len);
       const go = e.to.signal ? light(e.axis) !== 'red' : true;
       if (go && m.v > 0.05 && m.t <= st + 0.05 && (st - m.t) <= (m.v * m.v) / (2 * B) * 1.6) {
-        if (!boxBusy(m, e, list) && !exitBlocked(m, e, list)) m.commit = e;
+        if (!boxBusy(m, e, seen) && !exitBlocked(m, e, seen)) m.commit = e;
       }
     }
     const committed = m.commit === e;
@@ -223,12 +226,12 @@ export function stepMovers(list, dt, light, rng) {
     // or while there is no room to leave it
     if (e.to.cross && !committed) {
       const st = stopT(e, m.len);
-      const who = m.t <= st + 0.01 ? boxBusy(m, e, list) || exitBlocked(m, e, list) : null;
+      const who = m.t <= st + 0.01 ? boxBusy(m, e, seen) || exitBlocked(m, e, seen) : null;
       if (who) stopAt(st, who);
     }
     // Mover ahead (same edge, or the start of the next edge)
     const uTurn = turnOf(e, m.next) === 2;
-    for (const o of list) {
+    for (const o of seen) {
       if (o === m) continue;
       let ahead = null;
       if (o.edge === e && o.t > m.t) ahead = o.t;

@@ -78,7 +78,8 @@ test('far hilly squares are drawn coarse, flat ones and close ones as before, an
 });
 
 test('the example scenes look as before from where the camera starts', async () => {
-  for (const f of readdirSync(resolve(root, 'scenes')).filter(n => n.endsWith('.scene.json'))) {
+  // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it
+  for (const f of readdirSync(resolve(root, 'scenes')).filter(n => n.endsWith('.scene.json') && n !== 'big-land.scene.json')) {
     const e = makeEngine();
     await e.loadScene(readScene(f.replace('.scene.json', '')));
     e.fitCamera();

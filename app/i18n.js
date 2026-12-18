@@ -112,7 +112,7 @@ const en = {
   'road.rail': 'Rail', 'road.rail2': 'Double rail',
   'road.start': 'Tap the start point', 'road.end': 'Tap the end point',
   'size.w': 'Width', 'size.d': 'Depth', make: 'Make ground',
-  'size.hint': 'A new ground is empty. 4 to 400 cells. Over 200 can be slow on a phone.',
+  'size.hint': 'A new ground is empty. 4 to 2000 cells. Over 200 can be slow on a phone, and over 400 is for a computer.',
   power: 'Weather strength',
   grid: 'Grid', details: 'Details',
   'example.groupToday': "Today",
@@ -137,7 +137,7 @@ const en = {
   'example.small-town': 'Small town',
   'example.island': 'Island village',
   'example.harbor': 'Harbor street', 'example.joseon-village': 'Joseon village', 'example.city-1980s': '1980s city', 'example.medieval-village': 'Medieval village',
-  'example.seaside-town': 'Seaside town', 'example.railway-town': 'Railway town', 'example.steam-valley': 'Steam valley', 'example.future-city': 'Near-future city', 'example.world-square': 'World square', 'example.city-hall-square': 'City hall square', 'example.airport': 'Airport', 'example.army-base': 'Army base', 'example.bridges-and-tunnels': 'Tunnels and bridges', 'example.landmark-park': 'Landmark park', 'example.fantasy-glade': 'Fantasy glade',
+  'example.seaside-town': 'Seaside town', 'example.railway-town': 'Railway town', 'example.steam-valley': 'Steam valley', 'example.future-city': 'Near-future city', 'example.world-square': 'World square', 'example.city-hall-square': 'City hall square', 'example.airport': 'Airport', 'example.army-base': 'Army base', 'example.bridges-and-tunnels': 'Tunnels and bridges', 'example.landmark-park': 'Landmark park', 'example.fantasy-glade': 'Fantasy glade', 'example.big-land': 'Big land (for a computer)',
   reports: 'Part check results',
   sceneFile: 'Scene file (JSON)',
   copy: 'Copy', copyReplay: 'Copy replay', openPasted: 'Open pasted scene or replay',
@@ -380,7 +380,7 @@ const ko = {
   'road.rail': '철길', 'road.rail2': '두 줄 철길',
   'road.start': '시작점을 눌러 주세요', 'road.end': '끝점을 눌러 주세요',
   'size.w': '가로', 'size.d': '세로', make: '바닥 만들기',
-  'size.hint': '새 바닥은 비어 있어요. 4에서 400칸까지 돼요. 200칸이 넘으면 휴대폰에서는 느릴 수 있어요.',
+  'size.hint': '새 바닥은 비어 있어요. 4에서 2000칸까지 돼요. 200칸이 넘으면 휴대폰에서는 느릴 수 있고, 400칸이 넘으면 컴퓨터용이에요.',
   power: '날씨 세기',
   grid: '격자', details: '디테일',
   'example.groupToday': "요즘",
@@ -405,7 +405,7 @@ const ko = {
   'example.small-town': '작은 마을',
   'example.island': '섬마을',
   'example.harbor': '항구 거리', 'example.joseon-village': '조선 마을', 'example.city-1980s': '1980년대 도시', 'example.medieval-village': '중세 마을',
-  'example.seaside-town': '바닷가 마을', 'example.railway-town': '기찻길 마을', 'example.steam-valley': '증기 기차 골짜기', 'example.future-city': '가까운 미래 도시', 'example.world-square': '세계 사람들 광장', 'example.city-hall-square': '시청 광장', 'example.airport': '공항', 'example.army-base': '군부대', 'example.bridges-and-tunnels': '터널과 대교', 'example.landmark-park': '랜드마크 공원', 'example.fantasy-glade': '판타지 숲속 공터',
+  'example.seaside-town': '바닷가 마을', 'example.railway-town': '기찻길 마을', 'example.steam-valley': '증기 기차 골짜기', 'example.future-city': '가까운 미래 도시', 'example.world-square': '세계 사람들 광장', 'example.city-hall-square': '시청 광장', 'example.airport': '공항', 'example.army-base': '군부대', 'example.bridges-and-tunnels': '터널과 대교', 'example.landmark-park': '랜드마크 공원', 'example.fantasy-glade': '판타지 숲속 공터', 'example.big-land': '큰 땅 (컴퓨터용)',
   reports: '부품 검사 결과',
   sceneFile: '장면 파일 (JSON)',
   copy: '복사', copyReplay: '재생 기록 복사', openPasted: '붙여 넣은 장면·재생 열기',
@@ -555,8 +555,8 @@ const ko = {
   'reason.needWater': '배는 물 위에 놓아 주세요',
   'reason.buildFailed': '부품을 만들지 못했어요',
   'reason.tapRoad': '길을 눌러 주세요',
-  'reason.maxMovers': '다니는 것은 40대까지예요',
-  'reason.maxPeople': '사람은 60명까지예요',
+  'reason.maxMovers': r => `다니는 것은 ${r.limit || 40}대까지예요`,
+  'reason.maxPeople': r => `사람은 ${r.limit || 60}명까지예요`,
   'reason.needGround': '사람은 빈 땅 가까이에 놓아 주세요',
   'reason.failedChecks': '부품이 검사를 통과하지 못했어요',
   'reason.hillMax': '이 언덕은 더 못 올려요',
@@ -620,7 +620,7 @@ export function createI18n(lang = pickLang()) {
   }
   function unit(ref) { return cur === 'ko' ? (UNITS_KO[ref] || '개') : ''; }
   // An engine result's reason in the current language (English text comes from the engine)
-  function reason(res) { return (res.code && DICTS[cur]['reason.' + res.code]) || res.reason; }
+  function reason(res) { const v = res.code && DICTS[cur]['reason.' + res.code]; return (typeof v === 'function' ? v(res) : v) || res.reason; }
   function checkLabel(c) { return (c.id && DICTS[cur]['check.' + c.id]) || c.label; }
   function apply(root = document) {
     document.documentElement.lang = cur;

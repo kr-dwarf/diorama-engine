@@ -165,8 +165,13 @@ export function makeWalk(w, d, cellCost) {
 }
 
 // Cheapest path over the walk grid from a cell to any of the goal cells (8 directions, no corner cutting).
+// On grounds bigger than 400 x 400 (0.66) the search is kept to a box around the start and the goals, a margin
+// of FAR_MARGIN cells wide, and is led toward the goal (A*), so one walk never reads the whole ground. A walk whose
+// box would be wider than FAR_BOX finds no way: people use what is near them. Smaller grounds search as before.
+export const FAR_MARGIN = 48, FAR_BOX = 640, FULL_SEARCH = 400 * 400;
 export function findPath(walk, from, goals) {
   const { w, d } = walk;
+  if (w * d > FULL_SEARCH) return findPathNear(walk, from, goals);
   const key = (x, z) => z * w + x;
   const goal = new Set(goals.filter(Boolean).map(g => key(g[0], g[1])));
   if (!goal.size) return null;
@@ -199,6 +204,83 @@ export function findPath(walk, from, goals) {
   if (found < 0) return null;
   const out = [];
   for (let k = found; k >= 0; k = prev[k]) out.push([k % w, (k - (k % w)) / w]);
+  return out.reverse();
+}
+
+function findPathNear(walk, from, goals) {
+  const { w, d } = walk;
+  const gs = goals.filter(Boolean).filter(g => g[0] >= 0 && g[1] >= 0 && g[0] < w && g[1] < d);
+  if (!gs.length) return null;
+  const sx = Math.max(0, Math.min(w - 1, from[0])), sz = Math.max(0, Math.min(d - 1, from[1]));
+  if (gs.some(g => g[0] === sx && g[1] === sz)) return [[sx, sz]];
+  let x0 = sx, x1 = sx, z0 = sz, z1 = sz;
+  for (const g of gs) { x0 = Math.min(x0, g[0]); x1 = Math.max(x1, g[0]); z0 = Math.min(z0, g[1]); z1 = Math.max(z1, g[1]); }
+  if (x1 - x0 > FAR_BOX || z1 - z0 > FAR_BOX) return null;
+  x0 = Math.max(0, x0 - FAR_MARGIN); z0 = Math.max(0, z0 - FAR_MARGIN);
+  x1 = Math.min(w - 1, x1 + FAR_MARGIN); z1 = Math.min(d - 1, z1 + FAR_MARGIN);
+  const bw = x1 - x0 + 1, bh = z1 - z0 + 1, n = bw * bh;
+  const lk = (x, z) => (z - z0) * bw + (x - x0);
+  const goal = new Set(gs.map(g => lk(g[0], g[1])));
+  let least = Infinity;
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const c = walk.cost[z * w + x]; if (c > 0 && c < least) least = c; }
+  if (!(least < Infinity)) return null;
+  const h = (x, z) => {
+    let best = Infinity;
+    for (const g of gs) { const ax = Math.abs(g[0] - x), az = Math.abs(g[1] - z); const v = Math.max(ax, az) + (Math.SQRT2 - 1) * Math.min(ax, az); if (v < best) best = v; }
+    return best * least;
+  };
+  const dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+  // Binary heap of cell keys, ordered by f = g + h
+  let hk = new Int32Array(Math.min(n, 4096) + 16), hf = new Float64Array(hk.length);
+  let size = 0;
+  const push = (k, f) => {
+    if (size === hk.length) { const k2 = new Int32Array(hk.length * 2), f2 = new Float64Array(hk.length * 2); k2.set(hk); f2.set(hf); hk = k2; hf = f2; }
+    let i = size++;
+    while (i > 0) { const j = (i - 1) >> 1; if (hf[j] <= f) break; hk[i] = hk[j]; hf[i] = hf[j]; i = j; }
+    hk[i] = k; hf[i] = f;
+  };
+  const pop = () => {
+    const top = hk[0], lastK = hk[--size], lastF = hf[size];
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1, r = l + 1;
+      let m = -1, mf = lastF;
+      if (l < size && hf[l] < mf) { m = l; mf = hf[l]; }
+      if (r < size && hf[r] < mf) { m = r; mf = hf[r]; }
+      if (m < 0) break;
+      hk[i] = hk[m]; hf[i] = hf[m]; i = m;
+    }
+    hk[i] = lastK; hf[i] = lastF;
+    return top;
+  };
+  const at = (x, z) => (x < x0 || z < z0 || x > x1 || z > z1 ? 0 : walk.cost[z * w + x]);
+  const start = lk(sx, sz);
+  dist[start] = 0;
+  push(start, h(sx, sz));
+  const closed = new Uint8Array(n);
+  let found = -1;
+  while (size) {
+    const k = pop();
+    if (closed[k]) continue;
+    closed[k] = 1;
+    if (goal.has(k)) { found = k; break; }
+    const lx = k % bw, x = lx + x0, z = (k - lx) / bw + z0;
+    const dv = dist[k];
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      const nx = x + dx, nz = z + dz;
+      const c = at(nx, nz);
+      if (!c) continue;
+      if (dx && dz && (!at(x + dx, z) || !at(x, z + dz))) continue;
+      const nk = lk(nx, nz);
+      if (closed[nk]) continue;
+      const nd = dv + c * (dx && dz ? Math.SQRT2 : 1);
+      if (nd < dist[nk]) { dist[nk] = nd; prev[nk] = k; push(nk, nd + h(nx, nz)); }
+    }
+  }
+  if (found < 0) return null;
+  const out = [];
+  for (let k = found; k >= 0; k = prev[k]) { const lx = k % bw; out.push([lx + x0, (k - lx) / bw + z0]); }
   return out.reverse();
 }
 

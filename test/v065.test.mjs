@@ -45,7 +45,8 @@ test('on a big ground a kind is drawn together from 12 copies, on a small one fr
 });
 
 test('every example scene is a small ground, so it is drawn as before', async () => {
-  for (const f of readdirSync(join(root, 'scenes')).filter(n => n.endsWith('.scene.json'))) {
+  // The big land (0.66) is the one example made to be big
+  for (const f of readdirSync(join(root, 'scenes')).filter(n => n.endsWith('.scene.json') && n !== 'big-land.scene.json')) {
     const s = S.normalizeScene(readScene(f.replace('.scene.json', '')));
     assert.ok(Math.ceil(s.ground.width / 64) * Math.ceil(s.ground.depth / 64) <= 16, f);
   }

@@ -4,13 +4,15 @@
 // 0.2 to 0.7 scenes still open; missing fields get defaults (no hills, no terrain, no roads, summer, clear, no pins, no custom parts).
 import { normalizeTerrain } from '../ground/terrain.js';
 import { withColors } from './paint.js';
+import { moverLimits } from './zones.js';
 export const SCENE_VERSION = '0.8';
 // Format 0.9 (0.65) is 0.8 with smaller part lists (see packParts). The engine writes it for files and links
 // (serialize({ compact: true })) and reads 0.2 to 0.9.
 export const COMPACT_VERSION = '0.9';
 export const CUSTOM_LIMITS = { parts: 16, chars: 60000 };
 export const TILE_TYPES = ['grass', 'path', 'soil', 'water', 'sand'];
-export const LIMITS = { minSize: 4, maxSize: 400, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxRails: 48, maxMovers: 40, maxPeople: 60 };
+// maxSize: 2000 from 0.66 (400 before); maxMovers and maxPeople are for grounds up to 400 x 400, see zones.js
+export const LIMITS = { minSize: 4, maxSize: 2000, maxHills: 64, maxHillHeight: 12, maxHillRadius: 20, maxRoads: 64, maxRoadWidth: 3, maxRails: 48, maxMovers: 40, maxPeople: 60 };
 export const SEASON_NAMES = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHER_NAMES = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
 
@@ -74,7 +76,7 @@ export function normalizeScene(raw) {
       })),
     movers: movers
       .filter(m => m && typeof m.part === 'string' && Array.isArray(m.at))
-      .slice(0, LIMITS.maxMovers + LIMITS.maxPeople)
+      .slice(0, (lim => lim.movers + lim.people)(moverLimits(width, depth)))
       .map((m, i) => {
         const sp = Number(m.speed);
         const out = {

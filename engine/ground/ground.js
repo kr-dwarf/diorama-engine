@@ -38,7 +38,8 @@ export function createGround(THREE, g, rng, palette) {
   const kinds = baseKinds;
   // Per-cell color jitter (hue, saturation, lightness) is fixed once; a season change only swaps base colors and repaints.
   // The random numbers are kept (0.41), so new roads can set their cells' jitter without building the ground again.
-  const draws = new Float64Array(w * d * 3);
+  // A ground bigger than 400 x 400 keeps them in single precision (0.66), half the memory; the draws are the same.
+  const draws = w * d > 400 * 400 ? new Float32Array(w * d * 3) : new Float64Array(w * d * 3);
   for (let i = 0; i < w * d * 3; i++) draws[i] = rng();
   const jit = new Float32Array(w * d * 3);
   function layBase(roads, hidden = null) {
@@ -92,7 +93,10 @@ export function createGround(THREE, g, rng, palette) {
   function sumHills(list, gx, gz) {
     let h = 0;
     for (const hl of list) {
-      const s = Math.hypot(gx - hl.at[0], gz - hl.at[1]) / hl.radius;
+      // A hill this point is not within reach of adds nothing (0.66: a big ground asks this four million times)
+      const ax = gx - hl.at[0], az = gz - hl.at[1];
+      if (ax >= hl.radius || -ax >= hl.radius || az >= hl.radius || -az >= hl.radius) continue;
+      const s = Math.hypot(ax, az) / hl.radius;
       if (s < 1) h += hl.height * 0.5 * (1 + Math.cos(Math.PI * s));
     }
     return h;
@@ -116,6 +120,9 @@ export function createGround(THREE, g, rng, palette) {
   // every cell (0.41), as it works out the shore there anyway.
   const waterCells = new Uint8Array(w * d);
   const isWater = (x, z) => !!shore && x >= 0 && z >= 0 && x < w && z < d && waterCells[z * w + x] === 1;
+  // What the height makes of a cell's middle (0: not worked out yet, 1: nothing, 2: rock, 3: snow), kept until the
+  // heights change (0.66), so laying new roads does not work out four million heights again
+  const highKind = new Uint8Array(w * d);
   function layKinds() {
     for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
       const i = z * w + x, b = baseKinds[i];
@@ -128,8 +135,8 @@ export function createGround(THREE, g, rng, palette) {
       else if (b === 'road' || b === 'water' || b === 'path') k = b;
       else if (ss < BEACH) k = 'sand';
       else {
-        const hc = heightAt(x + 0.5, z + 0.5);
-        if (hc >= SNOW_AT) k = 'snow'; else if (hc >= ROCK_AT) k = 'rock';
+        if (!highKind[i]) { const hc = heightAt(x + 0.5, z + 0.5); highKind[i] = hc >= SNOW_AT ? 3 : hc >= ROCK_AT ? 2 : 1; }
+        if (highKind[i] === 3) k = 'snow'; else if (highKind[i] === 2) k = 'rock';
       }
       shownKinds[i] = k;
     }
@@ -208,6 +215,7 @@ export function createGround(THREE, g, rng, palette) {
     chunkHeights();
     // New heights: the squares on show get their new shape now, the rest let theirs go and build it when seen
     for (const ch of chunks) { if (ch.wanted && topMat) buildChunk(ch); else dropChunk(ch); }
+    highKind.fill(0);
     layKinds();
     shown = to = from = cellColors(season); blend = 1; paint(shown);
     if (sides) updateSides();
@@ -370,6 +378,12 @@ export function createGround(THREE, g, rng, palette) {
     // seen and lets go of the oldest unseen shapes past KEEP_BUILT; a small one keeps all built and only hides them.
     chunkSize: CHUNK,
     get lazyChunks() { return lazy; },
+    // Whether the square holding point (x, z), in cells, is on show (0.66: a big ground draws movers only there)
+    shownAt(x, z) {
+      const cx = Math.min(cw - 1, Math.max(0, Math.floor(x / CHUNK))), cz = Math.min(cdn - 1, Math.max(0, Math.floor(z / CHUNK)));
+      const ch = chunks[cz * cw + cx];
+      return !ch || ch.wanted;
+    },
     setView(see) {
       viewTick++;
       for (const ch of chunks) {

@@ -50,7 +50,10 @@ export function shoreField(terrain, width, depth) {
   const p = [rng(), rng(), rng()];
   const size = sea.size;
   // A wavy shoreline: three sine waves with phases from the seed, at most about a third of the sea size.
-  const wave = t => size * (0.2 * Math.sin(2 * Math.PI * (1.0 * t + p[0])) + 0.12 * Math.sin(2 * Math.PI * (2.3 * t + p[1])) + 0.07 * Math.sin(2 * Math.PI * (4.7 * t + p[2])));
+  const waveOf = t => size * (0.2 * Math.sin(2 * Math.PI * (1.0 * t + p[0])) + 0.12 * Math.sin(2 * Math.PI * (2.3 * t + p[1])) + 0.07 * Math.sin(2 * Math.PI * (4.7 * t + p[2])));
+  // The shore is asked about the same few thousand points along it again and again; each answer is kept (0.66)
+  const memo = new Map();
+  const wave = t => { let v = memo.get(t); if (v === undefined) { v = waveOf(t); if (memo.size < 65536) memo.set(t, v); } return v; };
   switch (sea.side) {
     case 'north': return (x, z) => z - (size + wave(x / width));
     case 'south': return (x, z) => (depth - z) - (size + wave(x / width));
@@ -77,11 +80,15 @@ export function waterField(terrain, width, depth) {
   // distance from point (px, pz) to the square of cell (x, z)
   const toCell = (px, pz, x, z) => Math.hypot(Math.max(x - px, 0, px - (x + 1)), Math.max(z - pz, 0, pz - (z + 1)));
   const R = 3, sw = width * 2 + 1, sd = depth * 2 + 1;
+  // Cells with a wet cell within R (0.66): a dry cell far from all water is R away, with nothing to look for
+  const near = new Uint8Array(width * depth);
+  for (const [x, z] of cells) for (let b = Math.max(0, z - R); b <= Math.min(depth - 1, z + R); b++) near.fill(1, b * width + Math.max(0, x - R), b * width + Math.min(width - 1, x + R) + 1);
   const field = new Float32Array(sw * sd);
   for (let j = 0; j < sd; j++) for (let i = 0; i < sw; i++) {
     const px = i / 2, pz = j / 2;
     const cx = Math.min(width - 1, Math.floor(px)), cz = Math.min(depth - 1, Math.floor(pz));
     const inside = isWet(cx, cz); // on a wet/dry border the distance is 0 either way
+    if (!inside && !near[cz * width + cx]) { field[j * sw + i] = R; continue; }
     let best = R;
     for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) {
       // Inside: the nearest dry cell (outside the ground counts as dry). Outside: the nearest wet cell.
