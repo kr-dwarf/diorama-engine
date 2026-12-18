@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "stone-circle@1",
+  "file": "part.js",
+  "sha256": "598bd53dfabf06de470060e1d3bc82cca5d71ba40cadf307f63be8378380ed4d",
+  "kind": "static",
+  "footprint": [
+    3,
+    3
+  ],
+  "maxHeight": 0.8,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 1200,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

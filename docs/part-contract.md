@@ -86,7 +86,7 @@ When sitting, the engine lifts the person to the seat; bend the hips and knees s
 The validator calls `pose` with every action and carry and checks the figure stays in its cell and under `maxHeight`.
 
 A part that stays put says what people can do there with `meta.does`, a list of `'home'`, `'sit'`, `'wait'`, `'shop'`,
-`'post'`, `'school'` (0.25), `'fish'` (0.26) and `'work'` (0.53). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
+`'post'`, `'school'` (0.25), `'fish'` (0.26), `'work'` (0.53) and `'visit'` (0.60). Houses are homes, benches are for sitting, bus stops for waiting and post boxes for posting even without
 it; `shop-basic@1` declares `does: ['shop']`. Where people stand or sit at a part, and where they go in, is set by the
 engine for each known part; a new part with `does` gets one spot, reached from the cell in front of it.
 
@@ -95,7 +95,7 @@ nearest part that does `'school'` in the morning, goes in, comes out between 14:
 others; children post no letters and take no bus. See `child@1` and `school@1`.
 
 **Work (0.53).** A grown-up person can say `job`, one of `'police'`, `'firefighter'`, `'doctor'`, `'nurse'`, `'cook'`,
-`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'`, (0.57) `'pilot'` and `'ground'`, and (0.58) `'soldier'`. A part that stays put and does `'work'` says which jobs it
+`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'`, (0.57) `'pilot'` and `'ground'`, (0.58) `'soldier'`, and (0.60) `'guide'`. A part that stays put and does `'work'` says which jobs it
 takes with `jobs`, a list of the same names; `does: ['work']` needs `jobs`, and `jobs` is only for such parts. In their
 working hours (starting between 8:00 and 9:30, ending between 16:30 and 18:30) a worker goes to the nearest place that
 takes its job; mail carriers, cleaners and farmers make rounds between places instead. Older parts take workers too
@@ -107,6 +107,13 @@ it faces) must be over water and the rest on land, and it may reach down to 0.8 
 the water. It sits at the land's height, never below the water, with no foundation. People stand on it where it is. A
 part that does `'fish'` gets its fishing spots from the engine; people walk out from the land behind it on dry days
 between 6:00 and 19:00 and go home when rain or snow starts. See `fishing-pier@1`.
+
+**Sightseeing (0.60).** A part that does `'visit'` is a landmark. On dry days between 9:00 and 18:00 people walk to
+it now and then and stand in front of it for a while, facing it: up to three at a time on the cells just in front,
+fewer for a narrow part. They go home when rain or snow starts. A landmark that also does `'work'` and takes
+`'guide'` gets one working spot at its front corner, where a tour guide stands in working hours. Spots on cells that
+cannot be walked on are left out. Scenes without landmarks choose exactly as before. See `lattice-tower@1` and
+`tour-guide@1`.
 
 **Pieces drawn together (0.33).** After a part is built, the engine tries every signal value it listens to and lets
 `tick` run a few seconds under each (for a person, every pose and everything it can carry). Pieces whose place, size,

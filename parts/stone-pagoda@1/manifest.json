@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "stone-pagoda@1",
+  "file": "part.js",
+  "sha256": "9631293fd320f64ed1adf629e7b94db2cc4a1364b42151feaf9457258ae112a2",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "visit"
+  ],
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

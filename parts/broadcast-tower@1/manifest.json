@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "broadcast-tower@1",
+  "file": "part.js",
+  "sha256": "70d4d54a7a7788e14862d1312fea3d7404ca5eb69322366e05f3323a95ef1501",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 6.6,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

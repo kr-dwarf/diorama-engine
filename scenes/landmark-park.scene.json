@@ -1,0 +1,1380 @@
+{
+  "engine": "0.8",
+  "seed": 6001,
+  "ground": {
+    "width": 48,
+    "depth": 36,
+    "cell": 1,
+    "heights": {
+      "hills": [
+        {
+          "at": [
+            32,
+            7
+          ],
+          "radius": 4,
+          "height": 2
+        }
+      ]
+    },
+    "terrain": {
+      "seed": 1,
+      "mountains": [],
+      "sea": {
+        "side": "none",
+        "size": 4
+      },
+      "water": [
+        [
+          44,
+          0
+        ],
+        [
+          45,
+          0
+        ],
+        [
+          46,
+          0
+        ],
+        [
+          47,
+          0
+        ],
+        [
+          44,
+          1
+        ],
+        [
+          45,
+          1
+        ],
+        [
+          46,
+          1
+        ],
+        [
+          47,
+          1
+        ],
+        [
+          44,
+          2
+        ],
+        [
+          45,
+          2
+        ],
+        [
+          46,
+          2
+        ],
+        [
+          47,
+          2
+        ],
+        [
+          44,
+          3
+        ],
+        [
+          45,
+          3
+        ],
+        [
+          46,
+          3
+        ],
+        [
+          47,
+          3
+        ],
+        [
+          44,
+          4
+        ],
+        [
+          45,
+          4
+        ],
+        [
+          46,
+          4
+        ],
+        [
+          47,
+          4
+        ],
+        [
+          44,
+          5
+        ],
+        [
+          45,
+          5
+        ],
+        [
+          46,
+          5
+        ],
+        [
+          47,
+          5
+        ],
+        [
+          44,
+          6
+        ],
+        [
+          45,
+          6
+        ],
+        [
+          46,
+          6
+        ],
+        [
+          47,
+          6
+        ],
+        [
+          44,
+          7
+        ],
+        [
+          45,
+          7
+        ],
+        [
+          46,
+          7
+        ],
+        [
+          47,
+          7
+        ],
+        [
+          44,
+          8
+        ],
+        [
+          45,
+          8
+        ],
+        [
+          46,
+          8
+        ],
+        [
+          47,
+          8
+        ],
+        [
+          44,
+          9
+        ],
+        [
+          45,
+          9
+        ],
+        [
+          46,
+          9
+        ],
+        [
+          47,
+          9
+        ],
+        [
+          44,
+          10
+        ],
+        [
+          45,
+          10
+        ],
+        [
+          46,
+          10
+        ],
+        [
+          47,
+          10
+        ],
+        [
+          44,
+          11
+        ],
+        [
+          45,
+          11
+        ],
+        [
+          46,
+          11
+        ],
+        [
+          47,
+          11
+        ],
+        [
+          44,
+          12
+        ],
+        [
+          45,
+          12
+        ],
+        [
+          46,
+          12
+        ],
+        [
+          47,
+          12
+        ],
+        [
+          44,
+          13
+        ],
+        [
+          45,
+          13
+        ],
+        [
+          46,
+          13
+        ],
+        [
+          47,
+          13
+        ],
+        [
+          44,
+          14
+        ],
+        [
+          45,
+          14
+        ],
+        [
+          46,
+          14
+        ],
+        [
+          47,
+          14
+        ],
+        [
+          44,
+          15
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          46,
+          15
+        ],
+        [
+          47,
+          15
+        ],
+        [
+          44,
+          16
+        ],
+        [
+          45,
+          16
+        ],
+        [
+          46,
+          16
+        ],
+        [
+          47,
+          16
+        ],
+        [
+          44,
+          17
+        ],
+        [
+          45,
+          17
+        ],
+        [
+          46,
+          17
+        ],
+        [
+          47,
+          17
+        ],
+        [
+          44,
+          18
+        ],
+        [
+          45,
+          18
+        ],
+        [
+          46,
+          18
+        ],
+        [
+          47,
+          18
+        ],
+        [
+          44,
+          19
+        ],
+        [
+          45,
+          19
+        ],
+        [
+          46,
+          19
+        ],
+        [
+          47,
+          19
+        ],
+        [
+          44,
+          20
+        ],
+        [
+          45,
+          20
+        ],
+        [
+          46,
+          20
+        ],
+        [
+          47,
+          20
+        ],
+        [
+          44,
+          21
+        ],
+        [
+          45,
+          21
+        ],
+        [
+          46,
+          21
+        ],
+        [
+          47,
+          21
+        ],
+        [
+          44,
+          22
+        ],
+        [
+          45,
+          22
+        ],
+        [
+          46,
+          22
+        ],
+        [
+          47,
+          22
+        ],
+        [
+          44,
+          23
+        ],
+        [
+          45,
+          23
+        ],
+        [
+          46,
+          23
+        ],
+        [
+          47,
+          23
+        ],
+        [
+          44,
+          24
+        ],
+        [
+          45,
+          24
+        ],
+        [
+          46,
+          24
+        ],
+        [
+          47,
+          24
+        ],
+        [
+          44,
+          25
+        ],
+        [
+          45,
+          25
+        ],
+        [
+          46,
+          25
+        ],
+        [
+          47,
+          25
+        ],
+        [
+          44,
+          26
+        ],
+        [
+          45,
+          26
+        ],
+        [
+          46,
+          26
+        ],
+        [
+          47,
+          26
+        ],
+        [
+          44,
+          27
+        ],
+        [
+          45,
+          27
+        ],
+        [
+          46,
+          27
+        ],
+        [
+          47,
+          27
+        ],
+        [
+          44,
+          28
+        ],
+        [
+          45,
+          28
+        ],
+        [
+          46,
+          28
+        ],
+        [
+          47,
+          28
+        ],
+        [
+          44,
+          29
+        ],
+        [
+          45,
+          29
+        ],
+        [
+          46,
+          29
+        ],
+        [
+          47,
+          29
+        ],
+        [
+          44,
+          30
+        ],
+        [
+          45,
+          30
+        ],
+        [
+          46,
+          30
+        ],
+        [
+          47,
+          30
+        ],
+        [
+          44,
+          31
+        ],
+        [
+          45,
+          31
+        ],
+        [
+          46,
+          31
+        ],
+        [
+          47,
+          31
+        ],
+        [
+          44,
+          32
+        ],
+        [
+          45,
+          32
+        ],
+        [
+          46,
+          32
+        ],
+        [
+          47,
+          32
+        ],
+        [
+          44,
+          33
+        ],
+        [
+          45,
+          33
+        ],
+        [
+          46,
+          33
+        ],
+        [
+          47,
+          33
+        ],
+        [
+          44,
+          34
+        ],
+        [
+          45,
+          34
+        ],
+        [
+          46,
+          34
+        ],
+        [
+          47,
+          34
+        ],
+        [
+          44,
+          35
+        ],
+        [
+          45,
+          35
+        ],
+        [
+          46,
+          35
+        ],
+        [
+          47,
+          35
+        ]
+      ]
+    },
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          48,
+          36
+        ],
+        "type": "grass"
+      },
+      {
+        "area": [
+          4,
+          11,
+          30,
+          2
+        ],
+        "type": "path"
+      },
+      {
+        "area": [
+          4,
+          27,
+          34,
+          2
+        ],
+        "type": "path"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          1,
+          1
+        ],
+        "to": [
+          37,
+          1
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          1,
+          33
+        ],
+        "to": [
+          37,
+          33
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          1,
+          1
+        ],
+        "to": [
+          1,
+          33
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          36,
+          1
+        ],
+        "to": [
+          36,
+          33
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          1,
+          17
+        ],
+        "to": [
+          36,
+          17
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "10:20",
+      "speed": 600
+    },
+    "season": {
+      "current": "spring"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "arena-ruin@1": "3ebe61451767fabc22d29851914567c8615c101b412a08cd15f7950d4855b309",
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "birch@1": "e81feb2d14aa81f00aae0b92f85c8964ab90957e9ddade9e41127a94f883d6ff",
+    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "broadcast-tower@1": "70d4d54a7a7788e14862d1312fea3d7404ca5eb69322366e05f3323a95ef1501",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
+    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+    "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
+    "lattice-tower@1": "b5bec2ce38201cfababb1da368b98277d58bc23c671c0707597fa572e3b4fccf",
+    "leaning-tower@1": "2f147f2badd915cd0a2a3d73f239eee882c15c0b8c21f9118497dca3c6ec1c5b",
+    "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
+    "palace-gate@1": "e49321f0c8b13a6d97c42c2d51e0e236904a4d8075fc0e30c09d6a88e423689f",
+    "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+    "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+    "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
+    "pyramid@1": "c733fc854775ec9d3e8b8e2454dfcfe0b202af844a803f6e61478373a1ef4790",
+    "sail-boat@1": "593dcc9af9a1be87c110c20ada05fef17ee65dcf9908f970316424c17b2f76f3",
+    "sail-hall@1": "07b40640d8c0885267819d5caa02f4cc47fa1fc8da47f4d1fa0718ec90443f18",
+    "stone-circle@1": "598bd53dfabf06de470060e1d3bc82cca5d71ba40cadf307f63be8378380ed4d",
+    "stone-pagoda@1": "9631293fd320f64ed1adf629e7b94db2cc4a1364b42151feaf9457258ae112a2",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "taxi@1": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+    "torch-statue@1": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
+    "tour-guide@1": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f"
+  },
+  "parts": [
+    {
+      "id": "lattice-tower-1",
+      "part": "lattice-tower@1",
+      "at": [
+        5,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "torch-statue-2",
+      "part": "torch-statue@1",
+      "at": [
+        11,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "leaning-tower-3",
+      "part": "leaning-tower@1",
+      "at": [
+        16,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pyramid-4",
+      "part": "pyramid@1",
+      "at": [
+        21,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-pagoda-5",
+      "part": "stone-pagoda@1",
+      "at": [
+        28,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "broadcast-tower-6",
+      "part": "broadcast-tower@1",
+      "at": [
+        31,
+        6
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "arena-ruin-7",
+      "part": "arena-ruin@1",
+      "at": [
+        5,
+        22
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palace-gate-8",
+      "part": "palace-gate@1",
+      "at": [
+        12,
+        23
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-circle-9",
+      "part": "stone-circle@1",
+      "at": [
+        18,
+        23
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "stone-pagoda-10",
+      "part": "stone-pagoda@1",
+      "at": [
+        23,
+        24
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "sail-hall-11",
+      "part": "sail-hall@1",
+      "at": [
+        39,
+        22
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fountain-12",
+      "part": "fountain@1",
+      "at": [
+        26,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-13",
+      "part": "bench@1",
+      "at": [
+        14,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 1
+      }
+    },
+    {
+      "id": "bench-14",
+      "part": "bench@1",
+      "at": [
+        20,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 2
+      }
+    },
+    {
+      "id": "bench-15",
+      "part": "bench@1",
+      "at": [
+        26,
+        13
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-16",
+      "part": "bench@1",
+      "at": [
+        9,
+        29
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 1
+      }
+    },
+    {
+      "id": "bench-17",
+      "part": "bench@1",
+      "at": [
+        16,
+        29
+      ],
+      "rotate": 0,
+      "params": {
+        "wood": 2
+      }
+    },
+    {
+      "id": "bench-18",
+      "part": "bench@1",
+      "at": [
+        22,
+        29
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-19",
+      "part": "streetlamp@1",
+      "at": [
+        4,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-20",
+      "part": "streetlamp@1",
+      "at": [
+        18,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-21",
+      "part": "streetlamp@1",
+      "at": [
+        32,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-22",
+      "part": "streetlamp@1",
+      "at": [
+        4,
+        30
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-23",
+      "part": "streetlamp@1",
+      "at": [
+        19,
+        30
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-24",
+      "part": "streetlamp@1",
+      "at": [
+        31,
+        30
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-25",
+      "part": "streetlamp@1",
+      "at": [
+        39,
+        29
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "planter-26",
+      "part": "planter@1",
+      "at": [
+        11,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "flowers": 1
+      }
+    },
+    {
+      "id": "planter-27",
+      "part": "planter@1",
+      "at": [
+        23,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "flowers": 2
+      }
+    },
+    {
+      "id": "planter-28",
+      "part": "planter@1",
+      "at": [
+        13,
+        29
+      ],
+      "rotate": 0,
+      "params": {
+        "flowers": 0
+      }
+    },
+    {
+      "id": "bus-stop-29",
+      "part": "bus-stop@1",
+      "at": [
+        28,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-30",
+      "part": "cherry-tree@1",
+      "at": [
+        3,
+        3
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-31",
+      "part": "cherry-tree@1",
+      "at": [
+        33,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-32",
+      "part": "pine-tree@1",
+      "at": [
+        9,
+        3
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-33",
+      "part": "pine-tree@1",
+      "at": [
+        33,
+        3
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palm-tree-34",
+      "part": "palm-tree@1",
+      "at": [
+        39,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palm-tree-35",
+      "part": "palm-tree@1",
+      "at": [
+        39,
+        12
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palm-tree-36",
+      "part": "palm-tree@1",
+      "at": [
+        41,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "oak-tree-37",
+      "part": "oak-tree@1",
+      "at": [
+        29,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "oak-tree-38",
+      "part": "oak-tree@1",
+      "at": [
+        32,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "birch-39",
+      "part": "birch@1",
+      "at": [
+        3,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "birch-40",
+      "part": "birch@1",
+      "at": [
+        10,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "oak-tree-41",
+      "part": "oak-tree@1",
+      "at": [
+        28,
+        29
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-42",
+      "part": "cherry-tree@1",
+      "at": [
+        14,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "guide-1",
+      "part": "tour-guide@1",
+      "at": [
+        8.5,
+        11.5
+      ],
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "guide-2",
+      "part": "tour-guide@1",
+      "at": [
+        20.5,
+        27.5
+      ],
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "guide-3",
+      "part": "tour-guide@1",
+      "at": [
+        38.5,
+        27.5
+      ],
+      "params": {
+        "tone": 2
+      }
+    },
+    {
+      "id": "person-1",
+      "part": "person-basic@2",
+      "at": [
+        6.5,
+        12.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-2",
+      "part": "person-basic@2",
+      "at": [
+        12.5,
+        11.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-3",
+      "part": "person-basic@2",
+      "at": [
+        17.5,
+        12.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-4",
+      "part": "person-basic@2",
+      "at": [
+        24.5,
+        11.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-5",
+      "part": "person-basic@2",
+      "at": [
+        30.5,
+        12.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-6",
+      "part": "person-basic@2",
+      "at": [
+        7.5,
+        28.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-7",
+      "part": "person-basic@2",
+      "at": [
+        15.5,
+        27.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-8",
+      "part": "person-basic@2",
+      "at": [
+        24.5,
+        30.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-9",
+      "part": "person-basic@2",
+      "at": [
+        33.5,
+        22.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-10",
+      "part": "person-basic@2",
+      "at": [
+        41.5,
+        20.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "child-1",
+      "part": "child@2",
+      "at": [
+        13.5,
+        12.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "child-2",
+      "part": "child@2",
+      "at": [
+        19.5,
+        28.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "bus-1",
+      "part": "bus-basic@1",
+      "at": [
+        1.5,
+        9
+      ],
+      "params": {}
+    },
+    {
+      "id": "taxi-1",
+      "part": "taxi@1",
+      "at": [
+        20,
+        17.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "car-1",
+      "part": "car-basic@1",
+      "at": [
+        12,
+        1.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "car-2",
+      "part": "car-basic@1",
+      "at": [
+        30,
+        33.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "boat-1",
+      "part": "boat-basic@1",
+      "at": [
+        45.5,
+        6
+      ],
+      "params": {}
+    },
+    {
+      "id": "boat-2",
+      "part": "sail-boat@1",
+      "at": [
+        46.5,
+        28
+      ],
+      "params": {}
+    }
+  ]
+}

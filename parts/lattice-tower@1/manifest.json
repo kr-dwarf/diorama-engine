@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "lattice-tower@1",
+  "file": "part.js",
+  "sha256": "b5bec2ce38201cfababb1da368b98277d58bc23c671c0707597fa572e3b4fccf",
+  "kind": "static",
+  "footprint": [
+    3,
+    3
+  ],
+  "maxHeight": 7.2,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 3200,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

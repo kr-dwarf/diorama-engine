@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "palace-gate@1",
+  "file": "part.js",
+  "sha256": "e49321f0c8b13a6d97c42c2d51e0e236904a4d8075fc0e30c09d6a88e423689f",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 2,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 2400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

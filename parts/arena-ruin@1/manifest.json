@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "arena-ruin@1",
+  "file": "part.js",
+  "sha256": "3ebe61451767fabc22d29851914567c8615c101b412a08cd15f7950d4855b309",
+  "kind": "static",
+  "footprint": [
+    4,
+    4
+  ],
+  "maxHeight": 1.6,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 3200,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

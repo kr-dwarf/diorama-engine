@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.60.0 — landmarks
+
+- **Ten landmarks:** look-alikes of famous places, with no logos, flags, plaques or lettering: a lattice iron tower
+  (lit gold at night with a lamp on top), a torch statue on a pedestal (the flame glows), a leaning bell tower in
+  white marble (floodlit at night), a stone pyramid with a few fallen blocks, a small stone pagoda (two stone tones),
+  an old arena ruin with its wall broken away on one side, a sail-roof hall of white shells with glowing glass fronts,
+  a palace gate with three arched passages and a two-tier roof, a broadcast tower with a blinking beacon and a colored
+  night wash (three colors), and a stone circle on grass that follows the season. Snow settles on ledges and roofs.
+- **Tour guides:** a new person with the job `guide`, in an orange, teal or red jacket with a cap and a bag, who holds
+  up a furled umbrella and points now and then while working.
+- **Sightseeing:** a part can say `does: ['visit']`. On dry days between 9:00 and 18:00 people now and then walk to the
+  nearest landmarks and stand in front, facing them, up to three at a time; they go home when rain or snow starts.
+  Landmarks that also take `guide` give a tour guide a working spot at the front corner. Scenes without landmarks
+  choose exactly as before.
+- **Packs:** a new **Landmarks** pack. Joseon village gains the palace gate and the stone pagoda.
+- **Example:** a Landmark park scene on a spring morning: the landmarks along two paths, benches, lamps, trees and a
+  fountain, tour guides and visitors, a bus and cars on the ring road, and boats on the water by the sail-roof hall.
+
 ## 0.59.0 — tunnels and bridges
 
 - **Bridges:** a road drawn over water gets a bridge by itself. Over a stream it is a short bridge on piers; over a

@@ -1,0 +1,43 @@
+{
+  "manifest": 1,
+  "ref": "tour-guide@1",
+  "file": "part.js",
+  "sha256": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.05,
+  "travel": "foot",
+  "speed": 0.65,
+  "job": "guide",
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 1
+    },
+    "hair": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

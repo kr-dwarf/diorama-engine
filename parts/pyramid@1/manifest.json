@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "pyramid@1",
+  "file": "part.js",
+  "sha256": "c733fc854775ec9d3e8b8e2454dfcfe0b202af844a803f6e61478373a1ef4790",
+  "kind": "static",
+  "footprint": [
+    4,
+    4
+  ],
+  "maxHeight": 2.6,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

@@ -190,6 +190,17 @@
     "motorcycle@1": "563e9153d368918e1009e0e18445b460bbecd18e17e5da8cc1de077029e3fbe0",
     "tanker-truck@1": "6bd65f50cae2ecb5394c4b062b0155bb93ba6dae54ade3e46b6e9c32c0d40b55",
     "traffic-cones@1": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
-    "guardrail@1": "92e6b0d8a28aecc5c9f4c3ae5c95ea887ce5ed4145d30c20f89fc8a19584eabf"
+    "guardrail@1": "92e6b0d8a28aecc5c9f4c3ae5c95ea887ce5ed4145d30c20f89fc8a19584eabf",
+    "arena-ruin@1": "3ebe61451767fabc22d29851914567c8615c101b412a08cd15f7950d4855b309",
+    "broadcast-tower@1": "70d4d54a7a7788e14862d1312fea3d7404ca5eb69322366e05f3323a95ef1501",
+    "lattice-tower@1": "b5bec2ce38201cfababb1da368b98277d58bc23c671c0707597fa572e3b4fccf",
+    "leaning-tower@1": "2f147f2badd915cd0a2a3d73f239eee882c15c0b8c21f9118497dca3c6ec1c5b",
+    "palace-gate@1": "e49321f0c8b13a6d97c42c2d51e0e236904a4d8075fc0e30c09d6a88e423689f",
+    "pyramid@1": "c733fc854775ec9d3e8b8e2454dfcfe0b202af844a803f6e61478373a1ef4790",
+    "sail-hall@1": "07b40640d8c0885267819d5caa02f4cc47fa1fc8da47f4d1fa0718ec90443f18",
+    "stone-circle@1": "598bd53dfabf06de470060e1d3bc82cca5d71ba40cadf307f63be8378380ed4d",
+    "stone-pagoda@1": "9631293fd320f64ed1adf629e7b94db2cc4a1364b42151feaf9457258ae112a2",
+    "torch-statue@1": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
+    "tour-guide@1": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f"
   }
 }

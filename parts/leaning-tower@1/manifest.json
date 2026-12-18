@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "leaning-tower@1",
+  "file": "part.js",
+  "sha256": "2f147f2badd915cd0a2a3d73f239eee882c15c0b8c21f9118497dca3c6ec1c5b",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.2,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 2600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "sail-hall@1",
+  "file": "part.js",
+  "sha256": "07b40640d8c0885267819d5caa02f4cc47fa1fc8da47f4d1fa0718ec90443f18",
+  "kind": "static",
+  "footprint": [
+    4,
+    3
+  ],
+  "maxHeight": 1.8,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 2400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "torch-statue@1",
+  "file": "part.js",
+  "sha256": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.5,
+  "does": [
+    "visit",
+    "work"
+  ],
+  "jobs": [
+    "guide"
+  ],
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

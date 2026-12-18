@@ -16,6 +16,9 @@
 // people without a job choose exactly as before. Pilots (0.57) work in the terminal; ground crew in the hangar, one of them
 // out in front with the wands, and in the control tower. Soldiers (0.58) drill in front of the barracks, stand guard at
 // the guard post, train on the obstacle course and keep watch in the watchtower.
+// Sightseeing (0.60): a landmark does 'visit'. On dry days between 9:00 and 18:00 people out and about now and then walk
+// to one and stand in front of it, looking up at it, for a while. Tour guides (job 'guide') work out at its front
+// corner, facing the visitors. Scenes with no landmark choose exactly as before.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -75,6 +78,15 @@ const SPOTS = {
   'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };
+// Spots at a landmark (0.60), in its own frame: up to three visitors in a row in the cells just in front, looking at it,
+// and a guide at the front right corner, just outside, facing out toward them. check: the spot's own cell must be free.
+function landmarkDefs(it, act) {
+  const q = ((Math.round((it.rotate || 0) / 90) % 4) + 4) % 4;
+  const lw = q % 2 ? it.fd : it.fw, ld = q % 2 ? it.fw : it.fd;
+  if (act === 'visit') return (lw >= 3 ? [-1, 0, 1] : lw === 2 ? [-0.5, 0.5] : [0]).map(x => ({ x, z: ld / 2 + 0.5, pose: 'stand', face: Math.PI, check: true }));
+  if (act === 'work') return [{ x: lw / 2 + 0.3, z: ld / 2 + 0.3, pose: 'work', face: 0, check: true }];
+  return null;
+}
 const INSIDE = { home: 99, shop: 3, school: 99, work: 4 };
 // Places where work is done in the open, at a spot in front of the part (0.53); elsewhere people work inside
 const OUTDOOR_WORK = new Set(['postbox', 'bench', 'bus-stop', 'streetlamp', 'recycling-bins', 'vegetable-garden', 'straw-stack', 'beehives', 'well']);
@@ -93,11 +105,13 @@ export function buildPlaces(list, walk) {
     const pl = { id: it.id, name: it.name, does: it.does, jobs: it.jobs || [], cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
     const own = (x, z) => x >= it.at[0] && x < it.at[0] + it.fw && z >= it.at[1] && z < it.at[1] + it.fd;
     for (const act of it.does) {
-      const out = act === 'work' && OUTDOOR_WORK.has(it.name);
-      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
+      const sights = it.does.includes('visit');
+      const out = act === 'work' && (OUTDOOR_WORK.has(it.name) || sights);
+      const defs = (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);
+        if (d.check) { const sx = Math.floor(p.x), sz = Math.floor(p.z); if (own(sx, sz) || !walk.ok(sx, sz)) continue; }
         // The access cell: just in front of the spot, outside the part
         let ac = null;
         if (d.reach) {
@@ -327,6 +341,8 @@ function decide(p, ctx, avoid) {
   add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) : 0);
   // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
   if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : p.child ? 0.5 : 1);
+  // Likewise only where there is a landmark to see (0.60)
+  if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : p.child ? 0.8 : 1.4);
   if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1));
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
@@ -370,7 +386,7 @@ function arrive(p, ctx) {
     return;
   }
   p.state = 'do';
-  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? 40 + r * 60 : 6 + r * 6;
+  p.timer = act === 'sit' ? 12 + r * 18 : act === 'post' ? 1.6 : act === 'wait' ? 80 + r * 70 : act === 'fish' ? 40 + r * 60 : act === 'visit' ? 18 + r * 22 : 6 + r * 6;
 }
 
 // Leave a place: back out to its access cell, then choose again
@@ -460,7 +476,7 @@ export function stepPerson(p, dt, ctx) {
       }
       // Time to go home: get up from the bench or leave the stop early
       // Rain or snow sends people fishing home early
-      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !(p.goal.act === 'fish' && rainy(ctx))) return;
+      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !((p.goal.act === 'fish' || p.goal.act === 'visit') && rainy(ctx))) return;
       const act = p.goal.act;
       if (act === 'post') p.carry = null;
       // A good catch is carried home (0.27)

@@ -7,10 +7,10 @@ export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot, trains on rails (0.31)
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
-// and work (0.53), where people with a job go in their working hours
-export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work'];
-// Jobs (0.53, clerk 0.56, pilot and ground 0.57, soldier 0.58): a person's meta.job, and the jobs a workplace takes (meta.jobs)
-export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground', 'soldier'];
+// and work (0.53), where people with a job go in their working hours, and visit (0.60), a landmark people come to see
+export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work', 'visit'];
+// Jobs (0.53, clerk 0.56, pilot and ground 0.57, soldier 0.58, guide 0.60): a person's meta.job, and the jobs a workplace takes (meta.jobs)
+export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground', 'soldier', 'guide'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
