@@ -291,8 +291,8 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   // The file's hash, and its manifest if it has one. A released part whose file no longer matches
   // its manifest is not run at all.
   report.sha256 = await sha256Hex(src);
-  let man = null;
-  try {
+  let man = await combinedManifest(url, ref);
+  if (!man) try {
     const mres = await fetch(url.replace(/part\.js$/, 'manifest.json'));
     if (mres.ok) {
       // A host that answers a missing file with its own page (HTML) has no manifest for this part:
@@ -312,6 +312,32 @@ export async function loadPart(THREE, ref, url, makeCtx) {
     return { ok: false, report };
   }
   return checkAndRun(THREE, ref, src, () => import(url), makeCtx, man, report);
+}
+
+// 0.62: parts/manifests.json holds every released part's manifest in one file ({ manifest: 1, parts: { ref: {...} } }),
+// written by tools/freeze-parts.mjs. A host that can only serve so many files (the preview) then needs no
+// manifest.json per part. It is read once per place (and per fetch, so a test's stand-in fetch gets its own copy).
+// Not there, not JSON, or no entry for this part: the part's own manifest.json is read as before.
+const combined = new WeakMap();
+async function combinedManifest(url, ref) {
+  const m = /^(.*\/)([^/]+)\/part\.js$/.exec(url);
+  if (!m || m[2] !== ref || typeof fetch !== 'function') return null;
+  let byUrl = combined.get(fetch);
+  if (!byUrl) combined.set(fetch, byUrl = new Map());
+  const at = m[1] + 'manifests.json';
+  if (!byUrl.has(at)) {
+    byUrl.set(at, (async () => {
+      const res = await fetch(at);
+      if (!res.ok) return null;
+      const text = await res.text();
+      if (/^\s*</.test(text)) return null;
+      const all = JSON.parse(text);
+      return all && all.manifest === MANIFEST_VERSION && all.parts && typeof all.parts === 'object' ? all.parts : null;
+    })().catch(() => { byUrl.delete(at); return null; }));
+  }
+  const parts = await byUrl.get(at);
+  const man = parts && Object.prototype.hasOwnProperty.call(parts, ref) ? parts[ref] : null;
+  return man && typeof man === 'object' && man.ref === ref ? man : null;
 }
 
 // A part given as code (0.14): one an AI wrote and the person pasted into the page.

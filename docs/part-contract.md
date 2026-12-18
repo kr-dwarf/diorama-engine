@@ -270,6 +270,8 @@ its code under `custom` instead. The forbidden words above also cover `construct
 `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `joinsDiagonal`, `walkThrough`, `shore`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
-parts that are not frozen and manifests that are missing or stale.
+parts that are not frozen and manifests that are missing or stale. Since 0.62 it also writes `parts/manifests.json`,
+every manifest in one file; the engine reads that file once and uses a part's own `manifest.json` only for a part not
+in it, so a host that can serve only so many files can leave the per-part manifests out.
 
 Scenes save `pins` (each part's sha256). A part whose file differs from its pin fails the `pin` check and becomes a gray box.

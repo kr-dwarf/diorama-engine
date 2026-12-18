@@ -139,18 +139,18 @@ test('a host that answers a missing manifest with its own HTML page still loads 
   const url = pathToFileURL(resolve(root, 'parts/bench@1/part.js')).href;
   const page = '<!DOCTYPE html><html><body>app</body></html>';
   try {
-    globalThis.fetch = async u => String(u).endsWith('manifest.json')
+    globalThis.fetch = async u => /manifests?\.json$/.test(String(u))
       ? { ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' }, text: async () => page }
       : real(u);
     let r = await loadPart(THREE, 'bench@1', url, makeCtx);
     assert.equal(r.ok, true, 'loads');
     assert.ok(!r.report.checks.some(c => c.id === 'manifest'), 'no manifest was used');
-    globalThis.fetch = async u => String(u).endsWith('manifest.json')
+    globalThis.fetch = async u => /manifests?\.json$/.test(String(u))
       ? { ok: true, status: 200, text: async () => '\n  ' + page }
       : real(u);
     r = await loadPart(THREE, 'bench@1', url, makeCtx);
     assert.equal(r.ok, true, 'loads without a content type too');
-    globalThis.fetch = async u => String(u).endsWith('manifest.json')
+    globalThis.fetch = async u => /manifests?\.json$/.test(String(u))
       ? { ok: true, status: 200, headers: { get: () => 'application/json' }, text: async () => '{"name": broken' }
       : real(u);
     r = await loadPart(THREE, 'bench@1', url, makeCtx);

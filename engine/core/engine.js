@@ -910,6 +910,15 @@ export function createEngine(canvas, opts = {}) {
     if (cells.some(([x, z]) => occupancy[z * ground.width + x] || ground.isWater(x, z) && !roadCells({ ...r, axis: ax }, ground.width, ground.depth).some(([a, b]) => a === x && b === z))) return;
     r.from = out.from; r.to = out.to;
   }
+  function joinLoadedRoads() {
+    let moved = false;
+    for (const r of data.ground.roads) {
+      const was = JSON.stringify([r.from, r.to]);
+      closeGaps(r);
+      if (JSON.stringify([r.from, r.to]) !== was) moved = true;
+    }
+    return moved;
+  }
   function roadAt(g) {
     if (!g) return -1;
     const x = Math.floor(g.gx), z = Math.floor(g.gz);
@@ -1345,6 +1354,13 @@ export function createEngine(canvas, opts = {}) {
       }
     } finally { loadCounts = null; }
     data.parts = data.parts.filter(p => instances.has(p.id));
+    // 0.62: a scene saved before 0.59 can hold road pieces that stop just short of each other (a bridge drawn on its
+    // own, say). They are joined here the way addRoad joins them, once the parts are in place, so nothing is
+    // stretched over a part. Scenes whose roads already meet load exactly as saved.
+    if (joinLoadedRoads()) {
+      rebuildRoads();
+      base.ground.roads = JSON.parse(JSON.stringify(data.ground.roads));
+    }
     rejoin();
     updateSignals();
     const mrefs = [...new Set(data.movers.map(m => m.part))];

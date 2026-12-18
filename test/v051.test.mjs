@@ -50,13 +50,13 @@ test('limits: long text is cut at a sentence end, and the cut is reported', () =
   assert.equal(clip(s, 100), s);
   assert.equal(clip(s, 35), 'One two three. Four five six.');
   const raw = json('packs/today/pack.json');
-  const big = { ...raw, about: { en: 'A town. '.repeat(100), ko: raw.about.ko }, style: 'x'.repeat(PACK_LIMITS.style + 5), parts: Array.from({ length: 70 }, (_, i) => ({ ref: `p${i}@1` })) };
+  const big = { ...raw, about: { en: 'A town. '.repeat(100), ko: raw.about.ko }, style: 'x'.repeat(PACK_LIMITS.style + 5), parts: Array.from({ length: PACK_LIMITS.parts + 6 }, (_, i) => ({ ref: `p${i}@1` })) };
   const w = packWarnings(big);
-  assert.ok(w.some(t => /^70 parts; only the first 64/.test(t)));
+  assert.ok(w.some(t => t.startsWith(`${PACK_LIMITS.parts + 6} parts; only the first ${PACK_LIMITS.parts}`)));
   assert.ok(w.some(t => /^about\.en is 800 characters/.test(t)));
   assert.ok(w.some(t => /^style is/.test(t)));
   const p = normalizePack(big);
-  assert.equal(p.parts.length, 64);
+  assert.equal(p.parts.length, PACK_LIMITS.parts);
   assert.ok(p.about.en.endsWith('.') && p.about.en.length <= PACK_LIMITS.about);
   assert.deepEqual(indexWarnings(Array(20).fill('a'), 16, 'packs'), ['20 packs; only the first 16 are loaded']);
 });

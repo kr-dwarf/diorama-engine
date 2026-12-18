@@ -16,6 +16,8 @@ const GAP = 0.7;     // bumper gap to the mover ahead (cells)
 const LINE = 0.25;   // from the crossing edge back to the stop line (cells)
 const V_TURN = 1.3;  // speed through a 90° turn (cells/s)
 const V_UTURN = 0.9; // speed through a U-turn at a dead end (cells/s)
+const WAIT_GHOST = 6;  // seconds movers wait on each other in a ring before one drives through (0.62)
+const GHOST_TIME = 4;  // seconds it then drives on without waiting for that one
 
 // Distance from a node to the crossing edge: half the width of the crossing road
 function halfAt(n, axis) {
@@ -33,9 +35,12 @@ function inBox(m, n) {
 }
 
 // Is crossing e.to taken by a mover from another approach (inside it, or committed to entering it)?
+// A mover on this same road going the other way (0.62) keeps to its own lane: it does not block the crossing for us,
+// even while its tail is still in it. Before, a long vehicle turning round in a short dead end could sit "in" the
+// crossing while it waited behind the one coming out, and the two waited on each other for ever.
 function boxBusy(m, e, list) {
   const n = e.to;
-  return list.some(o => o !== m && o.edge !== e && o.edge !== m.next &&
+  return list.find(o => o !== m && o !== m.ghost && o.edge !== e && o.edge !== m.next &&
     (inBox(o, n) || (o.commit === o.edge && o.edge.to === n)));
 }
 
@@ -43,9 +48,9 @@ function boxBusy(m, e, list) {
 // so a queue never blocks the crossing for the other roads.
 function exitBlocked(m, e, list) {
   const f = m.next, n = e.to;
-  if (!n.cross || !f) return false;
+  if (!n.cross || !f) return null;
   const need = halfAt(n, f.axis) + LINE + m.len + GAP * 0.5;
-  return list.some(o => o !== m && o.edge === f && o.t - o.len / 2 < need && o.v < 1.5);
+  return list.find(o => o !== m && o !== m.ghost && o.edge === f && o.t - o.len / 2 < need && o.v < 1.5);
 }
 
 // t where the nose stops at the stop line
@@ -184,8 +189,19 @@ export function stepMovers(list, dt, light, rng) {
   for (const m of order) {
     const e = m.edge;
     let limit = Infinity, vAhead = 0; // farthest t allowed on this edge, and the speed of what stands there
+    let blocker = null; // the mover whose place (ahead, or in the crossing) sets the limit, if one does
     // A stop line acts as a standing mover; if it shows up too late, the mover stops just past it at HARD braking
-    const stopAt = t => { t = Math.max(t, m.t + (m.v * m.v) / (2 * HARD)); if (t < limit) { limit = t; vAhead = 0; } };
+    const stopAt = (t, who = null) => { t = Math.max(t, m.t + (m.v * m.v) / (2 * HARD)); if (t < limit) { limit = t; vAhead = 0; blocker = who; } };
+    // Waits in a ring (0.62): when the movers this one waits on wait in turn on this one, as two long vehicles in a
+    // dead-end road too short for both do, or a truck in a crossing that waits for the car in the dead end that
+    // waits for the truck turning round, nothing would ever move. After a while the one with the lowest id stops
+    // waiting for the one in front of it and drives through, the way boats do.
+    if (!m.ghost && (m.waited || 0) > WAIT_GHOST && m.blockedBy) {
+      const ring = [m];
+      for (let o = m.blockedBy; o && o !== m && ring.length < 8; o = o.blockedBy) ring.push(o);
+      const closed = ring.length < 8 && ring[ring.length - 1].blockedBy === m;
+      if (closed && ring.every(o => (o.waited || 0) > WAIT_GHOST) && ring.every(o => String(m.id) <= String(o.id))) { m.ghost = m.blockedBy; m.ghostFor = GHOST_TIME; }
+    }
     // Point of no return: once a mover is too close to the stop line to stop comfortably, it is committed
     // to crossing. A committed mover ignores a light that turns yellow or red, and claims the crossing.
     if (e.to.cross && m.commit !== e) {
@@ -207,19 +223,29 @@ export function stepMovers(list, dt, light, rng) {
     // or while there is no room to leave it
     if (e.to.cross && !committed) {
       const st = stopT(e, m.len);
-      if (m.t <= st + 0.01 && (boxBusy(m, e, list) || exitBlocked(m, e, list))) stopAt(st);
+      const who = m.t <= st + 0.01 ? boxBusy(m, e, list) || exitBlocked(m, e, list) : null;
+      if (who) stopAt(st, who);
     }
     // Mover ahead (same edge, or the start of the next edge)
+    const uTurn = turnOf(e, m.next) === 2;
     for (const o of list) {
       if (o === m) continue;
       let ahead = null;
       if (o.edge === e && o.t > m.t) ahead = o.t;
-      else if (o.edge === m.next) ahead = e.len + o.t;
+      else if (o.edge === m.next) {
+        // Before a U-turn (0.62) on a dead-end road too short for both, the next edge is the other lane of this road:
+        // a mover there counts as ahead only while it is still in the turn. Further along it is beside us, not in
+        // front, and the two long vehicles would otherwise each wait for the other to move on. Longer roads keep the
+        // old rule, so ordinary traffic drives exactly as before.
+        if (uTurn && e.len < m.len + o.len + 2 * GAP && o.t - o.len / 2 > curveR(e, m.next) + GAP) continue;
+        ahead = e.len + o.t;
+      }
       if (ahead === null) continue;
+      if (o === m.ghost) continue;
       // A mover that turns in just ahead may eat into the gap, never into the bumper: no emergency stop for it
       const touch = ahead - (o.len + m.len) / 2;
       const at = Math.max(touch - GAP, Math.min(touch - 0.05, m.t + (m.v * m.v) / (2 * HARD)));
-      if (at < limit) { limit = at; vAhead = Math.max(0, o.v); }
+      if (at < limit) { limit = at; vAhead = Math.max(0, o.v); blocker = o; }
     }
     // Cruising speed: its own top speed, lowered before and through turns
     let v0 = Math.min(m.vmax, m.convoyCap ?? Infinity) * (m.convoyLag ? 1 : m.convoyWait ?? 1);
@@ -250,6 +276,9 @@ export function stepMovers(list, dt, light, rng) {
     m.a = (nv - m.v) / dt;
     m.v = nv;
     m.t = nt;
+    m.blockedBy = nv < 0.05 ? blocker : null;
+    m.waited = nv < 0.05 ? (m.waited || 0) + dt : 0;
+    if (m.ghostFor > 0 && (m.ghostFor -= dt) <= 0) m.ghost = null;
     // Past the end of the edge: move on to the next edge
     let guard = 0;
     while (m.t >= m.edge.len && guard++ < 4) {

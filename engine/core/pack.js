@@ -6,7 +6,8 @@ export const PACK_VERSION = 1;
 const REF = /^[a-z0-9-]+@\d+$/;
 // Limits (0.51: about and style were raised and are cut at the end of a sentence, never in the middle of one).
 // A pack or index past a limit still loads; packWarnings says what was left out, and the shared pack test fails on it.
-export const PACK_LIMITS = { parts: 64, title: 40, name: 40, era: 40, about: 600, style: 800, packs: 16, sets: 64 };
+// 0.62: a pack may list 96 parts (was 64) and the index 32 packs (was 16), so packs can keep growing.
+export const PACK_LIMITS = { parts: 96, title: 40, name: 40, era: 40, about: 600, style: 800, packs: 32, sets: 64 };
 // Text cut to max characters: at the last sentence end that fits, else the last space, else hard
 export function clip(v, max) {
   if (typeof v !== 'string') return '';

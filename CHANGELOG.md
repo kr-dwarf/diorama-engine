@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.62.0 — full check
+
+A third round of checking, like 0.41 and 0.51: every example scene ran for three minutes with nothing broken, stuck
+or missing, and the fantasy glade ran six minutes while being edited with steady memory. Four things came up and are
+fixed:
+
+- **Short dead ends:** a bus, an army truck, a tanker or a tank on a road only two or three cells long, or at the end
+  of a short side road, could stop for good, each waiting on another. Vehicles going the other way on the same road no
+  longer block a crossing, a vehicle turning round no longer waits on one already far down the road it turns into, and
+  when vehicles still end up waiting on each other in a ring for six seconds, one of them drives on for a moment as if
+  the other were not there, which breaks the ring.
+- **One manifest file:** `tools/freeze-parts.mjs` now also writes `parts/manifests.json`, the manifest of every
+  released part in one file. The engine reads it once and checks each part against it, and reads a part's own
+  `manifest.json` only when the part is not in it. A host that can serve only so many files needs one file instead of
+  two hundred. `freeze-parts --check` and the tests make sure it matches.
+- **More room for packs:** up to 32 packs (was 16) and 96 parts in a pack (was 64), since the pack list and the
+  today's town pack were full.
+- **Old road gaps:** a scene saved before 0.59, with road pieces drawn to stop just short of each other (a bridge drawn
+  on its own, say), now has those gaps joined when it loads, the way a newly drawn road is joined, so cars no longer
+  turn round at both ends. Nothing is stretched over a part, and scenes whose roads already meet load exactly as saved.
+
 ## 0.61.0 — fantasy
 
 - **Nine fantasy places:** an original storybook world, not taken from any book, game or film: a round stone wizard
