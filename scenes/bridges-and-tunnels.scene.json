@@ -1868,6 +1868,46 @@
       ],
       "rotate": 0,
       "params": {}
+    },
+    {
+      "id": "shop-basic-1",
+      "part": "shop-basic@1",
+      "at": [
+        45,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@1",
+      "at": [
+        41,
+        11
+      ],
+      "rotate": 90,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@1",
+      "at": [
+        32,
+        4
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "postbox-1",
+      "part": "postbox@1",
+      "at": [
+        33,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
     }
   ],
   "movers": [
@@ -2004,6 +2044,70 @@
         28
       ],
       "params": {}
+    },
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@2",
+      "at": [
+        6.5,
+        13.5
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@2",
+      "at": [
+        10.5,
+        13.5
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 0,
+        "top": 4,
+        "bottom": 2,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@2",
+      "at": [
+        14.5,
+        18.5
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "top": 0,
+        "bottom": 0,
+        "hat": 1
+      }
+    },
+    {
+      "id": "person-basic-4",
+      "part": "person-basic@2",
+      "at": [
+        8.5,
+        19.5
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "top": 1,
+        "bottom": 2,
+        "hat": 0
+      }
     }
   ]
 }

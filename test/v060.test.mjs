@@ -84,10 +84,11 @@ test('nobody goes sightseeing at night or in the rain', async () => {
 
 test('scenes without landmarks choose exactly as in 0.59', async () => {
   // Where the first people are after four minutes from 10:30, recorded with the 0.59 engine
+  // 0.73: people keep to pavements and crosswalks, so one walker (or a vehicle waiting for one) is elsewhere at the end; the rest is as before
   const was = {
       "city-hall-square": "clerk-1:4.36,16.49:work clerk-2:6.48,14.92:work clerk-3:18.45,14.67:work clerk-4:20.05,12.52:work person-1:11.42,11.97:sit person-2:15.70,14.35:sit",
       "joseon-village": "farmer-1:2.00,21.00:- farmer-2:6.90,7.54:work",
-      "harbor": "person-basic-1:1.58,11.33:fish person-basic-2:8.76,9.34:fish person-basic-3:11.04,10.53:wait person-basic-4:17.46,10.22:fish person-basic-5:25.83,9.34:fish person-basic-6:25.56,9.66:wait"
+      "harbor": "person-basic-1:1.58,11.33:fish person-basic-2:4.77,10.17:fish person-basic-3:11.04,10.53:wait person-basic-4:17.46,10.22:fish person-basic-5:25.83,9.34:fish person-basic-6:25.56,9.66:wait"
     };
   for (const [name, line] of Object.entries(was)) {
     const e = makeEngine(); await e.loadScene(readScene(name));

@@ -42,6 +42,14 @@
 // by side on a bench or in a line turn toward each other and chat. The line and the bench choice come from hashes
 // of the ids, never from a person's own stream.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
+//
+// Walking routes (0.73): the walk grid knows what each cell is (WALK_KIND): open ground, pavement beside a road
+// (cheaper than ground), a crosswalk, the road away from a crosswalk and the box in the middle of a crossing (both
+// dear), the track, a level crossing, a bridge's footway, a station platform and a gate. So people keep to the
+// pavements and cross at crosswalks. At a crosswalk with lights they wait until the light for the road they cross is
+// red (looking one step on, for a corner), and at a level crossing they wait while it is closed. Over a road bridge
+// they walk on the footway along its side wall, and they walk across open station platforms. Once on the road they
+// keep going in front of a vehicle that is holding for them, and only stop for one passing across their way.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
 
@@ -205,10 +213,22 @@ function lineSpots(pl, walk, own) {
 }
 const lineOf = (pl, pid) => !!pl.users.queue && pl.users.queue.some(u => u !== null && u !== pid);
 
+// What a cell is to a person on foot (0.73): the engine fills walk.kind with indexes into this list
+export const WALK_KIND = ['none', 'ground', 'pave', 'crosswalk', 'road', 'rail', 'trackCrossing', 'footway', 'platform', 'gate', 'box'];
+const KIND = Object.fromEntries(WALK_KIND.map((v, i) => [v, i]));
+// Where a person walks in a cell of the way: the cell's middle (and their own small offset), or along a bridge's
+// footway, just inside its side wall (0.73)
+function wayPoint(p, walk, x, z) {
+  const f = walk.foot && walk.foot.get(z * walk.w + x);
+  return f ? [f[0], f[1]] : [x + 0.5 + p.ox, z + 0.5 + p.oz];
+}
+const kindAt = (walk, x, z) => (walk.kind && x >= 0 && z >= 0 && x < walk.w && z < walk.d ? walk.kind[z * walk.w + x] : -1);
+
 // Walk grid: 0 = cannot walk, else the cost of stepping into the cell
+// (cellCost: a function of the cell, or the costs themselves, row by row, 0.73)
 export function makeWalk(w, d, cellCost) {
-  const cost = new Float32Array(w * d);
-  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cost[z * w + x] = cellCost(x, z);
+  let cost = cellCost;
+  if (typeof cellCost === 'function') { cost = new Float32Array(w * d); for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) cost[z * w + x] = cellCost(x, z); }
   return {
     w, d, cost,
     at: (x, z) => (x < 0 || z < 0 || x >= w || z >= d ? 0 : cost[z * w + x]),
@@ -411,8 +431,8 @@ function goTo(p, pl, act, i, ctx) {
   release(p, ctx.places);
   reserve(pl, act, i, p.id);
   p.goal = { place: pl.id, act, i };
-  p.path = path.map(([x, z]) => [x + 0.5 + p.ox, z + 0.5 + p.oz]);
-  if (p.exitAt) p.path.unshift([p.exitAt[0] + 0.5 + p.ox, p.exitAt[1] + 0.5 + p.oz]);
+  p.path = path.map(([x, z]) => wayPoint(p, ctx.walk, x, z));
+  if (p.exitAt) p.path.unshift(wayPoint(p, ctx.walk, p.exitAt[0], p.exitAt[1]));
   p.path.push([sp.x, sp.z]);
   p.pi = 0;
   p.state = 'walk';
@@ -654,7 +674,34 @@ function hop(p, ctx) {
   decide(p, ctx, 'portal');
 }
 
+// Walking routes (0.73): may a person step onto the road or track cell (x, z) now? Not onto a crosswalk with lights
+// while the light for the road it crosses is not red, and not onto the track at a closed level crossing.
+function crossNow(p, ctx, x, z) {
+  const code = ctx.walk.cross ? ctx.walk.cross[z * ctx.walk.w + x] : 0;
+  if (code < 8 && code & 4 && ctx.light) { const axis = (code & 3) === 1 ? 'x' : 'z'; if (ctx.light(axis) !== 'red') return false; }
+  const k = kindAt(ctx.walk, x, z);
+  if ((k === KIND.rail || k === KIND.trackCrossing) && ctx.closedNear && ctx.closedNear(x + 0.5, z + 0.5)) return false;
+  return true;
+}
+// Counts of the way walked (0.73): each time a person steps into a crosswalk, a road away from one, a bridge's
+// footway, a track crossing or a platform
+const WAY_COUNT = { [KIND.crosswalk]: 'crosswalks', [KIND.road]: 'midRoad', [KIND.box]: 'midRoad', [KIND.footway]: 'bridges', [KIND.trackCrossing]: 'trackCrossings', [KIND.rail]: 'onTrack', [KIND.platform]: 'platforms' };
+function countWay(p, ctx) {
+  if (!ctx.walk.kind) return;
+  const k = kindAt(ctx.walk, Math.floor(p.x), Math.floor(p.z));
+  if (k !== p.wayKind && WAY_COUNT[k]) p[WAY_COUNT[k]] = (p[WAY_COUNT[k]] || 0) + 1;
+  p.wayKind = k;
+}
+
+// A vehicle pointed at a person (ahead of it and within its width): it slows for them (0.73)
+function facing(v, p) {
+  if (v.heading === undefined) return false;
+  const dx = p.x - v.x, dz = p.z - v.z, s = Math.sin(v.heading), c = Math.cos(v.heading);
+  return dx * s + dz * c > 0 && Math.abs(dx * c - dz * s) < 0.75;
+}
+
 // Is it safe to step onto the road at (x, z)? No vehicle close, none coming this way.
+
 function curbClear(x, z, vehicles, patient) {
   for (const v of vehicles) {
     const dx = x - v.x, dz = z - v.z, dd = Math.hypot(dx, dz);
@@ -789,19 +836,25 @@ export function stepPerson(p, dt, ctx) {
         // Before stepping onto a road: wait at the curb while a vehicle is close
         const onRoadNow = ctx.roadAt(Math.floor(p.x), Math.floor(p.z));
         if (!onRoadNow && ctx.roadAt(Math.floor(tx), Math.floor(tz)) && p.pi < p.path.length - 1) {
+          // Walking routes (0.73): at a crosswalk with lights, wait for the red light for the road being crossed,
+          // and at a level crossing wait while it is closed (looking one step on, for a crosswalk reached over a corner of the road)
+          const nx = p.path[p.pi + 1];
+          if (!crossNow(p, ctx, Math.floor(tx), Math.floor(tz)) || (nx && ctx.roadAt(Math.floor(nx[0]), Math.floor(nx[1])) && !crossNow(p, ctx, Math.floor(nx[0]), Math.floor(nx[1])))) { if (p.action !== 'stand' || !p.lightWait) p.lightWaits = (p.lightWaits || 0) + 1; p.lightWait = (p.lightWait || 0) + dt; p.action = 'stand'; return; }
           if (!curbClear(tx, tz, ctx.vehicles, p.curbWait > 8)) { p.curbWait += dt; p.action = 'stand'; return; }
         }
+        p.lightWait = 0;
         // On the road: stop short of a moving vehicle just ahead and let it go first (a stopped one is holding for them)
         if (onRoadNow && (p.yieldT || 0) < 6) {
           const wx = tx - p.x, wz = tz - p.z;
-          if (ctx.vehicles.some(v => { const vx = v.x - p.x, vz = v.z - p.z; return v.v > 0.05 && Math.hypot(vx, vz) < 1.3 && vx * wx + vz * wz > 0; })) { p.yieldT = (p.yieldT || 0) + dt; p.action = 'stand'; return; }
+          // (0.73) but not one coming straight at them, which holds for them: standing still there only keeps both on the road
+          if (ctx.vehicles.some(v => { const vx = v.x - p.x, vz = v.z - p.z; return v.v > 0.05 && Math.hypot(vx, vz) < 1.3 && vx * wx + vz * wz > 0 && !facing(v, p); })) { p.yieldT = (p.yieldT || 0) + dt; p.action = 'stand'; return; }
         }
         if (!onRoadNow) p.yieldT = 0;
         p.curbWait = 0;
         p.action = 'walk';
         const dx = tx - p.x, dz = tz - p.z, dd = Math.hypot(dx, dz);
         if (dd > 1e-6) p.heading = Math.atan2(dx, dz);
-        if (dd <= left) { p.x = tx; p.z = tz; left -= dd; p.pi++; }
+        if (dd <= left) { p.x = tx; p.z = tz; left -= dd; p.pi++; countWay(p, ctx); }
         else { p.x += (dx / dd) * left; p.z += (dz / dd) * left; left = 0; }
       }
       p.phase = (p.phase + p.pace * dt * 14) % (Math.PI * 2);

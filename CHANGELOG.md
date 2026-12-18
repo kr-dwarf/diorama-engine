@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.73.0 — walking routes
+
+The fourth step of people and connections: people now walk the way people do in a town, on pavements and across
+at crosswalks, and on over bridges and through stations. No new parts.
+
+- **Pavements:** the ground beside a road is pavement, and walking it costs less than open ground, so people keep
+  to the pavements. The road away from a crosswalk costs a lot and the box in the middle of a crossing more, so
+  people cross at crosswalks and seldom cut across the road.
+- **Lights:** at a crosswalk with traffic lights people wait at the curb until the light for the road they cross is
+  red, and look one step on at a corner. Once on the road they keep going in front of a vehicle that is waiting for
+  them, and only stop for one passing across their way.
+- **Bridges:** over a road bridge the outer row of the deck is a footway along the side wall, so people walk over
+  the bridge beside the traffic, at the height of the deck. The bridges-and-tunnels example now has four people,
+  a shop, two benches and a post box, so people cross its bridges.
+- **Railways:** people cross the line at level crossings and at stations, where it costs little, and not over open
+  track. They wait while a level crossing is closed, and walk across open platforms (rail-station, halt-platform).
+- **Counts:** each person counts crosswalks, road away from a crosswalk, bridges, track crossings, time on the
+  track, platforms and waits at the lights (peopleState), and `walkAt(x, z)` says what a cell is to a walker.
+- In five older tests one walker, or a vehicle waiting for one, now ends elsewhere because people walk new ways;
+  their recorded values are updated with a note.
+
 ## 0.72.0 — people and places
 
 The third step of people and connections: people now use places the way people do, in turn and with company.

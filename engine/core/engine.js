@@ -30,7 +30,7 @@ import { createSky } from '../systems/sky.js';
 import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether } from '../systems/people.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -257,6 +257,8 @@ export function createEngine(canvas, opts = {}) {
       const inst = instances.get(occupancy[z * ground.width + x]);
       if (inst && inst.shore && inst.holder) return inst.holder.position.y;
     }
+    // On a road bridge (0.73), on its deck
+    if (spans.length) { const s = spanAt(spans, gx, gz, 0.1); if (s && s.kind === 'bridge') return roadY(gx, gz); }
     return ground.heightAt(gx, gz);
   }
   function onSea(at, fw, fd) {
@@ -992,9 +994,16 @@ export function createEngine(canvas, opts = {}) {
   // ── Movers ────────────────────────────────────────────
   const travelOf = mod => (mod && ['water', 'air', 'foot', 'rail'].includes(mod.meta.travel) ? mod.meta.travel : 'road');
   const countOf = travel => [...movers.values()].filter(mv => (mv.travel === 'foot') === (travel === 'foot')).length;
-  // Crosswalk cells: the white stripes in front of each approach to a crossing (as drawn in buildRoadDecor)
+  // Crosswalk cells: the white stripes in front of each approach to a crossing (as drawn in buildRoadDecor).
+  // Walking routes (0.73): each cell also says which road it crosses (1: a road along x, 2: along z) and, with 4 added,
+  // that the crossing has lights, so people wait for the red light for that road before they step out; 8 is the crossing box.
   function crosswalkCells() {
     const w = ground.width, set = new Uint8Array(w * ground.depth);
+    for (const n of net.nodes) {
+      if (!n.cross) continue;
+      // The crossing box itself (8): people do not walk through the middle of a crossing
+      for (let z = Math.floor(n.z - n.crossWidth.x / 2); z < Math.ceil(n.z + n.crossWidth.x / 2); z++) for (let x = Math.floor(n.x - n.crossWidth.z / 2); x < Math.ceil(n.x + n.crossWidth.z / 2); x++) if (x >= 0 && z >= 0 && x < w && z < ground.depth) set[z * w + x] = 8;
+    }
     for (const n of net.nodes) {
       if (!n.cross) continue;
       for (const e of n.edges) {
@@ -1003,25 +1012,69 @@ export function createEngine(canvas, opts = {}) {
         if (e.len < d0 + 0.5) continue;
         for (let off = -e.width / 2 + 0.25; off < e.width / 2; off += 0.5) {
           const x = Math.floor(n.x + e.dx * d0 - e.dz * off), z = Math.floor(n.z + e.dz * d0 + e.dx * off);
-          if (x >= 0 && z >= 0 && x < w && z < ground.depth) set[z * w + x] = 1;
+          if (x >= 0 && z >= 0 && x < w && z < ground.depth) set[z * w + x] = (e.axis === 'x' ? 1 : 2) + (n.signal ? 4 : 0);
         }
       }
     }
     return set;
   }
-  // Walk grid (water and parts block, except gates: meta.walkThrough, 0.24; roads cost more, crosswalks less) and the places people can go
+  // Walking routes (0.73). What each cell is to a person on foot (WALK_KIND) and what a step into it costs:
+  // a pavement (ground right beside a road) costs a little less than open ground, so people keep to the side of the
+  // road; a crosswalk costs little and the road anywhere else a lot, so they cross at the crosswalks; the track costs
+  // a lot too, except across a level crossing (beside the road) and at a station, where they cross the line. Open
+  // platforms (rail-station, halt-platform) can be walked across. On a road bridge the outer row of the deck is a
+  // footway along the side wall, so people walk over the bridge beside the traffic; over a tunnel they walk on the hill.
+  const FOOTWAY = WALK_KIND.indexOf('footway');
+  const OPEN_PLATFORMS = new Set(['rail-station', 'halt-platform']), STATION_PARTS = new Set(['rail-station', 'halt-platform', 'old-station']);
+  const WALK_COST = { ground: 1, pave: 0.75, crosswalk: 2, road: 10, box: 30, rail: 14, trackCrossing: 2, footway: 1, platform: 1, gate: 1 };
+  function walkCells() {
+    const w = ground.width, d = ground.depth, n = w * d, cw = crosswalkCells();
+    const K = Object.fromEntries(WALK_KIND.map((v, i) => [v, i]));
+    const kind = new Uint8Array(n), cost = new Float32Array(n), foot = new Map();
+    const costOf = Float32Array.from(WALK_KIND, v => (v === 'none' ? 0 : WALK_COST[v]));
+    // Roads people walk beside (not those in a tunnel: over a tunnel is the hill), and the cells next to a road (1)
+    // or next to a station (2), marked from the road and station cells only
+    const road = new Uint8Array(n), by = new Uint8Array(n);
+    const mark = (k, bit) => {
+      const x = k % w, z = (k - x) / w;
+      for (let b = Math.max(0, z - 1); b <= Math.min(d - 1, z + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(w - 1, x + 1); a++) by[b * w + a] |= bit;
+    };
+    if (roadGrid) for (let k = 0; k < n; k++) if (roadGrid[k] && !(spans.length && inTunnel(spans, (k % w) + 0.5, Math.floor(k / w) + 0.5, 0.45))) { road[k] = 1; mark(k, 1); }
+    for (const inst of instances.values()) {
+      if (!inst.mod || inst.broken || !STATION_PARTS.has(inst.mod.meta.name)) continue;
+      const [ax, az] = inst.entry.at;
+      for (let z = az; z < az + inst.fd; z++) for (let x = ax; x < ax + inst.fw; x++) if (x >= 0 && z >= 0 && x < w && z < d && occupancy[z * w + x] === inst.entry.id) mark(z * w + x, 2);
+    }
+    for (let z = 0, k = 0; z < d; z++) for (let x = 0; x < w; x++, k++) {
+      let what = K.ground;
+      const s = road[k] && spans.length ? spanAt(spans, x + 0.5, z + 0.5) : null;
+      if (s && s.kind === 'bridge') {
+        // The outer row of the deck is a footway; people walk along it just inside the side wall
+        const c = s.axis === 'x' ? z + 0.5 : x + 0.5, off = c - s.c;
+        if (Math.abs(off) > s.half - 0.5 - 1e-6) {
+          what = K.footway;
+          const cc = s.c + Math.sign(off) * (s.half - 0.07);
+          foot.set(k, s.axis === 'x' ? [x + 0.5, cc] : [cc, z + 0.5]);
+        } else what = ground.isWater(x, z) ? K.none : K.road;
+      } else if (ground.isWater(x, z)) what = K.none;
+      else if (occupancy[k]) {
+        const inst = instances.get(occupancy[k]), ok = inst && inst.mod && !inst.broken;
+        what = ok && inst.mod.meta.walkThrough === true ? K.gate : ok && OPEN_PLATFORMS.has(inst.mod.meta.name) ? K.platform : K.none;
+      } else if (road[k]) what = cw[k] === 8 ? K.box : cw[k] ? K.crosswalk : K.road;
+      else if (railGrid && railGrid[k] && !(roadGrid && roadGrid[k])) what = by[k] ? K.trackCrossing : K.rail;
+      else if (by[k] & 1) what = K.pave;
+      kind[k] = what;
+      cost[k] = costOf[what];
+    }
+    return { kind, cost, foot, cross: cw };
+  }
+  // Walk grid (water and parts block, except gates: meta.walkThrough, 0.24, and open platforms, 0.73) and the places people can go
   function ensurePeopleWorld() {
     if (!peopleDirty && peopleWorld) return peopleWorld;
     peopleDirty = false;
-    const w = ground.width, cw = crosswalkCells();
-    const walk = makeWalk(w, ground.depth, (x, z) => {
-      if (ground.isWater(x, z)) return 0;
-      const id = occupancy[z * w + x];
-      if (id) { const inst = instances.get(id); return inst && inst.mod && !inst.broken && inst.mod.meta.walkThrough === true ? 1 : 0; }
-      if (roadGrid && roadGrid[z * w + x]) return cw[z * w + x] ? 2 : 6;
-      if (railGrid && railGrid[z * w + x]) return 5;
-      return 1;
-    });
+    const w = ground.width, cells = walkCells();
+    const walk = makeWalk(w, ground.depth, cells.cost);
+    walk.kind = cells.kind; walk.foot = cells.foot; walk.cross = cells.cross;
     const list = [...instances.values()].filter(i => i.mod && !i.broken).map(i => ({ id: i.entry.id, name: i.mod.meta.name, does: doesOf(i.mod.meta), jobs: jobsOf(i.mod.meta), at: i.entry.at, fw: i.fw, fd: i.fd, rotate: i.entry.rotate }));
     const places = buildPlaces(list, walk);
     // Spots taken by people already there carry over
@@ -1245,7 +1298,11 @@ export function createEngine(canvas, opts = {}) {
       // now: seconds on the screen, so two who met do not stop again straight away (0.71)
       now: moverTime,
       places: pw.places, walk: pw.walk, ver: pw.ver, people, byId: new Map(people.map(p => [p.id, p])),
-      roadAt: (x, z) => !!(x >= 0 && z >= 0 && x < w && z < ground.depth && ((roadGrid && roadGrid[z * w + x]) || (railGrid && railGrid[z * w + x]))),
+      // A bridge's footway is not the road (0.73): no waiting at the curb, and cars do not stop for people on it
+      roadAt: (x, z) => !!(x >= 0 && z >= 0 && x < w && z < ground.depth && ((roadGrid && roadGrid[z * w + x]) || (railGrid && railGrid[z * w + x])) && pw.walk.kind[z * w + x] !== FOOTWAY),
+      // Walking routes (0.73): the traffic lights, and the level crossings closed now
+      light: traffic ? axis => traffic.state[axis] : null,
+      closedNear: closedNow.size ? (x, z) => [...closedNow].some(c => Math.abs(c.x - x) < 1.6 && Math.abs(c.z - z) < 1.6) : null,
       vehicles: [], buses: [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).length,
     };
   }
@@ -2906,11 +2963,13 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
     },
     // Buses and their riders
     busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
     // Places people can go: part id, what can be done there and how many are using it
+    // What a cell is to a person on foot (0.73): 'ground', 'pave', 'crosswalk', 'road', 'box', 'rail', 'trackCrossing', 'footway', 'platform', 'gate' or 'none'
+    walkAt(x, z) { if (!ground || !data) return null; const pw = ensurePeopleWorld(); const k = Math.floor(z) * ground.width + Math.floor(x); return x < 0 || z < 0 || x >= ground.width || z >= ground.depth ? null : { kind: WALK_KIND[pw.walk.kind[k]], cost: pw.walk.cost[k], cross: pw.walk.cross[k] }; },
     placesState() { if (!ground || !data) return []; return [...ensurePeopleWorld().places.values()].map(pl => ({ id: pl.id, does: [...pl.does], jobs: [...pl.jobs], spots: Object.fromEntries(Object.entries(pl.spots).map(([a, l]) => [a, l.map(sp => ({ x: sp.x, z: sp.z, access: [...sp.access] }))])), using: Object.fromEntries(Object.entries(pl.users).map(([a, us]) => [a, us.reduce((n, u) => n + (Array.isArray(u) ? u.length : u ? 1 : 0), 0)])) })); },
     walkable(x, z) { return ground ? ensurePeopleWorld().walk.at(Math.floor(x), Math.floor(z)) : 0; },
     get roads() { return data ? data.ground.roads.map(r => ({ ...r })) : []; },
