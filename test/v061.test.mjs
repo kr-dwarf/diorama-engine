@@ -83,9 +83,10 @@ test('with a single portal nobody goes in, and old scenes choose exactly as in 0
   // the third person in the landmark park passes the bench where a stranger sits and walks to an empty one, and in
   // the medieval village the third and sixth people walk to the counter in front of a market stall, not its side.
   // 0.73: people keep to pavements and crosswalks, so some walkers end elsewhere (in the airport the workers walk new ways to work too); the rest is as before
+  // 0.75: the medieval village is in spring, when people like benches more, so the fourth and sixth people go to sit
   const was = {
       "landmark-park": "guide-1:8.41,9.39:work guide-2:21.30,26.30:work guide-3:40.79,27.38:work person-1:8.41,14.19:sit person-2:11.50,9.50:visit person-3:19.63,13.54:sit",
-      "medieval-village": "person-basic-1:17.94,9.46:sit person-basic-2:19.73,12.79:sit person-basic-3:13.53,13.55:shop person-basic-4:16.72,19.35:home person-basic-5:9.67,15.54:shop person-basic-6:23.24,13.74:shop",
+      "medieval-village": "person-basic-1:17.94,9.46:sit person-basic-2:19.73,12.79:sit person-basic-3:13.53,13.55:shop person-basic-4:16.30,17.53:sit person-basic-5:9.67,15.54:shop person-basic-6:22.65,12.33:sit",
       "airport": "pilot-1:5.89,22.98:work pilot-2:25.47,23.55:work crew-1:34.58,23.33:work crew-2:38.03,22.48:work crew-3:27.97,18.07:work person-1:10.79,19.02:wait"
     };
   for (const [name, line] of Object.entries(was)) {

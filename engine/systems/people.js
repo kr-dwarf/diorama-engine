@@ -493,7 +493,37 @@ const worksToday = (p, ctx) => !!p.job && !(ctx.weekend && WEEKDAY_JOBS.includes
 // (from a hash of the id) and home half an hour later.
 const restDay = (p, ctx) => !!ctx.weekend && !worksToday(p, ctx);
 const wakeAt = (p, ctx) => p.wake + (restDay(p, ctx) ? 0.8 + chance(p, 'lie', 0) * 1.2 : 0);
-const backAt = (p, ctx) => (restDay(p, ctx) ? Math.min(23, p.back + 0.5) : p.back);
+const backAt = (p, ctx) => (restDay(p, ctx) ? Math.min(23, p.back + 0.5) : p.back) - (EARLIER[ctx.season] || 0);
+
+// ---- Weather and time (0.75) ----
+// The season sets the daylight: in summer everything is as before; in spring and autumn it gets dark a little
+// earlier, in winter an hour earlier, and people want to be home that much sooner. dusk is when benches empty,
+// fishing ends half an hour before and sights an hour and a half before; on winter mornings it is light later.
+export const DUSK = { spring: 18.8, summer: 19.5, autumn: 18.5, winter: 17.5 };
+const EARLIER = { spring: 0.4, summer: 0, autumn: 0.5, winter: 1 };
+const LATE_LIGHT = { winter: 0.8 };
+const duskOf = ctx => DUSK[ctx.season] || DUSK.summer;
+const morningOf = ctx => LATE_LIGHT[ctx.season] || 0;
+// What people like to do in each season (summer is the measure, so it changes nothing): spring benches, sights and
+// flowers; autumn sights; winter shops, home and fewer benches, sights and fishing
+const SEASON_LIKES = {
+  spring: { sit: 1.3, visit: 1.2 },
+  autumn: { visit: 1.4 },
+  winter: { sit: 0.4, fish: 0.4, visit: 0.7, shop: 1.3, home: 1.3 },
+};
+const likes = (ctx, act) => ((SEASON_LIKES[ctx.season] || {})[act] || 1);
+// Flowers from the shop: more often in spring
+const flowerOdds = ctx => (ctx.season === 'spring' ? 0.35 : 0.15);
+// Walking in the weather: in rain without an umbrella people hurry; in snow and fog they go slower
+export function weatherPace(p, ctx) {
+  if (ctx.intensity < 0.25) return 1;
+  if (ctx.weather === 'rain') return p.umbrella ? 1 : 1.25;
+  if (ctx.weather === 'snow') return 0.8;
+  if (ctx.weather === 'fog') return 0.9;
+  return 1;
+}
+// Things to do in the open, given up when it starts to rain on the way there
+const OUTDOOR = ['sit', 'fish', 'visit'];
 
 // Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
 const awakeAt = (p, ctx) => ctx.hour >= wakeAt(p, ctx) && ctx.hour + (ctx.lead || 0) < backAt(p, ctx);
@@ -575,14 +605,16 @@ function decide(p, ctx, avoid) {
     const wk = ctx.weekend ? 1 : 0;
     // On the way home from work: usually a shop first
     const errand = !p.child && offWork(p, ctx) && !homeward(p.carry) ? 1 : 0;
-    add('shop', 3 * (wet ? 0.6 : 1) * (homeward(p.carry) ? 0 : 1) * (errand ? 3 : 1) * (wk ? 1.2 : 1));
-    add('sit', wet || ctx.hour < 7.5 || ctx.hour > 19.5 ? 0 : 2 * (wk ? 1.6 : 1));
+    // Seasons (0.75): what people like, and the daylight, change with the season (summer is as before)
+    const dusk = duskOf(ctx), morning = morningOf(ctx);
+    add('shop', 3 * (wet ? 0.6 : 1) * (homeward(p.carry) ? 0 : 1) * (errand ? 3 : 1) * (wk ? 1.2 : 1) * likes(ctx, 'shop'));
+    add('sit', wet || ctx.hour < 7.5 + morning || ctx.hour > dusk ? 0 : 2 * (wk ? 1.6 : 1) * likes(ctx, 'sit'));
     add('post', p.carry === 'letter' ? 12 : 0);
     add('wait', ctx.buses > 0 && !p.carry && !p.child ? 2 * (wet ? 0.7 : 1) * (wk ? 0.6 : 1) : 0);
     // Only where there is somewhere to fish, so scenes without a pier choose exactly as before 0.26
-    if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 || ctx.hour > 19 ? 0 : (p.child ? 0.5 : 1) * (wk ? 1.5 : 1));
+    if ([...places.values()].some(pl => pl.spots.fish)) add('fish', wet || p.carry || ctx.hour < 6 + morning || ctx.hour > dusk - 0.5 ? 0 : (p.child ? 0.5 : 1) * (wk ? 1.5 : 1) * likes(ctx, 'fish'));
     // Likewise only where there is a landmark to see (0.60)
-    if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > 18 ? 0 : (p.child ? 0.8 : 1.4) * (wk ? 1.8 : 1));
+    if ([...places.values()].some(pl => pl.spots.visit)) add('visit', wet || ctx.hour < 9 || ctx.hour > dusk - 1.5 ? 0 : (p.child ? 0.8 : 1.4) * (wk ? 1.8 : 1) * likes(ctx, 'visit'));
     // And only where there are two portals or more, one to go in and another to come out of (0.61)
     if ([...places.values()].filter(pl => pl.spots.portal).length >= 2) add('portal', wet ? 0.3 : (p.child ? 0.5 : 0.7) * (wk ? 1.3 : 1));
     // Only where people can fly from (0.74): an airport terminal and a plane that lands
@@ -590,7 +622,7 @@ function decide(p, ctx, avoid) {
     // A trip on a train or boat and back (0.74), only where one can be taken, so other scenes choose as before
     const tripBy = [...places.values()].some(pl => (pl.board === 'train' && ctx.trains > 0) || (pl.board === 'boat' && ctx.boats > 0));
     if (tripBy) add('board', p.carry || p.child || ctx.hour < 7 || ctx.hour > 20 ? 0 : 1.2 * (wet ? 0.7 : 1) * (wk ? 1.4 : 1));
-    if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1) * (errand ? 0.3 : 1) * (wk ? 0.7 : 1));
+    if (homePl) add('home', (p.trips > 0 ? 1.5 : 0.3) * (wet ? 3 : 1) * (homeward(p.carry) ? 6 : 1) * (errand ? 0.3 : 1) * (wk ? 0.7 : 1) * likes(ctx, 'home'));
   }
   for (let tries = 0; tries < 4 && opts.length; tries++) {
     const sum = opts.reduce((s, o) => s + o[1], 0);
@@ -809,7 +841,7 @@ export function stepPerson(p, dt, ctx) {
       } else {
         // Now and then the shop sells flowers instead (0.27); lunch is eaten there, nothing is carried back to work
         p.shops = (p.shops || 0) + 1;
-        if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
+        if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < flowerOdds(ctx) ? 'flowers' : 'bag';
         leave(p, ctx, 'shop');
       }
       return;
@@ -833,7 +865,10 @@ export function stepPerson(p, dt, ctx) {
       if (p.nb) keepChat(p, dt, ctx);
       // Time to go home: get up from the bench or leave the stop early
       // Rain or snow sends people fishing home early
-      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !((p.goal.act === 'fish' || p.goal.act === 'visit') && rainy(ctx))) return;
+      // Rain sends people away from the bench too (0.75), not only from the water and the sights
+      const gone = OUTDOOR.includes(p.goal.act) && rainy(ctx);
+      if (gone && p.timer > 0) p.rainedOff = (p.rainedOff || 0) + 1;
+      if (p.timer > 0 && !(p.goal.act !== 'post' && !awakeAt(p, ctx)) && !gone) return;
       const act = p.goal.act;
       if (act === 'post') p.carry = null;
       // A good catch is carried home (0.27)
@@ -868,7 +903,18 @@ export function stepPerson(p, dt, ctx) {
         }
         if (p.waitMate < 5) p.waitMate = 0;
       } else p.waitMate = 0;
-      let left = (mate ? Math.min(p.pace, mate.pace) : p.pace) * dt;
+      // Rain on the way to a bench, the water or a sight (0.75): think again, usually home or a shop
+      if (OUTDOOR.includes(p.goal.act) && rainy(ctx) && !p.with) {
+        const act = p.goal.act;
+        release(p, ctx.places); p.goal = null; p.path = null; p.state = 'idle';
+        p.replans = (p.replans || 0) + 1;
+        decide(p, ctx, act);
+        return;
+      }
+      // In the weather (0.75): hurrying in the rain without an umbrella, slower in snow and fog
+      const wp = weatherPace(p, ctx);
+      p.hurry = wp > 1;
+      let left = (mate ? Math.min(p.pace * wp, mate.pace * weatherPace(mate, ctx)) : p.pace * wp) * dt;
       while (left > 0 && p.path && p.pi < p.path.length) {
         const [tx, tz] = p.path[p.pi];
         // Before stepping onto a road: wait at the curb while a vehicle is close
@@ -895,7 +941,7 @@ export function stepPerson(p, dt, ctx) {
         if (dd <= left) { p.x = tx; p.z = tz; left -= dd; p.pi++; countWay(p, ctx); }
         else { p.x += (dx / dd) * left; p.z += (dz / dd) * left; left = 0; }
       }
-      p.phase = (p.phase + p.pace * dt * 14) % (Math.PI * 2);
+      p.phase = (p.phase + p.pace * wp * dt * 14) % (Math.PI * 2);
       if (p.pi >= p.path.length) arrive(p, ctx);
       return;
     }
@@ -991,7 +1037,7 @@ function stepCounter(p, dt, ctx) {
   if (keeper) keeper.serveT = 0;
   p.shops = (p.shops || 0) + 1;
   p.bought = (p.bought || 0) + 1;
-  if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < 0.15 ? 'flowers' : 'bag';
+  if (!p.carry && !p.lunch) p.carry = chance(p, 'flowers', p.shops) < flowerOdds(ctx) ? 'flowers' : 'bag';
   leave(p, ctx, 'shop');
 }
 // A bench where someone they know sits pulls them closer; one where only strangers sit pushes them away

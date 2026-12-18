@@ -1293,6 +1293,8 @@ export function createEngine(canvas, opts = {}) {
     return {
       // lead: how many clock hours a short walk takes at this clock speed, so people head home in time
       dt, hour: clock ? clock.time : 12, lead: clock && clock.playing ? Math.min(2.5, (clock.speed * 15) / 3600) : 0, weather: weather.type, intensity: weather.intensity,
+      // The season (0.75): daylight and what people like to do
+      season: season ? season.current : 'summer',
       // The day (0.70): people keep weekdays and weekends
       day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false,
       // rate: the clock's speed while it runs, so stays last their time of day (0.70); 0 when it is stopped
@@ -2982,7 +2984,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, riding: p.state === 'ride' ? (p.rideMode || 'bus') : null, rides: { ...(p.rides || {}) }, rodeThere: p.rodeThere || 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false }) }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, riding: p.state === 'ride' ? (p.rideMode || 'bus') : null, rides: { ...(p.rides || {}) }, rodeThere: p.rodeThere || 0, hurry: p.state === 'walk' && !!p.hurry, replans: p.replans || 0, rainedOff: p.rainedOff || 0, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false, season: season ? season.current : 'summer' }) }; });
     },
     // Buses and their riders
     // Riding (0.74): who is on each train, ferry and plane, and how often a ferry has called at a pier

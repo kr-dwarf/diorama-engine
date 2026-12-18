@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.75.0 — weather and time
+
+The sixth step of people and connections: rain, snow and fog, and the seasons, now change what people do. Summer
+and clear weather are the measure, so they are exactly as before. No new parts.
+
+- **Rain:** people without an umbrella hurry (a quarter faster); those with one walk as usual. Someone on the way
+  to a bench, the water or a sight thinks again when it starts to rain, usually going home or to a shop, and
+  people already on a bench leave as they already did from fishing and sights.
+- **Snow and fog:** everyone walks slower, a fifth slower in snow and a tenth in fog.
+- **Home at night by season:** in winter it gets dark sooner and people want to be home an hour earlier; in
+  spring and autumn a little earlier. Nobody sits down on a bench after the season's dusk, starts fishing in the
+  half hour before it or goes to a sight in the hour and a half before it, and on winter mornings benches and
+  fishing start later.
+- **Seasonal outings:** in spring people sit out and see sights more and come back from the shop with flowers more
+  often, in autumn they go to see sights more, and in winter they shop and stay home more and sit out, fish and
+  see sights less.
+- **Counts:** `peopleState()` gives each person `hurry`, `replans` and `rainedOff`, and `day.back` follows the
+  season.
+- The medieval village (spring) now has two more people on benches at the start; this is noted in its test.
+
 ## 0.74.0 — riding
 
 The fifth step of people and connections: people now ride buses, trains, boats and planes to get places, and
