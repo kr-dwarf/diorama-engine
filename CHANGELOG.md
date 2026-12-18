@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.69.0 — speed
+
+Made for an ordinary laptop: the big land seen whole now asks for far less work in each picture, and the examples
+stay as they were.
+
+- **Far ground in blocks:** on a ground of more than 64 squares, a far block of 4 x 4 squares that is small on the
+  screen is drawn as one coarse shape instead of 16. It is cut from the same corner heights, so its edges meet the
+  squares next to it, and a hill, water or a mountain that reaches it builds it again. Seeing big land whole, the
+  ground went from about 1,000 drawn pieces to about 70; half the land from 478 to 41, a street view from 272 to 37.
+  Grounds of up to 512 x 512 never join their squares.
+- **Tiny far movers:** a car, boat or person far away that would be under one and a half pixels on the screen is
+  not drawn, and its position is not worked out for the picture. A close view draws them as before.
+- **Still copies:** a part drawn together with its like (from 0.65) no longer has its place worked out again for each
+  picture; it is worked out when it is placed or the land under it changes.
+- **Together:** seeing big land whole went from 1,916 drawn meshes to 218, and the measured work in each picture,
+  away from the graphics card, from about 7.4 to 3.9 milliseconds.
+- **Sharpness on a slow screen:** on a sharp screen (two or more pixels a point), when pictures take more than 22
+  milliseconds for a few seconds, the engine draws a quarter fewer pixels a point and checks again. A step that does
+  not bring pictures faster is taken back, and it is not tried again in that scene. A new scene and leaving light mode
+  start at full sharpness. Light mode (0.29) still turns on by itself under 25 pictures a second.
+
 ## 0.68.0 — the big land check
 
 The first step of making big land stable: long runs, memory, saving and loading, checked on the big land example.

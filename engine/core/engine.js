@@ -59,7 +59,12 @@ export function createEngine(canvas, opts = {}) {
   let prof = null;
   const lap = (key, t0) => { const t = performance.now(); prof[key] = (prof[key] || 0) + (t - t0); return t; };
   const fullRatio = () => Math.min(2, window.devicePixelRatio || 1);
-  renderer.setPixelRatio(light ? 1 : fullRatio());
+  // Sharpness (0.69): how many pixels a screen point gets. A laptop with a sharp screen draws up to four times the
+  // pixels of a plain one; when its pictures come slowly (under about 45 a second for a few seconds), the engine
+  // steps this down by a quarter at a time towards one, before light mode is needed. It starts full again with
+  // each scene opened and each switch of light mode.
+  let sharp = fullRatio(), sharpWait = 0;
+  renderer.setPixelRatio(light ? 1 : sharp);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -295,7 +300,17 @@ export function createEngine(canvas, opts = {}) {
     return Number.isFinite(box.minX) ? box : null;
   }
   const skirtMat = palette.mat('soil');
+  // A copy drawn together with others (0.69) is an empty holder in the scene, kept for where it stands; on a big ground
+  // there are thousands. Its place only changes here, so its matrices are worked out here once, not before every
+  // picture, and one with nothing in it (no foundation) is left out of the picture's walk through the scene.
   function seat(inst) {
+    seatAt(inst);
+    const h = inst.holder, still = !!inst.batch;
+    h.matrixAutoUpdate = h.matrixWorldAutoUpdate = true;
+    if (still) { h.updateMatrixWorld(true); h.matrixAutoUpdate = h.matrixWorldAutoUpdate = false; }
+    h.visible = !still || h.children.length > 0;
+  }
+  function seatAt(inst) {
     const h = inst.holder;
     if (inst.batch && batcher) batcher.markDirty();
     const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
@@ -1319,12 +1334,19 @@ export function createEngine(canvas, opts = {}) {
       // planes, which reach across squares or fly over them, always are
       if (far && (mv.travel === 'road' || mv.travel === 'foot' || mv.travel === 'water')) {
         const q = mv.p1 || mv.p0;
-        if (q && !ground.shownAt(q.x, q.z)) { mv.holder.visible = false; mv.away = true; continue; }
-        if (mv.away) { mv.away = false; mv.holder.visible = true; mv.vis = null; }
+        if (q && !ground.shownAt(q.x, q.z)) { hideAway(mv); continue; }
+        // 0.69: nor is one too far away to cover a pixel and a half (three in light mode), seen whole from high up
+        if (q && viewFocal > 0) {
+          const dd = Math.hypot(q.x - ground.width / 2 - camera.position.x, camera.position.y, q.z - ground.depth / 2 - camera.position.z);
+          if ((mv.travel === 'foot' ? 0.5 : 1) * viewFocal < viewMinPx * dd) { hideAway(mv); continue; }
+        }
+        if (mv.away) { mv.away = false; mv.holder.visible = true; mv.holder.matrixWorldAutoUpdate = true; mv.vis = null; }
       }
       poseMover(mv, k, t, dt, between(mv.p0, mv.p1 || poseOf(mv), alpha));
     }
   }
+  // A mover not drawn is also left out of the matrix work before each picture (0.69)
+  function hideAway(mv) { mv.holder.visible = false; mv.holder.matrixWorldAutoUpdate = false; mv.away = true; }
   function moveAll(dt) { stepAllMovers(dt); drawMovers(1, dt); }
   async function placeMoverAt(ref, g, params = {}, id) {
     if (!g) return { ok: false, code: 'noGround', reason: 'tap the ground' };
@@ -1354,6 +1376,7 @@ export function createEngine(canvas, opts = {}) {
   }
 
   async function loadScene(raw) {
+    fullSharp();
     holding++;
     try { return await loadSceneNow(raw); } finally { holding--; }
   }
@@ -1976,7 +1999,8 @@ export function createEngine(canvas, opts = {}) {
   }
   function setLight(on) {
     light = !!on;
-    renderer.setPixelRatio(light ? 1 : fullRatio());
+    sharp = fullRatio(); sharpWait = 0; sharpTry = null; sharpDone = false; frameN = 0;
+    renderer.setPixelRatio(light ? 1 : sharp);
     sky.setShadowMapSize(light ? 1024 : 2048);
     weather.setShare(light ? 0.5 : 1);
     shadowDirty = true;
@@ -2006,6 +2030,8 @@ export function createEngine(canvas, opts = {}) {
   // drawn from a rough copy of its shape with far fewer triangles. Nothing changes up close.
   // createEngine(canvas, { trim: false }) or setTrim(false) draws everything, as before 0.39.
   let trimOn = opts.trim !== false, trimTick = 0;
+  // From the last look (0.69): the focal length in pixels and the smallest size drawn, for movers (drawMovers)
+  let viewFocal = 0, viewMinPx = 1.5;
   const lastView = new Float32Array(17).fill(NaN);
   const trimBall = new THREE.Sphere(), trimFrustum = new THREE.Frustum(), trimM = new THREE.Matrix4();
   const trimBox = new THREE.Box3(), trimCorner = new THREE.Vector3();
@@ -2056,6 +2082,7 @@ export function createEngine(canvas, opts = {}) {
   }
   function trimView() {
     if (!trimOn || !ground) {
+      viewFocal = 0;
       batcher.setView(null);
       for (const inst of instances.values()) if (inst.holder && !inst.batch) { inst.holder.visible = true; farShadow(inst.holder, false); farShape(inst.holder, false); }
       for (const g of details.group.children) g.visible = true;
@@ -2070,6 +2097,7 @@ export function createEngine(canvas, opts = {}) {
     const px = (canvas.clientHeight || 600) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1);
     const focal = px / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const minPx = light ? 3 : 1.5, farPx = light ? 14 : 8, midPx = light ? 48 : 32;
+    viewFocal = focal; viewMinPx = minPx;
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     const sb = sky.shadowBox, cam = camera.position;
     const keep = (x, y, z, r) => {
@@ -2178,6 +2206,37 @@ export function createEngine(canvas, opts = {}) {
   // How long the last pictures took, for the page to suggest light mode (0.29)
   const frameTimes = new Float32Array(60);
   let frameN = 0;
+  const frameMs = () => { const n = Math.min(frameN, frameTimes.length); if (n < 10) return 0; const a = [...frameTimes.slice(0, n)].sort((x, y) => x - y); return a[n >> 1]; };
+  // Sharpness (0.69, above): looked at every two seconds of drawing, from the middle time of the last 60 pictures,
+  // so one slow moment (a scene opening, a big edit) does not count; never while recording or in light mode.
+  // A step down is kept only if the pictures then come faster. When they do not (the browser itself holds them to
+  // 30 a second to save the battery, or the time goes elsewhere), the sharpness goes back and stays for this scene.
+  const SLOW_MS = 22;
+  let sharpTry = null, sharpDone = false;
+  function autoSharp(dt) {
+    if (light || capturing || holding || refining.length || sharpDone || fullRatio() <= 1) { sharpWait = 0; return; }
+    if ((sharpWait += Math.max(0, dt)) < 2 || frameN < frameTimes.length) return;
+    sharpWait = 0;
+    const ms = frameMs();
+    if (sharpTry) {
+      const t = sharpTry;
+      sharpTry = null;
+      if (ms > t.ms * 0.85) { setSharp(t.from); sharpDone = true; return; }
+    }
+    if (ms <= SLOW_MS || sharp <= 1) return;
+    sharpTry = { from: sharp, ms };
+    setSharp(Math.max(1, Math.ceil(sharp * 4 - 1) / 4));
+  }
+  function setSharp(v) {
+    sharp = v; frameN = 0;
+    renderer.setPixelRatio(sharp);
+    resize();
+    lastView.fill(NaN);
+  }
+  function fullSharp() {
+    sharpWait = 0; sharpTry = null; sharpDone = false;
+    if (!light && !capturing) setSharp(fullRatio()); else { sharp = fullRatio(); frameN = 0; }
+  }
   function frame(now) {
     // Light mode draws every other frame; the world still moves by the full time that passed
     if (light && !capturing) { odd = !odd; if (odd) { requestAnimationFrame(frame); return; } }
@@ -2186,6 +2245,7 @@ export function createEngine(canvas, opts = {}) {
     last = now;
     if (capturing) { requestAnimationFrame(frame); return; }
     elapsed += dt;
+    autoSharp(dt);
     if (clock) {
       const alpha = holding ? 1 : stepper.advance(dt, simStep);
       let t = prof ? performance.now() : 0;
@@ -2878,7 +2938,9 @@ export function createEngine(canvas, opts = {}) {
     get recording() { return !!capturing; },
     // Light mode (0.29) and how long recent pictures took (ms, the middle of the last 60)
     setLight, get light() { return light; }, keepViewOnGround: keepTargetOnGround,
-    frameMs() { const n = Math.min(frameN, frameTimes.length); if (n < 10) return 0; const a = [...frameTimes.slice(0, n)].sort((x, y) => x - y); return a[n >> 1]; },
+    frameMs,
+    // The pixels drawn for each screen point now (0.69): full, or lower after slow pictures (autoSharp)
+    sharpness() { return light ? 1 : sharp; },
     get pins() { return data ? pinsNow().pins || {} : {}; },
     addRoad: api.addRoad, removeRoadAt: api.removeRoadAt, addRail: api.addRail, addDoubleRail: api.addDoubleRail, removeRailAt: api.removeRailAt, remove: api.remove, showRoadPreview, hideRoadPreview,
     showErasePreview, hideErasePreview: () => hideErase(),

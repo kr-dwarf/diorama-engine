@@ -14,6 +14,13 @@ export const CHUNK = 64, LAZY_OVER = 16, KEEP_BUILT = 48;
 // every 8th. A flat square is already a few big triangles and always stays as it is.
 export const LOD_PX = [6, 3, 1.5];
 export function lodStep(cellPx) { return cellPx >= LOD_PX[0] ? 1 : cellPx >= LOD_PX[1] ? 2 : cellPx >= LOD_PX[2] ? 4 : 8; }
+// Far blocks (0.69): the graphics card pays for every mesh it is asked to draw, and seen whole, a 2000 x 2000 ground
+// was about a thousand squares. On a ground of more than BLOCK_OVER squares, a block of BLOCK x BLOCK squares where one
+// cell covers under 3 pixels even at its nearest point is drawn as one coarse mesh (every 4th corner; under 1.5 pixels
+// every 8th, under 0.75 every 16th), with the same walls along its edges as a far square. Closer than that, each
+// square is drawn on its own as before. KEEP_BLOCKS built blocks out of view are kept for when they come back.
+export const BLOCK = 4, BLOCK_OVER = 64, KEEP_BLOCKS = 24;
+export function blockStep(cellPx) { return cellPx >= LOD_PX[1] ? 0 : cellPx >= LOD_PX[2] ? 4 : cellPx >= LOD_PX[2] / 2 ? 8 : 16; }
 const POND_LEVEL = -0.08, POND_BANK = -0.18, POND_DEPTH = -0.55;
 const SEASON_GROUND = {
   spring: { grass: '#98c96c', path: '#d0c3a4', water: '#64a8cb' },
@@ -173,7 +180,35 @@ export function createGround(THREE, g, rng, palette) {
     const x0 = cx * CHUNK, z0 = cz * CHUNK;
     chunks.push({ cx, cz, x0, z0, x1: Math.min(w, x0 + CHUNK), z1: Math.min(d, z0 + CHUNK), lo: 0, hi: 0, mesh: null, wanted: !lazy, seen: 0, step: 1, want: 1, full: 0 });
   }
+  // The blocks of squares drawn as one when far away (0.69, BLOCK above); none on a ground of BLOCK_OVER squares or fewer
+  const blocky = cw * cdn > BLOCK_OVER;
+  const blocks = [];
+  if (blocky) for (let bz = 0; bz < Math.ceil(cdn / BLOCK); bz++) for (let bx = 0; bx < Math.ceil(cw / BLOCK); bx++) {
+    const list = [];
+    for (let cz = bz * BLOCK; cz < Math.min(cdn, (bz + 1) * BLOCK); cz++) for (let cx = bx * BLOCK; cx < Math.min(cw, (bx + 1) * BLOCK); cx++) list.push(chunks[cz * cw + cx]);
+    const b = { bx, bz, chunks: list, x0: list[0].x0, z0: list[0].z0, x1: list[list.length - 1].x1, z1: list[list.length - 1].z1, mesh: null, step: 0, want: 0, on: false, seen: 0 };
+    for (const ch of list) ch.block = b;
+    blocks.push(b);
+  }
+  // A square draws its own mesh when it is seen and its block is not drawn as one
+  const own = ch => ch.wanted && !(ch.block && ch.block.on);
   let topMat = null, viewTick = 0;
+  function buildBlock(b) {
+    const geo = coarseShape(THREE, w, d, H, b.x0, b.z0, b.x1, b.z1, b.want);
+    b.step = b.want;
+    if (b.mesh) { b.mesh.geometry.dispose(); b.mesh.geometry = geo; return; }
+    const m = new THREE.Mesh(geo, topMat);
+    m.receiveShadow = true;
+    m.name = `ground-block ${b.bx},${b.bz}`;
+    m.userData.block = [b.bx, b.bz];
+    m.matrixAutoUpdate = false;
+    b.mesh = m;
+    top.add(m);
+  }
+  function dropBlock(b) {
+    if (!b.mesh) return;
+    top.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh = null; b.step = 0;
+  }
   function buildChunk(ch) {
     // A flat square, or one seen close, gets its full shape; a far hilly one its coarse shape (0.64)
     // A coarse shape is used only when it has fewer triangles than the full one: a square that is mostly flat with
@@ -193,6 +228,7 @@ export function createGround(THREE, g, rng, palette) {
     m.receiveShadow = true;
     m.name = chunks.length === 1 ? 'ground-top' : `ground-top ${ch.cx},${ch.cz}`;
     m.userData.chunk = [ch.cx, ch.cz];
+    m.matrixAutoUpdate = false;
     ch.mesh = m;
     top.add(m);
   }
@@ -211,16 +247,24 @@ export function createGround(THREE, g, rng, palette) {
   function syncChunks() {
     if (!topMat) return;
     for (const ch of chunks) {
-      if (ch.wanted) {
+      if (own(ch)) {
         if (!ch.mesh || ch.step !== (ch.hi > ch.lo ? ch.want : 1)) buildChunk(ch);
         ch.mesh.visible = true; ch.seen = viewTick;
       }
       else if (ch.mesh) ch.mesh.visible = false;
     }
+    for (const b of blocks) {
+      if (b.on) {
+        if (!b.mesh || b.step !== b.want) buildBlock(b);
+        b.mesh.visible = true; b.seen = viewTick;
+      } else if (b.mesh) b.mesh.visible = false;
+    }
     if (!lazy) return;
-    const built = chunks.filter(ch => ch.mesh && !ch.wanted).sort((a, b) => a.seen - b.seen);
+    const built = chunks.filter(ch => ch.mesh && !own(ch)).sort((a, b) => a.seen - b.seen);
     let n = chunks.filter(ch => ch.mesh).length;
     for (const ch of built) { if (n <= KEEP_BUILT) break; dropChunk(ch); n--; }
+    const spare = blocks.filter(b => b.mesh && !b.on).sort((a, c) => a.seen - c.seen);
+    for (let i = 0; i < spare.length - KEEP_BLOCKS; i++) dropBlock(spare[i]);
   }
   // The ground's shape from the height at every cell corner (0.41). A cell whose four corners are level is flat;
   // flat cells at the same height are joined into rectangles, each drawn as a fan around its middle through every
@@ -235,7 +279,8 @@ export function createGround(THREE, g, rng, palette) {
     for (let z = 0; z <= d; z++) for (let x = 0; x <= w; x++) { const y = heightAt(x, z); H[z * W1 + x] = y; if (y < minHeight) minHeight = y; }
     chunkHeights();
     // New heights: the squares on show get their new shape now, the rest let theirs go and build it when seen
-    for (const ch of chunks) { if (ch.wanted && topMat) buildChunk(ch); else dropChunk(ch); }
+    for (const ch of chunks) { if (own(ch) && topMat) buildChunk(ch); else dropChunk(ch); }
+    for (const b of blocks) { if (b.on && topMat) buildBlock(b); else dropBlock(b); }
     highKind.fill(0);
     layKinds();
     shown = to = from = cellColors(season); blend = 1; paint(shown);
@@ -252,7 +297,11 @@ export function createGround(THREE, g, rng, palette) {
       let lo = Infinity, hi = -Infinity;
       for (let z = ch.z0; z <= ch.z1; z++) for (let x = ch.x0; x <= ch.x1; x++) { const y = H[z * W1 + x]; if (y < lo) lo = y; if (y > hi) hi = y; }
       ch.lo = lo; ch.hi = hi; ch.full = 0;
-      if (ch.wanted && topMat) buildChunk(ch); else dropChunk(ch);
+      if (own(ch) && topMat) buildChunk(ch); else dropChunk(ch);
+    }
+    for (const b of blocks) {
+      if (b.x1 < x0 || b.x0 > x1 || b.z1 < z0 || b.z0 > z1) continue;
+      if (b.on && topMat) buildBlock(b); else dropBlock(b);
     }
     // The cells that touch a changed corner
     const cells = { x0: Math.max(0, x0 - 1), z0: Math.max(0, z0 - 1), x1: Math.min(w - 1, x1), z1: Math.min(d - 1, z1) };
@@ -507,13 +556,30 @@ export function createGround(THREE, g, rng, palette) {
         const next = lodStep(a);
         if (next !== ch.want && lodStep(a * 1.15) === next && lodStep(a / 1.15) === next) ch.want = next;
       }
+      // A far block is drawn as one (0.69): asked like a square, with its box; the step changes away from the edge too
+      for (const b of blocks) {
+        if (!see) { b.on = false; b.want = 0; continue; }
+        let lo = Infinity, hi = -Infinity;
+        for (const ch of b.chunks) { if (ch.lo < lo) lo = ch.lo; if (ch.hi > hi) hi = ch.hi; }
+        chunkBox.min.set(b.x0 - w / 2, lo - 0.05, b.z0 - d / 2);
+        chunkBox.max.set(b.x1 - w / 2, hi + 0.05, b.z1 - d / 2);
+        const a = see(chunkBox, chunkBox.getBoundingSphere(chunkBall));
+        if (a === true || !(a > 0)) { if (a) b.want = 0; }
+        else {
+          const next = blockStep(a);
+          if (next !== b.want && blockStep(a * 1.15) === next && blockStep(a / 1.15) === next) b.want = next;
+        }
+        b.on = b.want > 0 && b.chunks.some(ch => ch.wanted);
+      }
       syncChunks();
       return this.chunkInfo();
     },
     chunkInfo() {
-      let built = 0, shown = 0, coarse = 0;
+      let built = 0, shown = 0, coarse = 0, joined = 0, blocksShown = 0;
       for (const ch of chunks) { if (ch.mesh) built++; if (ch.mesh && ch.mesh.visible) { shown++; if ((ch.mesh.geometry.userData.step || 1) > 1) coarse++; } }
-      return { size: CHUNK, across: cw, down: cdn, total: chunks.length, built, shown, coarse, lazy };
+      for (const b of blocks) if (b.mesh && b.mesh.visible) { blocksShown++; joined += b.chunks.filter(ch => ch.wanted).length; }
+      // blocks: far blocks drawn as one mesh (0.69), joined: the squares seen inside them
+      return { size: CHUNK, across: cw, down: cdn, total: chunks.length, built, shown, coarse, lazy, blocks: blocksShown, joined };
     },
     // Where a ray meets the top surface (world point) or null: the squares on show first, then for a square whose
     // shape is not built, walking along the ray over the heights, so a click lands even before the square is drawn.
@@ -545,6 +611,7 @@ export function createGround(THREE, g, rng, palette) {
     dispose() {
       group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
       for (const ch of chunks) dropChunk(ch);
+      for (const b of blocks) dropBlock(b);
       topMat.dispose();
       seaMat.dispose(); waterSide.material.dispose();
       gridTex.dispose(); cellTex.dispose();
