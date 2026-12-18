@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.68.0 — the big land check
+
+The first step of making big land stable: long runs, memory, saving and loading, checked on the big land example.
+
+- **What held:** eight game days at speed 1200 and thirty minutes at speed 120 kept the same memory and the same speed,
+  with no vehicle stuck and no broken value. Moving the camera over the whole land and opening it four times in a row
+  used no more memory, and leaving it frees what it held. Its save is about half a megabyte.
+- **Leaving big land:** opening another scene, or the same one again, took more than two minutes, because taking away
+  each of the 9,418 parts read all four million cells. A part now clears only its own cells: leaving big land takes
+  about 0.3 seconds.
+- **Land edits:** a hill, painted water or a mountain on big land froze the page for 3.5 to 4.4 seconds, as every
+  corner height and every cell color was worked out again. Now only the corners and cells the change reaches are
+  (a hill's reach, a mountain's peaks, 6 cells around painted water; a new sea still does everything): about 0.2 to
+  0.5 seconds. Painted water's pull on the land is worked out only near the water.
+- **Roads:** laying or cutting a road on big land took about a second; only the cells whose kind changed are
+  repainted now, about 0.2 seconds.
+- **Reopening:** people who were saved at a counter, in a doorway or on a bench opened 1 to 2.4 cells away, on the
+  nearest open cell. They now open exactly where they were saved and step out from there. A person placed by a tap
+  still moves to the nearest open cell. A vehicle saved in the middle of a turn can still open up to about half a cell
+  away, on its lane.
+- **The same ground:** a test makes hills, water, mountains, roads and an undo on two example scenes and checks every
+  corner height, cell kind and color against the scene opened afresh.
+
 ## 0.67.0 — the desktop app
 
 The last step to big land: the engine as an app with its own window.

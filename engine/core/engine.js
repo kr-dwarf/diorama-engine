@@ -621,16 +621,28 @@ export function createEngine(canvas, opts = {}) {
     changed();
   }
 
-  function removeInstance(id) {
+  // whole: the whole scene is going (a new scene loads), so the cells are not cleared one by one
+  function removeInstance(id, whole = false) {
     const inst = instances.get(id);
     if (!inst) return false;
     if (inst.key) { const n = (keyCounts.get(inst.key) || 1) - 1; if (n > 0) keyCounts.set(inst.key, n); else keyCounts.delete(inst.key); }
     if (inst.batch) batcher.remove(inst.batch, id);
     partsGroup.remove(inst.holder);
     freeObject(inst.holder, palette);
-    for (let i = 0; i < occupancy.length; i++) if (occupancy[i] === id) occupancy[i] = null;
+    if (!whole) unmark(inst, id);
     instances.delete(id);
     return true;
+  }
+  // Only the part's own cells are cleared (0.68): reading every cell took 4 million steps a part on a 2000 x 2000 ground.
+  function unmark(inst, id) {
+    const at = inst.entry && inst.entry.at;
+    if (!Array.isArray(at) || !Number.isFinite(inst.fw) || !Number.isFinite(inst.fd)) {
+      for (let i = 0; i < occupancy.length; i++) if (occupancy[i] === id) occupancy[i] = null;
+      return;
+    }
+    const w = ground.width, d = ground.depth;
+    for (let x = Math.max(0, at[0]); x < Math.min(w, at[0] + inst.fw); x++)
+      for (let z = Math.max(0, at[1]); z < Math.min(d, at[1] + inst.fd); z++) if (occupancy[z * w + x] === id) occupancy[z * w + x] = null;
   }
 
   // 'traffic' is turned into the part's own frame: at 90 and 270 degrees the part's x and z are the world's z and x.
@@ -1028,12 +1040,14 @@ export function createEngine(canvas, opts = {}) {
     const under = bridgeCells();
     wgrid = waterGrid(ground.width, ground.depth, (x, z) => ground.isWater(x, z) && !(railGrid && railGrid[z * ground.width + x]) && !(under && under[z * ground.width + x]));
     let top = 0;
-    for (let z = 0; z <= ground.depth; z += 2) for (let x = 0; x <= ground.width; x += 2) top = Math.max(top, ground.heightAt(x, z));
+    // The corner heights as drawn, the same as heightAt there and read straight from the ground (0.68)
+    for (let z = 0; z <= ground.depth; z += 2) for (let x = 0; x <= ground.width; x += 2) top = Math.max(top, ground.cornerAt(x, z));
     skyFloor = top;
   }
   // Cruising height for the n-th plane: above the highest ground, planes stacked 1.2 cells apart
   const planeAlt = n => skyFloor + 3.5 + (n % 5) * 1.2;
-  function addMover(entry, mod) {
+  // loading (0.68): the mover comes from a scene being opened, where it was saved, not from a tap
+  function addMover(entry, mod, loading = false) {
     if (!mod || mod.meta.kind !== 'mover') return { ok: false, code: 'notMover', reason: 'not a mover part' };
     const travel = travelOf(mod);
     const m = { vmax: Number.isFinite(entry.speed) ? entry.speed : mod.meta.speed, len: mod.meta.footprint[1], v: 0, id: entry.id };
@@ -1046,8 +1060,12 @@ export function createEngine(canvas, opts = {}) {
       const pw = ensurePeopleWorld();
       const c = nearestWalkable(pw.walk, entry.at[0], entry.at[1]);
       if (!pw.walk.ok(c[0], c[1]) || Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) > 3) return { ok: false, code: 'needGround', reason: 'place a person on open ground' };
-      const at = Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) < 0.75 ? entry.at : [c[0] + 0.5, c[1] + 0.5];
+      const near = Math.hypot(c[0] + 0.5 - entry.at[0], c[1] + 0.5 - entry.at[1]) < 0.75;
+      // A person saved off the open ground (at a counter, in a doorway, on a bench) opens where they stood and
+      // steps out to the nearest open cell when they next walk (0.68); one placed there by a tap moves to that cell
+      const at = near || loading ? entry.at : [c[0] + 0.5, c[1] + 0.5];
       Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`), { child: mod.meta.age === 'child', job: mod.meta.job }));
+      if (!near && loading) m.exitAt = c;
     } else if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
@@ -1352,7 +1370,7 @@ export function createEngine(canvas, opts = {}) {
     }
     select(null);
     undoStack = []; redoStack = [];
-    for (const id of [...instances.keys()]) removeInstance(id);
+    for (const id of [...instances.keys()]) removeInstance(id, true);
     refining.length = 0;
     batcher.setView(null); trimInfo.alone = trimInfo.details = 0; lastView.fill(NaN);
     for (const id of [...movers.keys()]) removeMover(id);
@@ -1412,7 +1430,7 @@ export function createEngine(canvas, opts = {}) {
     const mByRef = new Map(mrefs.map((r, i) => [r, mloaded[i]]));
     for (const entry of data.movers) {
       const r = mByRef.get(entry.part);
-      const res = r.ok ? addMover(entry, r.mod) : { ok: false };
+      const res = r.ok ? addMover(entry, r.mod, true) : { ok: false };
       if (!res.ok) skipped++;
     }
     data.movers = data.movers.filter(m => movers.has(m.id));

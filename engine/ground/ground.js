@@ -85,6 +85,19 @@ export function createGround(THREE, g, rng, palette) {
   let season = 'summer';
   let shown = cellColors(season), from = shown, to = shown, blend = 1, mixed = null, sinceRepaint = 0;
   paint(shown);
+  // Repaints only some cells (0.68: an edit on a 2000 x 2000 ground used to work out all four million colors):
+  // each(fn) calls fn(i) for every cell to repaint. While a season change is still blending, everything is repainted.
+  function recolor(each) {
+    if (blend < 1 || shown !== to) { shown = to = from = cellColors(season); blend = 1; paint(shown); return; }
+    const base = seasonBase[season] || seasonBase.summer;
+    each(i => {
+      c.copy(base[shownKinds[i]]).offsetHSL(jit[i * 3], jit[i * 3 + 1], jit[i * 3 + 2]);
+      shown[i * 3] = c.r; shown[i * 3 + 1] = c.g; shown[i * 3 + 2] = c.b;
+      colors[i * 4] = c.r; colors[i * 4 + 1] = c.g; colors[i * 4 + 2] = c.b; colors[i * 4 + 3] = 1;
+    });
+    cellTex.needsUpdate = true;
+  }
+  const rectCells = r => fn => { for (let z = r.z0; z <= r.z1; z++) for (let x = r.x0; x <= r.x1; x++) fn(z * w + x); };
 
   // Height: hand-made hills plus the generated terrain (mountains and sea).
   // Without a sea, the ground eases back to 0 within 2 cells of the edge.
@@ -123,8 +136,13 @@ export function createGround(THREE, g, rng, palette) {
   // What the height makes of a cell's middle (0: not worked out yet, 1: nothing, 2: rock, 3: snow), kept until the
   // heights change (0.66), so laying new roads does not work out four million heights again
   const highKind = new Uint8Array(w * d);
-  function layKinds() {
-    for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) {
+  // r (0.68): only the cells x0..x1, z0..z1 (inclusive); the whole ground when left out
+  function layKinds(r = null) {
+    const x0 = r ? r.x0 : 0, z0 = r ? r.z0 : 0, x1 = r ? r.x1 : w - 1, z1 = r ? r.z1 : d - 1;
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) layKindAt(x, z);
+  }
+  function layKindAt(x, z) {
+    {
       const i = z * w + x, b = baseKinds[i];
       let k = b;
       const s = shore ? shore(x + 0.5, z + 0.5) : Infinity;
@@ -208,7 +226,10 @@ export function createGround(THREE, g, rng, palette) {
   // flat cells at the same height are joined into rectangles, each drawn as a fan around its middle through every
   // grid point on its edge (so it meets its neighbours point for point and leaves no cracks). A single flat cell
   // and every sloped cell keep the two triangles they always had, split the same way.
-  function applyHeights() {
+  // r (0.68): only the corners x0..x1, z0..z1 (inclusive) can have changed; the rest keep their heights, shapes and
+  // colors. Left out (or before the first heights), everything is worked out.
+  function applyHeights(r = null) {
+    if (r && H) return applyHeightsIn(r);
     H = new Float32Array(W1 * (d + 1));
     minHeight = 0;
     for (let z = 0; z <= d; z++) for (let x = 0; x <= w; x++) { const y = heightAt(x, z); H[z * W1 + x] = y; if (y < minHeight) minHeight = y; }
@@ -220,7 +241,79 @@ export function createGround(THREE, g, rng, palette) {
     shown = to = from = cellColors(season); blend = 1; paint(shown);
     if (sides) updateSides();
   }
-  function setHillsData(heights) { hills = heights && Array.isArray(heights.hills) ? heights.hills.map(h => ({ ...h, at: [...h.at] })) : []; applyHeights(); }
+  function applyHeightsIn(r) {
+    const x0 = Math.max(0, r.x0), z0 = Math.max(0, r.z0), x1 = Math.min(w, r.x1), z1 = Math.min(d, r.z1);
+    if (x0 > x1 || z0 > z1) return;
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) H[z * W1 + x] = heightAt(x, z);
+    minHeight = 0;
+    for (let i = 0; i < H.length; i++) if (H[i] < minHeight) minHeight = H[i];
+    for (const ch of chunks) {
+      if (ch.x1 < x0 || ch.x0 > x1 || ch.z1 < z0 || ch.z0 > z1) continue;
+      let lo = Infinity, hi = -Infinity;
+      for (let z = ch.z0; z <= ch.z1; z++) for (let x = ch.x0; x <= ch.x1; x++) { const y = H[z * W1 + x]; if (y < lo) lo = y; if (y > hi) hi = y; }
+      ch.lo = lo; ch.hi = hi; ch.full = 0;
+      if (ch.wanted && topMat) buildChunk(ch); else dropChunk(ch);
+    }
+    // The cells that touch a changed corner
+    const cells = { x0: Math.max(0, x0 - 1), z0: Math.max(0, z0 - 1), x1: Math.min(w - 1, x1), z1: Math.min(d - 1, z1) };
+    for (let z = cells.z0; z <= cells.z1; z++) highKind.fill(0, z * w + cells.x0, z * w + cells.x1 + 1);
+    layKinds(cells);
+    recolor(rectCells(cells));
+    if (sides) updateSides();
+  }
+  // The corners a change of hills reaches (0.68): false when nothing changed, 'all' when it is most of the ground
+  function reachOf(list) {
+    if (!list.length) return false;
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const h of list) {
+      x0 = Math.min(x0, h.at[0] - h.radius); z0 = Math.min(z0, h.at[1] - h.radius);
+      x1 = Math.max(x1, h.at[0] + h.radius); z1 = Math.max(z1, h.at[1] + h.radius);
+    }
+    return { x0: Math.floor(x0) - 1, z0: Math.floor(z0) - 1, x1: Math.ceil(x1) + 1, z1: Math.ceil(z1) + 1 };
+  }
+  // The things in only one of two lists (counted, so two like hills are two)
+  function onlyInOne(a, b, key) {
+    const left = new Map();
+    for (const v of a) { const k = key(v); left.set(k, [...(left.get(k) || []), v]); }
+    const out = [];
+    for (const v of b) { const k = key(v), l = left.get(k); if (l && l.length) l.pop(); else out.push(v); }
+    for (const l of left.values()) out.push(...l);
+    return out;
+  }
+  const hillKey = h => `${h.at[0]},${h.at[1]},${h.radius},${h.height}`;
+  function union(a, b) {
+    if (a === 'all' || b === 'all') return 'all';
+    if (!a) return b; if (!b) return a;
+    return { x0: Math.min(a.x0, b.x0), z0: Math.min(a.z0, b.z0), x1: Math.max(a.x1, b.x1), z1: Math.max(a.z1, b.z1) };
+  }
+  // Works out again only what a change reaches; a reach over a quarter of the ground works out everything
+  function applyReach(r) {
+    if (!r) return;
+    if (r === 'all' || (Math.min(w, r.x1) - Math.max(0, r.x0)) * (Math.min(d, r.z1) - Math.max(0, r.z0)) > w * d / 4) applyHeights();
+    else applyHeights(r);
+  }
+  function setHillsData(heights) {
+    const next = heights && Array.isArray(heights.hills) ? heights.hills.map(h => ({ ...h, at: [...h.at] })) : [];
+    const r = H ? reachOf(onlyInOne(hills, next, hillKey)) : 'all';
+    hills = next;
+    applyReach(r);
+  }
+  // What a change of terrain reaches (0.68): mountains by their hills, painted water by the cells near it (the
+  // water's pull on the land reaches 3 cells, its bank 1.5 more), a sea everywhere
+  function terrainReach(a, b) {
+    const seaOf = t => (t && t.sea && t.sea.side !== 'none' ? `${t.sea.side},${t.sea.size},${t.seed}` : '');
+    if (seaOf(a) !== seaOf(b)) return 'all';
+    const mKey = m => JSON.stringify(m);
+    const moved = onlyInOne((a && a.mountains) || [], (b && b.mountains) || [], mKey);
+    let r = reachOf(mountainHills({ mountains: moved }, w, d));
+    const wet = onlyInOne((a && a.water) || [], (b && b.water) || [], ([x, z]) => z * w + x);
+    if (wet.length) {
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (const [x, z] of wet) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x + 1); z1 = Math.max(z1, z + 1); }
+      r = union(r, { x0: x0 - 6, z0: z0 - 6, x1: x1 + 6, z1: z1 + 6 });
+    }
+    return r;
+  }
   function setTerrainData(t) {
     terrain = t || null; mtn = mountainHills(terrain, w, d);
     seaS = shoreField(terrain, w, d); pond = waterField(terrain, w, d);
@@ -320,7 +413,11 @@ export function createGround(THREE, g, rng, palette) {
     get hills() { return hills.map(h => ({ ...h, at: [...h.at] })); },
     setHills(list) { setHillsData({ hills: list }); },
     get terrain() { return terrain; },
-    setTerrain(t) { setTerrainData(t); applyHeights(); },
+    setTerrain(t) {
+      const r = terrainReach(terrain, t || null);
+      if (!r) { terrain = t || null; return; }
+      setTerrainData(t); applyReach(r);
+    },
     get hasWater() { return !!shore; },
     isWater,
     // Shore distance at a point (below 0 = in the water), or null without water
@@ -341,7 +438,18 @@ export function createGround(THREE, g, rng, palette) {
     },
     get season() { return season; },
     // New roads (0.41): repaints the cells under them, in the season shown now, with no new shape
-    setRoads(roads, hidden = null) { layBase(roads, hidden); layKinds(); shown = to = from = cellColors(season); blend = 1; paint(shown); },
+    // 0.68: only the cells whose kind changed are worked out and repainted
+    setRoads(roads, hidden = null) {
+      const before = baseKinds.slice();
+      layBase(roads, hidden);
+      const changed = [];
+      for (let i = 0; i < w * d; i++) if (before[i] !== baseKinds[i]) changed.push(i);
+      if (!changed.length) return;
+      for (const i of changed) layKindAt(i % w, Math.floor(i / w));
+      recolor(fn => { for (const i of changed) fn(i); });
+    },
+    // The height at a cell corner as drawn (0.68)
+    cornerAt(x, z) { return H[z * W1 + x]; },
     // True while the colors are still blending to a new season (0.41: the engine draws every frame then)
     get changing() { return blend < 1; },
     setSeason(next, instant = false) {

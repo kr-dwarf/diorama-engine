@@ -83,12 +83,18 @@ export function waterField(terrain, width, depth) {
   // Cells with a wet cell within R (0.66): a dry cell far from all water is R away, with nothing to look for
   const near = new Uint8Array(width * depth);
   for (const [x, z] of cells) for (let b = Math.max(0, z - R); b <= Math.min(depth - 1, z + R); b++) near.fill(1, b * width + Math.max(0, x - R), b * width + Math.min(width - 1, x + R) + 1);
-  const field = new Float32Array(sw * sd);
-  for (let j = 0; j < sd; j++) for (let i = 0; i < sw; i++) {
+  // Every sample starts R away; only the samples in near cells are worked out (0.68: a 2000 x 2000 ground has
+  // sixteen million samples, nearly all far from water). Sample (i, j) lies in cell (i / 2, j / 2), the last row and
+  // column of samples in the last cell.
+  const field = new Float32Array(sw * sd).fill(R);
+  for (let cz = 0; cz < depth; cz++) for (let cx = 0; cx < width; cx++) {
+    if (!near[cz * width + cx]) continue;
+    const jEnd = cz === depth - 1 ? 2 * cz + 2 : 2 * cz + 1, iEnd = cx === width - 1 ? 2 * cx + 2 : 2 * cx + 1;
+    for (let j = 2 * cz; j <= jEnd; j++) for (let i = 2 * cx; i <= iEnd; i++) sample(i, j, cx, cz);
+  }
+  function sample(i, j, cx, cz) {
     const px = i / 2, pz = j / 2;
-    const cx = Math.min(width - 1, Math.floor(px)), cz = Math.min(depth - 1, Math.floor(pz));
     const inside = isWet(cx, cz); // on a wet/dry border the distance is 0 either way
-    if (!inside && !near[cz * width + cx]) { field[j * sw + i] = R; continue; }
     let best = R;
     for (let z = cz - R; z <= cz + R; z++) for (let x = cx - R; x <= cx + R; x++) {
       // Inside: the nearest dry cell (outside the ground counts as dry). Outside: the nearest wet cell.
