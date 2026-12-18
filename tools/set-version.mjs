@@ -1,5 +1,5 @@
 // Sets the engine's version everywhere it is written (0.41): engine/version.js, package.json, the title and
-// search text in index.html, and the version line of both READMEs.
+// search text in index.html, the version line of both READMEs, and the desktop app's package.json (0.67).
 //   node tools/set-version.mjs 0.42.0
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -25,3 +25,4 @@ edit('index.html', [[/<title>Diorama Engine v[\d.]+<\/title>/, `<title>Diorama E
   [/content="Diorama Engine v[\d.]+ /, `content="Diorama Engine v${short} `]]);
 edit('README.md', [[/^Version [\d.]+\./m, `Version ${short}.`]]);
 edit('README.ko.md', [[/^버전 [\d.]+\./m, `버전 ${short}.`]]);
+edit('desktop/package.json', [[/"version": "[^"]*"/, `"version": "${full}"`]]); // the desktop app (0.67)

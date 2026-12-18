@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.67.0 — the desktop app
+
+The last step to big land: the engine as an app with its own window.
+
+- **Desktop app:** the new `desktop/` folder makes the engine an app for Windows, macOS and Linux, made with Electron
+  45.8.2. It opens the engine from its own files at `diorama://app/`, so it needs no web server, and modules, fetch and
+  the saved scene work as they do on one.
+- **Offline and closed:** the page runs sandboxed with no Node.js; every request that is not one of the engine's files
+  is refused, so the app sends nothing to the internet; links to web pages open in the computer's browser, and the
+  page is never asked for a camera, microphone or place. Only one window opens; starting the app again brings it
+  forward.
+- **More memory:** the page may use 4 GB of JavaScript memory, more than a browser tab usually gives, for big land.
+- **How to start it:** with Node.js 22.12 or newer, `npm install` and `npm start` in `desktop/`, or on Windows a
+  double-click on `desktop/start-desktop-windows.bat`. `npm run dist` makes an installer for the computer it runs on
+  (Windows setup and portable .exe, macOS .dmg, Linux AppImage), unsigned, and publishes nothing.
+- **Same engine:** the web page, the example scenes and the parts are unchanged. `tools/set-version.mjs` also writes
+  the desktop app's version, and a test checks that every file the page reads is packed into the app.
+
 ## 0.66.0 — grounds up to 2000 x 2000, traffic by zone, the big land example
 
 The fourth step to big land: the big ground opens.

@@ -27,6 +27,17 @@ URL options, which can be combined (`?scene=small-town&season=winter&t=19`):
 
 Your scene is saved in the browser after every change.
 
+### As a desktop app (0.67)
+
+`desktop/` is the engine in its own window (Electron). With Node.js 22.12 or newer: `cd desktop`, `npm install` once, then
+`npm start` (on Windows, double-click `desktop/start-desktop-windows.bat`). `npm run dist` makes an installer in
+`desktop/dist/` for the computer it runs on, and publishes nothing. The app serves the engine's files at
+`diorama://app/` (`desktop/lib.js` lists which: `index.html`, `app`, `engine`, `parts`, `packs`, `sets`, `scenes`, `vendor`,
+`prompts`, `LICENSE`), so modules, fetch and the saved scene work as on a web server. The page runs sandboxed with no
+Node.js, every request that is not one of those files is refused, and https links open in the computer's browser.
+The page gets 4 GB of JavaScript memory. Share links made in the app start with `diorama://` and open only in the
+app; to pass a scene on, copy its JSON. URL options are not used in the app.
+
 ## 2. The control panel
 
 - **Clock:** play or pause, or drag the slider. The pill shows dawn, day, dusk or night.

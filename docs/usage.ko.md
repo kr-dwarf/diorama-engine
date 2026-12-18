@@ -26,6 +26,16 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 
 장면은 바뀔 때마다 브라우저에 저장된다.
 
+### 데스크톱 앱으로 (0.67)
+
+`desktop/`는 엔진을 제 창으로 띄운다(Electron). Node.js 22.12 이상에서 `cd desktop`, 처음 한 번 `npm install`, 그다음
+`npm start`(Windows는 `desktop/start-desktop-windows.bat`를 두 번 누른다). `npm run dist`는 돌린 컴퓨터용 설치 파일을
+`desktop/dist/`에 만들고, 어디에도 올리지 않는다. 앱은 엔진 파일을 `diorama://app/`에서 보여 준다(`desktop/lib.js`에 적힌
+`index.html`, `app`, `engine`, `parts`, `packs`, `sets`, `scenes`, `vendor`, `prompts`, `LICENSE`). 그래서 모듈, fetch,
+저장된 장면이 웹 서버에서처럼 돈다. 페이지는 Node.js 없이 샌드박스 안에서 돌고, 이 파일이 아닌 요청은 모두 막으며, https
+링크는 컴퓨터의 브라우저에서 연다. 페이지는 자바스크립트 메모리를 4GB까지 쓴다. 앱에서 만든 공유 링크는 `diorama://`로
+시작해서 앱에서만 열린다. 장면을 넘기려면 JSON을 복사한다. 앱에서는 주소 옵션을 쓰지 않는다.
+
 ## 2. 조작판
 
 - **시계:** 재생과 멈춤, 또는 슬라이더 끌기. 옆 표시가 새벽, 낮, 저녁, 밤을 보여 준다.

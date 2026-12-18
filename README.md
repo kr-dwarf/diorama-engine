@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.66. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.67. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -42,6 +42,23 @@ changed on your computer. What the window may say:
 
 The launcher was written for Windows 10 and 11 but has not been tried on a real Windows computer yet. If it does not
 work, the steps below do the same thing by hand.
+
+### As a desktop app (0.67)
+
+The `desktop/` folder makes the engine an app with its own window, for Windows, macOS and Linux (made with Electron).
+It opens the engine from its own files, needs no web server and sends nothing to the internet; links to web pages open
+in your browser. It gives the page more memory than a browser tab usually has, which helps on big land.
+
+You need Node.js 22.12 or newer (https://nodejs.org/). The first time, about 200 MB of Electron is downloaded into
+`desktop/node_modules`, and nothing is installed anywhere else.
+
+- **Windows:** double-click **`desktop/start-desktop-windows.bat`**.
+- **Any computer:** in a terminal, `cd desktop`, then `npm install` once, then `npm start`.
+- **An installer for your own computer:** `npm run dist` in `desktop/` puts one in `desktop/dist/` (Windows: setup and
+  portable .exe; macOS: .dmg; Linux: AppImage). It is not signed, so Windows and macOS warn the first time you open it.
+
+No installers are published yet. The app was written for Windows 10 and 11, macOS and Linux but has not been tried on
+a real computer yet; if it does not open, the web page above works the same.
 
 ### Step by step, from nothing
 
@@ -416,6 +433,7 @@ The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract
 ```
 index.html            the page
 start-windows.bat     double-click on Windows to start a local server and open the engine (0.27)
+desktop/              the engine as a desktop app (Electron): main.js, lib.js, a Windows starter (0.67)
 CHANGELOG.md          what changed in each version
 app/                  the control panel (uses the engine's public API), part picker and UI text
 engine/core/          engine, signal bus, random numbers, scene format, repeated parts drawn together,
@@ -462,12 +480,12 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene. 0.55 fixed what came up in real use: the pack row now moves with a mouse, a rail drawn next to another joins it, corners and the ends of double track are round, and videos no longer flicker or judder. 0.56 built a city hall square: a city hall and a library where clerks work, a clock tower, a fountain, a notice board, flower planters and a sculpture, in a new pack and example; and cars at the dead end of a road now turn round in a smooth loop. 0.57 built an airport: a runway, a terminal where pilots work, a control tower, a hangar where ground crew work, a windsock, boarding stairs and baggage tugs, in a new pack and example; and airliners now land on a runway, roll to a stop, wait and take off again. 0.58 built an army base: barracks, a guard post, a watchtower, a field tent, sandbags, supply crates and an obstacle course where soldiers work, with army trucks, a scout car and tanks, in a new pack and example; and army vehicles now drive in convoys that keep together and take the same turns. 0.59 built tunnels and bridges: a road over water gets a short bridge on piers or a long bridge with towers and cables that boats pass under, a road through a hill goes into a tunnel, with a tanker truck, a car carrier, a motorcycle, a camper van, guardrails, traffic cones, road signs and highway lamps in a new pack and example. 0.60 built a landmark park: look-alikes of famous landmarks with no logos or lettering, from an iron lattice tower and a torch statue to a leaning tower, a pyramid, an old arena, a sail-roof hall, a palace gate, a city tower and a stone circle, with tour guides who work beside them; people now walk to landmarks on dry days to look at them, in a new pack and example. 0.61, the last of the wider themes, built a fantasy glade: a wizard tower, stone portals, crystals, a mushroom house, a floating island, a fairy ring, a lantern-hung elder tree, a potion stall and glowing carved stones, with wizards and a griffin; people who walk into a portal now come out of another one, in a new pack and example. 0.62 was a third check: long vehicles no longer get stuck on short dead ends, every part's manifest is also in one file, packs have more room, and old scenes get their road gaps joined when they load. 0.63 began the big land: the ground is drawn in squares of 64 x 64 cells, and only the squares the camera sees are drawn; on a ground of more than 16 squares only those are built, so a far corner costs no memory until you look at it. 0.64 draws far things simpler: a far hilly square from every 2nd, 4th or 8th corner, thin road lines and rails left out where they would be under a pixel, and a far part from a rough copy. 0.65 draws a kind together from 12 copies on a big ground, and writes scene files a tenth of the size by putting each run of like parts on one line. 0.66 opened grounds up to 2000 x 2000: people find their way near where they are, a big ground steps its cars and people zone by zone and draws only those near the camera, and a big land example has four towns joined by long roads.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene. 0.55 fixed what came up in real use: the pack row now moves with a mouse, a rail drawn next to another joins it, corners and the ends of double track are round, and videos no longer flicker or judder. 0.56 built a city hall square: a city hall and a library where clerks work, a clock tower, a fountain, a notice board, flower planters and a sculpture, in a new pack and example; and cars at the dead end of a road now turn round in a smooth loop. 0.57 built an airport: a runway, a terminal where pilots work, a control tower, a hangar where ground crew work, a windsock, boarding stairs and baggage tugs, in a new pack and example; and airliners now land on a runway, roll to a stop, wait and take off again. 0.58 built an army base: barracks, a guard post, a watchtower, a field tent, sandbags, supply crates and an obstacle course where soldiers work, with army trucks, a scout car and tanks, in a new pack and example; and army vehicles now drive in convoys that keep together and take the same turns. 0.59 built tunnels and bridges: a road over water gets a short bridge on piers or a long bridge with towers and cables that boats pass under, a road through a hill goes into a tunnel, with a tanker truck, a car carrier, a motorcycle, a camper van, guardrails, traffic cones, road signs and highway lamps in a new pack and example. 0.60 built a landmark park: look-alikes of famous landmarks with no logos or lettering, from an iron lattice tower and a torch statue to a leaning tower, a pyramid, an old arena, a sail-roof hall, a palace gate, a city tower and a stone circle, with tour guides who work beside them; people now walk to landmarks on dry days to look at them, in a new pack and example. 0.61, the last of the wider themes, built a fantasy glade: a wizard tower, stone portals, crystals, a mushroom house, a floating island, a fairy ring, a lantern-hung elder tree, a potion stall and glowing carved stones, with wizards and a griffin; people who walk into a portal now come out of another one, in a new pack and example. 0.62 was a third check: long vehicles no longer get stuck on short dead ends, every part's manifest is also in one file, packs have more room, and old scenes get their road gaps joined when they load. 0.63 began the big land: the ground is drawn in squares of 64 x 64 cells, and only the squares the camera sees are drawn; on a ground of more than 16 squares only those are built, so a far corner costs no memory until you look at it. 0.64 draws far things simpler: a far hilly square from every 2nd, 4th or 8th corner, thin road lines and rails left out where they would be under a pixel, and a far part from a rough copy. 0.65 draws a kind together from 12 copies on a big ground, and writes scene files a tenth of the size by putting each run of like parts on one line. 0.66 opened grounds up to 2000 x 2000: people find their way near where they are, a big ground steps its cars and people zone by zone and draws only those near the camera, and a big land example has four towns joined by long roads. 0.67 made the engine a desktop app with its own window, which opens from its own files without a server or the internet.
 
 Next, one version at a time (agreed on Dec 18, 2026). No new parts from here on: the work goes into big land, then
 into how people live and move in the world, then into sizes and the page.
 
-**Big land.** The goal is a 2000 x 2000 ground (four million cells). Since 0.66 a ground can be that big.
+**Big land.** The goal is a 2000 x 2000 ground (four million cells). Since 0.66 a ground can be that big, and since 0.67 it can run as a desktop app.
 
 1. **0.63, chunks:** the ground in chunks; only the chunks near the camera are drawn and kept in memory.
 2. **0.64, level of detail:** parts far away are drawn with simpler shapes.
@@ -500,7 +518,7 @@ into how people live and move in the world, then into sizes and the page.
 20. **0.82, final check.**
 
 **Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
-MP4 video, and an installer for Windows.
+MP4 video, and signed installers to download.
 
 Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
 token-gated data or platform-bound sharing, and unlocks or scores switched on by default.
