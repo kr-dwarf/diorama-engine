@@ -929,6 +929,7 @@ export function createEngine(canvas, opts = {}) {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
       if (!hit || hit.dist > 3) return { ok: false, code: 'needRoad', reason: 'place it on a road' };
       seatMover(m, hit, m.rng);
+      if (mod.meta.convoy === true) m.convoy = true;
     } else if (travel === 'water') {
       if (!wgrid || !seatShip(m, wgrid, entry.at[0], entry.at[1], m.rng)) return { ok: false, code: 'needWater', reason: 'place it on the water' };
     } else if (travel === 'rail') {
@@ -2619,7 +2620,7 @@ export function createEngine(canvas, opts = {}) {
     get stationStops() { return stopsNow().map(s => ({ ...s })); },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv), ...(mv.travel === 'air' && mv.m.lands ? { phase: planeState(mv.m) } : {}) })); },
+    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv), ...(mv.travel === 'air' && mv.m.lands ? { phase: planeState(mv.m) } : {}), ...(mv.m.convoy ? { following: !!mv.m.following } : {}) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     // Fixed-step world time: step(n) runs n steps of STEP seconds; stepCount is how many have run since the scene loaded.

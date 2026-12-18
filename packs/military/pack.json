@@ -1,0 +1,31 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "military",
+  "title": { "en": "Army base", "ko": "군부대" },
+  "era": "today",
+  "about": { "en": "A small army base: a barracks block with a drill square, a guard post whose barrier lifts now and then, a watchtower with a searchlight, field tents, sandbag walls, supply crates and an obstacle course. Trucks, scout cars and tanks drive in convoys that keep together and take the same turns. Soldiers drill, stand guard, train on the course and keep watch. A helicopter flies over.", "ko": "작은 군부대: 연병장이 딸린 막사, 차단봉이 이따금 올라가는 초소, 탐조등이 도는 감시탑, 야전 천막, 모래주머니, 보급 상자, 장애물 훈련장. 군용 트럭, 지휘 차량, 전차가 줄지어 함께 다니며 같은 길로 꺾어요. 군인은 제식 훈련을 하고, 초소를 지키고, 훈련장에서 훈련하고, 감시탑에서 경계를 서요. 헬리콥터가 위를 날아요." },
+  "style": "A small army base of today, made like a toy model. Olive, sand and grey-green paint, canvas, sandbags and plain concrete. No flags, insignia, stars, crosses, unit numbers, number plates, stencils, letters or any writing. Nothing fires: no flashes, smoke or explosions.",
+  "parts": [
+    { "ref": "barracks@1", "names": { "en": "Barracks", "ko": "막사" } },
+    { "ref": "guard-post@1", "names": { "en": "Guard post", "ko": "위병소" } },
+    { "ref": "watchtower@1", "names": { "en": "Watchtower", "ko": "감시탑" } },
+    { "ref": "field-tent@1", "names": { "en": "Field tent", "ko": "야전 천막" } },
+    { "ref": "sandbags@1", "names": { "en": "Sandbag wall", "ko": "모래주머니" } },
+    { "ref": "supply-crates@1", "names": { "en": "Supply crates", "ko": "보급 상자" } },
+    { "ref": "obstacle-course@1", "names": { "en": "Obstacle course", "ko": "장애물 훈련장" } },
+    { "ref": "military-truck@1", "names": { "en": "Army truck", "ko": "군용 트럭" } },
+    { "ref": "scout-car@1", "names": { "en": "Scout car", "ko": "지휘 차량" } },
+    { "ref": "tank@1", "names": { "en": "Tank", "ko": "전차" } },
+    { "ref": "soldier@1", "names": { "en": "Soldier", "ko": "군인" } },
+    { "ref": "helicopter@1", "names": { "en": "Helicopter", "ko": "헬리콥터" } },
+    { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } },
+    { "ref": "fence-gate@1", "names": { "en": "Fence gate", "ko": "울타리 문" } },
+    "fir-tree@1",
+    "pine-tree@1",
+    "streetlamp@1",
+    "water-tower@1",
+    "person-basic@2",
+    "car-basic@1"
+  ]
+}

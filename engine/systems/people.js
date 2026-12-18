@@ -14,7 +14,8 @@
 // sweeps by benches, stops and lamps, and a farmer works the garden, the stacks and the hives. A part says which jobs
 // it takes with meta.jobs; the engine knows the parts made before 0.53 (WORK_AT). Work is a place like any other, so
 // people without a job choose exactly as before. Pilots (0.57) work in the terminal; ground crew in the hangar, one of them
-// out in front with the wands, and in the control tower.
+// out in front with the wands, and in the control tower. Soldiers (0.58) drill in front of the barracks, stand guard at
+// the guard post, train on the obstacle course and keep watch in the watchtower.
 // All of it runs in fixed steps from the scene seed, so a replay gives the same people doing the same things.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
@@ -67,6 +68,10 @@ const SPOTS = {
   'market-stall': { work: [{ x: 0, z: -0.25, pose: 'stand', face: 0 }] },
   // Ground crew (0.57): one out in front of the hangar guiding planes in with the wands, the others inside
   hangar: { work: [{ x: 0.9, z: 1.62, pose: 'work', face: 0 }, { x: 0, z: 1.2, pose: 'stand', face: Math.PI, inside: true }] },
+  // Soldiers (0.58): drill on the square in front of the barracks, stand guard by the guard post, train on the course
+  barracks: { work: [{ x: -0.55, z: 0.55, pose: 'work', face: 0 }, { x: 0.55, z: 0.55, pose: 'work', face: 0 }, { x: 0, z: 0.6, pose: 'stand', face: Math.PI, inside: true }] },
+  'guard-post': { work: [{ x: 0.3, z: 0.62, pose: 'work', face: 0 }] },
+  'obstacle-course': { work: [{ x: -1.1, z: 0.32, pose: 'work', face: Math.PI / 2 }, { x: 0.55, z: 0.32, pose: 'work', face: Math.PI / 2 }] },
   'fishing-pier': { fish: [{ x: -0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }, { x: 0.19, z: 0.66, lift: 0.1, pose: 'sit', face: 0, reach: [0, -1.5] }] },
 };
 const GENERIC = { pose: 'stand', face: Math.PI };

@@ -93,7 +93,7 @@ nearest part that does `'school'` in the morning, goes in, comes out between 14:
 others; children post no letters and take no bus. See `child@1` and `school@1`.
 
 **Work (0.53).** A grown-up person can say `job`, one of `'police'`, `'firefighter'`, `'doctor'`, `'nurse'`, `'cook'`,
-`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'` and (0.57) `'pilot'` and `'ground'`. A part that stays put and does `'work'` says which jobs it
+`'shopkeeper'`, `'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'`, (0.57) `'pilot'` and `'ground'`, and (0.58) `'soldier'`. A part that stays put and does `'work'` says which jobs it
 takes with `jobs`, a list of the same names; `does: ['work']` needs `jobs`, and `jobs` is only for such parts. In their
 working hours (starting between 8:00 and 9:30, ending between 16:30 and 18:30) a worker goes to the nearest place that
 takes its job; mail carriers, cleaners and farmers make rounds between places instead. Older parts take workers too
@@ -155,6 +155,11 @@ runway, flies out to a point well before one end, lines up with the center line,
 few seconds and takes off again. Only one plane uses a runway at a time. The board must have room for the straight line
 in: about 9 cells beyond the runway's end along its length, or the plane keeps flying. A plane part needs nothing more;
 the engine tilts and moves it. Planes without `lands` never land. See `runway@1` and `airliner@1`.
+
+**Convoys (0.58).** A road vehicle with `convoy: true` drives in a column with other convoy vehicles. When one is
+close behind another (within about 7 cells along the road) it takes the same turns, the column drives at the speed of
+its slowest vehicle, and when one drops back the ones in front of it ease off until it catches up. A vehicle needs
+nothing more; the engine steers it. Vehicles without `convoy` drive as before. See `military-truck@1` and `tank@1`.
 
 ## ctx (tools from the engine)
 

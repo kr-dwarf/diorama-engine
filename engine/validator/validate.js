@@ -9,8 +9,8 @@ export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a move
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
 // and work (0.53), where people with a job go in their working hours
 export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work'];
-// Jobs (0.53, clerk 0.56, pilot and ground 0.57): a person's meta.job, and the jobs a workplace takes (meta.jobs)
-export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground'];
+// Jobs (0.53, clerk 0.56, pilot and ground 0.57, soldier 0.58): a person's meta.job, and the jobs a workplace takes (meta.jobs)
+export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground', 'soldier'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
@@ -139,6 +139,8 @@ export function metaCheck(meta) {
   if (meta.runway !== undefined && (meta.runway !== true || kind === 'mover' || !Array.isArray(fp) || Math.min(fp[0], fp[1]) < 2 || Math.min(fp[0], fp[1]) > 4 || Math.max(fp[0], fp[1]) < 8)) errs.push('runway: true on a static part 2-4 cells wide and 8-16 long');
   // lands (0.57): a plane (travel air) that lands on runways now and then and takes off again.
   if (meta.lands !== undefined && (meta.lands !== true || kind !== 'mover' || meta.travel !== 'air')) errs.push('lands: true on a plane (travel air)');
+  // convoy (0.58): a road vehicle that keeps with the convoy vehicle in front of it, taking the same turns.
+  if (meta.convoy !== undefined && (meta.convoy !== true || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push('convoy: true on a road vehicle (travel road)');
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 

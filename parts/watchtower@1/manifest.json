@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "watchtower@1",
+  "file": "part.js",
+  "sha256": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.3,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "soldier"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.58.0 — army base
+
+- **Eleven parts:** barracks (lit windows at night), guard post (a striped barrier arm that lifts now and then),
+  watchtower (a searchlight that sweeps, its lens glowing at night and in fog), field tent (the canvas ripples, and it
+  glows inside at night), sandbag wall, supply crates, obstacle course (tyres, a wall, a beam and swaying ropes), army
+  truck, scout car, tank (its turret turns; it never fires) and soldier. No insignia, flags, numbers or lettering.
+- **A new job:** soldier. Soldiers drill in front of the barracks, stand guard at the guard post, train on the obstacle
+  course and keep watch in the watchtower. Now and then a soldier salutes.
+- **Convoys:** a road vehicle with `convoy: true` drives in a column. One close behind another takes the same turns,
+  the column keeps to the speed of its slowest vehicle, and when one drops back the ones in front ease off for it. The
+  army truck, scout car and tank are convoy vehicles. Other vehicles drive exactly as before.
+- **Packs:** a new **Army base** pack. Today's town gains barracks, a guard post, sandbags, army trucks, a scout car
+  and soldiers; the 1980s street gains a guard post, sandbags, army trucks and soldiers. The Joseon, medieval and
+  near-future packs stay as they were.
+- **Example:** an Army base scene on an autumn morning, with two convoys on the road and soldiers at work.
+- **Fix:** the City hall square and Airport examples were missing from the examples menu; they are back, with the new
+  Army base.
+
 ## 0.57.0 — airport
 
 - **Ten parts:** runway (edge lights that come on at night and in bad weather), airliner, airport terminal (a glass

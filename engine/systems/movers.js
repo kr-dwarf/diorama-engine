@@ -118,9 +118,67 @@ export function idm(v, v0, gap, vAhead, style = null) {
   return a * (free - (want / s) ** 2);
 }
 
+// ── Convoys (0.58) ──────────────────────────────────────
+// A convoy vehicle (meta.convoy) that has another convoy vehicle a short way ahead of it on its road follows it:
+// it takes the same turns, so the column stays together through the crossings. The way is copied only while the
+// follower is still short of its own turn, so its path never jumps. The whole column cruises at the speed of its
+// slowest vehicle. When one has dropped back, every vehicle in front of it eases off, the more the wider the gap,
+// down to a crawl but never to a stop, so nothing ever waits on a column that waits on it; the one that dropped
+// back keeps the column's speed.
+export const CONVOY_LOOK = 7;   // how far ahead (cells, nose to nose) a follower looks for the vehicle it follows
+const CONVOY_CLOSE = 1.6;       // a gap (cells, bumper to bumper) wider than this and the column waits for it
+export function convoyLeader(m, list) {
+  let best = null, bestD = CONVOY_LOOK;
+  for (const o of list) {
+    if (o === m || !o.convoy || !o.edge) continue;
+    let d = null;
+    if (o.edge === m.edge && o.t > m.t) d = o.t - m.t;
+    else if (o.edge === m.next) d = m.edge.len - m.t + o.t;
+    if (d !== null && d < bestD) { bestD = d; best = o; }
+  }
+  return best ? { o: best, d: bestD } : null;
+}
+function followConvoy(list) {
+  const links = [];
+  for (const m of list) { m.convoyCap = Infinity; m.convoyWait = 1; m.convoyLag = false; m.following = false; }
+  for (const m of list) {
+    if (!m.convoy || !m.edge) continue;
+    const hit = convoyLeader(m, list);
+    if (!hit) continue;
+    const L = hit.o;
+    m.following = true;
+    const over = hit.d - (L.len + m.len) / 2 - CONVOY_CLOSE;
+    m.convoyLag = over > 0;
+    links.push([m, L, over > 0 ? Math.max(0.3, 1 - over / 3) : 1]);
+    if (L.edge === m.edge) {
+      // Same road: take its next two roads, while still short of the turn and not yet committed to the crossing
+      const before = m.edge.len - curveR(m.edge, m.next) - m.t > 0.3;
+      if (before && m.commit !== m.edge && L.next && L.next.from === m.edge.to) {
+        m.next = L.next;
+        m.next2 = L.next2 && L.next2.from === L.next.to ? L.next2 : m.next2;
+      }
+    } else if (L.edge === m.next && L.next && L.next.from === m.next.to) m.next2 = L.next;
+  }
+  if (!links.length) return;
+  // The column's speed, and its waiting, passed along the links until nothing changes (a column is short)
+  for (const m of list) if (m.convoy) m.convoyCap = m.vmax;
+  for (let k = 0; k < 8; k++) {
+    let changed = false;
+    for (const [f, L, lag] of links) {
+      const cap = Math.min(f.convoyCap, L.convoyCap);
+      if (cap < f.convoyCap || cap < L.convoyCap) { f.convoyCap = L.convoyCap = cap; changed = true; }
+      // How much the one in front eases off: for this gap, or for any gap further back in the column
+      const wait = Math.min(lag, f.convoyLag ? 1 : f.convoyWait);
+      if (wait < L.convoyWait) { L.convoyWait = wait; changed = true; }
+    }
+    if (!changed) break;
+  }
+}
+
 // One step. light(axis) -> 'green' | 'yellow' | 'red' (signalized crossings only)
 export function stepMovers(list, dt, light, rng) {
   if (dt <= 0) return;
+  if (list.some(m => m.convoy)) followConvoy(list);
   // Move the front movers first, ordered by position on their edge
   const order = [...list].sort((a, b) => b.t - a.t);
   for (const m of order) {
@@ -164,7 +222,7 @@ export function stepMovers(list, dt, light, rng) {
       if (at < limit) { limit = at; vAhead = Math.max(0, o.v); }
     }
     // Cruising speed: its own top speed, lowered before and through turns
-    let v0 = m.vmax;
+    let v0 = Math.min(m.vmax, m.convoyCap ?? Infinity) * (m.convoyLag ? 1 : m.convoyWait ?? 1);
     const kIn = turnOf(e, m.next);
     if (kIn) {
       const toCurve = Math.max(0, e.len - curveR(e, m.next) - m.t);

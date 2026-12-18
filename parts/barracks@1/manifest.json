@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "barracks@1",
+  "file": "part.js",
+  "sha256": "b22fc09b992a4f230b92f0ed1239cd79a6d65e8311fedaf0b579d16f25d787bb",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 1.1,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "soldier"
+  ],
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

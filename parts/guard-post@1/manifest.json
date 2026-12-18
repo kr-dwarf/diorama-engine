@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "guard-post@1",
+  "file": "part.js",
+  "sha256": "43119be16397f10e034eb5b931f8a8d4b5053d1193430065392a712cd68552c1",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.7,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "soldier"
+  ],
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

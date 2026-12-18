@@ -171,6 +171,17 @@
     "hangar@1": "57d1ce0434041af35879cd57166d82a44e4b0160e0ee9399d65d6a2fabea97f5",
     "pilot@1": "4033efe43236fb77d75d9dc751ccaf8589dd0d4e61224bb0f42e0a57ce094061",
     "runway@1": "a4488f5ae7e5f82397b3faa6abaaec10ab7be33a5b66bbbed49233874564acd5",
-    "windsock@1": "49832c2b0144eafd76f740db20cc8fe72087a4cecb3ab9a051e4dcb3ad93029a"
+    "windsock@1": "49832c2b0144eafd76f740db20cc8fe72087a4cecb3ab9a051e4dcb3ad93029a",
+    "barracks@1": "b22fc09b992a4f230b92f0ed1239cd79a6d65e8311fedaf0b579d16f25d787bb",
+    "field-tent@1": "0de9dfd7728d0ead290303d4ea540696de0fe5564eaf6cb053e580c8ce288b9e",
+    "guard-post@1": "43119be16397f10e034eb5b931f8a8d4b5053d1193430065392a712cd68552c1",
+    "military-truck@1": "a5b9f5bf3103aa219d942994993d467431f3d6f7ac08038165f8e60bde8af221",
+    "obstacle-course@1": "2f1dcacc1751f40e485aeb2ef3e8a7c5014aa6e744d910bcbaf663d54ca95d62",
+    "sandbags@1": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
+    "scout-car@1": "963b069662a93349606840a9a136ed94ea21e04c8cb22426379b32ba15a98a45",
+    "soldier@1": "c60f287dc57a384e5f85cd0a4bed387ca8f8036f2723925eebf490241fba40ca",
+    "supply-crates@1": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
+    "tank@1": "5e1b5c29ad0bdc1e703850f54f2fdce85dedcae9acb2f595c6a97da9db49ee6a",
+    "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29"
   }
 }

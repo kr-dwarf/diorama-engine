@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "supply-crates@1",
+  "file": "part.js",
+  "sha256": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.45,
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

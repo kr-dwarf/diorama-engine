@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "sandbags@1",
+  "file": "part.js",
+  "sha256": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.3,
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "shape": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

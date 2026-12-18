@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "tank@1",
+  "file": "part.js",
+  "sha256": "5e1b5c29ad0bdc1e703850f54f2fdce85dedcae9acb2f595c6a97da9db49ee6a",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.6,
+  "travel": "road",
+  "speed": 1.1,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
