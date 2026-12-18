@@ -29,6 +29,7 @@
     { "ref": "three-wheeler@1", "names": { "en": "Three-wheeled truck", "ko": "삼륜 트럭" } },
     { "ref": "retro-bus@1", "names": { "en": "City bus", "ko": "시내버스" } }, { "ref": "ginkgo@1", "names": { "en": "Ginkgo tree", "ko": "은행나무" } }, { "ref": "cherry-tree@1", "names": { "en": "Cherry tree", "ko": "벚나무" } },
     { "ref": "police-officer@1", "names": { "en": "Police officer", "ko": "경찰관" } }, { "ref": "mail-carrier@1", "names": { "en": "Mail carrier", "ko": "집배원" } }, { "ref": "cook@1", "names": { "en": "Cook", "ko": "요리사" } }, { "ref": "street-cleaner@1", "names": { "en": "Street cleaner", "ko": "환경미화원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } }, { "ref": "police-box@1", "names": { "en": "Police box", "ko": "파출소" } },
-    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "notice-board@1", "names": { "en": "Notice board", "ko": "게시판" } }
+    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "notice-board@1", "names": { "en": "Notice board", "ko": "게시판" } },
+    { "ref": "airliner@1", "names": { "en": "Airliner", "ko": "여객기" } }, { "ref": "control-tower@1", "names": { "en": "Control tower", "ko": "관제탑" } }, { "ref": "windsock@1", "names": { "en": "Windsock", "ko": "풍향계" } }, { "ref": "pilot@1", "names": { "en": "Pilot", "ko": "조종사" } }
   ]
 }

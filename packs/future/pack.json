@@ -31,6 +31,7 @@
     { "ref": "air-taxi@1", "names": { "en": "Air taxi", "ko": "에어택시" } },
     { "ref": "cargo-pod@1", "names": { "en": "Delivery pod", "ko": "배송 포드" } }, { "ref": "birch@1", "names": { "en": "Birch", "ko": "자작나무" } }, { "ref": "ginkgo@1", "names": { "en": "Ginkgo tree", "ko": "은행나무" } },
     { "ref": "doctor@1", "names": { "en": "Doctor", "ko": "의사" } }, { "ref": "nurse@1", "names": { "en": "Nurse", "ko": "간호사" } }, { "ref": "clinic@1", "names": { "en": "Clinic", "ko": "동네 의원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } },
-    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "library@1", "names": { "en": "Library", "ko": "도서관" } }, { "ref": "sculpture@1", "names": { "en": "Sculpture", "ko": "조각" } }, { "ref": "planter@1", "names": { "en": "Flower planter", "ko": "꽃 화분" } }
+    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "library@1", "names": { "en": "Library", "ko": "도서관" } }, { "ref": "sculpture@1", "names": { "en": "Sculpture", "ko": "조각" } }, { "ref": "planter@1", "names": { "en": "Flower planter", "ko": "꽃 화분" } },
+    { "ref": "airliner@1", "names": { "en": "Airliner", "ko": "여객기" } }, { "ref": "airport-terminal@1", "names": { "en": "Airport terminal", "ko": "공항 터미널" } }, { "ref": "baggage-tug@1", "names": { "en": "Baggage tug", "ko": "수하물 견인차" } }, { "ref": "pilot@1", "names": { "en": "Pilot", "ko": "조종사" } }
   ]
 }

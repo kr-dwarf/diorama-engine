@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.57.0 — airport
+
+- **Ten parts:** runway (edge lights that come on at night and in bad weather), airliner, airport terminal (a glass
+  front under a curved roof, with a boarding bridge), control tower (a turning radar and a red light on top), hangar,
+  windsock (stands out in rain and snow, hangs limp in fog), boarding stairs, baggage tug (a flashing amber light,
+  pulling a cart of suitcases), pilot and ground crew. No airline names, logos, runway numbers or lettering.
+- **Two new jobs:** pilots work in the terminal; ground crew work in the hangar, one of them out in front waving two
+  orange wands, and in the control tower.
+- **Planes that land:** a part with `runway: true` is a runway, and a plane with `lands: true` now and then flies out
+  past one end, lines up with the center line, glides down, rolls to a stop, waits and takes off again. One plane
+  uses a runway at a time. Planes made before this never land and fly as before.
+- **Packs:** a new **Airport** pack. Today's town gains the airport parts; the 1980s street and the near-future city
+  gain an airliner, pilots and a few others. The Joseon and medieval packs stay as they were.
+- **Example:** an Airport scene on a summer morning, with two airliners taking turns on the runway.
+
 ## 0.56.0 — city hall
 
 - **Eight parts:** city hall, clerk, library, clock tower (a plain face with marks and no numbers), fountain (people

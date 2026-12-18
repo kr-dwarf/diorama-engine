@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "control-tower@1",
+  "file": "part.js",
+  "sha256": "d33ab1d1bada249b5a794c94f820a97d0a50079a79d24f588ba8dcf0fd761bae",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 3.2,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "ground"
+  ],
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

@@ -9,8 +9,8 @@ export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a move
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
 // and work (0.53), where people with a job go in their working hours
 export const ACTIVITIES = ['home', 'sit', 'wait', 'shop', 'post', 'school', 'fish', 'work'];
-// Jobs (0.53, clerk 0.56): a person's meta.job, and the jobs a workplace takes (meta.jobs)
-export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk'];
+// Jobs (0.53, clerk 0.56, pilot and ground 0.57): a person's meta.job, and the jobs a workplace takes (meta.jobs)
+export const JOBS = ['police', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail', 'cleaner', 'farmer', 'clerk', 'pilot', 'ground'];
 export const DEFAULT_BUDGET = 4000; // max triangles per part
 const ALLOWED_EXPORTS = ['meta', 'build', 'react', 'tick', 'pose'];
 // Manifest: a released part's facts in plain JSON next to its code (parts/<name>@<version>/manifest.json),
@@ -135,6 +135,10 @@ export function metaCheck(meta) {
   if (meta.shore !== undefined && (meta.shore !== true || kind === 'mover' || !Array.isArray(fp) || fp[1] < 2)) errs.push('shore: true on a static part at least 2 cells deep');
   // railStop (0.31): trains stop beside this part, like a station platform. Static parts only.
   if (meta.railStop !== undefined && (meta.railStop !== true || kind === 'mover')) errs.push('railStop: true on a static part');
+  // runway (0.57): planes that land come down on this part, along its long side. Static, 2-4 cells wide, 8-16 long.
+  if (meta.runway !== undefined && (meta.runway !== true || kind === 'mover' || !Array.isArray(fp) || Math.min(fp[0], fp[1]) < 2 || Math.min(fp[0], fp[1]) > 4 || Math.max(fp[0], fp[1]) < 8)) errs.push('runway: true on a static part 2-4 cells wide and 8-16 long');
+  // lands (0.57): a plane (travel air) that lands on runways now and then and takes off again.
+  if (meta.lands !== undefined && (meta.lands !== true || kind !== 'mover' || meta.travel !== 'air')) errs.push('lands: true on a plane (travel air)');
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 

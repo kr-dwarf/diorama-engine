@@ -224,9 +224,10 @@ function arcOver(p, sign, w, d) {
   }
   return worst;
 }
-export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0) {
+export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0, runways = []) {
   if (dt <= 0) return;
   for (const p of list) {
+    if (p.lands && landStep(p, dt, w, d, floorAt, runways, list)) continue;
     p.timer += dt;
     // Look a turning circle ahead: if that point is off the board, turn toward the inside of the edge it crosses
     // (the way that stops the plane getting closer to the edge soonest), then pick a fresh turn point once back.
@@ -264,3 +265,138 @@ export function stepPlanes(list, dt, w, d, rng, floorAt = () => 0) {
   }
 }
 export const planePose = p => ({ x: p.x, z: p.z, y: p.y, heading: p.h, bank: p.bank, pitch: p.pitch });
+
+// ── Runways (0.57) ─────────────────────────────────────
+// A plane whose part says lands: true flies as above for a while, then, if the board has a runway, lines up with
+// it, comes down along its center line, rolls to a stop past its middle, waits, and takes off again from there.
+// Other planes never land, so old scenes fly exactly as before.
+// runway: { cx, cz, ux, uz, len } (center, unit direction along it, length in cells)
+const LAND_ACCEL = 1.2;   // cells/s² on the ground, braking and speeding up
+const LAND_GLIDE = 3;     // height over the runway where the last straight line in begins
+export function runwayOf(at, fw, fd) {
+  const along = fd >= fw;
+  return { cx: at[0] + fw / 2, cz: at[1] + fd / 2, ux: along ? 0 : 1, uz: along ? 1 : 0, len: Math.max(fw, fd) };
+}
+// The way in for one direction of a runway (s = 1 or -1): where to touch down, stop and lift off, and the straight
+// line in (F cells long, kept on the board). null when there is no room for a line in of at least 4 cells.
+function landingPlan(r, s, w, d) {
+  const ux = r.ux * s, uz = r.uz * s, L = r.len;
+  const at = k => ({ x: r.cx + ux * (k - L / 2), z: r.cz + uz * (k - L / 2) });
+  const touch = at(0.15 * L), stop = at(0.55 * L), lift = at(0.9 * L);
+  let F = 10;
+  const inside = q => q.x >= 1 && q.z >= 1 && q.x <= w - 1 && q.z <= d - 1;
+  while (F >= 4 && !inside({ x: touch.x - ux * (F + 4), z: touch.z - uz * (F + 4) })) F -= 1;
+  if (F < 4) return null;
+  return { ux, uz, touch, stop, lift, F, entry: { x: touch.x - ux * (F + 4), z: touch.z - uz * (F + 4) } };
+}
+// Steer toward (tx, tz) at a turn rate, ease speed toward v0 and height toward want (vy at most vyMax)
+function steer(p, dt, hx, hz, v0, want, vyMax, turn = PLANE_TURN) {
+  const dh = wrap(Math.atan2(hx, hz) - p.h);
+  const omega = Math.max(-turn, Math.min(turn, dh * 1.5));
+  p.turn = omega;
+  p.h = wrap(p.h + omega * dt);
+  p.v += (v0 - p.v) * Math.min(1, dt);
+  p.x += Math.sin(p.h) * p.v * dt;
+  p.z += Math.cos(p.h) * p.v * dt;
+  const vy = Math.max(-vyMax, Math.min(vyMax, (want - p.y) * 1.2));
+  p.y += vy * dt;
+  const k = 1 - Math.exp(-dt * 3);
+  p.bank += (Math.max(-0.8, Math.min(0.8, -omega * 1.1)) - p.bank) * k;
+  p.pitch += (-Math.atan2(vy, Math.max(0.3, p.v)) - p.pitch) * k;
+}
+function settle(p, dt, pitch = 0) {
+  const k = 1 - Math.exp(-dt * 4);
+  p.bank += (0 - p.bank) * k;
+  p.pitch += (pitch - p.pitch) * k;
+}
+// One step for a plane that lands. Returns false when the plane is flying freely (the caller flies it).
+function landStep(p, dt, w, d, floorAt, runways, list = []) {
+  if (!p.phase) { p.phase = 'fly'; p.flown = 0; p.nextLand = 20 + (p.rng ? p.rng() : 0.5) * 25; }
+  if (p.phase === 'fly') {
+    p.flown += dt;
+    if (!runways.length || p.flown < p.nextLand) return false;
+    const r = runways[Math.floor((p.rng ? p.rng() : 0) * runways.length) % runways.length];
+    // One plane on a runway at a time: if another is coming in, on it or taking off, try again a little later
+    const key = `${r.cx},${r.cz}`;
+    if (list.some(q => q !== p && q.lands && q.phase && q.phase !== 'fly' && q.runwayKey === key)) { p.nextLand = p.flown + 10; return false; }
+    // Take the direction whose straight line in is longer (the first on a tie)
+    const a = landingPlan(r, 1, w, d), b = landingPlan(r, -1, w, d);
+    const plan = a && b ? (b.F > a.F ? b : a) : a || b;
+    if (!plan) { p.flown = 0; return false; }
+    p.plan = plan; p.runwayKey = key; p.phase = 'approach'; p.leg = 0; p.legTime = 0;
+  }
+  const pl = p.plan, floor = floorAt(p.x, p.z);
+  const along = (p.x - pl.touch.x) * pl.ux + (p.z - pl.touch.z) * pl.uz;   // < 0 before the touchdown point
+  const cross = (p.x - pl.touch.x) * -pl.uz + (p.z - pl.touch.z) * pl.ux; // to the left of the line, > 0
+  if (p.phase === 'approach') {
+    // First fly to a point well out on the extended center line, then follow the line in. A plane that reaches the
+    // glide start without being lined up goes round and tries again; after a minute it gives up for now.
+    p.legTime += dt;
+    if (p.legTime > 60) { p.phase = 'fly'; p.flown = 0; p.plan = null; newTurnPoint(p, w, d, p.rng || Math.random); return false; }
+    const lined = Math.abs(cross) < 0.8 && Math.abs(wrap(p.h - Math.atan2(pl.ux, pl.uz))) < 0.5;
+    let hx, hz;
+    if (p.leg === 0) {
+      hx = pl.entry.x - p.x; hz = pl.entry.z - p.z;
+      if (Math.hypot(hx, hz) < 3) p.leg = 1;
+      // Off the board ahead: head back toward the middle for now
+      const R = 1.3 * p.v / PLANE_TURN, ax = p.x + Math.sin(p.h) * R, az = p.z + Math.cos(p.h) * R;
+      if (ax < 0 || az < 0 || ax > w || az > d) { hx = w / 2 - p.x; hz = d / 2 - p.z; }
+    }
+    if (p.leg === 1) {
+      if (along > -pl.F) { if (lined) p.phase = 'final'; else { p.leg = 0; } }
+      const c = Math.max(-3, Math.min(3, cross * 0.8));
+      hx = pl.ux + pl.uz * c; hz = pl.uz - pl.ux * c;
+    }
+    if (p.phase === 'approach') {
+      steer(p, dt, hx, hz, p.vmax * 0.5, floorAt(pl.touch.x, pl.touch.z) + LAND_GLIDE + 0.5, 0.9, PLANE_TURN * 2);
+      return true;
+    }
+  }
+  const ground = floorAt(pl.touch.x, pl.touch.z);
+  if (p.phase === 'final') {
+    // Follow the center line, gliding down to the touchdown point
+    const c = Math.max(-0.7, Math.min(0.7, cross * 0.9));
+    const hx = pl.ux + pl.uz * c, hz = pl.uz - pl.ux * c;
+    const want = ground + LAND_GLIDE * Math.max(0, Math.min(1.4, (-along - 0.8) / pl.F));
+    steer(p, dt, hx, hz, p.vmax * 0.45, want, 1.6, PLANE_TURN * 2);
+    if (along >= 0 || p.y <= ground + 0.02) p.phase = 'roll';
+    return true;
+  }
+  // On the ground: keep to the center line
+  const onLine = k => { p.x -= -pl.uz * cross * k; p.z -= pl.ux * cross * k; };
+  const head = Math.atan2(pl.ux, pl.uz);
+  const kk = 1 - Math.exp(-dt * 4);
+  p.h = wrap(p.h + wrap(head - p.h) * kk);
+  onLine(kk);
+  p.y += (ground - p.y) * kk;
+  if (p.phase === 'roll') {
+    const left = (pl.stop.x - p.x) * pl.ux + (pl.stop.z - p.z) * pl.uz;
+    const vStop = Math.sqrt(2 * LAND_ACCEL * Math.max(0, left));
+    p.v = Math.max(0, Math.min(p.v, vStop, p.v - 0.15 * dt));
+    if (p.v > vStop) p.v = Math.max(vStop, p.v - LAND_ACCEL * dt);
+    const step = Math.min(p.v * dt, Math.max(0, left));
+    p.x += pl.ux * step; p.z += pl.uz * step;
+    settle(p, dt);
+    if (left < 0.03 || p.v < 0.02) { p.phase = 'wait'; p.v = 0; p.wait = 6 + (p.rng ? p.rng() : 0.5) * 6; }
+    return true;
+  }
+  if (p.phase === 'wait') {
+    p.wait -= dt; settle(p, dt);
+    if (p.wait <= 0) p.phase = 'takeoff';
+    return true;
+  }
+  if (p.phase === 'takeoff') {
+    p.v = Math.min(p.vmax, p.v + LAND_ACCEL * dt);
+    p.x += pl.ux * p.v * dt; p.z += pl.uz * p.v * dt;
+    const past = (p.x - pl.lift.x) * pl.ux + (p.z - pl.lift.z) * pl.uz;
+    settle(p, dt, p.v > p.vmax * 0.6 ? -0.15 : 0);
+    if (past >= 0 || p.v >= p.vmax * 0.8) {
+      // Lift off: fly on straight ahead, climbing back to cruising height, then roam again
+      p.phase = 'fly'; p.flown = 0; p.nextLand = 30 + (p.rng ? p.rng() : 0.5) * 30; p.plan = null;
+      p.tx = Math.min(w - 2, Math.max(2, p.x + pl.ux * 12)); p.tz = Math.min(d - 2, Math.max(2, p.z + pl.uz * 12)); p.timer = 0;
+    }
+    return true;
+  }
+  return false;
+}
+export const planeState = p => p.phase || 'fly';

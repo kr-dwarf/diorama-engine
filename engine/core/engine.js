@@ -19,7 +19,7 @@ import { roadCut, railCut, doubleRailPlan } from '../roads/plans.js';
 import { createEditPreviews } from './previews.js';
 import { createTraffic } from '../systems/traffic.js';
 import { placeMover as seatMover, stepMovers, moverPose, driverStyle } from '../systems/movers.js';
-import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose } from '../systems/vessels.js';
+import { waterGrid, isWaterAt, nearestWater, seatShip, stepShips, shipPose, seatPlane, stepPlanes, planePose, runwayOf, planeState } from '../systems/vessels.js';
 import { createPalette } from '../palette/palette.js';
 import { createGround } from '../ground/ground.js';
 import { createClock } from '../systems/clock.js';
@@ -100,6 +100,7 @@ export function createEngine(canvas, opts = {}) {
   // Rails (0.31): cells, network, level crossings (with the ones closed now) and station stops
   let shadowDirty = true, shadowTick = 0; // see shadowsDue (0.31)
   let railNet = { nodes: [], edges: [] }, railGrid = null, crossings = [], closedNow = new Set(), railStops = [], railStopsDirty = true;
+  let runways = [], runwaysDirty = true;
   // Signals and bridges (0.32): signal posts before junctions (green or red now), bridge spans, the track height
   let signals = [], signalsNow = [], signalClock = 0, bridges = [], trackY = (x, z) => ground.heightAt(x, z);
   const railDecor = createRailDecor(THREE);
@@ -121,7 +122,7 @@ export function createEngine(canvas, opts = {}) {
   bus.on('dayPhase', v => details.react({ phase: v }));
   // People: the walk grid and the places people go are worked out again after each change, before the next step
   let peopleWorld = null, peopleDirty = true, peopleVer = 0;
-  const changed = () => { wake(); detailsDirty = true; peopleDirty = true; railStopsDirty = true; shadowDirty = true; listeners.forEach(fn => fn()); };
+  const changed = () => { wake(); detailsDirty = true; peopleDirty = true; railStopsDirty = true; runwaysDirty = true; shadowDirty = true; listeners.forEach(fn => fn()); };
 
   // Toolbox handed to parts: THREE, the palette, and a random source fixed per part.
   function makeCtx(key) {
@@ -698,6 +699,13 @@ export function createEngine(canvas, opts = {}) {
     if (rails.length) railDecor.build(world, rails, crossings, ground, (x, z) => !!(roadGrid && x >= 0 && z >= 0 && x < ground.width && z < ground.depth && roadGrid[z * ground.width + x]), { trackY, bridges, signals });
     else railDecor.dispose(world);
   }
+  // Runways (0.57): parts with meta.runway, where planes that land come down
+  function runwaysNow() {
+    if (!runwaysDirty) return runways;
+    runwaysDirty = false;
+    runways = [...instances.values()].filter(i => i.mod && !i.broken && i.mod.meta.runway === true).sort((a, b) => (a.entry.id < b.entry.id ? -1 : 1)).map(i => runwayOf(i.entry.at, i.fw, i.fd));
+    return runways;
+  }
   function stopsNow() {
     if (!railStopsDirty) return railStops;
     railStopsDirty = false;
@@ -928,6 +936,7 @@ export function createEngine(canvas, opts = {}) {
     } else {
       const n = [...movers.values()].filter(o => o.travel === 'air').length;
       seatPlane(m, entry.at[0], entry.at[1], planeAlt(n), ground.width, ground.depth, m.rng);
+      if (mod.meta.lands === true) m.lands = true;
     }
     let obj = null;
     try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
@@ -1112,7 +1121,7 @@ export function createEngine(canvas, opts = {}) {
     if (traffic) { const st = traffic.state; stepMovers(by('road'), dt, axis => st[axis], sharedRng); }
     if (prof) pt = lap('movers.cars', pt);
     if (wgrid) stepShips(by('water'), dt, wgrid, sharedRng);
-    stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z));
+    stepPlanes(by('air'), dt, ground.width, ground.depth, sharedRng, (x, z) => ground.heightAt(x, z), runwaysNow());
     if (prof) pt = lap('movers.boatsPlanes', pt);
     if (pctx && people.length) {
       pctx.vehicles = roads.map(mv => { const p = poseOf(mv); return { x: p.x, z: p.z, heading: p.heading, v: mv.m.v }; });
@@ -2610,7 +2619,7 @@ export function createEngine(canvas, opts = {}) {
     get stationStops() { return stopsNow().map(s => ({ ...s })); },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv) })); },
+    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv), ...(mv.travel === 'air' && mv.m.lands ? { phase: planeState(mv.m) } : {}) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     // Fixed-step world time: step(n) runs n steps of STEP seconds; stepCount is how many have run since the scene loaded.

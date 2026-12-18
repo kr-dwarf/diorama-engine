@@ -1,0 +1,22 @@
+{
+  "manifest": 1,
+  "ref": "boarding-stairs@1",
+  "file": "part.js",
+  "sha256": "1ebeac7933127120ee3b82cdf93f5b7eeb3e5b03ee6fba00942d7451bd09bb32",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 600,
+  "listens": [],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

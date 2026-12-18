@@ -1,0 +1,31 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "airport",
+  "title": { "en": "Airport", "ko": "공항" },
+  "era": "today",
+  "about": { "en": "A small airport: a runway with edge lights, a passenger terminal with a boarding bridge, a control tower with a turning radar, a hangar, a windsock and boarding stairs. Airliners fly over and now and then land on the runway, roll to a stop, wait and take off again. Baggage tugs drive about, pilots go to work in the terminal and ground crew in the hangar and the tower. Around them roads, lamps, buses, taxis, cars and people.", "ko": "작은 공항: 가장자리 등이 있는 활주로, 탑승교가 달린 여객 터미널, 레이더가 도는 관제탑, 격납고, 풍향계, 탑승 계단. 여객기가 날아다니다 이따금 활주로에 내려 멈추고, 잠시 기다렸다 다시 떠요. 수하물 견인차가 오가고, 조종사는 터미널로, 지상 근무자는 격납고와 관제탑으로 출근해요. 둘레에 도로, 가로등, 버스, 택시, 승용차, 사람." },
+  "style": "A small airport of today. Plain grey and white buildings, glass fronts, a curved terminal roof, a ribbed metal hangar, white planes with a colored tail. No airline names, logos, flags, runway numbers, letters or any writing.",
+  "parts": [
+    { "ref": "runway@1", "names": { "en": "Runway", "ko": "활주로" } },
+    { "ref": "airliner@1", "names": { "en": "Airliner", "ko": "여객기" } },
+    { "ref": "airport-terminal@1", "names": { "en": "Airport terminal", "ko": "공항 터미널" } },
+    { "ref": "control-tower@1", "names": { "en": "Control tower", "ko": "관제탑" } },
+    { "ref": "hangar@1", "names": { "en": "Hangar", "ko": "격납고" } },
+    { "ref": "windsock@1", "names": { "en": "Windsock", "ko": "풍향계" } },
+    { "ref": "boarding-stairs@1", "names": { "en": "Boarding stairs", "ko": "탑승 계단" } },
+    { "ref": "baggage-tug@1", "names": { "en": "Baggage tug", "ko": "수하물 견인차" } },
+    { "ref": "pilot@1", "names": { "en": "Pilot", "ko": "조종사" } },
+    { "ref": "ground-crew@1", "names": { "en": "Ground crew", "ko": "지상 근무자" } },
+    { "ref": "helicopter@1", "names": { "en": "Helicopter", "ko": "헬리콥터" } },
+    { "ref": "taxi@1", "names": { "en": "Taxi", "ko": "택시" } },
+    "person-basic@2",
+    "streetlamp@1",
+    "traffic-light@1",
+    "tree-basic@1",
+    "bus-stop@1",
+    "bus-basic@1",
+    "car-basic@1",
+    "bench@1"
+  ]
+}

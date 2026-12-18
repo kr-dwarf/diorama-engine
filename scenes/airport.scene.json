@@ -1,0 +1,572 @@
+{
+  "engine": "0.8",
+  "seed": 5705,
+  "ground": {
+    "width": 40,
+    "depth": 30,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          40,
+          30
+        ],
+        "type": "grass"
+      },
+      {
+        "area": [
+          8,
+          9,
+          30,
+          5
+        ],
+        "type": "path"
+      },
+      {
+        "area": [
+          8,
+          18,
+          30,
+          2
+        ],
+        "type": "path"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          0,
+          21
+        ],
+        "to": [
+          39,
+          21
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          6,
+          13
+        ],
+        "to": [
+          6,
+          21
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          6,
+          13
+        ],
+        "to": [
+          35,
+          13
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "09:10",
+      "speed": 600
+    },
+    "season": {
+      "current": "summer"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "airliner@1": "4f0c194370052e648ca4e52eba6fa037b0fd3fe2acea5323595d59c3833d9828",
+    "airport-terminal@1": "3f61379aaffb9764e37f7adb8a9f6862d9266a70e91e5cca1a18566345d7d7fd",
+    "baggage-tug@1": "0c1e40c01c05bd852e51d5d74b2a6f6a3a52958a0435e857ab4f7ab7bcbb70e1",
+    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "boarding-stairs@1": "1ebeac7933127120ee3b82cdf93f5b7eeb3e5b03ee6fba00942d7451bd09bb32",
+    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
+    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "control-tower@1": "d33ab1d1bada249b5a794c94f820a97d0a50079a79d24f588ba8dcf0fd761bae",
+    "ground-crew@1": "aa002d50c112a1708ab4325088f55fd79f9e443f1cd37d9dbdd9ea421092acde",
+    "hangar@1": "57d1ce0434041af35879cd57166d82a44e4b0160e0ee9399d65d6a2fabea97f5",
+    "helicopter@1": "17544591ea8f35c65f4044843ea51c4f98da33ba5084bde3ea5ca04ce730dad3",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+    "pilot@1": "4033efe43236fb77d75d9dc751ccaf8589dd0d4e61224bb0f42e0a57ce094061",
+    "runway@1": "a4488f5ae7e5f82397b3faa6abaaec10ab7be33a5b66bbbed49233874564acd5",
+    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "taxi@1": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+    "windsock@1": "49832c2b0144eafd76f740db20cc8fe72087a4cecb3ab9a051e4dcb3ad93029a"
+  },
+  "parts": [
+    {
+      "id": "runway-1",
+      "part": "runway@1",
+      "at": [
+        13,
+        6
+      ],
+      "rotate": 90,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "airport-terminal-2",
+      "part": "airport-terminal@1",
+      "at": [
+        11,
+        16
+      ],
+      "rotate": 0,
+      "params": {
+        "frame": 0
+      }
+    },
+    {
+      "id": "control-tower-3",
+      "part": "control-tower@1",
+      "at": [
+        26,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "hangar-4",
+      "part": "hangar@1",
+      "at": [
+        30,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "windsock-5",
+      "part": "windsock@1",
+      "at": [
+        29,
+        9
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "boarding-stairs-6",
+      "part": "boarding-stairs@1",
+      "at": [
+        16,
+        11
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "boarding-stairs-7",
+      "part": "boarding-stairs@1",
+      "at": [
+        21,
+        11
+      ],
+      "rotate": 0,
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "streetlamp-8",
+      "part": "streetlamp@1",
+      "at": [
+        8,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-9",
+      "part": "streetlamp@1",
+      "at": [
+        17,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-10",
+      "part": "streetlamp@1",
+      "at": [
+        24,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-11",
+      "part": "streetlamp@1",
+      "at": [
+        34,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-12",
+      "part": "streetlamp@1",
+      "at": [
+        10,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-13",
+      "part": "streetlamp@1",
+      "at": [
+        25,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bus-stop-14",
+      "part": "bus-stop@1",
+      "at": [
+        14,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-15",
+      "part": "bench@1",
+      "at": [
+        19,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-16",
+      "part": "bench@1",
+      "at": [
+        9,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "traffic-light-17",
+      "part": "traffic-light@1",
+      "at": [
+        4,
+        19
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-18",
+      "part": "tree-basic@1",
+      "at": [
+        2,
+        23
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3
+      }
+    },
+    {
+      "id": "tree-basic-19",
+      "part": "tree-basic@1",
+      "at": [
+        2,
+        27
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.4
+      }
+    },
+    {
+      "id": "tree-basic-20",
+      "part": "tree-basic@1",
+      "at": [
+        12,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-21",
+      "part": "tree-basic@1",
+      "at": [
+        22,
+        25
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 3.2
+      }
+    },
+    {
+      "id": "tree-basic-22",
+      "part": "tree-basic@1",
+      "at": [
+        30,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-23",
+      "part": "tree-basic@1",
+      "at": [
+        37,
+        26
+      ],
+      "rotate": 0,
+      "params": {
+        "height": 2.8
+      }
+    },
+    {
+      "id": "tree-basic-24",
+      "part": "tree-basic@1",
+      "at": [
+        2,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-25",
+      "part": "tree-basic@1",
+      "at": [
+        37,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "airliner-1",
+      "part": "airliner@1",
+      "at": [
+        6,
+        27
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "airliner-2",
+      "part": "airliner@1",
+      "at": [
+        33,
+        2
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "helicopter-1",
+      "part": "helicopter@1",
+      "at": [
+        20,
+        26
+      ],
+      "params": {}
+    },
+    {
+      "id": "tug-1",
+      "part": "baggage-tug@1",
+      "at": [
+        14,
+        13.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "tug-2",
+      "part": "baggage-tug@1",
+      "at": [
+        28,
+        12.5
+      ],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "bus-1",
+      "part": "bus-basic@1",
+      "at": [
+        10,
+        21.5
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "taxi-1",
+      "part": "taxi@1",
+      "at": [
+        24,
+        20.5
+      ],
+      "params": {}
+    },
+    {
+      "id": "car-1",
+      "part": "car-basic@1",
+      "at": [
+        32,
+        21.5
+      ],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "pilot-1",
+      "part": "pilot@1",
+      "at": [
+        4,
+        24
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 0
+      }
+    },
+    {
+      "id": "pilot-2",
+      "part": "pilot@1",
+      "at": [
+        26,
+        24
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 4,
+        "style": 1
+      }
+    },
+    {
+      "id": "crew-1",
+      "part": "ground-crew@1",
+      "at": [
+        33,
+        24
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 0,
+        "vest": 0
+      }
+    },
+    {
+      "id": "crew-2",
+      "part": "ground-crew@1",
+      "at": [
+        36,
+        23
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 2,
+        "vest": 1
+      }
+    },
+    {
+      "id": "crew-3",
+      "part": "ground-crew@1",
+      "at": [
+        28,
+        19
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 0,
+        "vest": 0
+      }
+    },
+    {
+      "id": "person-1",
+      "part": "person-basic@2",
+      "at": [
+        12,
+        19
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-2",
+      "part": "person-basic@2",
+      "at": [
+        16,
+        19
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-3",
+      "part": "person-basic@2",
+      "at": [
+        20,
+        23
+      ],
+      "params": {}
+    },
+    {
+      "id": "person-4",
+      "part": "person-basic@2",
+      "at": [
+        8,
+        24
+      ],
+      "params": {}
+    }
+  ]
+}

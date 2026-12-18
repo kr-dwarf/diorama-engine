@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "hangar@1",
+  "file": "part.js",
+  "sha256": "57d1ce0434041af35879cd57166d82a44e4b0160e0ee9399d65d6a2fabea97f5",
+  "kind": "static",
+  "footprint": [
+    3,
+    3
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "ground"
+  ],
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "airliner@1",
+  "file": "part.js",
+  "sha256": "4f0c194370052e648ca4e52eba6fa037b0fd3fe2acea5323595d59c3833d9828",
+  "kind": "mover",
+  "footprint": [
+    2,
+    4
+  ],
+  "maxHeight": 1.2,
+  "travel": "air",
+  "speed": 3.2,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

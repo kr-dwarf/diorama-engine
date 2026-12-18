@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "runway@1",
+  "file": "part.js",
+  "sha256": "a4488f5ae7e5f82397b3faa6abaaec10ab7be33a5b66bbbed49233874564acd5",
+  "kind": "static",
+  "footprint": [
+    2,
+    14
+  ],
+  "maxHeight": 0.15,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

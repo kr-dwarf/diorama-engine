@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "baggage-tug@1",
+  "file": "part.js",
+  "sha256": "0c1e40c01c05bd852e51d5d74b2a6f6a3a52958a0435e857ab4f7ab7bcbb70e1",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.6,
+  "travel": "road",
+  "speed": 1.6,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
