@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "motorcycle@2",
+  "file": "part.js",
+  "sha256": "d346b39c2ce927d9664d6680be8710844abb3da587541c627cae884c7cabe5c3",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "travel": "road",
+  "speed": 2.6,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

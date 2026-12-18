@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "clinic@2",
+  "file": "part.js",
+  "sha256": "a888e262d52507eadb48696e299b271ce0045a963f921c8a356d6b4737a57b60",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.4,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "doctor",
+    "nurse"
+  ],
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

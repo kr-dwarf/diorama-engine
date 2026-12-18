@@ -1,0 +1,39 @@
+{
+  "manifest": 1,
+  "ref": "steam-train@2",
+  "file": "part.js",
+  "sha256": "a5752079c30879590c4cc127d8b0b829658c47e628e792ff2459b990a87fa6ef",
+  "kind": "mover",
+  "footprint": [
+    1,
+    12
+  ],
+  "maxHeight": 2.1,
+  "travel": "rail",
+  "speed": 2.2,
+  "budget": 4000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "coaches": {
+      "type": "number",
+      "min": 1,
+      "max": 3,
+      "default": 2
+    },
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

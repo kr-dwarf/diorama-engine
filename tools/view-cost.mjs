@@ -23,7 +23,8 @@ export async function costs(scene, opts = {}) {
     const off = e.viewCost();
     e.setTrim(true);
     const on = e.viewCost();
-    out[name] = { off, on };
+    // 0.79: how many parts (on their own or copies drawn together) are drawn from a rough copy in this look (0.64)
+    out[name] = { off, on, rough: e.trimView().rough + (e.drawStats().far || 0) };
   }
   return out;
 }

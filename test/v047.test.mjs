@@ -11,7 +11,7 @@ import { makeEngine, root, readScene } from './headless.mjs';
 const THREE = await import(pathToFileURL(join(root, 'vendor/three.module.min.js')).href);
 const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/palette.js')).href);
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const NEW = ['convenience-store@1', 'gas-station@1', 'fire-station@1', 'vending-machine@1', 'recycling-bins@1', 'outdoor-gym@1'];
+const NEW = ['convenience-store@1', 'gas-station@1', 'fire-station@1', 'vending-machine@2', 'recycling-bins@1', 'outdoor-gym@1'];
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const empty = (w = 20, d = 20) => ({ engine: '0.8', seed: 1, ground: { width: w, depth: d }, parts: [], movers: [] });
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -39,7 +39,7 @@ test("the today's town pack holds the six new parts, named in both languages, an
 });
 
 test('the store, the filling station, the fire station and the vending machines light up after dark and in rain', async () => {
-  for (const ref of ['convenience-store@1', 'gas-station@1', 'fire-station@1', 'vending-machine@1']) {
+  for (const ref of ['convenience-store@1', 'gas-station@1', 'fire-station@1', 'vending-machine@2']) {
     const mod = await load(ref);
     const obj = build(mod);
     mod.react(obj, { dayPhase: 'day', season: 'summer', weather: 'clear' });
@@ -81,7 +81,7 @@ test('the air walker pedals swing on dry days, stay inside the cells and hang st
 });
 
 test('the store band, the station accent and the machine colors all build within their limits', async () => {
-  for (const [ref, key] of [['convenience-store@1', 'band'], ['gas-station@1', 'accent'], ['vending-machine@1', 'paint'], ['outdoor-gym@1', 'paint']]) {
+  for (const [ref, key] of [['convenience-store@1', 'band'], ['gas-station@1', 'accent'], ['vending-machine@2', 'paint'], ['outdoor-gym@1', 'paint']]) {
     const mod = await load(ref);
     for (let v = 0; v <= 2; v++) assert.ok(box(build(mod, { [key]: v })).max.y <= mod.meta.maxHeight + 1e-3, `${ref} ${key} ${v}`);
   }

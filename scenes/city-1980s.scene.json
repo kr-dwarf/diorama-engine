@@ -60,17 +60,17 @@
   },
   "pins": {
     "briquette-stack@1": "722214ea6e285bb7ed7291d272c056938f0522b17d23a11adf593b8318d1bd44",
-    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
-    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
     "corner-store@1": "72480296be615c430dac2f7f853414bd5417948c9668b4824ae47ee8f576152b",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "phone-booth@1": "1bc34addd05723704b090e4417101c1c8f91e96834f30f369224ae2e94ef4c87",
-    "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
-    "retro-car@1": "cb7332c878a9dd5c57ac238547f5ee3c1f88b31dfe5178f4e9acd84269151fbb",
-    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "phone-booth@2": "f6ffba052bb89d1ef1f705bfa260f283a9ae334d497f2977b874e7df1a8988de",
+    "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
+    "retro-car@2": "543c2bc720eed4af84565b736633f1977784c31ba256194a83af45f9f9b60b81",
+    "traffic-light@2": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
-    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a",
-    "utility-pole@1": "cfafceca8c0c72e2a4b7f2ea79c1a1e0f4e81c573f477cd30cf132cf769ce71c",
+    "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb",
+    "utility-pole@2": "3d14cce7bca2e7efa28406408bf2556f9e1b3d4e7c8a4e9b6924c043719a2192",
     "villa@1": "7a1fae31b963ece5e52f1792f429b40d8ae80c4dcf1b82bbc1e3bad4407b6ebf"
   },
   "parts": [
@@ -270,7 +270,7 @@
     },
     {
       "id": "phone-booth-1",
-      "part": "phone-booth@1",
+      "part": "phone-booth@2",
       "at": [
         18,
         15
@@ -354,7 +354,7 @@
     },
     {
       "id": "utility-pole-1",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         2,
         10
@@ -367,7 +367,7 @@
     },
     {
       "id": "utility-pole-2",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         8,
         10
@@ -380,7 +380,7 @@
     },
     {
       "id": "utility-pole-3",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         14,
         10
@@ -393,7 +393,7 @@
     },
     {
       "id": "utility-pole-4",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         20,
         10
@@ -406,7 +406,7 @@
     },
     {
       "id": "utility-pole-5",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         25,
         10
@@ -419,7 +419,7 @@
     },
     {
       "id": "utility-pole-6",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         30,
         10
@@ -432,7 +432,7 @@
     },
     {
       "id": "utility-pole-7",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         5,
         14
@@ -445,7 +445,7 @@
     },
     {
       "id": "utility-pole-8",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         11,
         14
@@ -458,7 +458,7 @@
     },
     {
       "id": "utility-pole-9",
-      "part": "utility-pole@1",
+      "part": "utility-pole@2",
       "at": [
         27,
         14
@@ -471,7 +471,7 @@
     },
     {
       "id": "traffic-light-1",
-      "part": "traffic-light@1",
+      "part": "traffic-light@2",
       "at": [
         14,
         13
@@ -481,7 +481,7 @@
     },
     {
       "id": "traffic-light-2",
-      "part": "traffic-light@1",
+      "part": "traffic-light@2",
       "at": [
         18,
         10
@@ -563,7 +563,7 @@
     },
     {
       "id": "bus-stop-1",
-      "part": "bus-stop@1",
+      "part": "bus-stop@2",
       "at": [
         22,
         10
@@ -573,7 +573,7 @@
     },
     {
       "id": "postbox-1",
-      "part": "postbox@1",
+      "part": "postbox@2",
       "at": [
         11,
         10
@@ -583,7 +583,7 @@
     },
     {
       "id": "apartment-block-1",
-      "part": "apartment-block@1",
+      "part": "apartment-block@2",
       "at": [
         2,
         2
@@ -595,7 +595,7 @@
     },
     {
       "id": "apartment-block-2",
-      "part": "apartment-block@1",
+      "part": "apartment-block@2",
       "at": [
         7,
         2
@@ -710,7 +710,7 @@
     },
     {
       "id": "police-box-1",
-      "part": "police-box@1",
+      "part": "police-box@2",
       "at": [
         8,
         14
@@ -722,7 +722,7 @@
   "movers": [
     {
       "id": "retro-car-1",
-      "part": "retro-car@1",
+      "part": "retro-car@2",
       "at": [
         6,
         12.5
@@ -733,7 +733,7 @@
     },
     {
       "id": "retro-car-2",
-      "part": "retro-car@1",
+      "part": "retro-car@2",
       "at": [
         24,
         12.5
@@ -744,7 +744,7 @@
     },
     {
       "id": "retro-car-3",
-      "part": "retro-car@1",
+      "part": "retro-car@2",
       "at": [
         16.5,
         5
@@ -755,7 +755,7 @@
     },
     {
       "id": "retro-car-4",
-      "part": "retro-car@1",
+      "part": "retro-car@2",
       "at": [
         16.5,
         19
@@ -766,7 +766,7 @@
     },
     {
       "id": "retro-car-5",
-      "part": "retro-car@1",
+      "part": "retro-car@2",
       "at": [
         28,
         12.5
@@ -777,7 +777,7 @@
     },
     {
       "id": "bus-basic-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [
         10,
         12.5
@@ -788,7 +788,7 @@
     },
     {
       "id": "truck-basic-1",
-      "part": "truck-basic@1",
+      "part": "truck-basic@2",
       "at": [
         15.5,
         20
@@ -928,7 +928,7 @@
     },
     {
       "id": "three-wheeler-1",
-      "part": "three-wheeler@1",
+      "part": "three-wheeler@2",
       "at": [
         20,
         12.5
@@ -936,7 +936,7 @@
     },
     {
       "id": "retro-bus-1",
-      "part": "retro-bus@1",
+      "part": "retro-bus@2",
       "at": [
         16.5,
         9

@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "retro-car@2",
+  "file": "part.js",
+  "sha256": "543c2bc720eed4af84565b736633f1977784c31ba256194a83af45f9f9b60b81",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.9,
+  "travel": "road",
+  "speed": 2.5,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "default": 0
+    }
+  }
+}

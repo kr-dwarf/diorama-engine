@@ -10,7 +10,7 @@ import { makeEngine, root, readScene } from './headless.mjs';
 const THREE = await import(pathToFileURL(join(root, 'vendor/three.module.min.js')).href);
 const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/palette.js')).href);
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const NEW = ['bathhouse@1', 'apartment-block@1', 'pojangmacha@1', 'playground@1', 'delivery-bike@1', 'bottle-crates@1'];
+const NEW = ['bathhouse@1', 'apartment-block@2', 'pojangmacha@1', 'playground@1', 'delivery-bike@1', 'bottle-crates@1'];
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const empty = (w = 20, d = 20) => ({ engine: '0.8', seed: 1, ground: { width: w, depth: d }, parts: [], movers: [] });
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -52,7 +52,7 @@ test('the bathhouse windows glow after dark only while it is open, and snow lies
 });
 
 test('the apartment block grows with its floors, gets a balcony per upper floor and lights its windows after dark', async () => {
-  const mod = await load('apartment-block@1');
+  const mod = await load('apartment-block@2');
   const h3 = top(build(mod, { floors: 3 })), h5 = top(build(mod, { floors: 5 }));
   assert.ok(h5 > h3 + 1.4, `three floors ${h3.toFixed(2)}, five ${h5.toFixed(2)}`);
   assert.ok(h5 <= mod.meta.maxHeight + 1e-3);

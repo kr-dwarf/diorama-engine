@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
+// 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
+const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
 
 const { metaCheck, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const mod = async ref => import(pathToFileURL(resolve(root, `parts/${ref}/part.js`)).href);
@@ -84,13 +86,13 @@ test('meta: convoy is true on a road vehicle, nothing else', () => {
 
 test('a convoy keeps together and takes the same turns; the same cars on their own drift apart', async () => {
   for (const seed of [1, 2]) {
-    const c = await drive(['military-truck@1', 'scout-car@1', 'tank@1'], seed);
+    const c = await drive(['military-truck@2', 'scout-car@2', 'tank@2'], seed);
     assert.ok(c.following > 0.95, `followers keep sight of the one in front (${c.following.toFixed(2)})`);
     assert.ok(c.together > 0.55, `close together most of the time (${c.together.toFixed(2)})`);
     assert.ok(c.sameTurns, `followers take the same roads (${JSON.stringify(c.seen)})`);
     assert.ok(c.seen[0].length >= 6, 'the column gets around, through several crossings');
     assert.ok(c.tail > 80, `the column keeps moving (${c.tail.toFixed(0)} cells)`);
-    const p = await drive(['car-basic@1', 'car-basic@1', 'car-basic@1'], seed);
+    const p = await drive(['car-basic@2', 'car-basic@2', 'car-basic@2'], seed);
     assert.ok(p.together < 0.3, `plain cars go their own ways (${p.together.toFixed(2)})`);
     assert.equal(p.following, 0);
   }
@@ -100,9 +102,10 @@ test('vehicles that are not convoy vehicles drive exactly as in 0.57', async () 
   // Positions after 30 s in two examples, recorded with the 0.57 engine
   // 0.73: people keep to pavements and crosswalks, so one walker (or a vehicle waiting for one) is elsewhere at the end; the rest is as before
   // 0.77: a walker along the road keeps to the kerb and is passed, so the bus and a car are a hundredth of a cell on
+  // 0.79: vehicles are their true size (name@2, docs/size-chart.md), start clear of crossings and wait for room past one, so the road vehicles end elsewhere; aircraft are as before
   const was = {
-    'city-hall-square': 'bus-1:22.88,17.50 car-1:23.50,12.52 car-2:25.99,17.50',
-    airport: 'airliner-1:24.04,12.79 airliner-2:16.75,22.62 helicopter-1:10.20,16.33 tug-1:11.99,12.50 tug-2:11.46,21.50 bus-1:15.06,20.50 taxi-1:4.25,21.50 car-1:2.55,21.50',
+    'city-hall-square': 'bus-1:23.44,17.12 car-1:23.50,10.87 car-2:26.41,17.53',
+    airport: 'airliner-1:24.04,12.79 airliner-2:16.75,22.62 helicopter-1:10.20,16.33 tug-1:11.99,12.50 tug-2:11.88,21.50 bus-1:15.18,20.50 taxi-1:3.75,21.50 car-1:1.00,21.69',
   };
   for (const [name, line] of Object.entries(was)) {
     const e = makeEngine(); await e.loadScene(readScene(name));
@@ -115,12 +118,12 @@ test('vehicles that are not convoy vehicles drive exactly as in 0.57', async () 
 
 test('soldiers drill at the barracks, stand guard at the guard post and train on the course', async () => {
   const e = makeEngine(); await e.loadScene(flat());
-  assert.ok((await e.place('barracks@1', { gx: 2, gz: 2 })).ok);
+  assert.ok((await e.place('barracks@2', { gx: 2, gz: 2 })).ok);
   assert.ok((await e.place('guard-post@1', { gx: 10, gz: 2 })).ok);
   assert.ok((await e.place('obstacle-course@1', { gx: 14, gz: 2 })).ok);
   for (const [x, z] of [[4.5, 12.5], [8.5, 14.5], [12.5, 12.5], [16.5, 14.5], [6.5, 17.5]]) assert.ok((await e.place('soldier@1', { gx: x, gz: z })).ok);
   assert.deepEqual(e.brokenList(), []);
-  const places = new Set(['barracks@1', 'guard-post@1', 'obstacle-course@1'].map(p => idOf(e, p)));
+  const places = new Set(['barracks@2', 'guard-post@1', 'obstacle-course@1'].map(p => idOf(e, p)));
   e.clock.set(9.6);
   const at = new Set();
   until(e, e => {
@@ -133,9 +136,9 @@ test('soldiers drill at the barracks, stand guard at the guard post and train on
 test('packs: an Army base pack, and today and eighties gain a few army parts; old eras do not', () => {
   const index = JSON.parse(readFileSync(resolve(root, 'packs/index.json'), 'utf8'));
   assert.ok(index.packs.includes('military'));
-  for (const ref of NEW) assert.ok(pack('military').includes(`${ref}@1`), `military has ${ref}`);
-  for (const n of ['today', 'eighties']) for (const ref of ['military-truck@1', 'soldier@1', 'guard-post@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
-  for (const n of ['joseon', 'medieval', 'future']) for (const ref of NEW) assert.ok(!pack(n).includes(`${ref}@1`), `${n} has no ${ref}`);
+  for (const ref of NEW) assert.ok(pack('military').includes(now(ref)), `military has ${ref}`);
+  for (const n of ['today', 'eighties']) for (const ref of ['military-truck@2', 'soldier@1', 'guard-post@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
+  for (const n of ['joseon', 'medieval', 'future']) for (const ref of NEW) assert.ok(!pack(n).includes(now(ref)), `${n} has no ${ref}`);
 });
 
 test('the Army base example loads whole, with soldiers at work and its convoys keeping together', async () => {

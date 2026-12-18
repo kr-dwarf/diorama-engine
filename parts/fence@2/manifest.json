@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "fence@2",
+  "file": "part.js",
+  "sha256": "b26c06e1a6f6f503922a8aa467d69f97998529ae730566026be2ffcbb78ba4ce",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.7,
+  "joins": "fence",
+  "budget": 900,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

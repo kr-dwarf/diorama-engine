@@ -17,7 +17,7 @@
  ],
  "items": [
   {
-   "ref": "signal-box@1",
+   "ref": "signal-box@2",
    "at": [
     0,
     0
@@ -140,28 +140,28 @@
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     0,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     1,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     2,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     3,
     4
@@ -175,35 +175,35 @@
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     5,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     6,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     7,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     8,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     9,
     4

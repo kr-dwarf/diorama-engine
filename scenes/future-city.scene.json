@@ -81,25 +81,25 @@
     }
   },
   "pins": {
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
-    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
-    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
-    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+    "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
     "charger@1": "119a4243baa0aa5d9336161b7f562b4bb31c7c2fdc7bac07882c15f2a26a54fd",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "drone-pad@1": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
-    "glass-tower@1": "d0f6274bcd4901e28970daf52dc2dc6bc77dddefa8fab6a50416a91480411973",
+    "glass-tower@2": "c7dbed3d5657c32575b7932757d2b505d667f83ac30841ad1018daf3ea5bc5cf",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "school@1": "dcdd02e4095da6a8764861789eea9ff0f53a017810ef0dead4e5d1785c9bf7ee",
-    "shuttle@1": "d3aef132aa3704c5f3fad80c2cee0b095778b85450311babe97454809c0fd36e",
+    "school@2": "0b8e885e4d0a2810308e0393a900e491d9c93b36a3ac7facb5c5130483e2cb54",
+    "shuttle@2": "fcb93c9ae3cf6ae81c46d03dc1772779d7a6fe5318f1cd1f67703ca3fd9e2a89",
     "smart-kiosk@1": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
   },
   "parts": [
     {
       "id": "glass-tower-1",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         2,
         4
@@ -112,7 +112,7 @@
     },
     {
       "id": "glass-tower-2",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         6,
         4
@@ -125,7 +125,7 @@
     },
     {
       "id": "glass-tower-3",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         15,
         4
@@ -138,7 +138,7 @@
     },
     {
       "id": "glass-tower-4",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         19,
         4
@@ -151,7 +151,7 @@
     },
     {
       "id": "glass-tower-5",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         27,
         4
@@ -164,7 +164,7 @@
     },
     {
       "id": "glass-tower-6",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         31,
         4
@@ -177,7 +177,7 @@
     },
     {
       "id": "glass-tower-7",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         2,
         11
@@ -190,7 +190,7 @@
     },
     {
       "id": "glass-tower-8",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         6,
         11
@@ -203,7 +203,7 @@
     },
     {
       "id": "glass-tower-9",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         27,
         11
@@ -216,7 +216,7 @@
     },
     {
       "id": "glass-tower-10",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         31,
         11
@@ -229,7 +229,7 @@
     },
     {
       "id": "glass-tower-11",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         2,
         22
@@ -242,7 +242,7 @@
     },
     {
       "id": "glass-tower-12",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         27,
         22
@@ -255,7 +255,7 @@
     },
     {
       "id": "glass-tower-13",
-      "part": "glass-tower@1",
+      "part": "glass-tower@2",
       "at": [
         31,
         22
@@ -268,7 +268,7 @@
     },
     {
       "id": "school-1",
-      "part": "school@1",
+      "part": "school@2",
       "at": [
         16,
         11
@@ -308,7 +308,7 @@
     },
     {
       "id": "bench-1",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         17,
         16
@@ -318,7 +318,7 @@
     },
     {
       "id": "bench-2",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         19,
         16
@@ -444,7 +444,7 @@
     },
     {
       "id": "streetlamp-1",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         10,
         6
@@ -454,7 +454,7 @@
     },
     {
       "id": "streetlamp-2",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         22,
         6
@@ -464,7 +464,7 @@
     },
     {
       "id": "streetlamp-3",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         10,
         17
@@ -474,7 +474,7 @@
     },
     {
       "id": "streetlamp-4",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         22,
         21
@@ -484,7 +484,7 @@
     },
     {
       "id": "streetlamp-5",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         34,
         17
@@ -494,7 +494,7 @@
     },
     {
       "id": "streetlamp-6",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         1,
         10
@@ -504,7 +504,7 @@
     },
     {
       "id": "bus-stop-1",
-      "part": "bus-stop@1",
+      "part": "bus-stop@2",
       "at": [
         18,
         10
@@ -701,7 +701,7 @@
     },
     {
       "id": "clinic-1",
-      "part": "clinic@1",
+      "part": "clinic@2",
       "at": [
         2,
         9
@@ -863,7 +863,7 @@
     },
     {
       "id": "shuttle-1",
-      "part": "shuttle@1",
+      "part": "shuttle@2",
       "at": [
         5,
         8.5
@@ -874,7 +874,7 @@
     },
     {
       "id": "shuttle-2",
-      "part": "shuttle@1",
+      "part": "shuttle@2",
       "at": [
         30,
         19.5
@@ -885,7 +885,7 @@
     },
     {
       "id": "shuttle-3",
-      "part": "shuttle@1",
+      "part": "shuttle@2",
       "at": [
         12.5,
         23
@@ -896,7 +896,7 @@
     },
     {
       "id": "shuttle-4",
-      "part": "shuttle@1",
+      "part": "shuttle@2",
       "at": [
         24.5,
         4
@@ -907,7 +907,7 @@
     },
     {
       "id": "car-basic-1",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         18,
         8.5
@@ -919,7 +919,7 @@
     },
     {
       "id": "car-basic-2",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         6,
         19.5
@@ -931,7 +931,7 @@
     },
     {
       "id": "bus-basic-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [
         33,
         8.5
@@ -942,7 +942,7 @@
     },
     {
       "id": "air-taxi-1",
-      "part": "air-taxi@1",
+      "part": "air-taxi@2",
       "at": [
         20,
         12
@@ -958,7 +958,7 @@
     },
     {
       "id": "ambulance-1",
-      "part": "ambulance@1",
+      "part": "ambulance@2",
       "at": [
         10,
         8

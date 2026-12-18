@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "guardrail@2",
+  "file": "part.js",
+  "sha256": "b0904e347d177e68e259cdafd0c0117007b9e56c6ed234febb43e7388347c2bf",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.4,
+  "joins": "guardrail",
+  "joinsDiagonal": true,
+  "budget": 700,
+  "listens": [
+    "season"
+  ],
+  "params": {
+    "shape": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

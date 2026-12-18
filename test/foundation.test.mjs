@@ -122,19 +122,20 @@ test('released parts carry a manifest that matches their file', async () => {
   }
 });
 
+// 0.79: small town drives the true-size bus (bus-basic@2, docs/size-chart.md)
 test('saved scenes pin their parts, and a part that changed is not used', async () => {
   const e = makeEngine(); await e.loadScene(readScene('small-town'));
   const saved = e.serialize();
   assert.equal(saved.engine, '0.8');
   assert.equal(saved.pins['tree-basic@1'], frozen['tree-basic@1']);
-  assert.equal(saved.pins['bus-basic@1'], frozen['bus-basic@1']);
+  assert.equal(saved.pins['bus-basic@2'], frozen['bus-basic@2']);
   const ok = makeEngine(); await ok.loadScene(saved);
   assert.deepEqual(ok.brokenList(), []);
   const bad = makeEngine();
-  const r = await bad.loadScene({ ...saved, pins: { ...saved.pins, 'tree-basic@1': 'a'.repeat(64), 'bus-basic@1': 'b'.repeat(64) } });
+  const r = await bad.loadScene({ ...saved, pins: { ...saved.pins, 'tree-basic@1': 'a'.repeat(64), 'bus-basic@2': 'b'.repeat(64) } });
   const trees = saved.parts.filter(p => p.part === 'tree-basic@1').length;
   assert.equal(bad.brokenList().length, trees, 'every tree shows as a gray box');
-  assert.equal(bad.moversState().filter(m => m.part === 'bus-basic@1').length, 0, 'buses with the wrong pin are left out');
+  assert.equal(bad.moversState().filter(m => m.part === 'bus-basic@2').length, 0, 'buses with the wrong pin are left out');
   assert.ok(r.reports.find(x => x.ref === 'tree-basic@1').checks.some(c => c.id === 'pin' && !c.ok));
   assert.equal(bad.serialize().pins['tree-basic@1'], 'a'.repeat(64), 'the pin is kept, not quietly replaced');
 });

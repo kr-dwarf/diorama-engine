@@ -25,42 +25,42 @@
    "rotate": 270
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     4,
     0
    ]
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     5,
     0
    ]
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     6,
     0
    ]
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     7,
     0
    ]
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     8,
     0
    ]
   },
   {
-   "ref": "noise-barrier@1",
+   "ref": "noise-barrier@2",
    "at": [
     9,
     0
@@ -77,14 +77,14 @@
    }
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     2,
     2
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     3,
     2
@@ -128,21 +128,21 @@
    ]
   },
   {
-   "ref": "bus-stop@1",
+   "ref": "bus-stop@2",
    "at": [
     0,
     4
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     3,
     4
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     7,
     4

@@ -15,25 +15,25 @@ const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
 // pack → [ref, travel]
 const NEW = {
-  today: [['taxi@1', 'road'], ['helicopter@1', 'air']],
-  joseon: [['ox-cart@1', 'road'], ['sail-boat@1', 'water']],
-  eighties: [['three-wheeler@1', 'road'], ['retro-bus@1', 'road']],
-  medieval: [['horse-cart@1', 'road'], ['cog-ship@1', 'water']],
-  seaside: [['car-ferry@1', 'water'], ['seaplane@1', 'air']],
-  future: [['air-taxi@1', 'air'], ['cargo-pod@1', 'road']],
-  railway: [['container-truck@1', 'road']],
-  'steam-railway': [['biplane@1', 'air'], ['paddle-steamer@1', 'water']],
+  today: [['taxi@2', 'road'], ['helicopter@2', 'air']],
+  joseon: [['ox-cart@1', 'road'], ['sail-boat@2', 'water']],
+  eighties: [['three-wheeler@2', 'road'], ['retro-bus@2', 'road']],
+  medieval: [['horse-cart@1', 'road'], ['cog-ship@2', 'water']],
+  seaside: [['car-ferry@2', 'water'], ['seaplane@2', 'air']],
+  future: [['air-taxi@2', 'air'], ['cargo-pod@1', 'road']],
+  railway: [['container-truck@2', 'road']],
+  'steam-railway': [['biplane@2', 'air'], ['paddle-steamer@2', 'water']],
 };
 const ALL = Object.values(NEW).flat();
 const SCENES = {
-  'small-town': ['taxi@1', 'helicopter@1'],
-  'joseon-village': ['sail-boat@1'],
-  'city-1980s': ['three-wheeler@1', 'retro-bus@1'],
-  'medieval-village': ['cog-ship@1'],
-  'seaside-town': ['car-ferry@1', 'seaplane@1'],
-  'future-city': ['air-taxi@1', 'cargo-pod@1'],
-  'railway-town': ['container-truck@1'],
-  'steam-valley': ['biplane@1', 'paddle-steamer@1'],
+  'small-town': ['taxi@2', 'helicopter@2'],
+  'joseon-village': ['sail-boat@2'],
+  'city-1980s': ['three-wheeler@2', 'retro-bus@2'],
+  'medieval-village': ['cog-ship@2'],
+  'seaside-town': ['car-ferry@2', 'seaplane@2'],
+  'future-city': ['air-taxi@2', 'cargo-pod@1'],
+  'railway-town': ['container-truck@2'],
+  'steam-valley': ['biplane@2', 'paddle-steamer@2'],
 };
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -95,7 +95,7 @@ test('the lights come on after dark and in fog, and the biplane carries none', a
     const obj = build(mod);
     mod.react(obj, { dayPhase: 'day', weather: 'clear', season: 'summer', time: 12 });
     const day = glow(obj);
-    if (ref === 'biplane@1') {
+    if (ref === 'biplane@2') {
       assert.deepEqual(mod.meta.listens, []);
       continue;
     }
@@ -133,7 +133,7 @@ test('the scenes put the new movers to work and load them all', async () => {
     e.clock.set(21);
     for (let i = 0; i < 10; i++) e.step(1);
   }
-  assert.ok(!readScene('medieval-village').movers.some(m => m.part === 'boat-basic@1'), 'the medieval river has no modern boat');
+  assert.ok(!readScene('medieval-village').movers.some(m => m.part === 'boat-basic@2'), 'the medieval river has no modern boat');
 });
 
 test('a road cart cannot be put where there is no road, and a boat not on dry land', async () => {
@@ -141,7 +141,7 @@ test('a road cart cannot be put where there is no road, and a boat not on dry la
   await e.loadScene(readScene('joseon-village'));
   const n = e.moverCount;
   const s = readScene('joseon-village');
-  s.movers = [...s.movers, { id: 'x', part: 'ox-cart@1', at: [15, 15] }, { id: 'y', part: 'sail-boat@1', at: [15, 15] }];
+  s.movers = [...s.movers, { id: 'x', part: 'ox-cart@1', at: [15, 15] }, { id: 'y', part: 'sail-boat@2', at: [15, 15] }];
   const f = makeEngine();
   const r = await f.loadScene(s);
   assert.equal(r.skipped, 2);

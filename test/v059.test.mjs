@@ -9,6 +9,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
+// 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
+const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
 
 const { metaCheck } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const S = await import(pathToFileURL(resolve(root, 'engine/roads/spans.js')).href);
@@ -104,7 +106,7 @@ test('a tunnel flag keeps through save, cut and replay; scenes without one are u
 });
 
 test('vehicles drive over the bridges and out of sight through the tunnel', async () => {
-  const movers = [{ id: 'c1', part: 'car-basic@1', at: [3, 15.5] }, { id: 'c2', part: 'bus-basic@1', at: [40, 14.5] }];
+  const movers = [{ id: 'c1', part: 'car-basic@2', at: [3, 15.5] }, { id: 'c2', part: 'bus-basic@2', at: [40, 14.5] }];
   const e = makeEngine(); await e.loadScene(riverScene({ roads: [across({ tunnel: true }), { from: [1, 2], to: [1, 28], width: 2 }, { from: [43, 2], to: [43, 28], width: 2 }, { from: [1, 2], to: [43, 2], width: 2 }], movers }));
   let hidden = 0, high = 0, n = 0, wet = 0;
   for (let i = 0; i < 20 * 200; i++) {
@@ -133,7 +135,7 @@ test('boats pass under the middle of a long bridge but not under a low one or th
   assert.equal(wg.water[15 * w + 34], 0, 'no boats under the low stream bridge');
   assert.equal(wg.water[5 * w + 34], 1, 'the stream elsewhere is still water');
   // A boat sailing up the river gets past the bridge
-  const f = makeEngine(); await f.loadScene(riverScene({ hill: false, roads: [across()], movers: [{ id: 'b1', part: 'sail-boat@1', at: [23.5, 3] }] }));
+  const f = makeEngine(); await f.loadScene(riverScene({ hill: false, roads: [across()], movers: [{ id: 'b1', part: 'sail-boat@2', at: [23.5, 3] }] }));
   let maxZ = 0;
   for (let i = 0; i < 20 * 240; i++) { f.stepTraffic(0.05); const b = f.moversState().find(m => m.id === 'b1'); if (b) maxZ = Math.max(maxZ, b.pos.z); }
   assert.ok(maxZ > 18, `the boat sails on past the bridge (${maxZ.toFixed(1)})`);
@@ -174,9 +176,9 @@ test('the eight new parts pass the contract and are frozen; the vehicles fit the
 test('packs: a Tunnels and bridges pack, and today gains the motorcycle and the tanker', () => {
   const index = JSON.parse(readFileSync(resolve(root, 'packs/index.json'), 'utf8'));
   assert.ok(index.packs.includes('roads'));
-  for (const ref of NEW) assert.ok(pack('roads').includes(`${ref}@1`), `roads has ${ref}`);
-  for (const ref of ['motorcycle@1', 'tanker-truck@1']) assert.ok(pack('today').includes(ref));
-  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(`${ref}@1`), `${n} has no ${ref}`);
+  for (const ref of NEW) assert.ok(pack('roads').includes(now(ref)), `roads has ${ref}`);
+  for (const ref of ['motorcycle@2', 'tanker-truck@2']) assert.ok(pack('today').includes(ref));
+  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(now(ref)), `${n} has no ${ref}`);
 });
 
 test('the Tunnels and bridges example loads whole and its traffic crosses both bridges and the tunnel', async () => {
@@ -208,9 +210,10 @@ test('the Tunnels and bridges example loads whole and its traffic crosses both b
 test('vehicles in scenes without bridges or tunnels drive exactly as in 0.58', async () => {
   // 0.73: people keep to pavements and crosswalks, so one walker (or a vehicle waiting for one) is elsewhere at the end; the rest is as before
   // 0.77: a walker along the road keeps to the kerb and is passed, so the bus and a car are a hundredth of a cell on
+  // 0.79: vehicles are their true size (name@2, docs/size-chart.md), start clear of crossings and wait for room past one, so the road vehicles end elsewhere; aircraft are as before
   const was = {
-    'city-hall-square': 'bus-1:22.88,17.50 car-1:23.50,12.52 car-2:25.99,17.50',
-    airport: 'airliner-1:24.04,12.79 airliner-2:16.75,22.62 helicopter-1:10.20,16.33 tug-1:11.99,12.50 tug-2:11.46,21.50 bus-1:15.06,20.50 taxi-1:4.25,21.50 car-1:2.55,21.50',
+    'city-hall-square': 'bus-1:23.44,17.12 car-1:23.50,10.87 car-2:26.41,17.53',
+    airport: 'airliner-1:24.04,12.79 airliner-2:16.75,22.62 helicopter-1:10.20,16.33 tug-1:11.99,12.50 tug-2:11.88,21.50 bus-1:15.18,20.50 taxi-1:3.75,21.50 car-1:1.00,21.69',
   };
   for (const [name, line] of Object.entries(was)) {
     const e = makeEngine(); await e.loadScene(readScene(name));
@@ -226,7 +229,7 @@ test('a road drawn a cell short of the next one on its line joins it, so cars dr
   const e = makeEngine(); await e.loadScene(riverScene({ hill: false }));
   for (const [a, b] of [[2, 18], [19, 30], [31, 42]]) assert.equal(e.addRoad({ gx: a, gz: 15 }, { gx: b, gz: 15 }, 2).ok, true);
   assert.deepEqual(e.serialize().ground.roads, [{ from: [2, 15], to: [42, 15], width: 2 }]);
-  assert.equal((await e.place('car-basic@1', { gx: 24, gz: 15 }, {})).ok, true);
+  assert.equal((await e.place('car-basic@2', { gx: 24, gz: 15 }, {})).ok, true);
   let lo = 99, hi = -99;
   for (let i = 0; i < 2400; i++) { e.stepTraffic(0.05); const p = e.moversState()[0].pos; lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); }
   assert.ok(lo < 18 && hi > 30, `the car leaves the bridge (${lo.toFixed(1)}..${hi.toFixed(1)})`);
@@ -260,19 +263,19 @@ test('guardrails join into one rail: in a row, round a corner and on a slant', a
   const e = makeEngine(); await e.loadScene(riverScene({ hill: false, river: [60, 60], stream: [60, 60] }));
   const sides = id => e.describe({ kind: 'part', id }).joins.sides.slice().sort();
   const at = (x, z) => e.serialize().parts.find(p => p.at[0] === x && p.at[1] === z).id;
-  await e.placeRow('guardrail@1', { gx: 2.5, gz: 2.5 }, { gx: 6.5, gz: 2.5 });
-  await e.placeRow('guardrail@1', { gx: 6.5, gz: 3.5 }, { gx: 6.5, gz: 5.5 }, {}, 90);
+  await e.placeRow('guardrail@2', { gx: 2.5, gz: 2.5 }, { gx: 6.5, gz: 2.5 });
+  await e.placeRow('guardrail@2', { gx: 6.5, gz: 3.5 }, { gx: 6.5, gz: 5.5 }, {}, 90);
   assert.deepEqual(sides(at(2, 2)), ['+x']);
   assert.deepEqual(sides(at(4, 2)), ['+x', '-x']);
   assert.deepEqual(sides(at(6, 2)), ['+z', '-x']);
-  await e.placeRow('guardrail@1', { gx: 10.5, gz: 10.5 }, { gx: 14.5, gz: 14.5 });
+  await e.placeRow('guardrail@2', { gx: 10.5, gz: 10.5 }, { gx: 14.5, gz: 14.5 });
   assert.deepEqual(sides(at(10, 10)), ['+x+z']);
   assert.deepEqual(sides(at(12, 12)), ['+x+z', '-x-z']);
   // A corner neighbor that is already joined through a side cell is not joined twice
   assert.ok(!sides(at(6, 3)).includes('-x-z'));
   assert.deepEqual(e.brokenList(), []);
   // In the part's own frame: a turned guardrail is told of its corners turned too
-  const g = await mod('guardrail@1');
+  const g = await mod('guardrail@2');
   const THREE = await import(pathToFileURL(resolve(root, 'vendor/three.module.min.js')).href);
   const ctx = j => ({ THREE, mat: () => new THREE.MeshStandardMaterial(), joins: j });
   const arms = j => g.build(ctx(j), {}).children.filter(c => c.isGroup).length;

@@ -32,11 +32,11 @@ test('meta: emergency is fire or medical on a road vehicle, nothing else; the tw
   assert.ok(!metaCheck({ ...car, emergency: 'police' }).ok);
   assert.ok(!metaCheck({ ...car, travel: 'air', emergency: 'medical' }).ok, 'not a helicopter');
   assert.ok(!metaCheck({ ...base, emergency: 'fire' }).ok, 'not a static part');
-  assert.equal((await mod('fire-engine@1')).meta.emergency, 'fire');
-  assert.equal((await mod('ambulance@1')).meta.emergency, 'medical');
+  assert.equal((await mod('fire-engine@2')).meta.emergency, 'fire');
+  assert.equal((await mod('ambulance@2')).meta.emergency, 'medical');
   const st = readScene('small-town').movers.map(m => m.part);
-  assert.ok(st.includes('fire-engine@1') && st.includes('ambulance@1'), 'small town has both');
-  assert.ok(readScene('future-city').movers.some(m => m.part === 'ambulance@1'), 'future city has an ambulance');
+  assert.ok(st.includes('fire-engine@2') && st.includes('ambulance@2'), 'small town has both');
+  assert.ok(readScene('future-city').movers.some(m => m.part === 'ambulance@2'), 'future city has an ambulance');
 });
 
 test('delivery vehicles go round the shops in the daytime and drop goods off', async () => {

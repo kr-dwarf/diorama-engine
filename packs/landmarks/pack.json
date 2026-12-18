@@ -20,19 +20,19 @@
     { "ref": "tour-guide@1", "names": { "en": "Tour guide", "ko": "관광 안내원" } },
     "person-basic@2",
     "child@2",
-    "bench@1",
-    "streetlamp@1",
+    "bench@2",
+    "streetlamp@2",
     "fountain@1",
     "planter@1",
     "tree-basic@1",
     "palm-tree@1",
     "cherry-tree@1",
     "pine-tree@1",
-    "bus-stop@1",
-    "bus-basic@1",
-    "car-basic@1",
-    "taxi@1",
-    "boat-basic@1",
-    "plane-basic@1"
+    "bus-stop@2",
+    "bus-basic@2",
+    "car-basic@2",
+    "taxi@2",
+    "boat-basic@2",
+    "plane-basic@2"
   ]
 }

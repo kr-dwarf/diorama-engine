@@ -27,14 +27,14 @@
    }
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     3,
     0
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     3,
     5
@@ -48,14 +48,14 @@
    ]
   },
   {
-   "ref": "phone-booth@1",
+   "ref": "phone-booth@2",
    "at": [
     7,
     0
    ]
   },
   {
-   "ref": "postbox@1",
+   "ref": "postbox@2",
    "at": [
     8,
     0
@@ -72,14 +72,14 @@
    }
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     5,
     3
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     6,
     3
@@ -93,14 +93,14 @@
    ]
   },
   {
-   "ref": "bus-stop@1",
+   "ref": "bus-stop@2",
    "at": [
     4,
     5
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     7,
     5
@@ -114,7 +114,7 @@
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     11,
     5

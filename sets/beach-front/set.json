@@ -17,7 +17,7 @@
  ],
  "items": [
   {
-   "ref": "seafood-restaurant@1",
+   "ref": "seafood-restaurant@2",
    "at": [
     0,
     0
@@ -27,7 +27,7 @@
    }
   },
   {
-   "ref": "seafood-restaurant@1",
+   "ref": "seafood-restaurant@2",
    "at": [
     2,
     0
@@ -68,28 +68,28 @@
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     8,
     0
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     0,
     1
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     2,
     1
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     3,
     1

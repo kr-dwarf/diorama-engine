@@ -87,12 +87,12 @@
   },
   "pins": {
     "beach-hut@1": "c2ea7b7f06e1062f9193e19a288b76d4cb912a72984700cd18de8d8d282fa26b",
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
-    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+    "boat-basic@2": "5b2a2e029dd5a891373693f341fdbacf22ca1ed4ff609930dfaafee1ff59700d",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
-    "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
+    "fence@2": "b26c06e1a6f6f503922a8aa467d69f97998529ae730566026be2ffcbb78ba4ce",
     "fish-market@1": "6612723ca653a96e64b436820947922c557e7f3f4f6ab4255474c698cfb09e1c",
-    "fishing-boat@1": "5ba7b0bf7b7200230a78a93905e0a87d16da4143729b5616e85f3ce3059d01b9",
+    "fishing-boat@2": "b00d1a4c71fc3c20e9212fa59bc0b66944638c96508870f6be0d6877fda817c0",
     "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
     "lighthouse@1": "5a1177aecac2584d18ef2a5f2bccfc65f5c4da8a10a7a7ea726314798620b353",
@@ -100,8 +100,8 @@
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
     "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
-    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a"
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb"
   },
   "parts": [
     {
@@ -319,7 +319,7 @@
     },
     {
       "id": "bench-1",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         12,
         12
@@ -329,7 +329,7 @@
     },
     {
       "id": "bench-2",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         25,
         12
@@ -339,7 +339,7 @@
     },
     {
       "id": "streetlamp-1",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         1,
         11
@@ -349,7 +349,7 @@
     },
     {
       "id": "streetlamp-2",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         13,
         11
@@ -359,7 +359,7 @@
     },
     {
       "id": "streetlamp-3",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         26,
         11
@@ -369,7 +369,7 @@
     },
     {
       "id": "streetlamp-4",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         34,
         11
@@ -487,7 +487,7 @@
     },
     {
       "id": "fence-1",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         7,
         7
@@ -510,7 +510,7 @@
     },
     {
       "id": "seafood-restaurant-1",
-      "part": "seafood-restaurant@1",
+      "part": "seafood-restaurant@2",
       "at": [
         22,
         11
@@ -752,7 +752,7 @@
     },
     {
       "id": "fishing-boat-1",
-      "part": "fishing-boat@1",
+      "part": "fishing-boat@2",
       "at": [
         8.5,
         24.5
@@ -763,7 +763,7 @@
     },
     {
       "id": "fishing-boat-2",
-      "part": "fishing-boat@1",
+      "part": "fishing-boat@2",
       "at": [
         20.5,
         25.5
@@ -774,7 +774,7 @@
     },
     {
       "id": "fishing-boat-3",
-      "part": "fishing-boat@1",
+      "part": "fishing-boat@2",
       "at": [
         28.5,
         23.5
@@ -785,7 +785,7 @@
     },
     {
       "id": "boat-basic-1",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [
         14.5,
         25.5
@@ -797,7 +797,7 @@
     },
     {
       "id": "truck-basic-1",
-      "part": "truck-basic@1",
+      "part": "truck-basic@2",
       "at": [
         6,
         9.5
@@ -809,7 +809,7 @@
     },
     {
       "id": "car-ferry-1",
-      "part": "car-ferry@1",
+      "part": "car-ferry@2",
       "at": [
         12,
         27
@@ -817,7 +817,7 @@
     },
     {
       "id": "seaplane-1",
-      "part": "seaplane@1",
+      "part": "seaplane@2",
       "at": [
         22,
         20

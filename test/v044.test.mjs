@@ -10,7 +10,7 @@ import { makeEngine, root, readScene } from './headless.mjs';
 const THREE = await import(pathToFileURL(join(root, 'vendor/three.module.min.js')).href);
 const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/palette.js')).href);
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const NEW = ['signal-box@1', 'semaphore@1', 'oil-lamp@1', 'platform-cart@1', 'coal-stage@1', 'goods-shed@1'];
+const NEW = ['signal-box@2', 'semaphore@1', 'oil-lamp@1', 'platform-cart@1', 'coal-stage@1', 'goods-shed@1'];
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const empty = (w = 20, d = 20) => ({ engine: '0.8', seed: 1, ground: { width: w, depth: d }, parts: [], movers: [] });
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -38,7 +38,7 @@ test('the steam railway pack holds the six new parts, named in both languages, a
 });
 
 test('the signal box windows light after dark and in fog, and snow lies on its roof in winter', async () => {
-  const mod = await load('signal-box@1');
+  const mod = await load('signal-box@2');
   const obj = build(mod);
   mod.react(obj, { dayPhase: 'day', season: 'summer', weather: 'clear' });
   assert.equal(obj.userData.glass.emissive.getHex(), 0);

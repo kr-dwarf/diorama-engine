@@ -1,0 +1,33 @@
+{
+  "manifest": 1,
+  "ref": "car-basic@2",
+  "file": "part.js",
+  "sha256": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.85,
+  "travel": "road",
+  "speed": 2.8,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0
+    },
+    "style": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

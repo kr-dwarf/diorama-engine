@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "camper-van@2",
+  "file": "part.js",
+  "sha256": "f1f2aa62abf3114fe933223aef98d1b3e0ea9835ab48fd0c1b8dc0de1f4d08fa",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1,
+  "travel": "road",
+  "speed": 1.9,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

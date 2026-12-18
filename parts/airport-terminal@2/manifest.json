@@ -1,0 +1,34 @@
+{
+  "manifest": 1,
+  "ref": "airport-terminal@2",
+  "file": "part.js",
+  "sha256": "41b07fabd895ae2662e63d2d09009c41b0634b63ae488ee1acfea51910434f0b",
+  "kind": "static",
+  "footprint": [
+    4,
+    2
+  ],
+  "maxHeight": 1.7,
+  "does": [
+    "work",
+    "wait",
+    "sit"
+  ],
+  "jobs": [
+    "pilot"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "frame": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

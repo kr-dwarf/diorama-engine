@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "seafood-restaurant@2",
+  "file": "part.js",
+  "sha256": "5b7a7ec82c30c428bda8b0e7d078a043dc1eeaa22bee61b8bcedecb4e178ffb1",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.5,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

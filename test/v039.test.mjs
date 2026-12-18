@@ -118,7 +118,10 @@ test('the example scenes draw exactly as before from all three looks', async () 
     const c = await costs(JSON.parse(readFileSync(join(root, 'scenes', f), 'utf8')));
     for (const [v] of VIEWS) {
       // 0.40: the picture is the same; the shadow pass may only get lighter
-      assert.equal(c[v].on.triangles, c[v].off.triangles, `${f} ${v}`);
+      // 0.79: a few small parts are their true size now (postbox@2 is half as tall), so from the whole ground some are a
+      // few pixels across and drawn from their rough copy, as any small far part is (0.64); only those lose triangles
+      if (c[v].rough) assert.ok(c[v].on.triangles <= c[v].off.triangles && c[v].off.triangles - c[v].on.triangles < 400 * c[v].rough, `${f} ${v}`);
+      else assert.equal(c[v].on.triangles, c[v].off.triangles, `${f} ${v}`);
       assert.equal(c[v].on.copies, c[v].off.copies, `${f} ${v}`);
       if (c[v].on.shadow) assert.ok(c[v].on.shadow.triangles <= c[v].off.shadow.triangles, `${f} ${v} shadow`);
     }

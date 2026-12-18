@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
+// 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
+const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
 
 const { metaCheck, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const mod = async ref => import(pathToFileURL(resolve(root, `parts/${ref}/part.js`)).href);
@@ -35,7 +37,7 @@ test('the ten new parts pass the contract and are frozen; pilot and ground are j
   assert.ok(JOBS.includes('pilot') && JOBS.includes('ground'));
   assert.equal((await mod('pilot@1')).meta.job, 'pilot');
   assert.equal((await mod('ground-crew@1')).meta.job, 'ground');
-  assert.ok((await mod('airport-terminal@1')).meta.jobs.includes('pilot'));
+  assert.ok((await mod('airport-terminal@2')).meta.jobs.includes('pilot'));
   for (const ref of ['hangar', 'control-tower']) assert.ok((await mod(`${ref}@1`)).meta.jobs.includes('ground'), `${ref} takes ground crew`);
 });
 
@@ -86,7 +88,7 @@ test('one plane on a runway at a time; planes from before 0.57 never land', asyn
   const e = makeEngine();
   await e.loadScene(field([
     { id: 'a1', part: 'airliner@1', at: [6, 4] }, { id: 'a2', part: 'airliner@1', at: [34, 26] },
-    { id: 'p1', part: 'plane-basic@1', at: [20, 4] },
+    { id: 'p1', part: 'plane-basic@2', at: [20, 4] },
   ]));
   let both = 0, landedOld = false;
   const rolled = new Set();
@@ -107,12 +109,12 @@ test('one plane on a runway at a time; planes from before 0.57 never land', asyn
 
 test('a pilot goes to work at the terminal, and ground crew at the hangar with the wands out in front', async () => {
   const e = makeEngine(); await e.loadScene(flat());
-  assert.ok((await e.place('airport-terminal@1', { gx: 4, gz: 2 })).ok);
+  assert.ok((await e.place('airport-terminal@2', { gx: 4, gz: 2 })).ok);
   assert.ok((await e.place('hangar@1', { gx: 14, gz: 2 })).ok);
   assert.ok((await e.place('pilot@1', { gx: 6.5, gz: 14.5 })).ok);
   assert.ok((await e.place('ground-crew@1', { gx: 12.5, gz: 16.5 })).ok);
   assert.deepEqual(e.brokenList(), []);
-  const term = idOf(e, 'airport-terminal@1'), hangar = idOf(e, 'hangar@1');
+  const term = idOf(e, 'airport-terminal@2'), hangar = idOf(e, 'hangar@1');
   e.clock.set(9.6);
   assert.ok(until(e, e => { const p = who(e, 'pilot@1'); return p.goal && p.goal.act === 'work' && p.goal.place === term && ['inside', 'do'].includes(p.state); }), 'the pilot gets to the terminal');
   assert.ok(until(e, e => { const p = who(e, 'ground-crew@1'); return p.goal && p.goal.place === hangar && p.state === 'do' && p.action === 'work'; }), 'the first ground crew works out in front of the hangar');
@@ -121,9 +123,9 @@ test('a pilot goes to work at the terminal, and ground crew at the hangar with t
 test('packs: an Airport pack, and today, eighties and future gain airport parts; old eras do not', () => {
   const index = JSON.parse(readFileSync(resolve(root, 'packs/index.json'), 'utf8'));
   assert.ok(index.packs.includes('airport'));
-  for (const ref of NEW) assert.ok(pack('airport').includes(`${ref}@1`), `airport has ${ref}`);
+  for (const ref of NEW) assert.ok(pack('airport').includes(now(ref)), `airport has ${ref}`);
   for (const n of ['today', 'eighties', 'future']) for (const ref of ['airliner@1', 'pilot@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
-  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(`${ref}@1`), `${n} has no ${ref}`);
+  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(now(ref)), `${n} has no ${ref}`);
 });
 
 test('the Airport example loads whole, with pilots and ground crew, and an airliner lands within a few minutes', async () => {

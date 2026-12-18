@@ -51,8 +51,8 @@ test('every part is measured, people and trees are inside the chart, and the siz
   for (const r of rows.filter(r => r.meta.kind === 'mover' && r.meta.travel !== 'foot')) {
     if (!free.has(r.meta.name)) assert.ok(r.check.kind, `${r.ref} has a kind`);
   }
-  // known today: the plain car is half as long as the chart wants
-  assert.deepEqual(by['car-basic'].check.off.map(o => o.what), ['len']);
+  // 0.79 brought every checked part inside the chart (test/v079); the plain car is now car-basic@2
+  assert.equal(by['car-basic'].ref, 'car-basic@2');
   const text = await tableText(rows);
   assert.equal(readFileSync(resolve(root, 'docs/size-table.md'), 'utf8'), text, 'run node tools/size-chart.mjs --write');
 });

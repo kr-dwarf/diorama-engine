@@ -144,11 +144,11 @@
     }
   },
   "pins": {
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
-    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+    "boat-basic@2": "5b2a2e029dd5a891373693f341fdbacf22ca1ed4ff609930dfaafee1ff59700d",
     "castle-tower@1": "828a0dc2f87593a5cb3f2d22e0f03bb667ec54cbc799b6fe71c0ec1d3b2b0bd9",
     "fence-gate@1": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
-    "fence@1": "1a76b7e8f3f211f441cc622e99b7eabdcfab54e52bf2cb2ccd1834987f3de889",
+    "fence@2": "b26c06e1a6f6f503922a8aa467d69f97998529ae730566026be2ffcbb78ba4ce",
     "hay-cart@1": "8c9673b6884c603cf728bf8f46142ac554797bd1cc5359587a404b760956a09c",
     "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
@@ -553,7 +553,7 @@
     },
     {
       "id": "bench-1",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         16,
         17
@@ -563,7 +563,7 @@
     },
     {
       "id": "bench-2",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         18,
         10
@@ -605,7 +605,7 @@
     },
     {
       "id": "fence-1",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         24,
         18
@@ -615,7 +615,7 @@
     },
     {
       "id": "fence-2",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         25,
         18
@@ -625,7 +625,7 @@
     },
     {
       "id": "fence-3",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         26,
         18
@@ -635,7 +635,7 @@
     },
     {
       "id": "fence-4",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         28,
         18
@@ -645,7 +645,7 @@
     },
     {
       "id": "fence-5",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         29,
         18
@@ -655,7 +655,7 @@
     },
     {
       "id": "fence-6",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         30,
         18
@@ -665,7 +665,7 @@
     },
     {
       "id": "fence-7",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         31,
         18
@@ -675,7 +675,7 @@
     },
     {
       "id": "fence-8",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         32,
         18
@@ -685,7 +685,7 @@
     },
     {
       "id": "fence-9",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         33,
         18
@@ -695,7 +695,7 @@
     },
     {
       "id": "fence-10",
-      "part": "fence@1",
+      "part": "fence@2",
       "at": [
         34,
         18
@@ -1101,7 +1101,7 @@
     },
     {
       "id": "cog-ship-1",
-      "part": "cog-ship@1",
+      "part": "cog-ship@2",
       "at": [
         33,
         11.5

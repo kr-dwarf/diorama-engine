@@ -1406,28 +1406,28 @@
   },
   "pins": {
     "birch@1": "e81feb2d14aa81f00aae0b92f85c8964ab90957e9ddade9e41127a94f883d6ff",
-    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
-    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
-    "camper-van@1": "76633cbcef1873964b45e3bb32cbe2c0ecf69fa2179a5ebe1ed62e870a048d21",
-    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
-    "car-carrier@1": "c40eb7d27f27db9afe44d1b68952f3f79cf738250679758ee1d64d9b52ae4053",
-    "container-truck@1": "bacd3ff59dfd94740f7effa5fcce02b319491116529df2def8e468f63ad52f6b",
+    "boat-basic@2": "5b2a2e029dd5a891373693f341fdbacf22ca1ed4ff609930dfaafee1ff59700d",
+    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+    "camper-van@2": "f1f2aa62abf3114fe933223aef98d1b3e0ea9835ab48fd0c1b8dc0de1f4d08fa",
+    "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+    "car-carrier@2": "946b83ffd253f5f4794481335d384ef88627ef5cea53216c8f7c27bd30154ee7",
+    "container-truck@2": "51a1428d977bd71f76c79c88a9e63ee12c08d185e73d7232459e0d619d0c2ccf",
     "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
     "gas-station@1": "c255812339d84f3fc333c9e4f0c5c48d1ae8db69234514870f52619ab9ac63a8",
-    "guardrail@1": "92e6b0d8a28aecc5c9f4c3ae5c95ea887ce5ed4145d30c20f89fc8a19584eabf",
-    "highway-lamp@1": "468cf56422343e1071ee52e15e5fb292e6a8262b35e4ad10ea37cfc9e98746b2",
+    "guardrail@2": "b0904e347d177e68e259cdafd0c0117007b9e56c6ed234febb43e7388347c2bf",
+    "highway-lamp@2": "065028e09f277cf572dceb94a4dac471712b7bbf4a6ea922e76bb9fe2da6bdb3",
     "highway-sign@1": "366c6a6bdac470c6e51930678dc313232fd8fe3f5f060942b8c05e73ea993913",
     "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
-    "motorcycle@1": "563e9153d368918e1009e0e18445b460bbecd18e17e5da8cc1de077029e3fbe0",
-    "noise-barrier@1": "95c9255fe1c7d89aaaab90dc180d6cdd903ca52ef33a58229b2cec7e349dffa6",
+    "motorcycle@2": "d346b39c2ce927d9664d6680be8710844abb3da587541c627cae884c7cabe5c3",
+    "noise-barrier@2": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
     "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
-    "sail-boat@1": "593dcc9af9a1be87c110c20ada05fef17ee65dcf9908f970316424c17b2f76f3",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
-    "tanker-truck@1": "6bd65f50cae2ecb5394c4b062b0155bb93ba6dae54ade3e46b6e9c32c0d40b55",
-    "taxi@1": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+    "sail-boat@2": "8e8754dd40bf1b64210af27fd0df61f55eec20ecbbae3436b631dd760187504b",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "tanker-truck@2": "60e7ede6dffb9d53e0ad7028ee9b896406365ef57e5a955476206786bdf65be9",
+    "taxi@2": "453868bac9d7ce04bb75f8bee92a671b35eef685ad9d5a830f6a5d0152372fea",
     "traffic-cones@1": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
-    "truck-basic@1": "8151037c3be012503393941f24aa3fc94aa000f96bbbd09942014ed5335fde0a",
+    "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb",
     "willow@1": "607aa9473db60b75c88d690c168e69b7b6c1f5275e24f9f5f4c72dc47da43873"
   },
   "parts": [
@@ -1457,7 +1457,7 @@
     },
     {
       "id": "highway-lamp-3",
-      "part": "highway-lamp@1",
+      "part": "highway-lamp@2",
       "at": [
         12,
         10
@@ -1467,7 +1467,7 @@
     },
     {
       "id": "highway-lamp-4",
-      "part": "highway-lamp@1",
+      "part": "highway-lamp@2",
       "at": [
         33,
         10
@@ -1477,7 +1477,7 @@
     },
     {
       "id": "highway-lamp-5",
-      "part": "highway-lamp@1",
+      "part": "highway-lamp@2",
       "at": [
         42,
         10
@@ -1487,7 +1487,7 @@
     },
     {
       "id": "highway-lamp-6",
-      "part": "highway-lamp@1",
+      "part": "highway-lamp@2",
       "at": [
         35,
         18
@@ -1497,7 +1497,7 @@
     },
     {
       "id": "guardrail-7",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         32,
         6
@@ -1507,7 +1507,7 @@
     },
     {
       "id": "guardrail-8",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         33,
         6
@@ -1517,7 +1517,7 @@
     },
     {
       "id": "guardrail-9",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         34,
         6
@@ -1527,7 +1527,7 @@
     },
     {
       "id": "guardrail-10",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         35,
         6
@@ -1537,7 +1537,7 @@
     },
     {
       "id": "guardrail-11",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         32,
         9
@@ -1547,7 +1547,7 @@
     },
     {
       "id": "guardrail-12",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         33,
         9
@@ -1557,7 +1557,7 @@
     },
     {
       "id": "guardrail-13",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         34,
         9
@@ -1567,7 +1567,7 @@
     },
     {
       "id": "guardrail-43",
-      "part": "guardrail@1",
+      "part": "guardrail@2",
       "at": [
         35,
         9
@@ -1601,7 +1601,7 @@
     },
     {
       "id": "noise-barrier-16",
-      "part": "noise-barrier@1",
+      "part": "noise-barrier@2",
       "at": [
         6,
         5
@@ -1611,7 +1611,7 @@
     },
     {
       "id": "noise-barrier-17",
-      "part": "noise-barrier@1",
+      "part": "noise-barrier@2",
       "at": [
         8,
         5
@@ -1661,7 +1661,7 @@
     },
     {
       "id": "streetlamp-22",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         3,
         12
@@ -1671,7 +1671,7 @@
     },
     {
       "id": "streetlamp-23",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         16,
         12
@@ -1681,7 +1681,7 @@
     },
     {
       "id": "streetlamp-24",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         16,
         23
@@ -1881,7 +1881,7 @@
     },
     {
       "id": "bench-1",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         41,
         11
@@ -1891,7 +1891,7 @@
     },
     {
       "id": "bench-2",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         32,
         4
@@ -1901,7 +1901,7 @@
     },
     {
       "id": "postbox-1",
-      "part": "postbox@1",
+      "part": "postbox@2",
       "at": [
         33,
         11
@@ -1913,7 +1913,7 @@
   "movers": [
     {
       "id": "tanker-1",
-      "part": "tanker-truck@1",
+      "part": "tanker-truck@2",
       "at": [
         8,
         8.5
@@ -1924,16 +1924,13 @@
     },
     {
       "id": "carrier-1",
-      "part": "car-carrier@1",
-      "at": [
-        36,
-        8.5
-      ],
+      "part": "car-carrier@2",
+      "at": [35, 8.5],
       "params": {}
     },
     {
       "id": "moto-1",
-      "part": "motorcycle@1",
+      "part": "motorcycle@2",
       "at": [
         14,
         8.5
@@ -1942,7 +1939,7 @@
     },
     {
       "id": "camper-1",
-      "part": "camper-van@1",
+      "part": "camper-van@2",
       "at": [
         42,
         20.5
@@ -1953,7 +1950,7 @@
     },
     {
       "id": "bus-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [
         1.5,
         16
@@ -1962,7 +1959,7 @@
     },
     {
       "id": "car-1",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         6,
         26.5
@@ -1971,7 +1968,7 @@
     },
     {
       "id": "car-2",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         34,
         20.5
@@ -1980,7 +1977,7 @@
     },
     {
       "id": "taxi-1",
-      "part": "taxi@1",
+      "part": "taxi@2",
       "at": [
         18.5,
         14
@@ -1989,7 +1986,7 @@
     },
     {
       "id": "truck-1",
-      "part": "truck-basic@1",
+      "part": "truck-basic@2",
       "at": [
         46.5,
         14
@@ -1998,7 +1995,7 @@
     },
     {
       "id": "container-1",
-      "part": "container-truck@1",
+      "part": "container-truck@2",
       "at": [
         26,
         20.5
@@ -2007,7 +2004,7 @@
     },
     {
       "id": "moto-2",
-      "part": "motorcycle@1",
+      "part": "motorcycle@2",
       "at": [
         12,
         26.5
@@ -2018,7 +2015,7 @@
     },
     {
       "id": "tanker-2",
-      "part": "tanker-truck@1",
+      "part": "tanker-truck@2",
       "at": [
         40,
         8.5
@@ -2029,7 +2026,7 @@
     },
     {
       "id": "boat-1",
-      "part": "sail-boat@1",
+      "part": "sail-boat@2",
       "at": [
         25.5,
         3
@@ -2038,7 +2035,7 @@
     },
     {
       "id": "boat-2",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [
         26.5,
         28

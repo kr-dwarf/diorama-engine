@@ -1,0 +1,33 @@
+{
+  "manifest": 1,
+  "ref": "diesel-train@2",
+  "file": "part.js",
+  "sha256": "8f34bd4fdb95e00386b5be0a0d310e59730d09daf309ffec6d62877eeff91530",
+  "kind": "mover",
+  "footprint": [
+    1,
+    12
+  ],
+  "maxHeight": 1.7,
+  "travel": "rail",
+  "speed": 2.8,
+  "budget": 4000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "coaches": {
+      "type": "number",
+      "min": 1,
+      "max": 3,
+      "default": 2
+    },
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    }
+  }
+}

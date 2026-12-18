@@ -17,7 +17,7 @@
  ],
  "items": [
   {
-   "ref": "apartment-block@1",
+   "ref": "apartment-block@2",
    "at": [
     0,
     0
@@ -28,7 +28,7 @@
    }
   },
   {
-   "ref": "apartment-block@1",
+   "ref": "apartment-block@2",
    "at": [
     3,
     0
@@ -117,7 +117,7 @@
    ]
   },
   {
-   "ref": "phone-booth@1",
+   "ref": "phone-booth@2",
    "at": [
     7,
     2
@@ -131,28 +131,28 @@
    ]
   },
   {
-   "ref": "utility-pole@1",
+   "ref": "utility-pole@2",
    "at": [
     0,
     4
    ]
   },
   {
-   "ref": "postbox@1",
+   "ref": "postbox@2",
    "at": [
     4,
     4
    ]
   },
   {
-   "ref": "utility-pole@1",
+   "ref": "utility-pole@2",
    "at": [
     5,
     4
    ]
   },
   {
-   "ref": "utility-pole@1",
+   "ref": "utility-pole@2",
    "at": [
     9,
     4

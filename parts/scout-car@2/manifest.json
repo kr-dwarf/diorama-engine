@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "scout-car@2",
+  "file": "part.js",
+  "sha256": "f716ecc038afd389f66067aad2a4681437fa4e4260db81385a7b31b88f5bd853",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.7,
+  "travel": "road",
+  "speed": 2.3,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

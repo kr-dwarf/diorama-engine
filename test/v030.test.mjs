@@ -8,8 +8,8 @@ import { makeEngine, readScene, root } from './headless.mjs';
 
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
 const { cleanColors } = await import(pathToFileURL(join(root, 'engine/core/paint.js')).href);
-const SEASIDE = ['lighthouse@1', 'fish-market@1', 'beach-hut@1', 'net-rack@1', 'fishing-boat@1'];
-const FUTURE = ['glass-tower@1', 'shuttle@1', 'charger@1', 'drone-pad@1', 'smart-kiosk@1'];
+const SEASIDE = ['lighthouse@1', 'fish-market@1', 'beach-hut@1', 'net-rack@1', 'fishing-boat@2'];
+const FUTURE = ['glass-tower@2', 'shuttle@2', 'charger@1', 'drone-pad@1', 'smart-kiosk@1'];
 const flat = () => ({ engine: '0.8', seed: 5, ground: { width: 14, depth: 14 }, parts: [], movers: [] });
 const holderOf = (e, kind, id) => e.scene.getObjectByName(`${kind}:${id}`);
 const colorsIn = obj => { const s = new Set(); obj.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color) s.add('#' + m.color.getHexString()); }); return s; };
@@ -120,7 +120,7 @@ test('reset colors with null, and painted copies are never drawn in a batch', as
 test('a vehicle can be painted too', async () => {
   const e = makeEngine();
   await e.loadScene({ ...flat(), ground: { width: 14, depth: 14, roads: [{ from: [0, 7], to: [13, 7], width: 2 }] } });
-  const c = await e.place('shuttle@1', { gx: 4, gz: 7.5 });
+  const c = await e.place('shuttle@2', { gx: 4, gz: 7.5 });
   assert.equal(c.ok, true);
   const t = { kind: 'mover', id: c.id };
   const from = e.paintSlots(t)[0];

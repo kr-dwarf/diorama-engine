@@ -21,16 +21,16 @@
     { "ref": "vegetable-garden@1", "names": { "en": "Vegetable garden", "ko": "텃밭" } },
     { "ref": "dragon@1", "names": { "en": "Dragon", "ko": "용" } },
     { "ref": "stone-wall@2", "names": { "en": "Stone wall", "ko": "돌담" } },
-    { "ref": "fence@1", "names": { "en": "Fence", "ko": "울타리" } },
+    { "ref": "fence@2", "names": { "en": "Fence", "ko": "울타리" } },
     { "ref": "fence-gate@1", "names": { "en": "Fence gate", "ko": "울타리 문" } },
     "tree-basic@1",
     { "ref": "pine-tree@1", "names": { "en": "Pine tree", "ko": "소나무" } },
-    "bench@1",
-    "boat-basic@1",
+    "bench@2",
+    "boat-basic@2",
     "person-basic@2",
     { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
     { "ref": "horse-cart@1", "names": { "en": "Horse cart", "ko": "마차" } },
-    { "ref": "cog-ship@1", "names": { "en": "Cog ship", "ko": "범선" } }, { "ref": "oak-tree@1", "names": { "en": "Oak tree", "ko": "참나무" } }, { "ref": "fir-tree@1", "names": { "en": "Fir tree", "ko": "전나무" } },
+    { "ref": "cog-ship@2", "names": { "en": "Cog ship", "ko": "범선" } }, { "ref": "oak-tree@1", "names": { "en": "Oak tree", "ko": "참나무" } }, { "ref": "fir-tree@1", "names": { "en": "Fir tree", "ko": "전나무" } },
     { "ref": "farmer@1", "names": { "en": "Farmer", "ko": "농부" } }
   ]
 }

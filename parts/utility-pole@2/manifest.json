@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "utility-pole@2",
+  "file": "part.js",
+  "sha256": "3d14cce7bca2e7efa28406408bf2556f9e1b3d4e7c8a4e9b6924c043719a2192",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 4,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "transformer": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    },
+    "lamp": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

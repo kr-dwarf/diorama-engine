@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "paddle-steamer@2",
+  "file": "part.js",
+  "sha256": "2cea156b5022da2ec348f29f52663d693d9898cf3157ffefc7cce0c2c5096725",
+  "kind": "mover",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 1.95,
+  "travel": "water",
+  "speed": 0.8,
+  "draft": 0.1,
+  "budget": 1300,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

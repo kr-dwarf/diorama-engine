@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "postbox@2",
+  "file": "part.js",
+  "sha256": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.65,
+  "budget": 200,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

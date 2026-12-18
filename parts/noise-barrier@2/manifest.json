@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "noise-barrier@2",
+  "file": "part.js",
+  "sha256": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.55,
+  "joins": "noise-barrier",
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "panel": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

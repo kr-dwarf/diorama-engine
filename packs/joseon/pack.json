@@ -21,7 +21,7 @@
     { "ref": "straw-stack@1", "names": { "en": "Straw stack", "ko": "짚가리" } },
     "tree-basic@1",
     { "ref": "ox-cart@1", "names": { "en": "Ox cart", "ko": "소달구지" } },
-    { "ref": "sail-boat@1", "names": { "en": "Sailing boat", "ko": "돛단배" } }, { "ref": "persimmon-tree@1", "names": { "en": "Persimmon tree", "ko": "감나무" } }, { "ref": "bamboo@1", "names": { "en": "Bamboo clump", "ko": "대나무" } }, { "ref": "willow@1", "names": { "en": "Weeping willow", "ko": "버드나무" } },
+    { "ref": "sail-boat@2", "names": { "en": "Sailing boat", "ko": "돛단배" } }, { "ref": "persimmon-tree@1", "names": { "en": "Persimmon tree", "ko": "감나무" } }, { "ref": "bamboo@1", "names": { "en": "Bamboo clump", "ko": "대나무" } }, { "ref": "willow@1", "names": { "en": "Weeping willow", "ko": "버드나무" } },
     { "ref": "farmer@1", "names": { "en": "Farmer", "ko": "농부" } },
     { "ref": "hanbok@1", "names": { "en": "Person in hanbok", "ko": "한복 입은 사람" } },
     { "ref": "palace-gate@1", "names": { "en": "Palace gate", "ko": "궁궐 정문" } },

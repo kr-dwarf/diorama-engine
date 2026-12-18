@@ -34,7 +34,7 @@
    }
   },
   {
-   "ref": "vending-machine@1",
+   "ref": "vending-machine@2",
    "at": [
     4,
     0
@@ -68,14 +68,14 @@
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     2,
     1
    ]
   },
   {
-   "ref": "postbox@1",
+   "ref": "postbox@2",
    "at": [
     3,
     1
@@ -124,42 +124,42 @@
    }
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     0,
     4
    ]
   },
   {
-   "ref": "bus-stop@1",
+   "ref": "bus-stop@2",
    "at": [
     2,
     4
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     4,
     4
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     5,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     6,
     4
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     7,
     4
@@ -173,7 +173,7 @@
    ]
   },
   {
-   "ref": "fence@1",
+   "ref": "fence@2",
    "at": [
     9,
     4

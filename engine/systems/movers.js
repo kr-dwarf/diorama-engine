@@ -50,7 +50,14 @@ function exitBlocked(m, e, list) {
   const f = m.next, n = e.to;
   if (!n.cross || !f) return null;
   const need = halfAt(n, f.axis) + LINE + m.len + GAP * 0.5;
-  return list.find(o => o !== m && o !== m.ghost && o.edge === f && o.t - o.len / 2 < need && o.v < 1.5);
+  // Behind one standing still, room for its whole body and the full gap (0.79: with half the gap the longer vehicles
+  // stood with their tail in the crossing, holding up the cross road); one still moving off needs only half
+  // A convoy vehicle on the move in front of a convoy vehicle is the one it follows, easing off until this one
+  // catches up (0.79: the longer army vehicles each waited on the other at the crossing): it makes room as it goes
+  // Not into a dead end (a U-turn at the end of the next road): there the one in front comes back towards us
+  const deadEnd = turnOf(f, m.next2) === 2;
+  return list.find(o => o !== m && o !== m.ghost && o.edge === f && o.v < 1.5 && o.t - o.len / 2 < need + (o.v < 0.3 ? GAP * 0.5 + 0.05 : 0) &&
+    !(m.convoy && o.convoy && o.v > 0.1 && !deadEnd));
 }
 
 // t where the nose stops at the stop line
@@ -103,8 +110,17 @@ export function driverStyle(u) {
 
 // m: { edge, t, v, vmax, len, next, next2 (the edge after next, picked early to plan for its turn), prev, a, style, commit }
 export function placeMover(m, hit, rng) {
-  m.edge = hit.edge;
-  m.t = Math.min(hit.edge.len, Math.max(0, hit.t));
+  const e = hit.edge;
+  m.edge = e;
+  m.t = Math.min(e.len, Math.max(0, hit.t));
+  // Out of the crossings (0.79): a vehicle placed or saved with its body in a crossing starts just short of it (or
+  // just past the one behind), so two now longer vehicles never start inside one crossing together. With no length
+  // known, or an edge too short for it, the old place is kept.
+  if (m.len > 0) {
+    const lo = e.from.cross ? halfAt(e.from, e.axis) + LINE + m.len / 2 : 0;
+    const hi = e.to.cross ? stopT(e, m.len) : e.len;
+    if (lo <= hi) m.t = Math.min(hi, Math.max(lo, m.t));
+  }
   m.v = 0;
   m.a = 0;
   m.prev = null;
@@ -203,7 +219,12 @@ export function stepMovers(list, dt, light, rng, others = null) {
       const ring = [m];
       for (let o = m.blockedBy; o && o !== m && ring.length < 8; o = o.blockedBy) ring.push(o);
       const closed = ring.length < 8 && ring[ring.length - 1].blockedBy === m;
-      if (closed && ring.every(o => (o.waited || 0) > WAIT_GHOST) && ring.every(o => String(m.id) <= String(o.id))) { m.ghost = m.blockedBy; m.ghostFor = GHOST_TIME; }
+      // Never through one standing in front in its own lane (0.79): in a ring of longer vehicles round a short block,
+      // the one that drives through is one held up by a crossing, so no two vehicles ever drive into each other
+      const inLane = o => o.blockedBy && (o.blockedBy.edge === o.edge || (o.blockedBy.edge === o.next && o.blockedBy.prev === o.edge));
+      const free = ring.filter(o => !inLane(o));
+      const pick = (free.length ? free : ring).reduce((a, o) => (String(o.id) < String(a.id) ? o : a));
+      if (closed && ring.every(o => (o.waited || 0) > WAIT_GHOST) && pick === m) { m.ghost = m.blockedBy; m.ghostFor = GHOST_TIME; }
     }
     // Point of no return: once a mover is too close to the stop line to stop comfortably, it is committed
     // to crossing. A committed mover ignores a light that turns yellow or red, and claims the crossing.
@@ -248,7 +269,12 @@ export function stepMovers(list, dt, light, rng, others = null) {
       if (o === m.ghost) continue;
       // A mover that turns in just ahead may eat into the gap, never into the bumper: no emergency stop for it
       const touch = ahead - (o.len + m.len) / 2;
-      const at = Math.max(touch - GAP, Math.min(touch - 0.05, m.t + (m.v * m.v) / (2 * HARD)));
+      const hardAt = m.t + (m.v * m.v) / (2 * HARD);
+      let at = Math.max(touch - GAP, Math.min(touch - 0.05, hardAt));
+      // One that came into the next road from another road (0.79): its tail is still swinging round in the crossing,
+      // off to one side, not in our lane, which the straight measure here does not see. A long bus turning out in
+      // front would otherwise seem to stand right on our bumper: brake for it, but never harder than HARD.
+      if (o.edge === m.next && o.prev && o.prev !== e) at = Math.max(at, hardAt);
       if (at < limit) { limit = at; vAhead = Math.max(0, o.v); blocker = o; }
     }
     // Cruising speed: its own top speed, lowered before and through turns

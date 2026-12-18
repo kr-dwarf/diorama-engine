@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "highway-lamp@2",
+  "file": "part.js",
+  "sha256": "065028e09f277cf572dceb94a4dac471712b7bbf4a6ea922e76bb9fe2da6bdb3",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 3.7,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

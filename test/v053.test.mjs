@@ -8,6 +8,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
 import * as THREE from '../vendor/three.module.min.js';
+// 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
+const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
 
 const { metaCheck, ACTIVITIES, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const { createPalette } = await import(pathToFileURL(resolve(root, 'engine/palette/palette.js')).href);
@@ -68,13 +70,13 @@ test('each worker holds its tool at work and puts it away to walk', async () => 
 test('a police officer and a doctor go to work in the morning and leave work in the evening', async () => {
   const e = makeEngine(); await e.loadScene(flat());
   assert.ok((await e.place('house-basic@2', { gx: 3, gz: 3 })).ok);
-  assert.ok((await e.place('police-box@1', { gx: 15, gz: 4 })).ok);
-  assert.ok((await e.place('clinic@1', { gx: 15, gz: 15 })).ok);
+  assert.ok((await e.place('police-box@2', { gx: 15, gz: 4 })).ok);
+  assert.ok((await e.place('clinic@2', { gx: 15, gz: 15 })).ok);
   assert.ok((await e.place('police-officer@1', { gx: 6.5, gz: 6.5 })).ok);
   assert.ok((await e.place('doctor@1', { gx: 7.5, gz: 6.5 })).ok);
   assert.ok((await e.place('person-basic@2', { gx: 8.5, gz: 6.5 })).ok);
   assert.deepEqual(e.brokenList(), []);
-  const box = idOf(e, 'police-box@1'), clinic = idOf(e, 'clinic@1');
+  const box = idOf(e, 'police-box@2'), clinic = idOf(e, 'clinic@2');
   assert.ok(e.placesState().some(pl => pl.id === box && pl.does.includes('work') && pl.jobs.includes('police')));
   assert.equal(who(e, 'police-officer@1').job, 'police');
   assert.equal(who(e, 'person-basic@2').job, null);
@@ -95,10 +97,10 @@ test('a police officer and a doctor go to work in the morning and leave work in 
 test('old buildings take workers too: a firefighter at the fire station, a teacher at school', async () => {
   const e = makeEngine(); await e.loadScene(flat());
   assert.ok((await e.place('fire-station@1', { gx: 4, gz: 14 })).ok);
-  assert.ok((await e.place('school@1', { gx: 15, gz: 15 })).ok);
+  assert.ok((await e.place('school@2', { gx: 15, gz: 15 })).ok);
   assert.ok((await e.place('firefighter@1', { gx: 6.5, gz: 6.5 })).ok);
   assert.ok((await e.place('teacher@1', { gx: 7.5, gz: 6.5 })).ok);
-  const fs = idOf(e, 'fire-station@1'), sc = idOf(e, 'school@1');
+  const fs = idOf(e, 'fire-station@1'), sc = idOf(e, 'school@2');
   e.clock.set(9.6);
   assert.ok(until(e, e => { const p = who(e, 'firefighter@1'); return p.goal && p.goal.place === fs && p.goal.act === 'work' && ['inside', 'do'].includes(p.state); }), 'firefighter at the fire station');
   assert.ok(until(e, e => { const p = who(e, 'teacher@1'); return p.goal && p.goal.place === sc && p.goal.act === 'work' && ['inside', 'do'].includes(p.state); }), 'teacher at school');
@@ -106,7 +108,7 @@ test('old buildings take workers too: a firefighter at the fire station, a teach
 
 test('a mail carrier makes rounds between postboxes, carrying a letter at each', async () => {
   const e = makeEngine(); await e.loadScene(flat());
-  for (const [gx, gz] of [[4, 4], [16, 4], [10, 16]]) assert.ok((await e.place('postbox@1', { gx, gz })).ok);
+  for (const [gx, gz] of [[4, 4], [16, 4], [10, 16]]) assert.ok((await e.place('postbox@2', { gx, gz })).ok);
   assert.ok((await e.place('mail-carrier@1', { gx: 9.5, gz: 9.5 })).ok);
   e.clock.set(9.6);
   const seen = new Set(); let letter = false;
@@ -118,7 +120,7 @@ test('a mail carrier makes rounds between postboxes, carrying a letter at each',
 test('work is the same in two runs', async () => {
   async function run() {
     const e = makeEngine(); await e.loadScene(flat());
-    await e.place('police-box@1', { gx: 15, gz: 4 }); await e.place('postbox@1', { gx: 4, gz: 15 }); await e.place('postbox@1', { gx: 15, gz: 15 });
+    await e.place('police-box@2', { gx: 15, gz: 4 }); await e.place('postbox@2', { gx: 4, gz: 15 }); await e.place('postbox@2', { gx: 15, gz: 15 });
     await e.place('police-officer@1', { gx: 6.5, gz: 6.5 }); await e.place('mail-carrier@1', { gx: 7.5, gz: 6.5 });
     e.clock.set(9); e.step(60 * 60); return e.peopleState();
   }
@@ -130,11 +132,11 @@ test('packs and scenes have the workers, and every new part is frozen', async ()
   const flatFrozen = JSON.stringify(frozen);
   for (const ref of [...Object.keys(WORKERS), ...Object.keys(PLACES)]) assert.ok(flatFrozen.includes(`"${ref}@1"`), `${ref} is frozen`);
   const pack = n => JSON.parse(readFileSync(resolve(root, `packs/${n}/pack.json`), 'utf8')).parts.map(p => typeof p === 'string' ? p : p.ref);
-  for (const ref of ['police-officer', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail-carrier', 'street-cleaner', 'police-box', 'clinic']) assert.ok(pack('today').includes(`${ref}@1`), `today has ${ref}`);
+  for (const ref of ['police-officer', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail-carrier', 'street-cleaner', 'police-box', 'clinic']) assert.ok(pack('today').includes(now(ref)), `today has ${ref}`);
   for (const n of ['joseon', 'medieval']) assert.ok(pack(n).includes('farmer@1'), `${n} has farmers`);
-  assert.ok(pack('eighties').includes('police-box@1'));
-  assert.ok(pack('future').includes('clinic@1'));
-  for (const n of ['joseon', 'medieval']) for (const ref of ['police-box@1', 'clinic@1', 'police-officer@1', 'doctor@1']) assert.ok(!pack(n).includes(ref), `${n} has no ${ref}`);
+  assert.ok(pack('eighties').includes('police-box@2'));
+  assert.ok(pack('future').includes('clinic@2'));
+  for (const n of ['joseon', 'medieval']) for (const ref of ['police-box@2', 'clinic@2', 'police-officer@1', 'doctor@1']) assert.ok(!pack(n).includes(ref), `${n} has no ${ref}`);
   const e = makeEngine(); await e.loadScene(readScene('small-town'));
   assert.deepEqual(e.brokenList(), []);
   const jobs = new Set(e.peopleState().map(p => p.job).filter(Boolean));

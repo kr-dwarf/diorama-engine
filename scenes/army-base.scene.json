@@ -110,27 +110,27 @@
     }
   },
   "pins": {
-    "barracks@1": "b22fc09b992a4f230b92f0ed1239cd79a6d65e8311fedaf0b579d16f25d787bb",
+    "barracks@2": "0bef552713e1ce736c0540e810a887652b5400ac9ac21a5d9abd0c59d601850e",
     "field-tent@1": "0de9dfd7728d0ead290303d4ea540696de0fe5564eaf6cb053e580c8ce288b9e",
     "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
     "guard-post@1": "43119be16397f10e034eb5b931f8a8d4b5053d1193430065392a712cd68552c1",
-    "helicopter@1": "17544591ea8f35c65f4044843ea51c4f98da33ba5084bde3ea5ca04ce730dad3",
-    "military-truck@1": "a5b9f5bf3103aa219d942994993d467431f3d6f7ac08038165f8e60bde8af221",
+    "helicopter@2": "642605fc4922e7e767eea0dffb30d1949392deab664bd117248cf6a3754fd6d4",
+    "military-truck@2": "58e46561dd64aab8c1ef9336a5ec3a68f208aaa6c4cb3ce328fed2ad0862e4f4",
     "obstacle-course@1": "2f1dcacc1751f40e485aeb2ef3e8a7c5014aa6e744d910bcbaf663d54ca95d62",
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
     "sandbags@1": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
-    "scout-car@1": "963b069662a93349606840a9a136ed94ea21e04c8cb22426379b32ba15a98a45",
+    "scout-car@2": "f716ecc038afd389f66067aad2a4681437fa4e4260db81385a7b31b88f5bd853",
     "soldier@1": "c60f287dc57a384e5f85cd0a4bed387ca8f8036f2723925eebf490241fba40ca",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
     "supply-crates@1": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
-    "tank@1": "5e1b5c29ad0bdc1e703850f54f2fdce85dedcae9acb2f595c6a97da9db49ee6a",
+    "tank@2": "f1db79fee6aceb0e01e9e6dec60dacbeb48ea3b1c12552a9101310826f6b7855",
     "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
     "water-tower@1": "e0962409b24572a393d1bdc4ef933f4d20295fc4be246655d6f44b270b606b84"
   },
   "parts": [
     {
       "id": "barracks-1",
-      "part": "barracks@1",
+      "part": "barracks@2",
       "at": [
         6,
         7
@@ -142,7 +142,7 @@
     },
     {
       "id": "barracks-2",
-      "part": "barracks@1",
+      "part": "barracks@2",
       "at": [
         10,
         7
@@ -154,7 +154,7 @@
     },
     {
       "id": "barracks-3",
-      "part": "barracks@1",
+      "part": "barracks@2",
       "at": [
         20,
         7
@@ -366,7 +366,7 @@
     },
     {
       "id": "streetlamp-22",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         15,
         11
@@ -376,7 +376,7 @@
     },
     {
       "id": "streetlamp-23",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         15,
         16
@@ -386,7 +386,7 @@
     },
     {
       "id": "streetlamp-24",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         19,
         21
@@ -396,7 +396,7 @@
     },
     {
       "id": "streetlamp-25",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         9,
         21
@@ -528,73 +528,55 @@
   "movers": [
     {
       "id": "truck-1",
-      "part": "military-truck@1",
-      "at": [
-        12,
-        4.5
-      ],
+      "part": "military-truck@2",
+      "at": [14, 4.5],
       "params": {
         "color": 0
       }
     },
     {
       "id": "truck-2",
-      "part": "military-truck@1",
-      "at": [
-        9.5,
-        4.5
-      ],
+      "part": "military-truck@2",
+      "at": [10, 4.5],
       "params": {
         "color": 0
       }
     },
     {
       "id": "scout-1",
-      "part": "scout-car@1",
-      "at": [
-        7.2,
-        4.5
-      ],
+      "part": "scout-car@2",
+      "at": [6.5, 4.5],
       "params": {
         "color": 0
       }
     },
     {
       "id": "tank-1",
-      "part": "tank@1",
-      "at": [
-        26,
-        23.5
-      ],
+      "part": "tank@2",
+      "at": [29, 23.5],
       "params": {
         "color": 0
       }
     },
     {
       "id": "tank-2",
-      "part": "tank@1",
-      "at": [
-        23.5,
-        23.5
-      ],
+      "part": "tank@2",
+      "at": [25, 23.5],
       "params": {
         "color": 2
       }
     },
     {
       "id": "truck-3",
-      "part": "military-truck@1",
-      "at": [
-        21,
-        23.5
-      ],
+      "part": "military-truck@2",
+      "at": [21, 23.5],
       "params": {
         "color": 1
       }
     },
     {
       "id": "scout-2",
-      "part": "scout-car@1",
+      "part": "scout-car@2",
       "at": [
         32.5,
         12
@@ -605,7 +587,7 @@
     },
     {
       "id": "helicopter-1",
-      "part": "helicopter@1",
+      "part": "helicopter@2",
       "at": [
         18,
         14

@@ -86,7 +86,8 @@ test('the example scenes look as before from where the camera starts', async () 
     const t = e.trimView();
     assert.equal(t.chunks.coarse, 0, f);
     assert.equal(t.fine, 0, f);
-    assert.equal(t.rough, 0, f);
+    // 0.79: one postbox there is its true size now (postbox@2, half as tall), a few pixels across from the start
+    assert.equal(t.rough, f === 'bridges-and-tunnels.scene.json' ? 1 : 0, f);
   }
 });
 
@@ -113,7 +114,8 @@ test('thin lines and rails go far away and come back close; with trimming off al
 
 test('a part drawn on its own is drawn rough far away, in full close by, and both shapes go when it is removed', async () => {
   const e = makeEngine();
-  await e.loadScene(readScene('railway-town'));
+  // 0.79: the railway town's small parts are their true size now and stay over 8 pixels; the 1980s city has small ones
+  await e.loadScene(readScene('city-1980s'));
   e.step(1);
   e.fitCamera(); e.nudgeCamera({ zoom: -10 }, { now: true });
   const t = e.trimView();

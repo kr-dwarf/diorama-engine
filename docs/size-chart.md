@@ -29,7 +29,7 @@ so a bus, a ship or an airliner cannot be its true length. The chart says how lo
 | Highway lamp | | 3.2–4.8 | 8 to 12 m |
 | Utility pole | | 3.2–4.4 | 8 to 11 m |
 | Traffic light | | 1.8–2.4 | 4.5 to 6 m |
-| Bench | | 0.3–0.4 | back about 0.8 to 1 m high |
+| Bench | | 0.4–0.5 | back 1 to 1.25 m high; the seat is at the height where people sit (0.79) |
 | Postbox | | 0.48–0.6 | 1.2 to 1.5 m |
 | Phone booth | | 0.88–0.96 | 2.2 to 2.4 m |
 | Vending machine | | 0.7–0.76 | 1.75 to 1.9 m |

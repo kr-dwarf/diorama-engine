@@ -45,35 +45,35 @@
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     0,
     3
    ]
   },
   {
-   "ref": "bus-stop@1",
+   "ref": "bus-stop@2",
    "at": [
     2,
     3
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     5,
     3
    ]
   },
   {
-   "ref": "postbox@1",
+   "ref": "postbox@2",
    "at": [
     6,
     3
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     8,
     3

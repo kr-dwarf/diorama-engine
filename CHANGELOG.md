@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.79.0 — sizes redone
+
+The second step of sizes, features and UI/UX: the 54 parts the size chart found outside it are brought inside it.
+
+- **Resized parts as new versions:** each of the 54 has a `name@2` that is its `@1` stretched to the chart, the same
+  pieces and colors. Most vehicles are about one and a half to two times as long as before, buses, lorries and trains
+  are taller, a few buildings have floors a person fits in, and a few small street things (the postbox, for one) are
+  smaller. Wheels, poles, domes and lamps stay round. `@1` is kept as it was and still frozen, so a saved scene opens
+  and drives exactly as before.
+- **Packs, sets and examples use the new versions:** every pack, set and example scene now places `name@2`, and the
+  pins in them are updated. `docs/size-table.md` now lists no part outside the chart.
+- **Driving with longer vehicles:** no vehicle starts inside a crossing; a vehicle waits behind one standing still past
+  a crossing with room for its whole body, so its tail does not hold up the cross road; a vehicle that turned in
+  ahead is braked for no harder than the brakes allow; in a ring of vehicles waiting on each other, the one that
+  goes first is one held up at a crossing, never one behind another in its own lane; a convoy vehicle following a
+  moving leader no longer waits for room it is making, except into a dead end. Army convoys keep together as before.
+- **Boats:** a boat whose turn point lies at the very end of the water, closer than its bow can reach, turns there.
+- **Examples:** a few vehicles in the army base, small town and tunnels and bridges examples start a little further
+  apart, so the longer ones do not overlap.
+- **Tests:** the positions recorded after 30 s in two examples are recorded again; a bus may now wait up to 40 s at
+  a crossing (was 30 s) and road vehicles must cover 80 cells in a run (was 100); a small part far away may be drawn
+  from its rough copy in the example start views, because some street things are smaller now. `test/v079.test.mjs`
+  checks the chart, the versions, the packs and scenes, round wheels and the new driving rules.
+
 ## 0.78.0 — size chart
 
 The first step of sizes, features and UI/UX: one size chart, so that parts made by different hands look right side by

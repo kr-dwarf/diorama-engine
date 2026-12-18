@@ -27,7 +27,7 @@
    }
   },
   {
-   "ref": "glass-tower@1",
+   "ref": "glass-tower@2",
    "at": [
     2,
     0
@@ -76,7 +76,7 @@
    ]
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     7,
     1
@@ -162,21 +162,21 @@
    }
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     9,
     2
    ]
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     0,
     4
    ]
   },
   {
-   "ref": "bus-stop@1",
+   "ref": "bus-stop@2",
    "at": [
     2,
     4
@@ -203,7 +203,7 @@
    }
   },
   {
-   "ref": "bench@1",
+   "ref": "bench@2",
    "at": [
     8,
     4
@@ -213,7 +213,7 @@
    }
   },
   {
-   "ref": "streetlamp@1",
+   "ref": "streetlamp@2",
    "at": [
     9,
     4

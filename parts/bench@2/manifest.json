@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "bench@2",
+  "file": "part.js",
+  "sha256": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.55,
+  "budget": 200,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

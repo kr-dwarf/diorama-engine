@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { makeEngine, root } from './headless.mjs';
 
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const RAILWAY = ['train@1', 'diesel-train@1', 'rail-station@1'];
+const RAILWAY = ['train@2', 'diesel-train@2', 'rail-station@1'];
 const line = () => ({ engine: '0.8', seed: 3, ground: { width: 30, depth: 16, rails: [{ from: [2, 6.5], to: [27, 6.5] }], roads: [{ from: [14, 0], to: [14, 15], width: 2 }] }, parts: [], movers: [] });
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -58,11 +58,11 @@ test('a train needs rails, stops at the station, and turns back at the end of th
   const e = makeEngine();
   const s = line();
   s.parts.push({ id: 'st', part: 'rail-station@1', at: [5, 7], rotate: 90 });
-  s.movers.push({ id: 'tr', part: 'train@1', at: [22, 6.5] });
+  s.movers.push({ id: 'tr', part: 'train@2', at: [22, 6.5] });
   await e.loadScene(s);
   assert.equal(e.brokenList().length, 0);
   assert.equal(e.stationStops.length, 1);
-  const off = await e.place('diesel-train@1', { gx: 20, gz: 12 }, {});
+  const off = await e.place('diesel-train@2', { gx: 20, gz: 12 }, {});
   assert.equal(off.ok, false);
   assert.equal(off.code, 'needRail');
   let reversed = false;
@@ -75,8 +75,8 @@ test('a train needs rails, stops at the station, and turns back at the end of th
 test('cars wait at a closed crossing and never share it with a train', async () => {
   const e = makeEngine();
   const s = line();
-  s.movers.push({ id: 'tr', part: 'diesel-train@1', at: [6, 6.5] });
-  for (const [id, z] of [['c1', 1.5], ['c2', 12.5], ['c3', 4.5]]) s.movers.push({ id, part: 'car-basic@1', at: [z < 7 ? 14.5 : 13.5, z], rotate: z < 7 ? 0 : 180 });
+  s.movers.push({ id: 'tr', part: 'diesel-train@2', at: [6, 6.5] });
+  for (const [id, z] of [['c1', 1.5], ['c2', 12.5], ['c3', 4.5]]) s.movers.push({ id, part: 'car-basic@2', at: [z < 7 ? 14.5 : 13.5, z], rotate: z < 7 ? 0 : 180 });
   await e.loadScene(s);
   let waited = 0, clash = 0;
   for (let i = 0; i < 60 * 180; i++) {
@@ -95,7 +95,7 @@ test('two trains on one loop never run into each other', async () => {
   const e = makeEngine();
   await e.loadScene({ engine: '0.8', seed: 4, ground: { width: 34, depth: 22, rails: [{ from: [2, 2.5], to: [30, 2.5] }, { from: [2, 17.5], to: [30, 17.5] }, { from: [2.5, 2], to: [2.5, 18] }, { from: [29.5, 2], to: [29.5, 18] }, { from: [16.5, 2.5], to: [16.5, 17.5] }] },
     parts: [{ id: 'st', part: 'rail-station@1', at: [5, 3], rotate: 90 }],
-    movers: [{ id: 't1', part: 'train@1', at: [10, 2.5] }, { id: 't2', part: 'diesel-train@1', at: [20, 17.5] }] });
+    movers: [{ id: 't1', part: 'train@2', at: [10, 2.5] }, { id: 't2', part: 'diesel-train@2', at: [20, 17.5] }] });
   let overlap = 0, moved = 0;
   for (let i = 0; i < 60 * 300; i++) {
     e.step(1);

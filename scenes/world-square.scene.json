@@ -58,9 +58,9 @@
   },
   "pins": {
     "ao-dai@1": "f4847dcfd69432d2e816014d7aef8e9fd68735a12645ad49fc2632c16ca30b4e",
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
     "boubou@1": "e68266964e1e29c59e5dd55a7bf6906aa67d1603f0a081dc6f39ac8c5ef8fc83",
-    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
     "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
     "deel@1": "97bc3d6e3343e4f3e7aba705fc08ba6e0ed4a85a236e9f56df6a8b8b943f3e98",
     "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
@@ -75,7 +75,7 @@
     "qipao@1": "b44ad11e9f2f1126a4835d611d480a3a06a0aec8c1926b6f17ff729d15887972",
     "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
     "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
     "tracht@1": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
     "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de"
@@ -153,7 +153,7 @@
     },
     {
       "id": "bench-1",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         7,
         10
@@ -163,7 +163,7 @@
     },
     {
       "id": "bench-2",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         20,
         10
@@ -173,7 +173,7 @@
     },
     {
       "id": "bench-3",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         11,
         14
@@ -183,7 +183,7 @@
     },
     {
       "id": "bench-4",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         15,
         14
@@ -193,7 +193,7 @@
     },
     {
       "id": "streetlamp-1",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         7,
         5
@@ -203,7 +203,7 @@
     },
     {
       "id": "streetlamp-2",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         20,
         5
@@ -213,7 +213,7 @@
     },
     {
       "id": "streetlamp-3",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         7,
         15
@@ -223,7 +223,7 @@
     },
     {
       "id": "streetlamp-4",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         20,
         15
@@ -313,7 +313,7 @@
     },
     {
       "id": "bus-stop-1",
-      "part": "bus-stop@1",
+      "part": "bus-stop@2",
       "at": [
         12,
         17

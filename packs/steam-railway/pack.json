@@ -7,10 +7,10 @@
   "about": { "en": "A country branch line from the steam days: a steam train with wooden coaches, an old wooden station beside the track, a water tower, a signal box, semaphore signals, oil lamps, a station barrow, a coal stage, a goods shed, a biplane and a river paddle steamer. Lay rails with the Rail or Double rail chip; rails can cross a river on a bridge. Trees: fir and oak. Mail carriers do their rounds.", "ko": "증기기관차 시절의 시골 철길: 나무 객차를 끄는 증기기관차, 철길 옆 옛 나무 기차역, 급수탑, 신호소, 완목 신호기, 석유등, 역 손수레, 급탄대, 옛 화물 창고, 복엽기, 외륜 증기선. 철길이나 두 줄 철길 칩으로 철길을 깔고, 강은 다리로 건널 수 있어요. 나무: 전나무, 참나무. 집배원이 우편을 돌려요." },
   "style": "A country branch line in the early 1900s. A small steam engine in black, green or maroon with brass bands and red wheels, a coal tender, wooden coaches with a raised roof, a board-and-batten station with a steep roof and an awning over a plank platform, a wooden water tank on timber legs, oil lamps on posts. Generic look-alikes only. No brands, logos or readable text.",
   "parts": [
-    { "ref": "steam-train@1", "names": { "en": "Steam train", "ko": "증기기관차" } },
+    { "ref": "steam-train@2", "names": { "en": "Steam train", "ko": "증기기관차" } },
     { "ref": "old-station@1", "names": { "en": "Old station", "ko": "옛 기차역" } },
     { "ref": "water-tower@1", "names": { "en": "Water tower", "ko": "급수탑" } },
-    { "ref": "signal-box@1", "names": { "en": "Signal box", "ko": "신호소" } },
+    { "ref": "signal-box@2", "names": { "en": "Signal box", "ko": "신호소" } },
     { "ref": "semaphore@1", "names": { "en": "Semaphore signal", "ko": "완목 신호기" } },
     { "ref": "oil-lamp@1", "names": { "en": "Oil lamp", "ko": "석유등" } },
     { "ref": "platform-cart@1", "names": { "en": "Station barrow", "ko": "역 손수레" } },
@@ -20,13 +20,13 @@
     "pine-tree@1",
     "well@1",
     "hay-cart@1",
-    "fence@1",
+    "fence@2",
     "fence-gate@1",
     "person-basic@2",
     { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
     "tree-basic@1",
-    { "ref": "biplane@1", "names": { "en": "Biplane", "ko": "복엽기" } },
-    { "ref": "paddle-steamer@1", "names": { "en": "Paddle steamer", "ko": "외륜 증기선" } }, { "ref": "fir-tree@1", "names": { "en": "Fir tree", "ko": "전나무" } }, { "ref": "oak-tree@1", "names": { "en": "Oak tree", "ko": "참나무" } },
+    { "ref": "biplane@2", "names": { "en": "Biplane", "ko": "복엽기" } },
+    { "ref": "paddle-steamer@2", "names": { "en": "Paddle steamer", "ko": "외륜 증기선" } }, { "ref": "fir-tree@1", "names": { "en": "Fir tree", "ko": "전나무" } }, { "ref": "oak-tree@1", "names": { "en": "Oak tree", "ko": "참나무" } },
     { "ref": "mail-carrier@1", "names": { "en": "Mail carrier", "ko": "집배원" } }
   ]
 }

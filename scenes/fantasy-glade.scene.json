@@ -180,7 +180,7 @@
     }
   },
   "pins": {
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "crystal-cluster@1": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
     "dragon@1": "5081a2b72db7990eba28be78ef747a9671a9fb4f8539dc550cbedde5851eed5d",
@@ -468,7 +468,7 @@
     },
     {
       "id": "bench-23",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         17,
         13
@@ -480,7 +480,7 @@
     },
     {
       "id": "bench-24",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         11,
         10
@@ -492,7 +492,7 @@
     },
     {
       "id": "bench-25",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         22,
         17

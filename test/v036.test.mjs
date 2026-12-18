@@ -57,7 +57,8 @@ test('pieces of several colors are joined: far fewer meshes, the same triangles 
 });
 
 test('vehicles draw in fewer meshes', async () => {
-  const most = { 'car-basic@1': 5, 'bus-basic@1': 4, 'steam-train@1': 18, 'train@1': 12 };
+  // 0.79: the examples drive the true-size vehicles (name@2), drawn in as few meshes as before
+  const most = { 'car-basic@2': 5, 'bus-basic@2': 4, 'steam-train@2': 18, 'train@2': 12 };
   const seen = new Set();
   for (const name of ['city-1980s', 'railway-town', 'steam-valley', 'small-town']) {
     const s = readScene(name);
@@ -71,7 +72,7 @@ test('vehicles draw in fewer meshes', async () => {
       seen.add(part);
     });
   }
-  assert.ok(seen.has('car-basic@1') && seen.has('bus-basic@1'), [...seen].join());
+  assert.ok(seen.has('car-basic@2') && seen.has('bus-basic@2'), [...seen].join());
 });
 
 test('painting a joined part changes its corner colors, and taking the paint away brings them back', async () => {

@@ -708,13 +708,13 @@
   },
   "pins": {
     "arena-ruin@1": "3ebe61451767fabc22d29851914567c8615c101b412a08cd15f7950d4855b309",
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
     "birch@1": "e81feb2d14aa81f00aae0b92f85c8964ab90957e9ddade9e41127a94f883d6ff",
-    "boat-basic@1": "a489b9aced69b8ca1f00fc2c331ed331d0d454cd9062353adba8367ff6b00f15",
+    "boat-basic@2": "5b2a2e029dd5a891373693f341fdbacf22ca1ed4ff609930dfaafee1ff59700d",
     "broadcast-tower@1": "70d4d54a7a7788e14862d1312fea3d7404ca5eb69322366e05f3323a95ef1501",
-    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
-    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
-    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+    "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
     "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
     "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
@@ -727,12 +727,12 @@
     "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
     "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
     "pyramid@1": "c733fc854775ec9d3e8b8e2454dfcfe0b202af844a803f6e61478373a1ef4790",
-    "sail-boat@1": "593dcc9af9a1be87c110c20ada05fef17ee65dcf9908f970316424c17b2f76f3",
+    "sail-boat@2": "8e8754dd40bf1b64210af27fd0df61f55eec20ecbbae3436b631dd760187504b",
     "sail-hall@1": "07b40640d8c0885267819d5caa02f4cc47fa1fc8da47f4d1fa0718ec90443f18",
     "stone-circle@1": "598bd53dfabf06de470060e1d3bc82cca5d71ba40cadf307f63be8378380ed4d",
     "stone-pagoda@1": "9631293fd320f64ed1adf629e7b94db2cc4a1364b42151feaf9457258ae112a2",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
-    "taxi@1": "064860f75e456d1913a08fde6616e56129eda07b9818296e9f02a49f8d359b48",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "taxi@2": "453868bac9d7ce04bb75f8bee92a671b35eef685ad9d5a830f6a5d0152372fea",
     "torch-statue@1": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
     "tour-guide@1": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f"
   },
@@ -867,7 +867,7 @@
     },
     {
       "id": "bench-13",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         14,
         13
@@ -879,7 +879,7 @@
     },
     {
       "id": "bench-14",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         20,
         13
@@ -891,7 +891,7 @@
     },
     {
       "id": "bench-15",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         26,
         13
@@ -901,7 +901,7 @@
     },
     {
       "id": "bench-16",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         9,
         29
@@ -913,7 +913,7 @@
     },
     {
       "id": "bench-17",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         16,
         29
@@ -925,7 +925,7 @@
     },
     {
       "id": "bench-18",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         22,
         29
@@ -935,7 +935,7 @@
     },
     {
       "id": "streetlamp-19",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         4,
         14
@@ -945,7 +945,7 @@
     },
     {
       "id": "streetlamp-20",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         18,
         14
@@ -955,7 +955,7 @@
     },
     {
       "id": "streetlamp-21",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         32,
         14
@@ -965,7 +965,7 @@
     },
     {
       "id": "streetlamp-22",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         4,
         30
@@ -975,7 +975,7 @@
     },
     {
       "id": "streetlamp-23",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         19,
         30
@@ -985,7 +985,7 @@
     },
     {
       "id": "streetlamp-24",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         31,
         30
@@ -995,7 +995,7 @@
     },
     {
       "id": "streetlamp-25",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         39,
         29
@@ -1041,7 +1041,7 @@
     },
     {
       "id": "bus-stop-29",
-      "part": "bus-stop@1",
+      "part": "bus-stop@2",
       "at": [
         28,
         19
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "bus-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [
         1.5,
         9
@@ -1333,7 +1333,7 @@
     },
     {
       "id": "taxi-1",
-      "part": "taxi@1",
+      "part": "taxi@2",
       "at": [
         20,
         17.5
@@ -1342,7 +1342,7 @@
     },
     {
       "id": "car-1",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         12,
         1.5
@@ -1351,7 +1351,7 @@
     },
     {
       "id": "car-2",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         30,
         33.5
@@ -1360,7 +1360,7 @@
     },
     {
       "id": "boat-1",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [
         45.5,
         6
@@ -1369,7 +1369,7 @@
     },
     {
       "id": "boat-2",
-      "part": "sail-boat@1",
+      "part": "sail-boat@2",
       "at": [
         46.5,
         28

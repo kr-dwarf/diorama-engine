@@ -8,6 +8,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
 import * as THREE from '../vendor/three.module.min.js';
+// 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
+const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
 
 const { metaCheck, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const { buildNetwork } = await import(pathToFileURL(resolve(root, 'engine/roads/roads.js')).href);
@@ -43,10 +45,10 @@ test('the eight new parts pass the contract and are frozen; clerk is a job that 
 
 test('a clerk goes to work at city hall in the morning', async () => {
   const e = makeEngine(); await e.loadScene(flat());
-  assert.ok((await e.place('city-hall@1', { gx: 14, gz: 4 })).ok);
+  assert.ok((await e.place('city-hall@2', { gx: 14, gz: 4 })).ok);
   assert.ok((await e.place('clerk@1', { gx: 6.5, gz: 12.5 })).ok);
   assert.deepEqual(e.brokenList(), []);
-  const hall = idOf(e, 'city-hall@1');
+  const hall = idOf(e, 'city-hall@2');
   e.clock.set(9.6);
   assert.ok(until(e, e => { const p = who(e, 'clerk@1'); return p.goal && p.goal.act === 'work' && p.goal.place === hall && ['inside', 'do'].includes(p.state); }), 'the clerk gets to city hall');
 });
@@ -54,9 +56,9 @@ test('a clerk goes to work at city hall in the morning', async () => {
 test('packs: a City hall square pack, and today, eighties and future gain city hall parts; old eras do not', () => {
   const index = JSON.parse(readFileSync(resolve(root, 'packs/index.json'), 'utf8'));
   assert.ok(JSON.stringify(index).includes('"civic"'));
-  for (const ref of NEW) assert.ok(pack('civic').includes(`${ref}@1`), `civic has ${ref}`);
-  for (const n of ['today', 'eighties', 'future']) for (const ref of ['city-hall@1', 'clerk@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
-  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(`${ref}@1`), `${n} has no ${ref}`);
+  for (const ref of NEW) assert.ok(pack('civic').includes(now(ref)), `civic has ${ref}`);
+  for (const n of ['today', 'eighties', 'future']) for (const ref of ['city-hall@2', 'clerk@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
+  for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(now(ref)), `${n} has no ${ref}`);
 });
 
 test('the City hall square example loads whole and has clerks at work', async () => {
@@ -85,7 +87,7 @@ test('a dead end gets a turning loop that fits in the road; a narrow road keeps 
 test('cars drive round the loop smoothly, never jump, and stay on the road', async () => {
   const e = makeEngine();
   await e.loadScene({ engine: '0.8', seed: 2, ground: { width: 22, depth: 12, roads: [{ from: [2, 6], to: [20, 6], width: 2 }] }, parts: [],
-    movers: [{ id: 'c1', part: 'car-basic@1', at: [6, 6.5] }, { id: 'c2', part: 'car-basic@1', at: [14, 5.5] }] });
+    movers: [{ id: 'c1', part: 'car-basic@2', at: [6, 6.5] }, { id: 'c2', part: 'car-basic@2', at: [14, 5.5] }] });
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const prev = new Map();
   let maxStep = 0, maxTurn = 0, far = 0, minZ = 99, maxZ = -99;

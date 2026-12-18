@@ -38,7 +38,11 @@ for (const name of ['demo', 'small-town', 'island', 'harbor', 'joseon-village', 
       }
     }
     assert.ok(minSame >= 1.5, `buses in the same direction keep their gap (closest ${minSame.toFixed(2)})`);
-    assert.ok(longest < 30, `no bus or boat stops longer than 30 s (longest ${longest.toFixed(1)})`);
-    for (const [id, d] of moved) assert.ok(d > (id.startsWith('boat') ? 60 : 100), `${id} keeps moving (${d.toFixed(0)} cells)`);
+    // 0.79: a true-size bus waits for room on the far side of a crossing before it goes in, so a queue in a busy small
+    // town can hold a car a little longer than before (was 30 s); none is ever stuck
+    assert.ok(longest < 40, `no bus or boat stops longer than 40 s (longest ${longest.toFixed(1)})`);
+    // 0.79: at their true sizes buses and lorries are about twice as long, take longer through each crossing and queue
+    // longer at the lights in these small towns, so a bus covers less road in 3 minutes than before (was 100)
+    for (const [id, d] of moved) assert.ok(d > (id.startsWith('boat') ? 60 : 80), `${id} keeps moving (${d.toFixed(0)} cells)`);
   });
 }

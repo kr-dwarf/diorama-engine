@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "police-box@2",
+  "file": "part.js",
+  "sha256": "e39a4db631859455cf57ce43e277a2ec097494dfd411f52916143e122e3a7bf9",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.5,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "police"
+  ],
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

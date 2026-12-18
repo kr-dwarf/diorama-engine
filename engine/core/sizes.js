@@ -29,7 +29,7 @@ export const CHART = {
   highwayLamp: { label: 'highway lamp', h: [3.2, 4.8], note: '8 to 12 m' },
   pole: { label: 'utility pole', h: [3.2, 4.4], note: '8 to 11 m' },
   trafficLight: { label: 'traffic light', h: [1.8, 2.4], note: '4.5 to 6 m' },
-  bench: { label: 'bench', h: [0.3, 0.4], note: 'back about 0.8 to 1 m high' },
+  bench: { label: 'bench', h: [0.4, 0.5], note: 'back 1 to 1.25 m high; the seat is at the height where people sit (0.79)' },
   postbox: { label: 'postbox', h: [0.48, 0.6], note: '1.2 to 1.5 m' },
   booth: { label: 'phone booth', h: [0.88, 0.96], note: '2.2 to 2.4 m' },
   vending: { label: 'vending machine', h: [0.7, 0.76], note: '1.75 to 1.9 m' },

@@ -68,12 +68,12 @@
     }
   },
   "pins": {
-    "bench@1": "fefc98f88db06e575431c0801d221ec6df977b4e2c087ea931cb1c60e3b080d8",
-    "bus-basic@1": "b41f2440da65593a9817d2748756568adf753e52a561c65b45463303771f5813",
-    "bus-stop@1": "c2d0349fb3b55f174dad48daf96a63840483a80d8e8d6eb6f96c1ae8bc2ad500",
-    "car-basic@1": "95121355a85b99fd2d750e8f41f9c350e47d70e79a47a6ed5865fb00872855fb",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+    "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
-    "city-hall@1": "ad03b7e36f32570c311ab727b9dd4312afcead388944e92a260f0b5e32555cee",
+    "city-hall@2": "0d296e47a9b004a90d76057071ee41c03e2f86077cc060a0fdb7e9e242cdc9ba",
     "clerk@1": "f237e891c95f1c26d74cdab22d95f530002c3fbe75e75849a58c64de029487c7",
     "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
     "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
@@ -82,17 +82,17 @@
     "notice-board@1": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
-    "police-box@1": "b38ea3d9f5a2bfc6abc3595ef314c5f817e35e012f305bb2d5c5dac72f77a12d",
-    "postbox@1": "ff807f4aab32297a8c5bfe5a4015b7133b4db2e8eaeb95cd7fa7b752c0fcbbc2",
+    "police-box@2": "e39a4db631859455cf57ce43e277a2ec097494dfd411f52916143e122e3a7bf9",
+    "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
     "sculpture@1": "98b19d428421991d772dd838e5ed4a9b9a2b5b34d133ea2868330ecc1b86606f",
-    "streetlamp@1": "983b01a4c51c14db79cbe16dee7cc33f29331277385883ee1709506436d66933",
-    "traffic-light@1": "adcf2c6df20fc7bff07dfef3e612d05c8e38674773794a31714fa865a689afe1",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "traffic-light@2": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
   },
   "parts": [
     {
       "id": "city-hall-1",
-      "part": "city-hall@1",
+      "part": "city-hall@2",
       "at": [
         12,
         4
@@ -224,7 +224,7 @@
     },
     {
       "id": "bench-12",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         11,
         11
@@ -234,7 +234,7 @@
     },
     {
       "id": "bench-13",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         14,
         11
@@ -244,7 +244,7 @@
     },
     {
       "id": "bench-14",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         9,
         11
@@ -254,7 +254,7 @@
     },
     {
       "id": "bench-15",
-      "part": "bench@1",
+      "part": "bench@2",
       "at": [
         17,
         8
@@ -264,7 +264,7 @@
     },
     {
       "id": "streetlamp-16",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         8,
         13
@@ -274,7 +274,7 @@
     },
     {
       "id": "streetlamp-17",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         20,
         13
@@ -284,7 +284,7 @@
     },
     {
       "id": "streetlamp-18",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         11,
         7
@@ -294,7 +294,7 @@
     },
     {
       "id": "streetlamp-19",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [
         15,
         7
@@ -378,7 +378,7 @@
     },
     {
       "id": "bus-stop-27",
-      "part": "bus-stop@1",
+      "part": "bus-stop@2",
       "at": [
         8,
         15
@@ -388,7 +388,7 @@
     },
     {
       "id": "postbox-28",
-      "part": "postbox@1",
+      "part": "postbox@2",
       "at": [
         13,
         15
@@ -398,7 +398,7 @@
     },
     {
       "id": "police-box-29",
-      "part": "police-box@1",
+      "part": "police-box@2",
       "at": [
         21,
         15
@@ -408,7 +408,7 @@
     },
     {
       "id": "traffic-light-30",
-      "part": "traffic-light@1",
+      "part": "traffic-light@2",
       "at": [
         22,
         16
@@ -530,7 +530,7 @@
     },
     {
       "id": "bus-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [
         6,
         18.5
@@ -541,7 +541,7 @@
     },
     {
       "id": "car-1",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         16,
         17.5
@@ -552,7 +552,7 @@
     },
     {
       "id": "car-2",
-      "part": "car-basic@1",
+      "part": "car-basic@2",
       "at": [
         24.5,
         12

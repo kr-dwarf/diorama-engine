@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { makeEngine, root } from './headless.mjs';
 
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const STEAM = ['steam-train@1', 'old-station@1', 'water-tower@1'];
+const STEAM = ['steam-train@2', 'old-station@1', 'water-tower@1'];
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const line = () => ({ engine: '0.8', seed: 5, ground: { width: 40, depth: 14, rails: [{ from: [2, 6.5], to: [37, 6.5] }] }, parts: [], movers: [] });
 const river = () => {
@@ -48,8 +48,8 @@ test('two trains meet on one line and pass on the double track without touching'
   const e = makeEngine();
   await e.loadScene(line());
   e.addDoubleRail({ gx: 12.5, gz: 6.5 }, { gx: 26.5, gz: 6.5 });
-  assert.equal((await e.place('train@1', { gx: 4, gz: 6.5 }, {})).ok, true);
-  assert.equal((await e.place('diesel-train@1', { gx: 34, gz: 6.5 }, {})).ok, true);
+  assert.equal((await e.place('train@2', { gx: 4, gz: 6.5 }, {})).ok, true);
+  assert.equal((await e.place('diesel-train@2', { gx: 34, gz: 6.5 }, {})).ok, true);
   let overlap = 0, passes = 0, prev = null;
   const start = e.trainsState().map(t => ({ ...t.head }));
   for (let i = 0; i < 60 * 240; i++) {
@@ -75,7 +75,7 @@ test('a rail crosses water on a bridge, and a rail that ends in water is refused
   const wet = e.addRail({ gx: 2.5, gz: 9.5 }, { gx: 14.5, gz: 9.5 });
   assert.equal(wet.ok, false);
   assert.equal(wet.code, 'railOnWater');
-  assert.equal((await e.place('train@1', { gx: 4, gz: 6.5 }, {})).ok, true);
+  assert.equal((await e.place('train@2', { gx: 4, gz: 6.5 }, {})).ok, true);
   let over = 0;
   for (let i = 0; i < 60 * 60; i++) { e.step(1); const h = e.trainsState()[0].head; if (h.x > 12.5 && h.x < 16.5) over++; }
   assert.ok(over > 0, 'the train ran over the bridge');

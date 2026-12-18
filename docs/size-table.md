@@ -1,7 +1,7 @@
 # Size table
 
 Made by `node tools/size-chart.mjs --write`. Each part at its newest version with default settings, measured in cells
-(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 113 parts are checked, 54 are outside the chart.
+(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 113 parts are checked, 0 are outside the chart.
 
 | Part | Kind | Cells | Length | Height | Wanted | |
 |---|---|---|---|---|---|---|
@@ -33,64 +33,64 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `tracht@1` | grown person | 1×1 | 0.25 | 0.66 | height 0.62–0.84 | ok |
 | `wizard@1` | grown person | 1×1 | 0.3 | 0.82 | height 0.62–0.84 | ok |
 | `child@2` | child | 1×1 | 0.16 | 0.47 | height 0.4–0.56 | ok |
-| `car-basic@1` | car | 1×1 | 0.98 | 0.54 | length 1.5–1.9, height 0.54–0.68 | length too short |
-| `retro-car@1` | car | 1×1 | 1 | 0.52 | length 1.5–1.9, height 0.54–0.68 | length too short, height too low |
-| `scout-car@1` | car | 1×1 | 0.83 | 0.51 | length 1.5–1.9, height 0.54–0.68 | length too short, height too low |
-| `taxi@1` | car | 1×1 | 1 | 0.57 | length 1.5–1.9, height 0.54–0.68 | length too short |
-| `three-wheeler@1` | small vehicle | 1×1 | 0.93 | 0.54 | length 1–1.3, height 0.5–0.72 | length too short |
-| `motorcycle@1` | motorcycle | 1×1 | 0.76 | 0.6 | length 0.8–0.92, height 0.4–0.62 | length too short |
-| `ambulance@1` | van | 1×2 | 1.4 | 0.75 | length 1.8–2.4, height 0.84–1.1 | length too short, height too low |
-| `camper-van@1` | van | 1×2 | 1.84 | 0.74 | length 1.8–2.4, height 0.84–1.1 | height too low |
-| `shuttle@1` | van | 1×1 | 0.94 | 0.77 | length 1.8–2.4, height 0.84–1.1 | length too short, height too low |
-| `bus-basic@1` | bus | 1×2 | 1.92 | 1.09 | length 3.2–4, height 1.12–1.3 | length too short, height too low |
-| `retro-bus@1` | bus | 1×2 | 1.86 | 0.75 | length 3.2–4, height 1.12–1.3 | length too short, height too low |
-| `car-carrier@1` | lorry | 1×3 | 2.94 | 0.76 | length 2.4–4, height 1.1–1.5 | height too low |
-| `container-truck@1` | lorry | 1×2 | 1.73 | 0.72 | length 2.4–4, height 1.1–1.5 | length too short, height too low |
-| `fire-engine@1` | lorry | 1×2 | 1.91 | 0.76 | length 2.4–4, height 1.1–1.5 | length too short, height too low |
-| `military-truck@1` | lorry | 1×2 | 1.86 | 0.71 | length 2.4–4, height 1.1–1.5 | length too short, height too low |
-| `tanker-truck@1` | lorry | 1×2 | 1.92 | 0.73 | length 2.4–4, height 1.1–1.5 | length too short, height too low |
-| `truck-basic@1` | lorry | 1×2 | 1.88 | 1.1 | length 2.4–4, height 1.1–1.5 | length too short |
-| `tank@1` | tracked vehicle | 1×2 | 1.63 | 0.44 | length 2.4–3, height 0.88–1.06 | length too short, height too low |
-| `diesel-train@1` | train | 1×12 | 7.42 | 0.77 | height 1.36–1.6 | height too low |
-| `steam-train@1` | train | 1×12 | 7.93 | 1.04 | height 1.36–1.6 | height too low |
-| `train@1` | train | 1×12 | 8.14 | 0.91 | height 1.36–1.6 | height too low |
-| `boat-basic@1` | boat or ship | 1×2 | 1.8 | 1.31 | length 2.4–4 | length too short |
-| `car-ferry@1` | boat or ship | 1×2 | 1.82 | 0.9 | length 2.4–4 | length too short |
-| `cog-ship@1` | boat or ship | 1×2 | 1.84 | 1.65 | length 2.4–4 | length too short |
-| `fishing-boat@1` | boat or ship | 1×2 | 1.84 | 1.48 | length 2.4–4 | length too short |
-| `paddle-steamer@1` | boat or ship | 1×2 | 1.82 | 1.17 | length 2.4–4 | length too short |
-| `sail-boat@1` | boat or ship | 1×2 | 1.7 | 1.47 | length 2.4–4 | length too short |
-| `air-taxi@1` | aircraft | 2×2 | 1.62 | 0.57 | length 2.4–4 | length too short |
+| `car-basic@2` | car | 1×2 | 1.7 | 0.59 | length 1.5–1.9, height 0.54–0.68 | ok |
+| `retro-car@2` | car | 1×2 | 1.65 | 0.6 | length 1.5–1.9, height 0.54–0.68 | ok |
+| `scout-car@2` | car | 1×2 | 1.69 | 0.61 | length 1.5–1.9, height 0.54–0.68 | ok |
+| `taxi@2` | car | 1×2 | 1.7 | 0.6 | length 1.5–1.9, height 0.54–0.68 | ok |
+| `three-wheeler@2` | small vehicle | 1×2 | 1.2 | 0.59 | length 1–1.3, height 0.5–0.72 | ok |
+| `motorcycle@2` | motorcycle | 1×1 | 0.83 | 0.6 | length 0.8–0.92, height 0.4–0.62 | ok |
+| `ambulance@2` | van | 1×2 | 1.93 | 0.94 | length 1.8–2.4, height 0.84–1.1 | ok |
+| `camper-van@2` | van | 1×2 | 1.95 | 0.93 | length 1.8–2.4, height 0.84–1.1 | ok |
+| `shuttle@2` | van | 1×2 | 1.93 | 0.92 | length 1.8–2.4, height 0.84–1.1 | ok |
+| `bus-basic@2` | bus | 1×4 | 3.46 | 1.2 | length 3.2–4, height 1.12–1.3 | ok |
+| `retro-bus@2` | bus | 1×4 | 3.35 | 1.21 | length 3.2–4, height 1.12–1.3 | ok |
+| `car-carrier@2` | lorry | 1×4 | 3.23 | 1.22 | length 2.4–4, height 1.1–1.5 | ok |
+| `container-truck@2` | lorry | 1×3 | 2.77 | 1.19 | length 2.4–4, height 1.1–1.5 | ok |
+| `fire-engine@2` | lorry | 1×3 | 2.96 | 1.19 | length 2.4–4, height 1.1–1.5 | ok |
+| `military-truck@2` | lorry | 1×3 | 2.7 | 1.14 | length 2.4–4, height 1.1–1.5 | ok |
+| `tanker-truck@2` | lorry | 1×3 | 2.78 | 1.17 | length 2.4–4, height 1.1–1.5 | ok |
+| `truck-basic@2` | lorry | 1×3 | 2.64 | 1.16 | length 2.4–4, height 1.1–1.5 | ok |
+| `tank@2` | tracked vehicle | 1×3 | 2.68 | 0.97 | length 2.4–3, height 0.88–1.06 | ok |
+| `diesel-train@2` | train | 1×12 | 7.42 | 1.42 | height 1.36–1.6 | ok |
+| `steam-train@2` | train | 1×12 | 7.93 | 1.38 | height 1.36–1.6 | ok |
+| `train@2` | train | 1×12 | 8.14 | 1.46 | height 1.36–1.6 | ok |
+| `boat-basic@2` | boat or ship | 1×3 | 2.61 | 1.7 | length 2.4–4 | ok |
+| `car-ferry@2` | boat or ship | 1×3 | 2.91 | 1.21 | length 2.4–4 | ok |
+| `cog-ship@2` | boat or ship | 1×3 | 2.66 | 2.31 | length 2.4–4 | ok |
+| `fishing-boat@2` | boat or ship | 1×3 | 2.57 | 1.92 | length 2.4–4 | ok |
+| `paddle-steamer@2` | boat or ship | 1×3 | 2.72 | 1.75 | length 2.4–4 | ok |
+| `sail-boat@2` | boat or ship | 1×3 | 2.46 | 2.06 | length 2.4–4 | ok |
+| `air-taxi@2` | aircraft | 2×3 | 2.45 | 0.66 | length 2.4–4 | ok |
 | `airliner@1` | aircraft | 2×4 | 3.5 | 1.07 | length 2.4–4 | ok |
-| `biplane@1` | aircraft | 2×2 | 1.4 | 0.66 | length 2.4–4 | length too short |
-| `helicopter@1` | aircraft | 2×2 | 1.59 | 0.83 | length 2.4–4 | length too short |
-| `plane-basic@1` | aircraft | 2×2 | 1.8 | 0.8 | length 2.4–4 | length too short |
-| `seaplane@1` | aircraft | 2×2 | 1.43 | 0.75 | length 2.4–4 | length too short |
-| `airport-terminal@1` | building, 1 floor | 4×2 | 1.96 | 0.92 | height 1.1–2.7 | height too low |
-| `apartment-block@1` | building, 5 floors | 3×2 | 1.35 | 4.55 | height 5.5–7.9 | height too low |
-| `barracks@1` | building, 1 floor | 3×2 | 1.95 | 0.83 | height 1.1–2.7 | height too low |
+| `biplane@2` | aircraft | 2×3 | 2.5 | 0.86 | length 2.4–4 | ok |
+| `helicopter@2` | aircraft | 2×3 | 2.43 | 0.99 | length 2.4–4 | ok |
+| `plane-basic@2` | aircraft | 2×3 | 2.62 | 0.91 | length 2.4–4 | ok |
+| `seaplane@2` | aircraft | 2×3 | 2.57 | 0.9 | length 2.4–4 | ok |
+| `airport-terminal@2` | building, 1 floor | 4×2 | 1.96 | 1.24 | height 1.1–2.7 | ok |
+| `apartment-block@2` | building, 5 floors | 3×2 | 1.35 | 5.92 | height 5.5–7.9 | ok |
+| `barracks@2` | building, 1 floor | 3×2 | 1.95 | 1.17 | height 1.1–2.7 | ok |
 | `bathhouse@1` | building, 2 floors | 2×2 | 1.55 | 2.75 | height 2.2–4 | ok |
 | `beach-hut@1` | building, 1 floor | 1×1 | 0.95 | 1.15 | height 1.1–2.7 | ok |
 | `blacksmith@1` | building, 1 floor | 2×1 | 0.98 | 1.38 | height 1.1–2.7 | ok |
 | `choga@1` | building, 1 floor | 2×2 | 1.43 | 1.47 | height 1.1–2.7 | ok |
-| `city-hall@1` | building, 2 floors | 3×2 | 1.96 | 1.99 | height 2.2–4 | height too low |
-| `clinic@1` | building, 1 floor | 2×1 | 0.96 | 0.97 | height 1.1–2.7 | height too low |
+| `city-hall@2` | building, 2 floors | 3×2 | 1.96 | 2.39 | height 2.2–4 | ok |
+| `clinic@2` | building, 1 floor | 2×1 | 0.96 | 1.21 | height 1.1–2.7 | ok |
 | `convenience-store@1` | building, 1 floor | 2×1 | 0.97 | 1.22 | height 1.1–2.7 | ok |
 | `corner-store@1` | building, 1 floor | 2×1 | 0.94 | 1.49 | height 1.1–2.7 | ok |
 | `fire-station@1` | building, 2 floors | 2×2 | 1.96 | 2.4 | height 2.2–4 | ok |
 | `freight-shed@1` | building, 1 floor | 2×2 | 1.97 | 1.16 | height 1.1–2.7 | ok |
 | `gas-station@1` | building, 1 floor | 2×2 | 1.96 | 1.47 | height 1.1–2.7 | ok |
-| `glass-tower@1` | building, 6 floors | 2×2 | 1.85 | 5.11 | height 6.6–9.2 | height too low |
+| `glass-tower@2` | building, 6 floors | 2×2 | 1.85 | 6.86 | height 6.6–9.2 | ok |
 | `goods-shed@1` | building, 1 floor | 2×2 | 1.41 | 1.26 | height 1.1–2.7 | ok |
 | `hanok@1` | building, 1 floor | 3×3 | 2.9 | 2.22 | height 1.1–2.7 | ok |
 | `house-basic@2` | building, 1 floor | 2×2 | 1.7 | 2.5 | height 1.1–2.7 | ok |
 | `library@1` | building, 1 floor | 2×2 | 1.96 | 1.16 | height 1.1–2.7 | ok |
 | `mushroom-house@1` | building, 1 floor | 2×2 | 1.93 | 2.29 | height 1.1–2.7 | ok |
-| `police-box@1` | building, 1 floor | 1×1 | 0.94 | 0.92 | height 1.1–2.7 | height too low |
-| `school@1` | building, 2 floors | 3×2 | 1.76 | 2.16 | height 2.2–4 | height too low |
-| `seafood-restaurant@1` | building, 1 floor | 2×1 | 0.96 | 0.89 | height 1.1–2.7 | height too low |
+| `police-box@2` | building, 1 floor | 1×1 | 0.94 | 1.2 | height 1.1–2.7 | ok |
+| `school@2` | building, 2 floors | 3×2 | 1.76 | 2.48 | height 2.2–4 | ok |
+| `seafood-restaurant@2` | building, 1 floor | 2×1 | 0.96 | 1.2 | height 1.1–2.7 | ok |
 | `shop-basic@1` | building, 1 floor | 2×2 | 1.61 | 2.1 | height 1.1–2.7 | ok |
-| `signal-box@1` | building, 2 floors | 2×2 | 1.63 | 1.64 | height 2.2–4 | height too low |
+| `signal-box@2` | building, 2 floors | 2×2 | 1.63 | 2.3 | height 2.2–4 | ok |
 | `timber-house@1` | building, 2 floors | 2×2 | 1.79 | 2.66 | height 2.2–4 | ok |
 | `villa@1` | building, 2 floors | 2×2 | 1.65 | 2.39 | height 2.2–4 | ok |
 | `bamboo@1` | tree | 1×1 | 0.8 | 3.73 | height 2.8–6.4 | ok |
@@ -106,18 +106,18 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `pine-tree@1` | tree | 2×2 | 1.73 | 3.42 | height 2.8–6.4 | ok |
 | `tree-basic@1` | tree | 2×2 | 1.31 | 3.16 | height 2.8–6.4 | ok |
 | `willow@1` | tree | 2×2 | 1.68 | 3.67 | height 2.8–6.4 | ok |
-| `streetlamp@1` | street lamp | 1×1 | 0.96 | 2.01 | height 2.4–3.6 | height too low |
-| `highway-lamp@1` | highway lamp | 1×1 | 0.2 | 1.71 | height 3.2–4.8 | height too low |
-| `utility-pole@1` | utility pole | 1×1 | 0.84 | 2.9 | height 3.2–4.4 | height too low |
-| `traffic-light@1` | traffic light | 1×1 | 0.66 | 2.5 | height 1.8–2.4 | height too high |
-| `bench@1` | bench | 1×1 | 0.33 | 0.61 | height 0.3–0.4 | height too high |
-| `postbox@1` | postbox | 1×1 | 0.37 | 1.02 | height 0.48–0.6 | height too high |
-| `phone-booth@1` | phone booth | 1×1 | 0.6 | 1.16 | height 0.88–0.96 | height too high |
-| `vending-machine@1` | vending machine | 1×1 | 0.92 | 0.85 | height 0.7–0.76 | height too high |
-| `bus-stop@1` | bus shelter | 2×1 | 0.69 | 1.63 | height 0.96–1.12 | height too high |
-| `fence@1` | fence | 1×1 | 0.2 | 0.65 | height 0.4–0.6 | height too high |
-| `noise-barrier@1` | noise barrier | 1×1 | 0.09 | 0.99 | height 1.2–2 | height too low |
-| `guardrail@1` | guardrail | 1×1 | 0.07 | 0.25 | height 0.28–0.34 | height too low |
+| `streetlamp@2` | street lamp | 1×1 | 0.96 | 2.81 | height 2.4–3.6 | ok |
+| `highway-lamp@2` | highway lamp | 1×1 | 0.2 | 3.59 | height 3.2–4.8 | ok |
+| `utility-pole@2` | utility pole | 1×1 | 0.84 | 3.62 | height 3.2–4.4 | ok |
+| `traffic-light@2` | traffic light | 1×1 | 0.66 | 2.25 | height 1.8–2.4 | ok |
+| `bench@2` | bench | 1×1 | 0.33 | 0.48 | height 0.4–0.5 | ok |
+| `postbox@2` | postbox | 1×1 | 0.2 | 0.56 | height 0.48–0.6 | ok |
+| `phone-booth@2` | phone booth | 1×1 | 0.6 | 0.93 | height 0.88–0.96 | ok |
+| `vending-machine@2` | vending machine | 1×1 | 0.79 | 0.73 | height 0.7–0.76 | ok |
+| `bus-stop@2` | bus shelter | 2×1 | 0.69 | 1.06 | height 0.96–1.12 | ok |
+| `fence@2` | fence | 1×1 | 0.2 | 0.55 | height 0.4–0.6 | ok |
+| `noise-barrier@2` | noise barrier | 1×1 | 0.09 | 1.39 | height 1.2–2 | ok |
+| `guardrail@2` | guardrail | 1×1 | 0.07 | 0.31 | height 0.28–0.34 | ok |
 | `arena-ruin@1` |  | 4×4 | 3.96 | 1.37 |  |  |
 | `baggage-tug@1` |  | 1×2 | 1.63 | 0.57 |  |  |
 | `beach-parasol@1` |  | 1×1 | 0.96 | 0.95 |  |  |

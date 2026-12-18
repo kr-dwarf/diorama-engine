@@ -10,7 +10,7 @@ import { makeEngine, root, readScene } from './headless.mjs';
 const THREE = await import(pathToFileURL(join(root, 'vendor/three.module.min.js')).href);
 const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/palette.js')).href);
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const NEW = ['halt-platform@1', 'buffer-stop@1', 'noise-barrier@1', 'bike-rack@1', 'container-stack@1', 'freight-shed@1'];
+const NEW = ['halt-platform@1', 'buffer-stop@1', 'noise-barrier@2', 'bike-rack@1', 'container-stack@1', 'freight-shed@1'];
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const empty = (w = 20, d = 20) => ({ engine: '0.8', seed: 1, ground: { width: w, depth: d }, parts: [], movers: [] });
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -70,7 +70,7 @@ test('the buffer stop lamp glows red only at night or in fog, and snow lies on i
 });
 
 test('the noise barrier grows an arm toward each neighbor, and every arm gets snow in winter', async () => {
-  const mod = await load('noise-barrier@1');
+  const mod = await load('noise-barrier@2');
   assert.equal(mod.meta.joins, 'noise-barrier');
   assert.equal(build(mod).userData.snows.length, 2, 'alone it stands as a straight piece');
   assert.equal(build(mod, {}, { px: true }).userData.snows.length, 2);

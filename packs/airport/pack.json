@@ -9,7 +9,7 @@
   "parts": [
     { "ref": "runway@1", "names": { "en": "Runway", "ko": "활주로" } },
     { "ref": "airliner@1", "names": { "en": "Airliner", "ko": "여객기" } },
-    { "ref": "airport-terminal@1", "names": { "en": "Airport terminal", "ko": "공항 터미널" } },
+    { "ref": "airport-terminal@2", "names": { "en": "Airport terminal", "ko": "공항 터미널" } },
     { "ref": "control-tower@1", "names": { "en": "Control tower", "ko": "관제탑" } },
     { "ref": "hangar@1", "names": { "en": "Hangar", "ko": "격납고" } },
     { "ref": "windsock@1", "names": { "en": "Windsock", "ko": "풍향계" } },
@@ -17,15 +17,15 @@
     { "ref": "baggage-tug@1", "names": { "en": "Baggage tug", "ko": "수하물 견인차" } },
     { "ref": "pilot@1", "names": { "en": "Pilot", "ko": "조종사" } },
     { "ref": "ground-crew@1", "names": { "en": "Ground crew", "ko": "지상 근무자" } },
-    { "ref": "helicopter@1", "names": { "en": "Helicopter", "ko": "헬리콥터" } },
-    { "ref": "taxi@1", "names": { "en": "Taxi", "ko": "택시" } },
+    { "ref": "helicopter@2", "names": { "en": "Helicopter", "ko": "헬리콥터" } },
+    { "ref": "taxi@2", "names": { "en": "Taxi", "ko": "택시" } },
     "person-basic@2",
-    "streetlamp@1",
-    "traffic-light@1",
+    "streetlamp@2",
+    "traffic-light@2",
     "tree-basic@1",
-    "bus-stop@1",
-    "bus-basic@1",
-    "car-basic@1",
-    "bench@1"
+    "bus-stop@2",
+    "bus-basic@2",
+    "car-basic@2",
+    "bench@2"
   ]
 }

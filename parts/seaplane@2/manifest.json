@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "seaplane@2",
+  "file": "part.js",
+  "sha256": "5adfb55325b78e4788964bd8f0a204d35e6e48a5da1d429a607e64a6d126f500",
+  "kind": "mover",
+  "footprint": [
+    2,
+    3
+  ],
+  "maxHeight": 1,
+  "travel": "air",
+  "speed": 2.4,
+  "budget": 1100,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

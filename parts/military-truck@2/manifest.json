@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "military-truck@2",
+  "file": "part.js",
+  "sha256": "58e46561dd64aab8c1ef9336a5ec3a68f208aaa6c4cb3ce328fed2ad0862e4f4",
+  "kind": "mover",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 1.3,
+  "travel": "road",
+  "speed": 1.8,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

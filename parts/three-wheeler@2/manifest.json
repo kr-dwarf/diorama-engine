@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "three-wheeler@2",
+  "file": "part.js",
+  "sha256": "d60c87ad4fee4ff72832301c125abd3a2e5f8445a826a94d6141df84b73c3ed7",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.85,
+  "travel": "road",
+  "speed": 2,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

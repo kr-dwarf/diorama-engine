@@ -56,9 +56,9 @@ test('every pack lists released parts that exist, each once', () => {
   const joseon = normalizePack(json('packs/joseon/pack.json'));
   for (const ref of ['hanok@1', 'choga@1', 'stone-wall@2', 'wall-gate@1', 'jangdokdae@1', 'pine-tree@1']) assert.ok(joseon.parts.some(p => p.ref === ref && p.names.ko), `${ref} has a Korean name`);
   const today = normalizePack(json('packs/today/pack.json'));
-  assert.ok(today.parts.some(p => p.ref === 'fence@1' && p.names.ko === '울타리'), 'the town of today has a fence');
+  assert.ok(today.parts.some(p => p.ref === 'fence@2' && p.names.ko === '울타리'), 'the town of today has a fence');
   assert.ok(today.parts.some(p => p.ref === 'fence-gate@1' && p.names.ko === '울타리 문'), 'and a fence gate');
-  assert.ok(today.parts.some(p => p.ref === 'school@1' && p.names.ko === '학교'), 'a school');
+  assert.ok(today.parts.some(p => p.ref === 'school@2' && p.names.ko === '학교'), 'a school');
   assert.ok(today.parts.some(p => p.ref === 'child@2' && p.names.ko === '아이'), 'and children (child@2 since 0.35)');
   assert.ok(today.parts.some(p => p.ref === 'fishing-pier@1' && p.names.ko === '낚시 부두'), 'a fishing pier (0.26)');
 });
@@ -212,12 +212,12 @@ test('1980s city parts: lights after dark, snow in winter, the store shuts at ni
   await e.loadScene(flat());
   assert.ok((await e.place('villa@1', { gx: 3, gz: 3 }, { floors: 3 })).ok);
   assert.ok((await e.place('corner-store@1', { gx: 8, gz: 2.5 }, {})).ok);
-  assert.ok((await e.place('phone-booth@1', { gx: 2.5, gz: 7.5 }, {})).ok);
-  assert.ok((await e.place('utility-pole@1', { gx: 5.5, gz: 7.5 }, { transformer: 1, lamp: 1 })).ok);
+  assert.ok((await e.place('phone-booth@2', { gx: 2.5, gz: 7.5 }, {})).ok);
+  assert.ok((await e.place('utility-pole@2', { gx: 5.5, gz: 7.5 }, { transformer: 1, lamp: 1 })).ok);
   assert.ok((await e.place('briquette-stack@1', { gx: 8.5, gz: 7.5 }, { rows: 4 })).ok);
   assert.deepEqual(e.brokenList(), []);
   const eighties = normalizePack(json('packs/eighties/pack.json'));
-  for (const ref of ['villa@1', 'corner-store@1', 'phone-booth@1', 'utility-pole@1', 'briquette-stack@1', 'retro-car@1']) assert.ok(eighties.parts.some(p => p.ref === ref && p.names.ko), `${ref} is in the pack`);
+  for (const ref of ['villa@1', 'corner-store@1', 'phone-booth@2', 'utility-pole@2', 'briquette-stack@1', 'retro-car@2']) assert.ok(eighties.parts.some(p => p.ref === ref && p.names.ko), `${ref} is in the pack`);
   const parts = e.scene.getObjectByName('parts');
   const find = key => { const out = []; parts.traverse(o => { if (o.userData && o.userData[key] !== undefined) out.push(o.userData); }); return out; };
   e.setSeason('winter');
@@ -249,7 +249,7 @@ test('buildAlone: one part built on its own at noon for the picker, nothing adde
   assert.deepEqual(villa.meta.footprint, [2, 2]);
   // noon in summer: no snow, windows dark
   assert.equal(villa.obj.userData.snows.some(s => s.visible), false);
-  const light = await e.buildAlone('traffic-light@1');
+  const light = await e.buildAlone('traffic-light@2');
   assert.ok(light && light.obj.isObject3D);
   assert.equal(await e.buildAlone('not-a-part@1'), null);
   assert.equal(e.serialize().parts.length, 0);

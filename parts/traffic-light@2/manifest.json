@@ -1,0 +1,24 @@
+{
+  "manifest": 1,
+  "ref": "traffic-light@2",
+  "file": "part.js",
+  "sha256": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.7,
+  "budget": 600,
+  "listens": [
+    "traffic"
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 2.2,
+      "max": 2.8,
+      "default": 2.5
+    }
+  }
+}

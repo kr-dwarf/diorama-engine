@@ -292,35 +292,35 @@
     },
     {
       "id": "streetlamp-27",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [19, 11],
       "rotate": 0,
       "params": {}
     },
     {
       "id": "streetlamp-28",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [30, 11],
       "rotate": 0,
       "params": {}
     },
     {
       "id": "streetlamp-29",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [16, 18],
       "rotate": 90,
       "params": {}
     },
     {
       "id": "streetlamp-30",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [33, 18],
       "rotate": 270,
       "params": {}
     },
     {
       "id": "streetlamp-31",
-      "part": "streetlamp@1",
+      "part": "streetlamp@2",
       "at": [23, 21],
       "rotate": 0,
       "params": {}
@@ -329,7 +329,7 @@
   "movers": [
     {
       "id": "bus-1",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [24, 13],
       "params": {
         "color": 0
@@ -337,7 +337,7 @@
     },
     {
       "id": "bus-2",
-      "part": "bus-basic@1",
+      "part": "bus-basic@2",
       "at": [32, 19],
       "params": {
         "color": 2
@@ -345,7 +345,7 @@
     },
     {
       "id": "boat-1",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [2.5, 12.5],
       "params": {
         "style": 0,
@@ -354,7 +354,7 @@
     },
     {
       "id": "boat-2",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [24.5, 30.5],
       "params": {
         "style": 1,
@@ -363,7 +363,7 @@
     },
     {
       "id": "boat-3",
-      "part": "boat-basic@1",
+      "part": "boat-basic@2",
       "at": [37.5, 8.5],
       "params": {
         "style": 0,
@@ -372,7 +372,7 @@
     },
     {
       "id": "plane-1",
-      "part": "plane-basic@1",
+      "part": "plane-basic@2",
       "at": [30, 6],
       "params": {
         "color": 0

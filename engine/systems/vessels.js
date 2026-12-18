@@ -199,6 +199,9 @@ export function stepShips(list, dt, grid, rng) {
     else {
       // Bow at the shore: stop and turn in place toward the route; after a while pick a new route
       s.v = 0; s.stuck = (s.stuck || 0) + dt;
+      // The turn point lies in the end of the water, closer than the bow reaches (0.79: a longer ship at the end of
+      // a narrow stream stopped short of its last point for good): count it as reached and go on from here
+      if (s.route.length && Math.hypot(tx - s.x, tz - s.z) < bow + 0.6) { s.route.shift(); continue; }
       // Pushed off its line (by dodging another ship) so that land now lies between it and its next turn point:
       // take the plain cell-by-cell way from here
       if (s.route.length && !clearLine(grid, [s.x, s.z], s.route[0], false)) s.route = shipRoute(grid, s.x, s.z, s.rng || rng, null, false);

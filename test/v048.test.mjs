@@ -11,7 +11,7 @@ import { makeEngine, root, readScene } from './headless.mjs';
 const THREE = await import(pathToFileURL(join(root, 'vendor/three.module.min.js')).href);
 const { createPalette } = await import(pathToFileURL(join(root, 'engine/palette/palette.js')).href);
 const { normalizePack } = await import(pathToFileURL(join(root, 'engine/core/pack.js')).href);
-const NEW = ['tetrapods@1', 'seafood-restaurant@1', 'gear-pile@1', 'gull-post@1', 'beach-parasol@1', 'lifeguard-tower@1'];
+const NEW = ['tetrapods@1', 'seafood-restaurant@2', 'gear-pile@1', 'gull-post@1', 'beach-parasol@1', 'lifeguard-tower@1'];
 const json = p => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const empty = (w = 20, d = 20) => ({ engine: '0.8', seed: 1, ground: { width: w, depth: d }, parts: [], movers: [] });
 const load = async ref => import(pathToFileURL(join(root, 'parts', ref, 'part.js')).href);
@@ -52,7 +52,7 @@ test('the breakwater is a shore part whose tetrapods reach down into the water, 
 });
 
 test('the restaurant windows and fish tanks glow brighter after dark and in rain', async () => {
-  const mod = await load('seafood-restaurant@1');
+  const mod = await load('seafood-restaurant@2');
   const obj = build(mod);
   mod.react(obj, { dayPhase: 'day', season: 'summer', weather: 'clear' });
   const day = obj.userData.tank.emissiveIntensity;
@@ -109,7 +109,7 @@ test('the lifeguard flag is green on clear days, red in rain, and swings inside 
   assert.notEqual(green, red);
   assert.ok(obj.userData.flagMat.color.r > obj.userData.flagMat.color.g, 'red');
   for (let i = 0; i < 120; i++) { mod.tick(obj, 1 / 30); assert.ok(inside(obj, 0.5, 0.5), `inside at frame ${i}`); }
-  for (const [ref, key, n] of [['seafood-restaurant@1', 'roof', 2], ['gear-pile@1', 'net', 2], ['gull-post@1', 'wood', 1], ['beach-parasol@1', 'colors', 2], ['tetrapods@1', 'tone', 1]]) {
+  for (const [ref, key, n] of [['seafood-restaurant@2', 'roof', 2], ['gear-pile@1', 'net', 2], ['gull-post@1', 'wood', 1], ['beach-parasol@1', 'colors', 2], ['tetrapods@1', 'tone', 1]]) {
     const m = await load(ref);
     for (let v = 0; v <= n; v++) assert.ok(box(build(m, { [key]: v })).max.y <= m.meta.maxHeight + 1e-3, `${ref} ${key} ${v}`);
   }
