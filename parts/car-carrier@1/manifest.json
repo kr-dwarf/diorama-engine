@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "car-carrier@1",
+  "file": "part.js",
+  "sha256": "c40eb7d27f27db9afe44d1b68952f3f79cf738250679758ee1d64d9b52ae4053",
+  "kind": "mover",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 0.85,
+  "travel": "road",
+  "speed": 1.5,
+  "budget": 1800,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

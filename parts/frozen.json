@@ -182,6 +182,14 @@
     "soldier@1": "c60f287dc57a384e5f85cd0a4bed387ca8f8036f2723925eebf490241fba40ca",
     "supply-crates@1": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
     "tank@1": "5e1b5c29ad0bdc1e703850f54f2fdce85dedcae9acb2f595c6a97da9db49ee6a",
-    "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29"
+    "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
+    "camper-van@1": "76633cbcef1873964b45e3bb32cbe2c0ecf69fa2179a5ebe1ed62e870a048d21",
+    "car-carrier@1": "c40eb7d27f27db9afe44d1b68952f3f79cf738250679758ee1d64d9b52ae4053",
+    "highway-lamp@1": "468cf56422343e1071ee52e15e5fb292e6a8262b35e4ad10ea37cfc9e98746b2",
+    "highway-sign@1": "366c6a6bdac470c6e51930678dc313232fd8fe3f5f060942b8c05e73ea993913",
+    "motorcycle@1": "563e9153d368918e1009e0e18445b460bbecd18e17e5da8cc1de077029e3fbe0",
+    "tanker-truck@1": "6bd65f50cae2ecb5394c4b062b0155bb93ba6dae54ade3e46b6e9c32c0d40b55",
+    "traffic-cones@1": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
+    "guardrail@1": "92e6b0d8a28aecc5c9f4c3ae5c95ea887ce5ed4145d30c20f89fc8a19584eabf"
   }
 }

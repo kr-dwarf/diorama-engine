@@ -1,0 +1,22 @@
+{
+  "manifest": 1,
+  "ref": "traffic-cones@1",
+  "file": "part.js",
+  "sha256": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.25,
+  "budget": 900,
+  "listens": [],
+  "params": {
+    "count": {
+      "type": "number",
+      "min": 3,
+      "max": 5,
+      "default": 4
+    }
+  }
+}

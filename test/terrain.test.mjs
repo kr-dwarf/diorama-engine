@@ -139,7 +139,8 @@ test('painted water: ponds you put down and take away', async () => {
   assert.ok(e.ground.heightAt(10.5, 10.5) < -0.12, 'the pond floor is under the water line');
   assert.ok(!e.ground.shownKinds.includes('sand'), 'ponds get no beach');
   assert.equal((await e.place('tree-basic@1', { gx: 10.5, gz: 10.5 }, {}, 0)).code, 'onWater');
-  assert.equal(e.addRoad({ gx: 5, gz: 10 }, { gx: 20, gz: 10 }).code, 'onWater');
+  // 0.59: a road that crosses the pond from land to land is a bridge now; one that ends in the water is still refused
+  assert.equal(e.addRoad({ gx: 5, gz: 10 }, { gx: 10.5, gz: 10 }).code, 'onWater');
   assert.equal(e.paintWater({ gx: 2.5, gz: 2.5 }, true, 2).added, 4, 'a 2×2 brush');
   const off = e.paintWater({ gx: 10.5, gz: 10.5 }, false, 1);
   assert.ok(off.ok); assert.equal(off.removed, 1);

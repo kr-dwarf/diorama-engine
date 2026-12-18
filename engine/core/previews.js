@@ -3,6 +3,7 @@
 // The engine's state is read through deps when a preview is drawn.
 import { normalizeRoads, normalizeRails, roadAxis } from './scene.js';
 import { roadCells } from '../roads/roads.js';
+import { roadWaterRuns } from '../roads/spans.js';
 import { railCellsOf, railOverRoad } from '../rails/rails.js';
 
 export function createEditPreviews(THREE, world, deps) {
@@ -81,7 +82,7 @@ export function createEditPreviews(THREE, world, deps) {
     const cells = isRail ? railCellsOf(r, ground.width, ground.depth) : roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
     const xs = cells.map(c => c[0]), zs = cells.map(c => c[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
-    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x]) || (isRail && !railFitsWater(r)) || (isRail && railOverRoad(r, roadsWithAxis(), ground.width, ground.depth));
+    const blocked = cells.some(([x, z]) => occupancy[z * ground.width + x]) || (isRail && !railFitsWater(r)) || (isRail && railOverRoad(r, roadsWithAxis(), ground.width, ground.depth)) || (!isRail && !roadWaterRuns({ ...r, axis: roadAxis(r) }, ground.width, ground.depth, ground.isWater));
     roadPreview.scale.set(x1 - x0, 1, z1 - z0);
     roadPreview.position.copy(ground.gridToWorld((x0 + x1) / 2, (z0 + z1) / 2)).setY(ground.topHeight([x0, z0], x1 - x0, z1 - z0) + 0.05);
     roadPreviewMat.color.set(blocked ? 0xe03131 : 0x2f9e44);

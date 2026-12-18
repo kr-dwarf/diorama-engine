@@ -99,12 +99,16 @@ export const meta = {
 
 호송 대열(0.58): `convoy: true`인 도로 차량은 다른 호송 차량과 줄지어 달린다. 다른 호송 차량 바로 뒤(길을 따라 7칸쯤 안)에 있으면 같은 길로 꺾고, 대열은 가장 느린 차의 속도로 가며, 한 대가 뒤처지면 앞차들이 속도를 줄여 기다린다. 차량 부품 쪽에서 따로 할 일은 없고 엔진이 몬다. `convoy`가 없는 차량은 전처럼 달린다. `military-truck@1`과 `tank@1`을 참고한다.
 
+다리와 터널(0.59): 도로 차량 쪽에서 새로 할 일은 없다. 엔진이 다리 위로 올리고, 비탈에서 기울이고, 터널 안에서는 숨긴다. 장면의 길에는 `tunnel: true`를 붙일 수 있다(참일 때만 남는다). 그 길이 양 끝보다 높은 땅을 지나면 위로 넘지 않고 터널로 들어간다. 물 위의 길에는 다리가 저절로 놓인다. 짧으면 교각 다리, 6칸 이상이면 주탑 두 개가 있는 대교다. 물은 24칸까지 건널 수 있고 길의 양 끝은 땅이어야 한다. `addRoad(a, b, width, { tunnel })`은 언덕이 길보다 2칸쯤 넘게 솟으면 스스로 깃발을 붙이고, `tunnel: false`를 주면 붙이지 않는다. 새 거절 코드: `onWater`(물에서 끝나거나 물이 너무 김), `spanCrossing`(다리 위나 터널 안에서 길이나 철길이 만남).
+
 ## 이어지는 부품 (0.23)
 1×1 칸의 제자리 부품은 meta에 `joins: 'stone-wall'`(무리 이름: 소문자, 숫자, -)을 적을 수 있다. 그러면 엔진이
 `ctx.joins = { px, nx, pz, nz }`를 준다. 부품 자신의 방향(돌린 뒤) 기준으로 +x, -x, +z, -z 네 쪽 중 같은 무리의 부품과
 맞닿은 쪽이다. 그쪽으로 칸 끝까지 그려서 옆 것과 만나게 한다. 맞닿은 쪽이 없거나 하나면, 혼자 서 있는 모양이나 줄의 끝
 모양으로 그린다. 부품 고르기 그림과 일부 검사에서는 `ctx.joins`가 없으니 맞닿은 쪽이 없는 것으로 본다. 옆 것이 생기거나
 없어지면 엔진이 부품을 다시 만들고, 이어지는 부품은 늘 하나씩 그린다. `stone-wall@2`와 `fence@1`을 참고한다.
+`joinsDiagonal: true`(0.59)를 함께 적으면 네 모서리 쪽(`pxpz`, `pxnz`, `nxpz`, `nxnz`)의 같은 무리도 알려 준다. 둘 사이의 칸이
+같은 무리가 아닐 때만이다. 그래서 비스듬히 놓은 줄도 이어진다. `guardrail@1`을 참고한다.
 
 문(0.24): 1×1 칸의 제자리 부품은 `walkThrough: true`를 적을 수 있다. 그러면 사람이 그 칸을 지나다닐 수 있다. 문은 들어갈
 담의 무리를 `joins`에도 적어서 담이 문까지 이어지게 한다. `wall-gate@1`과 `fence-gate@1`을 참고한다.
@@ -165,6 +169,6 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 ## 매니페스트
 
-`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `shore`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
+`node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `joinsDiagonal`, `walkThrough`, `shore`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다.
 
 장면은 `pins`(부품마다 sha256)를 저장한다. 파일이 고정값과 다른 부품은 `pin` 검사에 실패해 회색 상자가 된다.

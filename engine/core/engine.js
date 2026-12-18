@@ -14,7 +14,9 @@ import { createJournal, isReplay } from './journal.js';
 import { normalizeScene, normalizeRoads, normalizeRails, roadAxis, SCENE_VERSION } from './scene.js';
 import { normalizeTerrain, MAX_MOUNTAINS, MAX_WATER } from '../ground/terrain.js';
 import { buildNetwork, nearestEdge, roadCells } from '../roads/roads.js';
-import { buildRoadMarks } from '../roads/marks.js';
+import { buildRoadMarks, roadEndCaps, buildRoadCaps } from '../roads/marks.js';
+import { roadSpans, roadHeight, roadWaterRuns, hillRise, inTunnel, tunnelCell, spanAt, overSpan, crossingOnSpan, deckAt, bridgeSupports, ROAD_BRIDGE_MAX, TUNNEL_AUTO } from '../roads/spans.js';
+import { createRoadStructures } from '../roads/structures.js';
 import { roadCut, railCut, doubleRailPlan } from '../roads/plans.js';
 import { createEditPreviews } from './previews.js';
 import { createTraffic } from '../systems/traffic.js';
@@ -104,6 +106,9 @@ export function createEngine(canvas, opts = {}) {
   // Signals and bridges (0.32): signal posts before junctions (green or red now), bridge spans, the track height
   let signals = [], signalsNow = [], signalClock = 0, bridges = [], trackY = (x, z) => ground.heightAt(x, z);
   const railDecor = createRailDecor(THREE);
+  // Road bridges and tunnels (0.59): their spans, the road surface over them, and their drawing
+  let spans = [], roadY = (x, z) => ground.heightAt(x, z), hadHidden = false, roadsRepaint = false, roadCaps = { cells: new Set(), list: [] };
+  const roadStructures = createRoadStructures(THREE, palette);
   // Fixed-step world time and the edit log for replays (see sim.js and journal.js)
   const stepper = createStepper();
   const journal = createJournal();
@@ -119,7 +124,7 @@ export function createEngine(canvas, opts = {}) {
   let detailsOn = opts.details !== false, detailsDirty = true;
   bus.on('season', v => details.react({ season: v }));
   bus.on('weather', v => details.react({ weather: v }));
-  bus.on('dayPhase', v => details.react({ phase: v }));
+  bus.on('dayPhase', v => { details.react({ phase: v }); roadStructures.react(v); });
   // People: the walk grid and the places people go are worked out again after each change, before the next step
   let peopleWorld = null, peopleDirty = true, peopleVer = 0;
   const changed = () => { wake(); detailsDirty = true; peopleDirty = true; railStopsDirty = true; runwaysDirty = true; shadowDirty = true; listeners.forEach(fn => fn()); };
@@ -385,17 +390,34 @@ export function createEngine(canvas, opts = {}) {
       const other = instances.get(occupancy[z * ground.width + x]);
       if (other && other !== inst && joinGroupOf(other.mod) === grp) world.push(name);
     }
+    // 0.59: a part with meta.joinsDiagonal is also told of a same-group part on a corner (pxpz, pxnz, nxpz, nxnz),
+    // when neither cell between the two is of the group (otherwise they meet through that cell already)
+    const diag = !!(grp && inst.mod.meta.joinsDiagonal === true);
+    const same = (x, z) => {
+      if (x < 0 || z < 0 || x >= ground.width || z >= ground.depth) return false;
+      const other = instances.get(occupancy[z * ground.width + x]);
+      return !!other && other !== inst && joinGroupOf(other.mod) === grp;
+    };
+    if (diag) {
+      const [ax, az] = inst.entry.at;
+      for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        if (same(ax + dx, az + dz) && !same(ax + dx, az) && !same(ax, az + dz)) world.push(`${dx > 0 ? '+' : '-'}x${dz > 0 ? '+' : '-'}z`);
+      }
+    }
     // World side to the part's frame: the holder turns by -rotate, so local = R(rotate) · world
     const th = THREE.MathUtils.degToRad(inst.entry.rotate || 0), c = Math.round(Math.cos(th)), sn = Math.round(Math.sin(th));
     const local = { px: false, nx: false, pz: false, nz: false };
+    if (diag) Object.assign(local, { pxpz: false, pxnz: false, nxpz: false, nxnz: false });
     for (const name of world) {
-      const [, dx, dz] = WORLD_SIDES.find(w => w[0] === name);
+      const side = WORLD_SIDES.find(w => w[0] === name);
+      const dx = side ? side[1] : (name[0] === '+' ? 1 : -1), dz = side ? side[2] : (name[2] === '+' ? 1 : -1);
       const lx = dx * c + dz * sn, lz = -dx * sn + dz * c;
-      local[lx > 0 ? 'px' : lx < 0 ? 'nx' : lz > 0 ? 'pz' : 'nz'] = true;
+      if (lx && lz) local[`${lx > 0 ? 'p' : 'n'}x${lz > 0 ? 'p' : 'n'}z`] = true;
+      else local[lx > 0 ? 'px' : lx < 0 ? 'nx' : lz > 0 ? 'pz' : 'nz'] = true;
     }
     return { world, local, key: world.join(',') };
   }
-  const joinText = j => `|j:${j.px ? 1 : 0}${j.nx ? 1 : 0}${j.pz ? 1 : 0}${j.nz ? 1 : 0}`;
+  const joinText = j => `|j:${j.px ? 1 : 0}${j.nx ? 1 : 0}${j.pz ? 1 : 0}${j.nz ? 1 : 0}` + ('pxpz' in j ? `${j.pxpz ? 1 : 0}${j.pxnz ? 1 : 0}${j.nxpz ? 1 : 0}${j.nxnz ? 1 : 0}` : '');
   // After any change, draw again the joining parts whose sides changed (only those).
   function rejoin() {
     let n = 0;
@@ -728,15 +750,30 @@ export function createEngine(canvas, opts = {}) {
   const lineMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadLine, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const markMat = new THREE.MeshStandardMaterial({ color: palette.colors.roadMark, roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   function buildRoadDecor() {
+    // Bridges and tunnels follow the roads and the ground's shape, so they are worked out again here (0.59).
+    // No road is painted over the hill above a tunnel.
+    spans = roadSpans(roadsWithAxis(), ground);
+    roadY = roadHeight(spans, (x, z) => ground.heightAt(x, z));
+    const tunnels = spans.some(s => s.kind === 'tunnel');
+    // Round road ends (0.59): the cells under each cap are left unpainted, like the hill over a tunnel
+    const caps = roadEndCaps(net, roadsWithAxis(), ground.width, ground.depth, { hidden: (x, z) => tunnels && inTunnel(spans, x, z), water: (x, z) => ground.isWater(x, z) });
+    const hide = tunnels || caps.cells.size > 0, gw = ground.width;
+    if (hide || hadHidden || roadsRepaint) ground.setRoads(data.ground.roads, hide ? (x, z) => caps.cells.has(z * gw + x) || (tunnels && tunnelCell(spans, x, z)) : null);
+    hadHidden = hide; roadsRepaint = false;
     if (roadDecor) { world.remove(roadDecor); freeObject(roadDecor, palette); }
-    roadDecor = buildRoadMarks(THREE, net, ground, lineMat, markMat);
+    roadDecor = buildRoadMarks(THREE, net, ground, lineMat, markMat, spans.length ? { heightAt: roadY, hidden: (x, z) => inTunnel(spans, x, z) } : {});
+    roadCaps = caps;
+    const capMesh = buildRoadCaps(THREE, caps, ground, ground.roadCapMaterial(), roadY);
+    if (capMesh) roadDecor.add(capMesh);
     world.add(roadDecor);
+    roadStructures.build(world, spans, ground, bus.state.dayPhase);
   }
 
   // When roads change: repaint the ground (hills and season kept), rebuild the network, move movers to the nearest road.
   function rebuildGround() {
-    // The ground keeps its shape and only repaints the road cells (0.41); it was built again before
-    ground.setRoads(data.ground.roads);
+    // The ground keeps its shape and only repaints the road cells (0.41); it was built again before.
+    // The repaint happens in buildRoadDecor, which knows the cells under round road ends and tunnels (0.59).
+    roadsRepaint = true;
     rebuildRoads();
     refreshWater();
     let n = 0;
@@ -817,19 +854,61 @@ export function createEngine(canvas, opts = {}) {
     return true;
   }
 
-  function addRoad(a, b, width = 2) {
+  // 0.59: a road may cross water on a bridge (both ends on land, at most ROAD_BRIDGE_MAX cells of water at a time),
+  // and goes through a hill in a tunnel when opts.tunnel is true, or by itself when the hill rises TUNNEL_AUTO or more
+  // above the road's ends (opts.tunnel false keeps it over the hill). Roads may not meet on a bridge or in a tunnel.
+  const ROAD_GAP_JOIN = 1.5;
+  function addRoad(a, b, width = 2, opts = {}) {
     if (!a || !b || !ground) return { ok: false, code: 'noGround', reason: 'tap the ground' };
     const [r] = normalizeRoads([{ from: [a.gx, a.gz], to: [b.gx, b.gz], width }], ground.width, ground.depth);
     if (!r) return { ok: false, code: 'badRoad', reason: 'cannot make that road' };
-    const cells = roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth);
-    if (cells.some(([x, z]) => ground.isWater(x, z))) return { ok: false, code: 'onWater', reason: 'roads cannot go into the water' };
+    closeGaps(r);
+    const ra = { ...r, axis: roadAxis(r) };
+    const cells = roadCells(ra, ground.width, ground.depth);
+    const runs = roadWaterRuns(ra, ground.width, ground.depth, ground.isWater);
+    if (!runs) return { ok: false, code: 'onWater', reason: `a road can cross at most ${ROAD_BRIDGE_MAX} cells of water, from land to land` };
+    if ((opts.tunnel === true || (opts.tunnel !== false && hillRise(ra, (x, z) => ground.heightAt(x, z)) >= TUNNEL_AUTO))) r.tunnel = true;
     if (cells.some(([x, z]) => occupancy[z * ground.width + x])) return { ok: false, code: 'roadBlocked', reason: 'a part is in the way of the road' };
     if ((data.ground.rails || []).some(rl => railOverRoad(rl, [{ ...r, axis: roadAxis(r) }], ground.width, ground.depth))) return { ok: false, code: 'roadAlongRail', reason: 'a road can cross the rails but not run along them' };
     if (data.ground.roads.length >= LIMITS.maxRoads) return { ok: false, code: 'maxRoads', reason: `at most ${LIMITS.maxRoads} roads` };
-    data.ground.roads = normalizeRoads([...data.ground.roads, r], ground.width, ground.depth);
+    const next = normalizeRoads([...data.ground.roads, r], ground.width, ground.depth);
+    const list = next.map(q => ({ ...q, axis: roadAxis(q) }));
+    const sp = roadSpans(list, ground);
+    if (sp.length && (crossingOnSpan(buildNetwork(list), sp) || levelCrossings(data.ground.rails || [], list).some(c => overSpan(sp, c.x, c.z, 0.6)))) return { ok: false, code: 'spanCrossing', reason: 'roads and rails cannot cross on a bridge or inside a tunnel' };
+    data.ground.roads = next;
     rebuildGround();
     changed();
-    return { ok: true, road: r };
+    const mine = sp.filter(s => s.axis === ra.axis && Math.abs(s.c - (ra.axis === 'x' ? r.from[1] : r.from[0])) < 1e-6);
+    return { ok: true, road: r, ...(mine.length ? { bridges: mine.filter(s => s.kind === 'bridge').length, tunnels: mine.filter(s => s.kind === 'tunnel').length } : {}) };
+  }
+  // 0.59: a road drawn to stop just short of another road is stretched to meet it, so the two join. Otherwise a
+  // bridge drawn as its own piece stays cut off and the cars on it turn round at both ends for ever.
+  // - same line, same width, a gap of up to ROAD_GAP_JOIN cells: the ends meet and the two become one road;
+  // - a road across its way, its near edge up to ROAD_GAP_JOIN cells ahead: the end reaches that road's middle (a T).
+  // Nothing is stretched over a part.
+  function closeGaps(r) {
+    const ax = roadAxis(r), i = ax === 'x' ? 0 : 1, j = 1 - i;
+    const out = { from: [...r.from], to: [...r.to] };
+    for (const o of data.ground.roads) {
+      const oa = roadAxis(o);
+      if (oa === ax) {
+        if (o.width !== r.width || o.from[j] !== r.from[j]) continue;
+        const before = out.from[i] - o.to[i], after = o.from[i] - out.to[i];
+        if (before > 0 && before <= ROAD_GAP_JOIN) out.from[i] = o.to[i];
+        if (after > 0 && after <= ROAD_GAP_JOIN) out.to[i] = o.from[i];
+      } else {
+        const c = o.from[i], lo = Math.min(o.from[j], o.to[j]), hi = Math.max(o.from[j], o.to[j]);
+        if (r.from[j] < lo || r.from[j] > hi) continue;
+        const reach = o.width / 2 + ROAD_GAP_JOIN;
+        const before = out.from[i] - c, after = c - out.to[i];
+        if (before > 0 && before <= reach) out.from[i] = c;
+        if (after > 0 && after <= reach) out.to[i] = c;
+      }
+    }
+    if (out.from[i] === r.from[i] && out.to[i] === r.to[i]) return;
+    const cells = roadCells({ ...r, ...out, axis: ax }, ground.width, ground.depth);
+    if (cells.some(([x, z]) => occupancy[z * ground.width + x] || ground.isWater(x, z) && !roadCells({ ...r, axis: ax }, ground.width, ground.depth).some(([a, b]) => a === x && b === z))) return;
+    r.from = out.from; r.to = out.to;
   }
   function roadAt(g) {
     if (!g) return -1;
@@ -902,9 +981,29 @@ export function createEngine(canvas, opts = {}) {
     return peopleWorld;
   }
   const personList = () => [...movers.values()].filter(mv => mv.travel === 'foot');
+  function bridgeCells() {
+    const bs = spans.filter(s => s.kind === 'bridge');
+    if (!bs.length) return null;
+    const w = ground.width, out = new Uint8Array(w * ground.depth);
+    for (const s of bs) {
+      const sup = bridgeSupports(s);
+      for (let a = Math.floor(s.a0); a < Math.ceil(s.a1); a++) {
+        const low = deckAt(s, a + 0.5) - s.water < 1.1, held = sup.some(p => Math.floor(p.a) === a);
+        if (!low && !held) continue;
+        const reach = held ? s.half + 0.8 : s.half;
+        for (let c = Math.floor(s.c - reach); c < Math.ceil(s.c + reach); c++) {
+          const [x, z] = s.axis === 'x' ? [a, c] : [c, a];
+          if (x >= 0 && z >= 0 && x < w && z < ground.depth) out[z * w + x] = 1;
+        }
+      }
+    }
+    return out;
+  }
   function refreshWater() {
     // Boats keep out from under rail bridges (0.32)
-    wgrid = waterGrid(ground.width, ground.depth, (x, z) => ground.isWater(x, z) && !(railGrid && railGrid[z * ground.width + x]));
+    // and from under road bridges (0.59) where the deck is low or a pier or tower stands
+    const under = bridgeCells();
+    wgrid = waterGrid(ground.width, ground.depth, (x, z) => ground.isWater(x, z) && !(railGrid && railGrid[z * ground.width + x]) && !(under && under[z * ground.width + x]));
     let top = 0;
     for (let z = 0; z <= ground.depth; z += 2) for (let x = 0; x <= ground.width; x += 2) top = Math.max(top, ground.heightAt(x, z));
     skyFloor = top;
@@ -1012,7 +1111,12 @@ export function createEngine(canvas, opts = {}) {
       const h = k >= 1 || !mv.vis ? p.heading : prevH + dh * Math.min(1, k * 2.5);
       const turnRate = dt > 0 ? dh / dt : 0;
       const lat = Math.max(-3, Math.min(3, mv.m.v * turnRate));
-      const pitch = Math.max(-0.05, Math.min(0.05, -(mv.m.a || 0) * 0.012));
+      let pitch = Math.max(-0.05, Math.min(0.05, -(mv.m.a || 0) * 0.012));
+      // On a bridge ramp or in a tunnel the body follows the slope (0.59: nose up going up)
+      if (spans.length && spanAt(spans, p.x, p.z, 0.3)) {
+        const fx = Math.sin(p.heading) * 0.4, fz = Math.cos(p.heading) * 0.4;
+        pitch -= Math.atan2(roadY(p.x + fx, p.z + fz) - roadY(p.x - fx, p.z - fz), 0.8);
+      }
       const roll = Math.max(-0.06, Math.min(0.06, lat * 0.02));
       if (!mv.vis || k >= 1) mv.vis = { x: p.x, z: p.z, h, pitch, roll };
       else {
@@ -1021,7 +1125,9 @@ export function createEngine(canvas, opts = {}) {
         mv.vis.roll += (roll - mv.vis.roll) * k;
       }
       hd.position.copy(ground.gridToWorld(mv.vis.x, mv.vis.z));
-      hd.position.y = ground.heightAt(mv.vis.x, mv.vis.z);
+      hd.position.y = roadY(mv.vis.x, mv.vis.z);
+      // Out of sight inside a tunnel (0.59)
+      hd.visible = !(spans.length && inTunnel(spans, mv.vis.x, mv.vis.z, 0.45));
       hd.rotation.y = mv.vis.h;
       hd.rotation.x = mv.vis.pitch;
       hd.rotation.z = mv.vis.roll;
@@ -1573,7 +1679,7 @@ export function createEngine(canvas, opts = {}) {
     }
     data.parts = data.parts.filter(p => instances.has(p.id));
     if (removedParts) rejoin();
-    const keep = data.ground.roads.filter(r => !roadCells({ ...r, axis: roadAxis(r) }, ground.width, ground.depth).some(([x, z]) => ground.isWater(x, z)));
+    const keep = data.ground.roads.filter(r => !!roadWaterRuns({ ...r, axis: roadAxis(r) }, ground.width, ground.depth, ground.isWater));
     removedRoads = data.ground.roads.length - keep.length;
     data.ground.roads = keep;
     data.ground.rails = (data.ground.rails || []).filter(r => railFitsWater(r));
@@ -1698,7 +1804,7 @@ export function createEngine(canvas, opts = {}) {
     return {
       engine: SCENE_VERSION,
       seed: data.seed,
-      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', ...(data.ground.terrain ? { terrain: data.ground.terrain } : {}), tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })), ...((data.ground.rails || []).length ? { rails: data.ground.rails.map(r => ({ from: [...r.from], to: [...r.to] })) } : {}) },
+      ground: { width: ground.width, depth: ground.depth, cell: 1, heights: hills.length ? { hills } : 'flat', ...(data.ground.terrain ? { terrain: data.ground.terrain } : {}), tiles: data.ground.tiles, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width, ...(r.tunnel ? { tunnel: true } : {}) })), ...((data.ground.rails || []).length ? { rails: data.ground.rails.map(r => ({ from: [...r.from], to: [...r.to] })) } : {}) },
       systems: { clock: clock.toJSON(), season: season.toJSON(), weather: weather.toJSON(), traffic: traffic.toJSON() },
       ...pinsNow(),
       ...customNow(),
@@ -2069,7 +2175,7 @@ export function createEngine(canvas, opts = {}) {
   const takeAway = s => api.remove({ kind: s.kind, id: s.id });
   const editTo = (s, v) => api.edit({ kind: s.kind, id: s.id }, s.kind === 'part' ? { params: v.params, rotate: v.rotate, at: v.at } : { params: v.params });
   const clone = v => JSON.parse(JSON.stringify(v));
-  const landNow = () => ({ hills: ground.hills, terrain: data.ground.terrain ? clone(data.ground.terrain) : null, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width })), rails: (data.ground.rails || []).map(r => ({ from: [...r.from], to: [...r.to] })) });
+  const landNow = () => ({ hills: ground.hills, terrain: data.ground.terrain ? clone(data.ground.terrain) : null, roads: data.ground.roads.map(r => ({ from: [...r.from], to: [...r.to], width: r.width, ...(r.tunnel ? { tunnel: true } : {}) })), rails: (data.ground.rails || []).map(r => ({ from: [...r.from], to: [...r.to] })) });
   // Every part and vehicle as it is, cheaply: what a land change may take away
   function thingsNow() {
     const out = new Map();
@@ -2387,7 +2493,7 @@ export function createEngine(canvas, opts = {}) {
       }
       return res;
     },
-    addRoad: logged('road', landStep(addRoad), ([a, b, width = 2]) => ({ a: G(a), b: G(b), width })),
+    addRoad: logged('road', landStep(addRoad), ([a, b, width = 2, o]) => ({ a: G(a), b: G(b), width, ...(o && typeof o.tunnel === 'boolean' ? { tunnel: o.tunnel } : {}) })),
     removeRoadAt: logged('cutRoad', landStep(removeRoadAt), ([g, mode = 'cell']) => ({ g: G(g), mode })),
     addRail: logged('rail', landStep(addRail), ([a, b]) => ({ a: G(a), b: G(b) })),
     addDoubleRail: logged('rail2', landStep(addDoubleRail), ([a, b]) => ({ a: G(a), b: G(b) })),
@@ -2409,7 +2515,7 @@ export function createEngine(canvas, opts = {}) {
     place: a => api.place(a.ref, P(a.at), a.params || {}, a.rotate || 0, a.id),
     remove: a => api.remove(a),
     edit: a => api.edit({ kind: a.kind, id: a.id }, { params: a.params, rotate: a.rotate, at: a.at }),
-    road: a => api.addRoad(P(a.a), P(a.b), a.width),
+    road: a => api.addRoad(P(a.a), P(a.b), a.width, typeof a.tunnel === 'boolean' ? { tunnel: a.tunnel } : {}),
     cutRoad: a => api.removeRoadAt(P(a.g), a.mode),
     rail: a => api.addRail(P(a.a), P(a.b)),
     rail2: a => api.addDoubleRail(P(a.a), P(a.b)),
@@ -2615,12 +2721,21 @@ export function createEngine(canvas, opts = {}) {
     signalsState() { return signals.map((sg, i) => ({ x: sg.x, z: sg.z, green: !!signalsNow[i] })); },
     get bridges() { return bridges.map(b => ({ ...b })); },
     trackHeightAt(x, z) { return trackY(x, z); },
+    // Road bridges and tunnels (0.59): the spans, the road surface at a point, and whether a point is inside a tunnel
+    get roadSpans() { return spans.map(sp => ({ ...sp })); },
+    roadHeightAt(x, z) { return roadY(x, z); },
+    inTunnelAt(x, z) { return inTunnel(spans, x, z, 0.45); },
+    get roadStructures() { return roadStructures.group; },
+    // Round road ends (0.59): where each one is, and the mesh that draws them
+    get roadEnds() { return roadCaps.list.map(c => ({ axis: c.ax, end: c.P, across: c.c, width: c.w, dir: c.u })); },
+    get roadEndMesh() { return roadDecor ? roadDecor.getObjectByName('road-ends') || null : null; },
+    groundKindAt(x, z) { return ground ? ground.kindAt(x, z) : null; },
     crossingsState() { return crossings.map(c => ({ x: c.x, z: c.z, railAxis: c.railAxis, closed: closedNow.has(c) })); },
     trainsState() { return [...movers.values()].filter(mv => mv.travel === 'rail').map(mv => ({ id: mv.entry.id, part: mv.entry.part, v: mv.m.v, len: mv.m.len, cars: mv.cars.lengths.length, head: trainHead(mv.m), stopped: mv.m.dwell > 0, stops: mv.m.stopsMade || 0, reversed: !!mv.m.flip, cars3: (mv.c1 || []).map(c => ({ x: c.x, z: c.z, heading: c.heading })) })); },
     get stationStops() { return stopsNow().map(s => ({ ...s })); },
     get network() { return net; },
     get traffic() { return traffic ? traffic.state : null; },
-    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv), ...(mv.travel === 'air' && mv.m.lands ? { phase: planeState(mv.m) } : {}), ...(mv.m.convoy ? { following: !!mv.m.following } : {}) })); },
+    moversState() { return [...movers.values()].filter(mv => mv.travel !== 'foot').map(mv => ({ id: mv.entry.id, part: mv.entry.part, travel: mv.travel, edge: mv.m.edge ? mv.m.edge.id : null, t: mv.m.t, v: mv.m.v, a: mv.m.a || 0, pos: poseOf(mv), ...(mv.travel === 'air' && mv.m.lands ? { phase: planeState(mv.m) } : {}), ...(mv.m.convoy ? { following: !!mv.m.following } : {}), ...(mv.travel === 'road' && mv.holder && !mv.holder.visible ? { hidden: true } : {}) })); },
     get waterGrid() { return wgrid; },
     stepTraffic(dt) { if (traffic) traffic.tick(dt); moveAll(dt); },
     // Fixed-step world time: step(n) runs n steps of STEP seconds; stepCount is how many have run since the scene loaded.

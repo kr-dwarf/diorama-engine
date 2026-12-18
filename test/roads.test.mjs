@@ -11,7 +11,9 @@ test('erase one road cell', async () => {
   await e.loadScene(demo);
   const c0 = roadCells(e), n0 = e.count, b0 = e.moverCount;
   assert.ok(e.removeRoadAt({ gx: 10.3, gz: 14.2 }, 'cell'));
-  assert.equal(c0 - roadCells(e), 3, 'one cell long, three wide');
+  // One cell long, three wide; the two new ends are round (0.59), each with two rows of three cells under its cap
+  assert.equal(c0 - roadCells(e), 3 + 2 * 6, 'one cell long, three wide, and the two round ends');
+  assert.equal(e.roadEnds.filter(c => c.width === 3).length >= 2, true);
   assert.equal(e.roads.length, 3, 'the road split in two');
   assert.equal(e.count, n0); assert.equal(e.moverCount, b0);
   const c1 = roadCells(e);

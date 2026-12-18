@@ -104,7 +104,7 @@ test('cars drive round the loop smoothly, never jump, and stay on the road', asy
   assert.ok(minZ >= 5 && maxZ <= 7, `stays on the road (${minZ.toFixed(2)}..${maxZ.toFixed(2)})`);
 });
 
-test('road marks: the yellow line stops before the loop and a round white mark sits in its middle', () => {
+test('road marks: the yellow line stops before the loop (0.59: no white mark there, the road end is round instead)', () => {
   const n = net([{ from: [2, 6], to: [20, 6], width: 2 }]);
   const ground = { width: 22, depth: 12, heightAt: () => 0 };
   const yellowMat = new THREE.MeshBasicMaterial(), whiteMat = new THREE.MeshBasicMaterial();
@@ -114,5 +114,5 @@ test('road marks: the yellow line stops before the loop and a round white mark s
   const yellow = pts(yellowMat), white = pts(whiteMat);
   assert.ok(yellow.length > 0);
   for (const [x] of yellow) assert.ok(x <= 20 - L.r && x >= 2 + L.r, `yellow clear of both loops (x ${x.toFixed(2)})`);
-  for (const end of [20 - L.c, 2 + L.c]) assert.ok(white.some(([x, z]) => Math.abs(x - end) < 1e-6 && Math.abs(z - 6) < 1e-6), `a round mark at ${end}`);
+  assert.equal(white.length, 0, 'no white mark at the dead ends');
 });

@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.59.0 — tunnels and bridges
+
+- **Bridges:** a road drawn over water gets a bridge by itself. Over a stream it is a short bridge on piers; over a
+  river of 6 cells or more it is a long bridge with two white towers, cables and lamps that come on at night, high
+  enough for boats to pass under its middle (not through its towers, or under a low bridge). A road may cross up to 24
+  cells of water and must start and end on land. Before, a road could not cross water at all.
+- **Tunnels:** a road may carry `tunnel: true`. Where it runs through ground higher than its ends it goes straight
+  through the hill, with a concrete portal and two lamps at each end, and vehicles drive out of sight inside. Drawing
+  a road into a hill about 2 cells or more high sets it by itself; `addRoad(..., { tunnel: false })` goes over instead.
+  The flag is kept when saving, cutting a road and in replays.
+- **Traffic:** vehicles climb the ramps, tilt on the slopes and keep above the water on a bridge. Roads and rails may
+  not cross on a bridge or in a tunnel (`spanCrossing`).
+- **Eight parts:** tanker truck, car carrier (six cars of mixed colors on two decks), motorcycle with a rider, camper
+  van (windows glow at night), guardrail, traffic cones, road sign gantry (green or blue, plain arrows only, lit at
+  night) and highway lamp. No logos, route numbers or lettering.
+- **Packs:** a new **Tunnels and bridges** pack. Today's town gains the motorcycle and the tanker truck.
+- **Example:** a Tunnels and bridges scene on a summer afternoon: two long bridges over a river, two short ones over a
+  stream, a tunnel through a wooded hill, and many kinds of traffic, with boats on the river.
+- **Fixes from a first try on a phone:**
+  - A road drawn to stop a cell or so short of another road on the same line now reaches it and joins it, and one
+    that stops just short of a road across its way reaches its middle. Before, a bridge drawn as its own piece stayed
+    cut off, and cars placed on it turned round on the bridge for ever.
+  - Dead ends are round: the road itself ends in a half circle, colored like the road in every season, in place of
+    the round white mark of 0.56. A road that runs to the edge of the ground keeps its square end.
+  - Guardrails next to each other join into one rail, also round corners and on a slant (a corner neighbor counts),
+    and the beam turns down into the ground by itself where a run stops. Parts can ask for corner neighbors with
+    `joinsDiagonal: true` next to `joins`.
+- Scenes without bridges or tunnels drive exactly as before; their dead ends are now round.
+
 ## 0.58.0 — army base
 
 - **Eleven parts:** barracks (lit windows at night), guard post (a striped barrier arm that lifts now and then),

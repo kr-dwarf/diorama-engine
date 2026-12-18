@@ -3,7 +3,10 @@
 
 import { turnLoop } from '../systems/movers.js';
 
-export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
+// 0.59: opts.heightAt is the road surface (bridge decks included) and opts.hidden(x, z) is true inside tunnels,
+// where no line is drawn.
+export function buildRoadMarks(THREE, net, ground, lineMat, markMat, opts = {}) {
+  const hAt = opts.heightAt || ((x, z) => ground.heightAt(x, z)), hidden = opts.hidden || (() => false);
   const group = new THREE.Group();
   group.name = 'road-marks';
   const yellow = [], white = [];
@@ -12,7 +15,7 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
     const vx = -uz, vz = ux, pts = [];
     for (const [sa, sb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const gx = cx + ux * a * sa + vx * b * sb, gz = cz + uz * a * sa + vz * b * sb;
-      pts.push([gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]);
+      pts.push([gx - ground.width / 2, hAt(gx, gz) + 0.03, gz - ground.depth / 2]);
     }
     for (const k of [0, 2, 1, 0, 3, 2]) out.push(...pts[k]); // facing up
   }
@@ -36,7 +39,8 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
     return false;
   };
   // Yellow center line (roads of width 2+), in half-cell pieces that follow the ground
-  // The yellow line stops short of a turning loop at a dead end (0.56), whose middle gets a round white mark
+  // The yellow line stops short of a turning loop at a dead end (0.56). The road's end there is round (0.59), so it has
+  // no white mark in the middle any more.
   const loopClear = e => { const L = turnLoop(e); return L ? L.r + 0.2 : 0; };
   for (const e of net.edges) {
     if (e.width < 2 || e.dx + e.dz < 0) continue; // one direction only
@@ -45,7 +49,7 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
       const tt = Math.min(e.len, t + 0.5), mid = (t + tt) / 2;
       const x = e.from.x + e.dx * mid, z = e.from.z + e.dz * mid;
       if (mid < t0 || mid > t1) continue;
-      if (crossBox(x, z)) continue;
+      if (crossBox(x, z) || hidden(x, z)) continue;
       quad(yellow, x, z, e.dx, e.dz, (tt - t) / 2, 0.035);
     }
   }
@@ -65,14 +69,6 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
       }
     }
   }
-  for (const e of net.edges) {
-    const L = turnLoop(e);
-    if (!L || L.R - 0.3 < 0.12) continue;
-    const cx = e.to.x - e.dx * L.c, cz = e.to.z - e.dz * L.c, rad = Math.min(0.4, L.R - 0.3), seg = 18;
-    const pt = k => { const a = (k / seg) * Math.PI * 2, gx = cx + Math.cos(a) * rad, gz = cz + Math.sin(a) * rad; return [gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]; };
-    const mid = [cx - ground.width / 2, ground.heightAt(cx, cz) + 0.03, cz - ground.depth / 2];
-    for (let k = 0; k < seg; k++) white.push(...mid, ...pt(k + 1), ...pt(k)); // facing up
-  }
   for (const [arr, m] of [[yellow, lineMat], [white, markMat]]) {
     if (!arr.length) continue;
     const g = new THREE.BufferGeometry();
@@ -84,4 +80,92 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
     group.add(mesh);
   }
   return group;
+}
+
+// Round road ends (0.59). Where a road stops (a dead end, not at the edge of the ground, not on a bridge or in a
+// tunnel), its last ceil(width / 2) rows of cells are not painted as road, and a flat cap is laid there instead: a half
+// disc as wide as the road, so the road ends in a round tip. The cap takes its color from the road cell just before it,
+// so it follows the seasons with the rest of the road. A cap is left out where its cells are also another road's.
+// roads: the roads with their axis. opts.hidden(x, z): cells inside tunnels. opts.water(x, z): water cells.
+// Gives back { cells: Set of cell indexes (z * w + x) to leave unpainted, list: [{ ax, u, P, c, w, k, from: [x, z] }] }.
+export function roadEndCaps(net, roads, w, d, opts = {}) {
+  const hidden = opts.hidden || (() => false), water = opts.water || (() => false);
+  const cover = new Uint8Array(w * d);
+  for (const r of roads) for (const [x, z] of roadCellsOf(r, w, d)) cover[z * w + x] = Math.min(255, cover[z * w + x] + 1);
+  const cells = new Set(), list = [];
+  const at = (ax, a, b) => (ax === 'x' ? [a, b] : [b, a]);
+  for (const e of net.edges) {
+    if (!e.to || e.to.edges.length !== 1) continue;
+    const ax = e.axis, u = ax === 'x' ? e.dx : e.dz, size = ax === 'x' ? w : d;
+    if (!u) continue;
+    const E = ax === 'x' ? e.to.x : e.to.z, c = ax === 'x' ? e.to.z : e.to.x, rw = e.width;
+    const P = u > 0 ? Math.ceil(E - 1e-6) : Math.floor(E + 1e-6), k = Math.ceil(rw / 2);
+    if (P <= 0 || P >= size || e.len < k + 0.5) continue;
+    const b0 = Math.round(c - rw / 2), mine = [];
+    let ok = true;
+    for (let t = 0; t <= k && ok; t++) {
+      const a = u > 0 ? P - 1 - t : P + t;
+      for (let bb = b0; bb < b0 + rw; bb++) {
+        const [x, z] = at(ax, a, bb);
+        if (x < 0 || z < 0 || x >= w || z >= d) { ok = false; break; }
+        // The row just before the cap only has to be road (its color is the cap's); the cap's own rows must be this road's alone
+        if (t === k) { if (!cover[z * w + x]) ok = false; continue; }
+        if (cover[z * w + x] !== 1 || hidden(x + 0.5, z + 0.5) || water(x, z)) { ok = false; break; }
+        mine.push(z * w + x);
+      }
+    }
+    if (!ok) continue;
+    for (const i of mine) cells.add(i);
+    const sa = u > 0 ? P - k - 1 : P + k, sb = Math.floor(c - 0.25);
+    list.push({ ax, u, P, c, w: rw, k, from: at(ax, sa, sb) });
+  }
+  return { cells, list };
+}
+
+function roadCellsOf(r, w, d) {
+  const out = [], half = r.width / 2;
+  if (r.axis === 'x') {
+    const z0 = Math.round(r.from[1] - half), x0 = Math.max(0, Math.floor(Math.min(r.from[0], r.to[0]))), x1 = Math.min(w, Math.ceil(Math.max(r.from[0], r.to[0])));
+    for (let z = Math.max(0, z0); z < Math.min(d, z0 + r.width); z++) for (let x = x0; x < x1; x++) out.push([x, z]);
+  } else {
+    const xa = Math.round(r.from[0] - half), z0 = Math.max(0, Math.floor(Math.min(r.from[1], r.to[1]))), z1 = Math.min(d, Math.ceil(Math.max(r.from[1], r.to[1])));
+    for (let x = Math.max(0, xa); x < Math.min(w, xa + r.width); x++) for (let z = z0; z < z1; z++) out.push([x, z]);
+  }
+  return out;
+}
+
+// The caps as one mesh, with the cell each cap takes its color from in the cellUv attribute (see ground.roadCapMaterial).
+export function buildRoadCaps(THREE, caps, ground, material, hAt) {
+  const pos = [], uv = [], seg = 16;
+  for (const cp of caps.list) {
+    const half = cp.w / 2;
+    // Outline in (s, v): s back from the road's painted end P, v across from the center line
+    const ring = cp.k > half ? [[cp.k, -half], [half, -half]] : [[half, -half]];
+    for (let i = 1; i < seg; i++) { const a = -Math.PI / 2 + (i / seg) * Math.PI; ring.push([half - Math.cos(a) * half, Math.sin(a) * half]); }
+    ring.push([half, half]);
+    if (cp.k > half) ring.push([cp.k, half]);
+    const toG = ([sv, v]) => {
+      const along = cp.P - cp.u * sv, across = cp.c + v;
+      return cp.ax === 'x' ? [along, across] : [across, along];
+    };
+    const put = g => pos.push(g[0] - ground.width / 2, hAt(g[0], g[1]) + 0.015, g[1] - ground.depth / 2);
+    const mid = toG([(cp.k + 0) / 2, 0]);
+    const cu = (cp.from[0] + 0.5) / ground.width, cv = (cp.from[1] + 0.5) / ground.depth;
+    for (let i = 0; i < ring.length; i++) {
+      const p1 = toG(ring[i]), p2 = toG(ring[(i + 1) % ring.length]);
+      // Facing up: (p1 - mid) x (p2 - mid) must point down in grid terms (x right, z toward the viewer) for y up
+      const cross = (p1[0] - mid[0]) * (p2[1] - mid[1]) - (p1[1] - mid[1]) * (p2[0] - mid[0]);
+      const tri = cross > 0 ? [mid, p2, p1] : [mid, p1, p2];
+      for (const g of tri) { put(g); uv.push(cu, cv); }
+    }
+  }
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('cellUv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, material);
+  mesh.name = 'road-ends';
+  mesh.receiveShadow = true;
+  return mesh;
 }

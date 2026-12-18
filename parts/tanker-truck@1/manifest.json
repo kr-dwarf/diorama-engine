@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "tanker-truck@1",
+  "file": "part.js",
+  "sha256": "6bd65f50cae2ecb5394c4b062b0155bb93ba6dae54ade3e46b6e9c32c0d40b55",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.8,
+  "travel": "road",
+  "speed": 1.7,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

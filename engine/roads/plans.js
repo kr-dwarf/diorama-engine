@@ -66,7 +66,7 @@ export function roadCut(roads, net, w, d, g, mode = 'cell') {
   const targets = mode === 'segment' ? [hits[0]] : hits;
   const out = [], removed = [];
   for (const r of roads) {
-    if (!targets.includes(r)) { out.push({ from: [...r.from], to: [...r.to], width: r.width }); continue; }
+    if (!targets.includes(r)) { out.push({ from: [...r.from], to: [...r.to], width: r.width, ...(r.tunnel ? { tunnel: true } : {}) }); continue; }
     const i = r.axis === 'x' ? 0 : 1;
     const lo = Math.min(r.from[i], r.to[i]), hi = Math.max(r.from[i], r.to[i]);
     const at = i === 0 ? x : z;
@@ -91,7 +91,7 @@ export function roadCut(roads, net, w, d, g, mode = 'cell') {
     removed.push(i === 0 ? [a0, across0, a1, across0 + r.width] : [across0, a0, across0 + r.width, a1]);
     for (const [a, b] of [[lo, cutLo], [cutHi, hi]]) {
       if (b - a < 1 - 1e-6) continue;
-      out.push(i === 0 ? { from: [a, r.from[1]], to: [b, r.from[1]], width: r.width } : { from: [r.from[0], a], to: [r.from[0], b], width: r.width });
+      out.push({ ...(i === 0 ? { from: [a, r.from[1]], to: [b, r.from[1]], width: r.width } : { from: [r.from[0], a], to: [r.from[0], b], width: r.width }), ...(r.tunnel ? { tunnel: true } : {}) });
     }
   }
   return { targets, out, removed };

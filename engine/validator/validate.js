@@ -23,6 +23,7 @@ export function manifestFromMeta(meta, sha256) {
   if (kind === 'mover') { m.travel = meta.travel || 'road'; m.speed = meta.speed; if (meta.draft !== undefined) m.draft = meta.draft; }
   if (Array.isArray(meta.does) && meta.does.length) m.does = [...meta.does];
   if (typeof meta.joins === 'string') m.joins = meta.joins;
+  if (typeof meta.joins === 'string' && meta.joinsDiagonal === true) m.joinsDiagonal = true;
   if (meta.walkThrough === true) m.walkThrough = true;
   if (meta.age === 'child') m.age = 'child';
   if (typeof meta.job === 'string') m.job = meta.job;
@@ -122,6 +123,8 @@ export function metaCheck(meta) {
   if (meta.does !== undefined && (!Array.isArray(meta.does) || !meta.does.length || meta.does.some(a => !ACTIVITIES.includes(a)) || new Set(meta.does).size !== meta.does.length || kind === 'mover')) errs.push(`does: a list of ${ACTIVITIES.join(', ')} (static parts only)`);
   // joins (0.23): a group name; 1×1 static parts only. The engine tells build which sides meet the same group.
   if (meta.joins !== undefined && (typeof meta.joins !== 'string' || !/^[a-z0-9-]{1,32}$/.test(meta.joins) || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('joins: a group name (lowercase letters, digits, -) on a 1×1 static part');
+  // joinsDiagonal (0.59): a joining part that is also told of the same group on its four corners
+  if (meta.joinsDiagonal !== undefined && (meta.joinsDiagonal !== true || meta.joins === undefined)) errs.push('joinsDiagonal: true on a joining part (with joins)');
   // walkThrough (0.24): people may walk through the part's cells, as through a gate. 1×1 static parts only.
   if (meta.walkThrough !== undefined && (meta.walkThrough !== true || kind === 'mover' || !Array.isArray(fp) || fp[0] !== 1 || fp[1] !== 1)) errs.push('walkThrough: true on a 1×1 static part');
   // age (0.25): 'adult' or 'child', people only (travel foot). Children go to school in the morning.
@@ -239,6 +242,8 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
       const dp = Object.fromEntries(Object.entries(m.params || {}).map(([k, p]) => [k, p.default]));
       for (let mask = 0; mask < 16; mask++) {
         const joins = { px: !!(mask & 1), nx: !!(mask & 2), pz: !!(mask & 4), nz: !!(mask & 8) };
+        // A part that joins on corners too is tried with the four corners as well (0.59)
+        if (m.joinsDiagonal) Object.assign(joins, { pxpz: !!(mask & 1), pxnz: !!(mask & 2), nxpz: !!(mask & 4), nxnz: !!(mask & 8) });
         const obj = mod.build({ ...makeCtx(`check-joins-${mask}`), joins }, dp);
         if (!obj || !obj.isObject3D) throw new Error(`joins ${mask}: build did not return a 3D object`);
         obj.updateMatrixWorld(true);

@@ -118,6 +118,7 @@ const half = v => Math.round(v * 2) / 2;
 // Only along x or along z. A slanted road is straightened along its longer side.
 // The center line is snapped so the road covers whole cells (width 3: a cell center like 14.5; width 2: a cell edge like 14).
 // Endpoints snap to half cells. Overlapping roads on the same line are merged.
+// { tunnel: true } (0.59) lets the road go through the hills it meets (see engine/roads/spans.js); it is kept only when true.
 export function normalizeRoads(list, width, depth) {
   if (!Array.isArray(list)) return [];
   const out = [];
@@ -129,6 +130,7 @@ export function normalizeRoads(list, width, depth) {
     if (![fx, fz, tx, tz].every(Number.isFinite)) continue;
     const axis = Math.abs(tx - fx) >= Math.abs(tz - fz) ? 'x' : 'z';
     const road = axis === 'x' ? snapRoad('x', fx, tx, (fz + tz) / 2, w, width, depth) : snapRoad('z', fz, tz, (fx + tx) / 2, w, depth, width);
+    if (road && r.tunnel === true) road.tunnel = true;
     if (road) out.push(road);
   }
   return mergeRoads(out).slice(0, LIMITS.maxRoads);
@@ -150,8 +152,8 @@ function mergeRoads(roads) {
   for (const r of roads) {
     const ax = axisOf(r), i = ax === 'x' ? 0 : 1, j = 1 - i;
     const same = out.find(o => axisOf(o) === ax && o.width === r.width && o.from[j] === r.from[j] && o.from[i] <= r.to[i] && r.from[i] <= o.to[i]);
-    if (same) { same.from[i] = Math.min(same.from[i], r.from[i]); same.to[i] = Math.max(same.to[i], r.to[i]); }
-    else out.push({ from: [...r.from], to: [...r.to], width: r.width });
+    if (same) { same.from[i] = Math.min(same.from[i], r.from[i]); same.to[i] = Math.max(same.to[i], r.to[i]); if (r.tunnel) same.tunnel = true; }
+    else out.push(r.tunnel ? { from: [...r.from], to: [...r.to], width: r.width, tunnel: true } : { from: [...r.from], to: [...r.to], width: r.width });
   }
   return out;
 }

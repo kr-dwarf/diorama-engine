@@ -31,14 +31,14 @@ export function createGround(THREE, g, rng, palette) {
   const draws = new Float64Array(w * d * 3);
   for (let i = 0; i < w * d * 3; i++) draws[i] = rng();
   const jit = new Float32Array(w * d * 3);
-  function layBase(roads) {
+  function layBase(roads, hidden = null) {
     baseKinds.fill('grass');
     for (const t of g.tiles || []) {
       const [ax, az, aw, ad] = t.area;
       for (let z = az; z < Math.min(d, az + ad); z++) for (let x = ax; x < Math.min(w, ax + aw); x++) baseKinds[z * w + x] = t.type;
     }
-    // Roads paint over tile kinds
-    for (const r of roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) baseKinds[z * w + x] = 'road';
+    // Roads paint over tile kinds, except where a tunnel runs under the hill (0.59: hidden(x, z) says where)
+    for (const r of roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) if (!(hidden && hidden(x, z))) baseKinds[z * w + x] = 'road';
     for (let i = 0; i < w * d; i++) {
       const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
       jit[i * 3] = (draws[i * 3] - 0.5) * 0.015; jit[i * 3 + 1] = (draws[i * 3 + 1] - 0.5) * j; jit[i * 3 + 2] = (draws[i * 3 + 2] - 0.5) * j;
@@ -260,7 +260,7 @@ export function createGround(THREE, g, rng, palette) {
     },
     get season() { return season; },
     // New roads (0.41): repaints the cells under them, in the season shown now, with no new shape
-    setRoads(roads) { layBase(roads); layKinds(); shown = to = from = cellColors(season); blend = 1; paint(shown); },
+    setRoads(roads, hidden = null) { layBase(roads, hidden); layKinds(); shown = to = from = cellColors(season); blend = 1; paint(shown); },
     // True while the colors are still blending to a new season (0.41: the engine draws every frame then)
     get changing() { return blend < 1; },
     setSeason(next, instant = false) {
@@ -288,6 +288,9 @@ export function createGround(THREE, g, rng, palette) {
       shown = blend >= 1 ? to : mixed;
       cellTex.needsUpdate = true;
     },
+    // The material of the round road ends (0.59, engine/roads/marks.js): each vertex reads its color from one cell of
+    // the ground's cell colors (its cellUv), so a cap matches the road next to it through every season change.
+    roadCapMaterial() { return capColored(THREE, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), cellTex); },
     setGridVisible(v) { top.material.map = v ? gridTex : null; top.material.needsUpdate = true; },
     // Grid coordinates (continuous, 0..w) to world coordinates
     gridToWorld(gx, gz) { return new THREE.Vector3(gx - w / 2, 0, gz - d / 2); },
@@ -356,6 +359,18 @@ function cellColored(THREE, material, cellTex, w, d) {
   };
   material.customProgramCacheKey = () => 'ground-cells';
   material.userData.cellTex = cellTex;
+  return material;
+}
+
+function capColored(THREE, material, cellTex) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.cellTex = { value: cellTex };
+    shader.vertexShader = 'attribute vec2 cellUv;\nvarying vec2 vCapUv;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  vCapUv = cellUv;');
+    shader.fragmentShader = 'varying vec2 vCapUv;\nuniform sampler2D cellTex;\n' + shader.fragmentShader.replace('#include <color_fragment>',
+      '#include <color_fragment>\n  diffuseColor.rgb *= texture2D(cellTex, vCapUv).rgb;');
+  };
+  material.customProgramCacheKey = () => 'road-caps';
   return material;
 }
 

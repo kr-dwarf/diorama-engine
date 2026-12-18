@@ -38,7 +38,9 @@ export const meta = {
 part's own frame, after its turn) touch a part of the same group. Draw toward those sides, to the edge of the cell, so
 neighbors meet. With no side, or one, draw the part as it would stand alone or as the end of a run. `ctx.joins` is
 missing in the picker and some checks, so treat it as no sides. When a neighbor comes or goes, the engine builds the
-part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`.
+part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`. With `joinsDiagonal: true`
+(0.59) the part is also told of the same group on its four corners (`pxpz`, `pxnz`, `nxpz`, `nxnz`), where neither
+cell between the two is of the group, so a row on a slant can join; see `guardrail@1`.
 
 **Gates (0.24).** A 1×1 static part can add `walkThrough: true`: people may then walk through its cell. A gate also
 says `joins` with the group of the walls it goes in, so the walls reach up to it; see `wall-gate@1` and `fence-gate@1`.
@@ -161,6 +163,14 @@ close behind another (within about 7 cells along the road) it takes the same tur
 its slowest vehicle, and when one drops back the ones in front of it ease off until it catches up. A vehicle needs
 nothing more; the engine steers it. Vehicles without `convoy` drive as before. See `military-truck@1` and `tank@1`.
 
+**Bridges and tunnels (0.59).** Road vehicles need nothing new for these; the engine lifts them over bridges, tilts
+them on the slopes and hides them inside tunnels. A road in a scene may carry `tunnel: true` (kept only when true):
+where the road runs through ground higher than its two ends, it goes into a tunnel instead of over the top. A road
+over water gets a bridge by itself, short on piers or, over 6 cells or more, long with two towers; it may cross up to
+24 cells of water and must start and end on land. `addRoad(a, b, width, { tunnel })` sets the flag by itself where a
+hill rises about 2 cells or more over the road, unless `tunnel: false` is given. New refusals: `onWater` (ends in
+the water, or too much water) and `spanCrossing` (a road or rail would cross on a bridge or in a tunnel).
+
 ## ctx (tools from the engine)
 
 - `ctx.THREE`: all of Three.js. Parts import nothing and use only this.
@@ -244,7 +254,7 @@ its code under `custom` instead. The forbidden words above also cover `construct
 ## Manifest
 
 `node tools/freeze-parts.mjs` also writes `manifest.json` beside each released part: its `sha256`, `kind`, `footprint`,
-`maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `walkThrough`, `shore`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
+`maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `joinsDiagonal`, `walkThrough`, `shore`, `budget`, `listens`, `does` and `params`, read from `meta`. Tools and AIs can read it
 without running the part. The validator checks it before loading: if the file's sha256 differs, the part fails before
 any of its code runs; if `meta` no longer matches, the `manifest` check fails. `node tools/freeze-parts.mjs --check` finds
 parts that are not frozen and manifests that are missing or stale.
