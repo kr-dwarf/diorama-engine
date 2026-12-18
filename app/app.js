@@ -79,7 +79,12 @@ const cleanLook = x => Object.fromEntries(Object.entries(LOOK_MAX).map(([k, n]) 
 let rotate = 0;
 
 const i18n = createI18n();
-const { t } = i18n;
+// Toasts (0.81): texts that tell of a failure are kept here, so the toast can stay longer and look different
+const badText = new Set();
+function markBad(text) { if (badText.size > 300) badText.clear(); badText.add(text); return text; }
+const t = (key, ...args) => { const text = i18n.t(key, ...args); return /fail/i.test(key) ? markBad(text) : text; };
+const reasonText = i18n.reason;
+i18n.reason = res => markBad(reasonText(res));
 
 // Light mode (0.29): kept in this browser once chosen; 'auto' until the person picks
 const LIGHT_KEY = 'diorama-engine-light';
@@ -94,21 +99,30 @@ const parts = createPartsUI({ engine, i18n, toast: m => toast(m), $, fixed: PART
 parts.current = current;
 const partName = ref => parts.name(ref);
 
-let toastTimer = 0;
+// 0.81: a failure stays 4.5 s instead of 2.2 s and is drawn in red; the same toast again while it shows becomes "(×2)"
+const TOAST_MS = 2200, TOAST_BAD_MS = 4500;
+let toastTimer = 0, toastLast = '', toastCount = 0;
 function toast(msg) {
   const el = $('toast');
-  el.textContent = msg;
+  const bad = badText.has(msg);
+  toastCount = el.classList.contains('show') && msg === toastLast ? toastCount + 1 : 1;
+  toastLast = msg;
+  el.textContent = toastCount > 1 ? `${msg} (×${toastCount})` : msg;
+  el.classList.toggle('bad', bad);
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); toastCount = 0; }, bad ? TOAST_BAD_MS : TOAST_MS);
 }
 
 // Tools state (declared early: showLang reads roadStart)
 let tool = 'look';
+// A first touch tap that waits for the second (0.81); see touchFirst
+let touchWait = null;
 let hillDir = 1;
 let roadW = 2, roadStart = null, eraseMode = 'cell';
 function setRoadStep(text) { $('roadstep').textContent = text; }
 function stopRoad() {
+  touchWait = null;
   roadStart = null;
   engine.hideRoadPreview();
   setRoadStep(t('road.start'));
@@ -117,6 +131,7 @@ function stopRoad() {
 // Rows (0.22): in the place tool, "In a row" places the picked part again and again from one tap to the next
 let placeMode = 'one', rowStart = null, rowGap = 0;
 function setRowStart(g) {
+  touchWait = null;
   rowStart = g || null;
   $('rowstep').textContent = t(rowStart ? 'row.end' : 'row.start');
   if (!rowStart) engine.hideRowPreview();
@@ -190,6 +205,7 @@ $('power').addEventListener('input', e => { engine.setWeatherIntensity(Number(e.
 
 // Tools
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+  clearTouchWait();
   tool = b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   $('lookhint').hidden = tool !== 'look';
@@ -312,6 +328,7 @@ let editing = null, moving = false, pasting = false, clip = null;
 const ON_OFF = new Set(['chimney', 'cap', 'transformer', 'lamp']);
 function stopEditing() { editing = null; setMoving(false); setPasting(false); engine.select(null); showEdit(); }
 function setMoving(on) {
+  touchWait = null;
   moving = !!on;
   if (moving && pasting) setPasting(false);
   if (!moving && !pasting) engine.hidePreview();
@@ -320,6 +337,7 @@ function setMoving(on) {
   $('edit-movehint').hidden = !moving;
 }
 function setPasting(on) {
+  touchWait = null;
   pasting = !!(on && clip);
   if (pasting && moving) setMoving(false);
   if (!pasting && !moving) engine.hidePreview();
@@ -467,16 +485,19 @@ $('edit-move').onclick = () => {
   if (moving) toast(t('edit.moveHint'));
 };
 
-$('rotate').onclick = () => { rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
+$('rotate').onclick = () => { clearTouchWait(); rotate = (rotate + 90) % 360; $('rot').textContent = `${rotate}°`; };
 
 // Tap versus drag: moving more than 6px turns the camera instead
 const canvas = $('view');
 let down = null;
 // Fingers and buttons down on the scene now (0.80): a second finger means the view is being turned or zoomed
 const pressed = new Set();
+// On a phone the panel can cover most of the scene (0.81): touching the scene folds it down to the tools
+const phone = matchMedia('(max-width: 640px)');
 canvas.addEventListener('pointerdown', e => {
   pressed.add(e.pointerId);
   down = { x: e.clientX, y: e.clientY };
+  if (e.pointerType !== 'mouse' && phone.matches && !$('panel').classList.contains('folded')) fold(true);
   if (pressed.size > 1) { endStroke(true); endBox(true); return; }
   if (!engine.dragTool || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (tool === 'edit') { boxing = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, add: e.shiftKey }; return; }
@@ -504,6 +525,23 @@ const letGo = e => {
 };
 canvas.addEventListener('pointerup', letGo);
 canvas.addEventListener('pointercancel', letGo);
+
+// Placing by touch (0.81): a finger has no hover, so the first tap only shows where it would go
+// (green fits, red does not) and a second tap on the same cell does it. A mouse places at once, as before.
+function touchFirst(e, kind, g, show) {
+  if (e.pointerType === 'mouse') return false;
+  if (touchWait && touchWait.kind === kind && sameCell(touchWait.g, g)) { touchWait = null; return false; }
+  hideTouchPreview();
+  touchWait = { kind, g };
+  show();
+  return true;
+}
+function hideTouchPreview() {
+  engine.hidePreview(); engine.hideSetPreview(); engine.hideManyPreview();
+  if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap);
+  if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW);
+}
+function clearTouchWait() { if (!touchWait) return; touchWait = null; hideTouchPreview(); }
 
 // Painting by dragging (0.80): water, hills and erasing keep going while the button or finger is held down.
 // The whole drag is one undo step. Cells the pointer skipped over on a fast drag are painted too.
@@ -614,6 +652,7 @@ function endBox(cancel, e) {
 }
 let manyMode = false, manyAct = null, manyClip = null, lastClip = 'one';
 function setMany(on) {
+  touchWait = null;
   manyMode = !!on;
   manyAct = null;
   if (manyMode) { stopEditing(); } else engine.selectMany([]);
@@ -622,6 +661,7 @@ function setMany(on) {
   syncDrag();
 }
 function setManyAct(act) {
+  touchWait = null;
   manyAct = act || null;
   engine.hideManyPreview();
   showMany();
@@ -823,7 +863,7 @@ canvas.addEventListener('pointermove', e => {
     if (d) engine.showPreview(d.part, engine.pick(e.clientX, e.clientY), d.rotate, d.id);
   }
 });
-canvas.addEventListener('pointerleave', () => { engine.hidePreview(); engine.hideSetPreview(); engine.hideManyPreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; engine.hidePreview(); engine.hideSetPreview(); engine.hideManyPreview(); if (rowStart) engine.showRowPreview(current, rowStart, rowStart, rotate, rowGap); engine.hideErasePreview(); if (roadStart) engine.showRoadPreview(roadStart, roadStart, roadW); });
 canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -835,9 +875,10 @@ canvas.addEventListener('pointerup', async e => {
     // A set (0.33): placed whole, on empty land, as one undo step; a row of sets is not a thing
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
+    if (touchFirst(e, 'set', g, () => engine.showSetPreview(setName(current), g, rotate))) return;
     const res = await engine.placeSet(setName(current), g, rotate);
     toast(res.ok ? t('toast.set', partName(current), res.placed + res.roads) : i18n.reason(res));
-    if (e.pointerType === 'mouse') engine.showSetPreview(setName(current), g, rotate);
+    if (e.pointerType === 'mouse') engine.showSetPreview(setName(current), g, rotate); else engine.hideSetPreview();
   } else if (tool === 'place' && placeMode === 'row') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
@@ -848,6 +889,7 @@ canvas.addEventListener('pointerup', async e => {
       engine.showRowPreview(current, g, g, rotate, rowGap);
       return;
     }
+    if (touchFirst(e, 'row', g, () => engine.showRowPreview(current, rowStart, g, rotate, rowGap))) return;
     const from = rowStart;
     setRowStart(null);
     const res = await engine.placeRow(current, from, g, await parts.params(current), rotate, { gap: rowGap });
@@ -857,6 +899,7 @@ canvas.addEventListener('pointerup', async e => {
   } else if (tool === 'place') {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
+    if (touchFirst(e, 'place', g, () => engine.showPreview(current, g, rotate))) return;
     const params = await parts.params(current);
     let res = await engine.place(current, g, params, rotate);
     // A shore part (0.26) that does not face the water here: try the other three turns and keep the one that fits
@@ -871,10 +914,11 @@ canvas.addEventListener('pointerup', async e => {
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
     else { const note = await parts.moverNote(current); if (note) toast(note); }
-    if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate);
+    if (e.pointerType === 'mouse') engine.showPreview(current, g, rotate); else engine.hidePreview();
   } else if (tool === 'edit' && manyMode && manyAct) {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
+    if (touchFirst(e, 'many-' + manyAct, g, () => engine.showManyPreview(manyAct === 'paste' ? manyClip : engine.manySelected, g))) return;
     if (manyAct === 'move') {
       const res = await engine.moveMany(engine.manySelected, g);
       if (!res.ok) { toast(i18n.reason(res)); return; }
@@ -883,21 +927,24 @@ canvas.addEventListener('pointerup', async e => {
     } else {
       const res = await engine.pasteMany(manyClip, g);
       toast(res.ok ? t('many.pasted', res.placed, res.skipped) : i18n.reason(res));
-      if (e.pointerType === 'mouse') engine.showManyPreview(manyClip, g);
+      if (e.pointerType === 'mouse') engine.showManyPreview(manyClip, g); else engine.hideManyPreview();
     }
   } else if (tool === 'edit' && manyMode) {
     return;
   } else if (tool === 'edit' && pasting && clip) {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
+    if (touchFirst(e, 'paste', g, () => engine.showPreview(clip.part, g, clip.kind === 'part' ? clip.rotate : 0))) return;
     const res = await engine.paste(clip, g);
     if (!res.ok) toast(i18n.reason(res));
     else if (res.broken) toast(t('toast.broken'));
     else toast(t('toast.pasted'));
-    if (e.pointerType === 'mouse') engine.showPreview(clip.part, g, clip.kind === 'part' ? clip.rotate : 0);
+    if (e.pointerType === 'mouse') engine.showPreview(clip.part, g, clip.kind === 'part' ? clip.rotate : 0); else engine.hidePreview();
   } else if (tool === 'edit' && moving && editing) {
     const g = engine.pick(e.clientX, e.clientY);
     if (!g) return;
+    const d = engine.describe(editing);
+    if (d && touchFirst(e, 'move', g, () => engine.showPreview(d.part, g, d.rotate, d.id))) return;
     const res = await engine.edit(editing, { to: g });
     if (!res.ok) { toast(i18n.reason(res)); return; }
     setMoving(false);
@@ -927,6 +974,7 @@ canvas.addEventListener('pointerup', async e => {
       stopRoad();
       toast(t('road.stopped'));
     } else {
+      if (touchFirst(e, 'road', g, () => engine.showRoadPreview(roadStart, g, roadW))) return;
       const rail = roadW === 'rail', rail2 = roadW === 'rail2';
       const res = rail2 ? engine.addDoubleRail(roadStart, g) : rail ? engine.addRail(roadStart, g) : engine.addRoad(roadStart, g, roadW);
       // 0.80: the end of a road is where the next one starts, until the same point is tapped again or Esc
@@ -1321,6 +1369,48 @@ function hideCamHint() { $('camhint').hidden = true; try { localStorage.setItem(
 try { $('camhint').hidden = localStorage.getItem(CAMHINT_KEY) === '1'; } catch { $('camhint').hidden = false; }
 $('camhint-close').onclick = hideCamHint;
 engine.onCameraStart(() => { if (!$('camhint').hidden) hideCamHint(); });
+// Phones and tablets (0.81): a whole-view button on the scene and a one-time hint of what fingers do
+const touchScreen = matchMedia('(hover: none), (pointer: coarse)');
+const TOUCHHINT_KEY = 'diorama-engine-touchhint';
+function hideTouchHint() { $('touchhint').hidden = true; try { localStorage.setItem(TOUCHHINT_KEY, '1'); } catch {} }
+try { $('touchhint').hidden = localStorage.getItem(TOUCHHINT_KEY) === '1'; } catch { $('touchhint').hidden = false; }
+$('touchhint-close').onclick = hideTouchHint;
+engine.onCameraStart(() => { if (touchScreen.matches && !$('touchhint').hidden) hideTouchHint(); });
+
+// Mode strip (0.81): while roads join, a row waits for its end, several are picked, something is moved
+// or pasted, or a touch waits for its second tap, a strip on the scene says so and has an End button
+// (a phone has no Esc). It reads the state four times a second and changes the page only when the mode changes.
+function modeNow() {
+  if (touchWait) return 'preview';
+  if (tool === 'road' && roadStart) return 'road';
+  if (tool === 'place' && rowStart) return 'row';
+  if (tool === 'edit' && manyMode) return manyAct === 'move' ? 'manyMove' : manyAct === 'paste' ? 'manyPaste' : 'many';
+  if (tool === 'edit' && pasting) return 'paste';
+  if (tool === 'edit' && moving) return 'move';
+  return '';
+}
+let stripMode = null;
+function showStrip() {
+  const m = modeNow();
+  if (m === stripMode) return;
+  stripMode = m;
+  $('modestrip').hidden = !m;
+  if (m) $('modestrip-text').textContent = t('strip.' + m);
+}
+function endMode() {
+  const m = modeNow();
+  if (m === 'preview') clearTouchWait();
+  else if (m === 'road') stopRoad();
+  else if (m === 'row') setRowStart(null);
+  else if (m === 'manyMove' || m === 'manyPaste') setManyAct(null);
+  else if (m === 'many') setMany(false);
+  else if (m === 'paste') setPasting(false);
+  else if (m === 'move') setMoving(false);
+  showStrip();
+}
+$('modestrip-end').onclick = endMode;
+i18n.onChange(() => { stripMode = null; showStrip(); });
+setInterval(showStrip, 250);
 
 document.addEventListener('keydown', ev => {
   if (typing(ev.target)) return;

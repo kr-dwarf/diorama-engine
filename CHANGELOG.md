@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.81.0 — UI/UX
+
+The last step of sizes, features and UI/UX before the final check: the screen made easier to use with a mouse and with fingers.
+
+- On a touch screen, the first tap of placing shows where the part, set, row, copy, move or road end would go, green if it fits and red if not; a second tap on the same spot does it. A mouse places at once, as before.
+- On a phone, touching the scene folds the panel down to the clock, the tools and the tool's own settings.
+- Touch screens get a whole-view button on the scene and a one-time hint of what one and two fingers do.
+- On touch screens, buttons, chips, the pack arrows, the language button and the camera buttons are at least 44 px.
+- On a computer, the top of the panel (the clock, the tools and the tool's own settings) stays in place, and the sections under it scroll on their own.
+- A toast that tells of a failure stays 4.5 s instead of 2.2 s and is drawn in red; the same toast again while it shows reads "(×2)".
+- While roads are joined, a row waits for its end, several parts are picked, something is moved or pasted, or a touch waits for its second tap, a strip on the scene says so, with an End button.
+
 ## 0.80.0 — features
 
 The third step of sizes, features and UI/UX: the tools used most, made easier.

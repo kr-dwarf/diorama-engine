@@ -229,3 +229,39 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .draghint { flex-basis: 100%; margin: 4px 0 0; }
 #many-bar { margin-bottom: 4px; }
 .mine .find { flex: 1; min-width: 0; }
+
+/* 0.81: failure toasts, the mode strip, the whole-view button and finger hint on touch screens */
+#toast.bad { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+#modestrip { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  background: var(--panel); border: 1px solid var(--line); padding: 4px 4px 4px 14px; border-radius: 999px; font-size: 14px;
+  max-width: min(560px, calc(100vw - 24px)); box-shadow: var(--shadow); z-index: 4; }
+#modestrip[hidden] { display: none; }
+#modestrip .chip { flex: none; }
+#partwarn:not([hidden]) ~ #modestrip { top: 112px; }
+#camhome { position: absolute; left: 12px; top: 12px; display: none; background: var(--panel); box-shadow: var(--shadow); }
+#touchhint { position: absolute; left: 12px; right: 12px; top: 112px; margin: 0 auto; max-width: 420px; display: none;
+  padding: 8px 10px 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+@media (hover: none), (pointer: coarse) {
+  #camhome { display: grid; }
+  #touchhint:not([hidden]) { display: block; }
+}
+/* Fingers need at least 44 px to hit a button */
+@media (pointer: coarse) {
+  .packnav { width: 44px; min-height: 44px; }
+  .chip, .chips.small .chip { min-height: 44px; }
+  #lang { min-height: 44px; min-width: 44px; }
+  #fold, .phead .icon { width: 44px; height: 44px; }
+  .swatch { width: 44px; height: 44px; }
+  .tline input[type=range], #power { height: 44px; }
+  .check input { width: 24px; height: 24px; }
+  #campad { grid-template-columns: repeat(3, 44px); }
+  #campad .icon { width: 44px; height: 44px; }
+}
+/* On a computer the clock, the tools and the tool's own settings stay at the top; the rest of the panel scrolls under them */
+@media (min-width: 641px) {
+  #panel { display: flex; flex-direction: column; overflow: hidden; }
+  #panel > * { flex: none; }
+  #panel > #opts { flex: 0 1 auto; min-height: 0; max-height: 55vh; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  #panel > .more { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    border-top: 1px solid var(--line); margin-top: 4px; }
+}
