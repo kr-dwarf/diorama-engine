@@ -463,6 +463,12 @@ unseen shapes go once more than 48 are built; a click on a square not built yet 
 ground up to 64 x 64 cells is one square, exactly as before. `engine.trimView()` gives `chunks: { size, across, down,
 total, built, shown, lazy }`.
 
+Since 0.64 far things are drawn simpler. A hilly square seen from far away is drawn from every 2nd, 4th or 8th corner
+(where one cell covers 3 to 6, 1.5 to 3 or under 1.5 pixels; half as many counted in light mode), with thin walls along
+its edges so no gap shows, unless its full shape has fewer triangles. Road lines and marks, sleepers and rails are
+left out where one cell covers under two pixels. A part drawn on its own that would be under 8 pixels across is drawn
+from a rough copy of each piece. `engine.trimView()` also gives `rough`, `fine` and `chunks.coarse`.
+
 Since 0.41 the engine rests when nothing on the screen can change: no clock running, no movers, no rain or snow, no
 camera move and no edit. It then draws no new picture; parts that move by themselves (trees in the wind, a windmill)
 are drawn every second picture. Every call to the engine wakes it, so a page never sees an old picture after an edit.

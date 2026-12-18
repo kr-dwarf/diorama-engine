@@ -8,6 +8,12 @@ export const MAX_HEIGHT = 12;
 // side is one square, as before. A ground with more than LAZY_OVER squares builds a square's shape only when the
 // camera can see it, and lets the shapes of squares out of view go again once more than KEEP_BUILT are built.
 export const CHUNK = 64, LAZY_OVER = 16, KEEP_BUILT = 48;
+// Far squares (0.64): a hilly square that the camera sees from far away is drawn from every 2nd, 4th or 8th corner
+// height, with a thin wall along its edges that hides the seam with its neighbours. The step goes by how many pixels
+// one cell covers there: 6 or more, every corner (as before); 3 to 6, every 2nd; 1.5 to 3, every 4th; under that,
+// every 8th. A flat square is already a few big triangles and always stays as it is.
+export const LOD_PX = [6, 3, 1.5];
+export function lodStep(cellPx) { return cellPx >= LOD_PX[0] ? 1 : cellPx >= LOD_PX[1] ? 2 : cellPx >= LOD_PX[2] ? 4 : 8; }
 const POND_LEVEL = -0.08, POND_BANK = -0.18, POND_DEPTH = -0.55;
 const SEASON_GROUND = {
   spring: { grass: '#98c96c', path: '#d0c3a4', water: '#64a8cb' },
@@ -140,11 +146,23 @@ export function createGround(THREE, g, rng, palette) {
   const chunks = [];
   for (let cz = 0; cz < cdn; cz++) for (let cx = 0; cx < cw; cx++) {
     const x0 = cx * CHUNK, z0 = cz * CHUNK;
-    chunks.push({ cx, cz, x0, z0, x1: Math.min(w, x0 + CHUNK), z1: Math.min(d, z0 + CHUNK), lo: 0, hi: 0, mesh: null, wanted: !lazy, seen: 0 });
+    chunks.push({ cx, cz, x0, z0, x1: Math.min(w, x0 + CHUNK), z1: Math.min(d, z0 + CHUNK), lo: 0, hi: 0, mesh: null, wanted: !lazy, seen: 0, step: 1, want: 1, full: 0 });
   }
   let topMat = null, viewTick = 0;
   function buildChunk(ch) {
-    const geo = topShape(THREE, w, d, H, ch.x0, ch.z0, ch.x1, ch.z1);
+    // A flat square, or one seen close, gets its full shape; a far hilly one its coarse shape (0.64)
+    // A coarse shape is used only when it has fewer triangles than the full one: a square that is mostly flat with
+    // one small hill is lighter in full. The full count is learned once for each set of heights (ch.full).
+    ch.step = ch.hi > ch.lo ? ch.want : 1;
+    let geo = null;
+    if (ch.step > 1) {
+      geo = coarseShape(THREE, w, d, H, ch.x0, ch.z0, ch.x1, ch.z1, ch.step);
+      if (ch.full === 0) { const f = topShape(THREE, w, d, H, ch.x0, ch.z0, ch.x1, ch.z1); ch.full = f.index.count; f.dispose(); }
+      if (geo.index.count >= ch.full) { geo.dispose(); geo = null; }
+    }
+    if (!geo) geo = topShape(THREE, w, d, H, ch.x0, ch.z0, ch.x1, ch.z1);
+    if (geo.userData.step === undefined) geo.userData.step = 1;
+    if (geo.userData.step === 1) ch.full = geo.index.count;
     if (ch.mesh) { ch.mesh.geometry.dispose(); ch.mesh.geometry = geo; return; }
     const m = new THREE.Mesh(geo, topMat);
     m.receiveShadow = true;
@@ -161,14 +179,17 @@ export function createGround(THREE, g, rng, palette) {
     for (const ch of chunks) {
       let lo = Infinity, hi = -Infinity;
       for (let z = ch.z0; z <= ch.z1; z++) for (let x = ch.x0; x <= ch.x1; x++) { const y = H[z * W1 + x]; if (y < lo) lo = y; if (y > hi) hi = y; }
-      ch.lo = lo; ch.hi = hi;
+      ch.lo = lo; ch.hi = hi; ch.full = 0;
     }
   }
   // Builds what is wanted, shows only that, and lets the oldest shapes out of view go past KEEP_BUILT
   function syncChunks() {
     if (!topMat) return;
     for (const ch of chunks) {
-      if (ch.wanted) { if (!ch.mesh) buildChunk(ch); ch.mesh.visible = true; ch.seen = viewTick; }
+      if (ch.wanted) {
+        if (!ch.mesh || ch.step !== (ch.hi > ch.lo ? ch.want : 1)) buildChunk(ch);
+        ch.mesh.visible = true; ch.seen = viewTick;
+      }
       else if (ch.mesh) ch.mesh.visible = false;
     }
     if (!lazy) return;
@@ -352,18 +373,25 @@ export function createGround(THREE, g, rng, palette) {
     setView(see) {
       viewTick++;
       for (const ch of chunks) {
-        if (!see) { ch.wanted = true; continue; }
+        if (!see) { ch.wanted = true; ch.want = 1; continue; }
         chunkBox.min.set(ch.x0 - w / 2, ch.lo - 0.05, ch.z0 - d / 2);
         chunkBox.max.set(ch.x1 - w / 2, ch.hi + 0.05, ch.z1 - d / 2);
-        ch.wanted = !!see(chunkBox, chunkBox.getBoundingSphere(chunkBall));
+        // see() answers false (out of view), true (in full) or the pixels one cell covers there (0.64)
+        const a = see(chunkBox, chunkBox.getBoundingSphere(chunkBall));
+        ch.wanted = !!a;
+        if (!a) continue;
+        if (a === true || !(a > 0)) { ch.want = 1; continue; }
+        // Changes step only away from the edge between two steps, so a slow zoom does not flip a square back and forth
+        const next = lodStep(a);
+        if (next !== ch.want && lodStep(a * 1.15) === next && lodStep(a / 1.15) === next) ch.want = next;
       }
       syncChunks();
       return this.chunkInfo();
     },
     chunkInfo() {
-      let built = 0, shown = 0;
-      for (const ch of chunks) { if (ch.mesh) built++; if (ch.mesh && ch.mesh.visible) shown++; }
-      return { size: CHUNK, across: cw, down: cdn, total: chunks.length, built, shown, lazy };
+      let built = 0, shown = 0, coarse = 0;
+      for (const ch of chunks) { if (ch.mesh) built++; if (ch.mesh && ch.mesh.visible) { shown++; if ((ch.mesh.geometry.userData.step || 1) > 1) coarse++; } }
+      return { size: CHUNK, across: cw, down: cdn, total: chunks.length, built, shown, coarse, lazy };
     },
     // Where a ray meets the top surface (world point) or null: the squares on show first, then for a square whose
     // shape is not built, walking along the ray over the heights, so a click lands even before the square is drawn.
@@ -446,6 +474,50 @@ export function topShape(THREE, w, d, H, X0 = 0, Z0 = 0, X1 = w, Z1 = d) {
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();
+  return g;
+}
+
+// A far square's shape (0.64): corners every `step` cells (and the square's last row and column), two triangles each,
+// split as the cells are; plus a wall along each edge, faced both ways, from the highest to the lowest corner height
+// of the full shape on that stretch of edge, so no gap shows where it meets a neighbour drawn in more detail.
+export function coarseShape(THREE, w, d, H, X0, Z0, X1, Z1, step) {
+  const W1 = w + 1, pos = [], uv = [], index = [];
+  const xs = [], zs = [];
+  for (let x = X0; x < X1; x += step) xs.push(x); xs.push(X1);
+  for (let z = Z0; z < Z1; z += step) zs.push(z); zs.push(Z1);
+  const add = (gx, gz, y) => { pos.push(gx - w / 2, y, gz - d / 2); uv.push(gx / w, 1 - gz / d); return pos.length / 3 - 1; };
+  const vid = [];
+  for (const z of zs) for (const x of xs) vid.push(add(x, z, H[z * W1 + x]));
+  const nx = xs.length;
+  for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) {
+    const a = vid[j * nx + i], b = vid[(j + 1) * nx + i], c = vid[(j + 1) * nx + i + 1], dd = vid[j * nx + i + 1];
+    index.push(a, b, dd, b, c, dd);
+  }
+  // Walls: for each stretch between two coarse corners on an edge, from the highest corner height on it down to the lowest
+  const wall = (p, q, along) => {
+    let lo = Infinity, hi = -Infinity;
+    for (const [x, z] of along) { const y = H[z * W1 + x]; if (y < lo) lo = y; if (y > hi) hi = y; }
+    lo -= 0.05; hi += 0.01;
+    const a = add(p[0], p[1], hi), b = add(q[0], q[1], hi), c = add(q[0], q[1], lo), e = add(p[0], p[1], lo);
+    index.push(a, b, c, a, c, e, a, c, b, a, e, c);
+  };
+  const run = (x0, z0, x1, z1) => { const out = []; for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) out.push([x, z]); return out; };
+  for (let i = 0; i + 1 < nx; i++) {
+    wall([xs[i], Z0], [xs[i + 1], Z0], run(xs[i], Z0, xs[i + 1], Z0));
+    wall([xs[i], Z1], [xs[i + 1], Z1], run(xs[i], Z1, xs[i + 1], Z1));
+  }
+  for (let j = 0; j + 1 < zs.length; j++) {
+    wall([X0, zs[j]], [X0, zs[j + 1]], run(X0, zs[j], X0, zs[j + 1]));
+    wall([X1, zs[j]], [X1, zs[j + 1]], run(X1, zs[j], X1, zs[j + 1]));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  g.userData.step = step;
   return g;
 }
 

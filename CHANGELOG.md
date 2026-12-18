@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.64.0 — far things drawn simpler
+
+The second step to big land. Up close nothing changes, and every example scene looks as before from where the camera
+starts.
+
+- **Far hills:** a hilly square of ground (0.63) seen from far away is drawn from every 2nd, 4th or 8th corner
+  instead of every corner: every 2nd where one cell covers 3 to 6 pixels, every 4th from 1.5 to 3, every 8th under
+  that (half as many pixels counted in light mode). A thin wall along its edges, from the highest to the lowest true
+  height on each stretch, hides the seam with a neighbour drawn in more detail. A square only changes step a little
+  past the edge between two steps, so a slow zoom does not make it flicker, and it keeps its full shape when that has
+  fewer triangles (a mostly flat square). Flat squares are already a few big triangles and stay as they are.
+- **Thin things far away:** road lines, crosswalks and other road marks, sleepers and rails are left out where one cell
+  covers under two pixels; the road colors and the rail bed stay.
+- **Far parts on their own:** a part drawn by itself (not one of many copies) that would be under 8 pixels across
+  (14 in light mode) is drawn from a rough copy of each piece, made the way copies drawn together get theirs since
+  0.39, and is drawn in full again as you come closer. Removing it lets go of both shapes.
+- `trimView()` now also gives `rough` (parts drawn rough), `fine` (thin meshes left out) and `chunks.coarse`
+  (squares drawn coarse).
+
 ## 0.63.0 — chunks
 
 The first step to big land (0.66 opens grounds up to 2000 x 2000). The top of the ground is drawn in squares of

@@ -167,8 +167,9 @@ export function createRailDecor(THREE) {
       lights.push({ red, green, on: null });
     }
     if (bed.length) group.add(mesh(bed, bedMat, false));
-    if (sleepers.length) group.add(mesh(sleepers, sleeperMat, false));
-    if (steel.length) group.add(mesh(steel, steelMat, false));
+    // Sleepers and rails are thin: left out where one cell covers too few pixels to show them; the bed stays (0.64)
+    if (sleepers.length) { const me = mesh(sleepers, sleeperMat, false); me.userData.fine = true; me.name = 'rail-sleepers'; group.add(me); }
+    if (steel.length) { const me = mesh(steel, steelMat, false); me.userData.fine = true; me.name = 'rail-steel'; group.add(me); }
     // Crossing gates: one on each side of the rail, on the right of the traffic that meets it
     for (const c of crossings) {
       const along = c.railAxis === 'x' ? [1, 0] : [0, 1];   // along the rail

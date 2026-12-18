@@ -77,6 +77,9 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat, opts = {}) 
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
+    mesh.name = m === lineMat ? 'road-lines' : 'road-marks';
+    // Thin: left out where one cell covers too few pixels to show it (0.64)
+    mesh.userData.fine = true;
     group.add(mesh);
   }
   return group;

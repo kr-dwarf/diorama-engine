@@ -34,7 +34,7 @@ import { PEOPLE_LIMIT, doesOf, jobsOf, isBus, buildPlaces, makeWalk, createPerso
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
-import { createBatcher, batchable, shapeOf, BATCH_FROM, EXACT_FROM } from './batch.js';
+import { createBatcher, batchable, shapeOf, roughShape, BATCH_FROM, EXACT_FROM } from './batch.js';
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
@@ -1972,12 +1972,34 @@ export function createEngine(canvas, opts = {}) {
     });
     shadowDirty = true;
   }
+  // A part drawn on its own that is far away (under farPx pixels across) is drawn from a rough copy of each of its
+  // pieces, made the way the copies drawn together get theirs (0.64). The rough copy is made the first time and kept;
+  // a piece with no rough copy worth having (too few triangles, a picture on it) keeps its shape.
+  function farShape(h, far) {
+    if (!!h.userData.farShape === far) return;
+    h.userData.farShape = far;
+    const cell = aloneReach(h) / 5;
+    h.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry) return;
+      if (far) {
+        if (o.userData.roughGeo === undefined) o.userData.roughGeo = roughShape(o.geometry, cell, o.material);
+        if (!o.userData.roughGeo || o.userData.fullGeo) return;
+        o.userData.fullGeo = o.geometry; o.geometry = o.userData.roughGeo;
+      } else if (o.userData.fullGeo) { o.geometry = o.userData.fullGeo; delete o.userData.fullGeo; }
+    });
+  }
+  // Thin road lines and marks, sleepers and rails (0.64): shown only where one cell covers FINE_PX pixels or more
+  const FINE_PX = 2, fineAt = new THREE.Vector3();
+  function fineMeshes(f) {
+    for (const grp of [roadDecor, railDecor.group]) if (grp) for (const o of grp.children) if (o.isMesh && o.userData.fine) f(o);
+  }
   function trimView() {
     if (!trimOn || !ground) {
       batcher.setView(null);
-      for (const inst of instances.values()) if (inst.holder && !inst.batch) { inst.holder.visible = true; farShadow(inst.holder, false); }
+      for (const inst of instances.values()) if (inst.holder && !inst.batch) { inst.holder.visible = true; farShadow(inst.holder, false); farShape(inst.holder, false); }
       for (const g of details.group.children) g.visible = true;
-      trimInfo.alone = trimInfo.details = 0;
+      fineMeshes(o => { o.visible = true; });
+      trimInfo.alone = trimInfo.details = trimInfo.rough = trimInfo.fine = 0;
       if (ground) trimInfo.chunks = ground.setView(null);
       return trimInfo;
     }
@@ -2008,13 +2030,15 @@ export function createEngine(canvas, opts = {}) {
       return sb.half > 0 && Math.abs(x - sb.x) <= sb.half + R + 1e-6 && Math.abs(z - sb.z) <= sb.half + R + 1e-6;
     };
     batcher.setView(keep);
-    let hidden = 0;
+    let hidden = 0, rough = 0;
     for (const inst of instances.values()) {
       if (!inst.holder || inst.batch) continue;
       const h = inst.holder, k = keep(h.position.x, h.position.y, h.position.z, aloneReach(h));
       h.visible = k > 0;
       if (!k) hidden++;
       farShadow(h, k === 1);
+      farShape(h, k === 1);
+      if (k === 1) rough++;
     }
     // Flower heads and washing on the line are tiny: drawn only while the camera is close to where it looks
     const near = camera.position.distanceTo(controls.target);
@@ -2025,8 +2049,25 @@ export function createEngine(canvas, opts = {}) {
       if (!g.visible) dh++;
     }
     trimInfo.minPx = minPx; trimInfo.farPx = farPx; trimInfo.midPx = midPx; trimInfo.alone = hidden; trimInfo.details = dh;
-    // Ground squares (0.63): only those the camera can see are drawn, and on a big ground only those are built
-    trimInfo.chunks = ground.setView(box => trimFrustum.intersectsBox(box));
+    // Ground squares (0.63): only those the camera can see are drawn, and on a big ground only those are built.
+    // 0.64: each square is told how many pixels one cell covers there, so a far hilly one is drawn coarse
+    // (half as many pixels counted in light mode, so it turns coarse sooner).
+    const lod = light ? 0.5 : 1;
+    trimInfo.chunks = ground.setView(box => {
+      if (!trimFrustum.intersectsBox(box)) return false;
+      const dd = box.distanceToPoint(cam);
+      return dd < 1e-3 ? true : focal / dd * lod;
+    });
+    let fine = 0;
+    fineMeshes(o => {
+      const g = o.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      fineAt.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      const dd = Math.max(1e-3, fineAt.distanceTo(cam) - g.boundingSphere.radius);
+      o.visible = focal / dd * lod >= FINE_PX;
+      if (!o.visible) fine++;
+    });
+    trimInfo.rough = rough; trimInfo.fine = fine;
     return trimInfo;
   }
   // Run when the camera moved, and every half second or so for parts that came or went
