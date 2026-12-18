@@ -143,7 +143,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
     "roads": [{ "from": [4, 12], "to": [24, 12], "width": 2 }]
   },
   "systems": {
-    "clock": { "start": "07:30", "speed": 1200 },
+    "clock": { "start": "07:30", "speed": 120 },
     "season": { "current": "spring" },
     "weather": { "type": "clear", "intensity": 0.6 },
     "traffic": { "green": 8 }
@@ -168,7 +168,7 @@ A scene is one JSON object. Everything is optional; missing fields get defaults.
 | `ground.tiles` | `{ "area": [x, z, width, depth], "type" }` with type grass, path, soil, water or sand. Later entries paint over earlier ones |
 | `ground.roads` | `{ "from": [x, z], "to": [x, z], "width" }`, width 1-3, along x or z only. Coordinates are the center line; up to 64 roads |
 | `ground.rails` | `{ "from": [x, z], "to": [x, z] }` (0.31), one cell wide, along x or z only, through cell centers; up to 48. Rails may cross a road at a right angle (a level crossing) but not run along one. From 0.32 a rail may cross up to 8 cells of water on a bridge if both ends are on land |
-| `systems.clock` | `start` as "HH:MM"; `speed` is game seconds per real second (1200 means a day passes in 72 seconds) |
+| `systems.clock` | `start` as "HH:MM"; `speed` is game seconds per real second (120, the default, means a day passes in 12 minutes; people, buses and calls keep up best at 60 to 120, and on a much faster clock they barely get going before night) |
 | `systems.season.current` | spring, summer, autumn, winter |
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog) and `intensity` 0-1 |
 | `systems.traffic.green` | seconds of green per direction, 3-60 (yellow 2 s and all red 2 s are fixed) |

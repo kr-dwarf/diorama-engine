@@ -447,6 +447,30 @@ function nearestHome(p, places) {
 }
 
 // Walk to spot i of act at place pl. Returns false when there is no way there.
+// Along the road (0.77): where a house or shop stands right against the road there is no pavement, so a walk
+// can run along the road itself. There a person keeps to the side of the road, close to the kerb, out of the
+// vehicles' way, and the vehicles pass them. The direction (dx, dz) from the cell's middle to its kerb side, or
+// null: a road cell walked straight along, with a road cell before or after it in that line, and a side that is
+// not road on just one side.
+const ROADISH = new Set([KIND.road, KIND.box, KIND.crosswalk, KIND.rail, KIND.trackCrossing]);
+const KERB = 0.36;
+export function kerbSide(walk, cells, i, start) {
+  const [x, z] = cells[i];
+  if (!walk.kind || kindAt(walk, x, z) !== KIND.road) return null;
+  const axes = new Set();
+  for (const c of [i > 0 ? cells[i - 1] : start, cells[i + 1]]) {
+    if (!c) continue;
+    const k = kindAt(walk, c[0], c[1]);
+    if (k !== KIND.road && k !== KIND.box) continue;
+    if (c[1] === z && Math.abs(c[0] - x) === 1) axes.add('x');
+    else if (c[0] === x && Math.abs(c[1] - z) === 1) axes.add('z');
+  }
+  if (axes.size !== 1) return null;
+  const sides = axes.has('x') ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
+  const kerbs = sides.filter(([dx, dz]) => { const k = kindAt(walk, x + dx, z + dz); return k >= 0 && !ROADISH.has(k); });
+  return kerbs.length === 1 ? kerbs[0] : null;
+}
+
 function goTo(p, pl, act, i, ctx) {
   const sp = pl.spots[act][i];
   const start = p.exitAt || cellOf(p);
@@ -455,9 +479,21 @@ function goTo(p, pl, act, i, ctx) {
   release(p, ctx.places);
   reserve(pl, act, i, p.id);
   p.goal = { place: pl.id, act, i };
-  p.path = path.map(([x, z]) => wayPoint(p, ctx.walk, x, z));
-  if (p.exitAt) p.path.unshift(wayPoint(p, ctx.walk, p.exitAt[0], p.exitAt[1]));
+  p.away = null;
+  setWalk(p, path, start, ctx);
   p.path.push([sp.x, sp.z]);
+  p.kerbAt.push(false);
+  return true;
+}
+// Set off along a way of cells (from findPath), from the start cell
+function setWalk(p, path, start, ctx) {
+  p.kerbAt = [];
+  p.path = path.map(([x, z], j) => {
+    const w = wayPoint(p, ctx.walk, x, z), k = kerbSide(ctx.walk, path, j, start);
+    p.kerbAt.push(!!k);
+    return !k ? w : k[0] ? [x + 0.5 + k[0] * KERB, w[1]] : [w[0], z + 0.5 + k[1] * KERB];
+  });
+  if (p.exitAt) { p.path.unshift(wayPoint(p, ctx.walk, p.exitAt[0], p.exitAt[1])); p.kerbAt.unshift(false); }
   p.pi = 0;
   p.state = 'walk';
   p.action = 'walk';
@@ -466,10 +502,34 @@ function goTo(p, pl, act, i, ctx) {
   p.exitAt = null;
   p.ver = ctx.ver;
   p.curbWait = 0;
-  return true;
 }
 
 function pause(p, s) { p.state = 'pause'; p.timer = s; p.action = 'stand'; p.goal = null; }
+// Away for the night (0.77): someone with no house in the scene (an airport, a square, a base) does not stand
+// where they are all night, side by side with the others; they walk off the edge of the ground, the nearest
+// side they can reach, as if home were out of town, and walk back in from there in the morning.
+const AWAY_REACH = 24;
+function goAway(p, ctx) {
+  const walk = ctx.walk;
+  if (!walk || !walk.kind) return false;
+  const { w, d } = walk, start = p.exitAt || cellOf(p), [cx, cz] = start;
+  const sides = [[cx, 0], [w - 1 - cx, 1], [cz, 2], [d - 1 - cz, 3]].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  for (const [, side] of sides) {
+    const goals = [];
+    for (let k = -AWAY_REACH; k <= AWAY_REACH; k++) {
+      const [gx, gz] = side === 0 ? [0, cz + k] : side === 1 ? [w - 1, cz + k] : side === 2 ? [cx + k, 0] : [cx + k, d - 1];
+      const kind = kindAt(walk, gx, gz);
+      if (kind === KIND.ground || kind === KIND.pave || kind === KIND.footway) goals.push([gx, gz]);
+    }
+    const path = goals.length ? findPath(walk, start, goals) : null;
+    if (!path) continue;
+    release(p, ctx.places);
+    p.goal = null; p.away = 'going';
+    setWalk(p, path, start, ctx);
+    return true;
+  }
+  return false;
+}
 // Step out of a place without choosing what to do next (the caller chooses)
 function stepOut(p, ctx) {
   const pl = p.goal && ctx.places.get(p.goal.place);
@@ -583,7 +643,7 @@ function decide(p, ctx, avoid) {
   const go = (pl, act, i) => rideThere(p, pl, act, i, ctx) || goTo(p, pl, act, i, ctx);
   // Not into a house on fire (0.76)
   const goHome = () => homePl && !homePl.burning && go(homePl, 'home', 0);
-  if (!awake) { p.lunch = false; if (!goHome()) pause(p, 8 + p.rng() * 8); return; }
+  if (!awake) { p.lunch = false; if (!goHome() && (homePl || !goAway(p, ctx))) pause(p, 8 + p.rng() * 8); return; }
   // Back from lunch, or its time is over: lunch is done
   if (p.lunch && (avoid === 'shop' || avoid === 'sit' || !workTime(p, ctx) || ctx.hour >= lunchAt(p) + 1.25)) p.lunch = false;
   if (avoid !== 'work' && !p.lunch && workTime(p, ctx)) {
@@ -658,6 +718,7 @@ function decide(p, ctx, avoid) {
 
 // Arrived at the spot
 function arrive(p, ctx) {
+  if (p.away === 'going') { p.away = 'out'; p.path = null; p.state = 'inside'; p.visible = false; p.action = 'stand'; p.carry = null; p.timer = 20; return; }
   const pl = ctx.places.get(p.goal.place);
   const sp = pl.spots[p.goal.act][p.goal.i];
   p.x = sp.x; p.z = sp.z; p.heading = sp.heading; p.lift = sp.lift;
@@ -773,9 +834,14 @@ function facing(v, p) {
 
 // Is it safe to step onto the road at (x, z)? No vehicle close, none coming this way.
 
-function curbClear(x, z, vehicles, patient) {
+// wait: seconds already waited here. After 8 s a person takes smaller gaps. After 10 s they walk past a vehicle
+// standing still beside the crossing (one in a queue, or one holding for them) unless it stands on the very spot,
+// and after 20 s past any vehicle standing still (0.77): before, a person and a vehicle could each wait for the other.
+export function curbClear(x, z, vehicles, wait = 0) {
+  const patient = wait > 8, bold = wait > 10, past = wait > 20;
   for (const v of vehicles) {
     const dx = x - v.x, dz = z - v.z, dd = Math.hypot(dx, dz);
+    if (bold && v.v < 0.05) { if (!past && dd < 0.45) return false; continue; }
     if (dd < (patient ? 1.1 : 1.5)) return false;
     // A moving vehicle close by may be turning toward the crossing, whatever way it faces now
     if (v.v > 0.2 && dd < (patient ? 1.8 : 2.4)) return false;
@@ -828,6 +894,15 @@ export function stepPerson(p, dt, ctx) {
         p.care = false; p.visible = true; p.lift = 0; p.action = 'stand'; p.state = 'idle';
         const h = p.home && ctx.places.get(p.home);
         if (h && h.spots.home && !h.burning && goTo(p, h, 'home', 0, ctx)) return;
+        decide(p, ctx);
+        return;
+      }
+      // Out of town for the night (0.77): back in once up and about
+      if (p.away === 'out') {
+        p.timer -= dt;
+        if (p.timer > 0) return;
+        if (!awakeAt(p, ctx)) { p.timer = 20; return; }
+        p.away = null; p.visible = true; p.state = 'idle'; p.action = 'stand';
         decide(p, ctx);
         return;
       }
@@ -895,9 +970,11 @@ export function stepPerson(p, dt, ctx) {
       return;
     }
     case 'walk': {
+      // Walking off for the night (0.77): with the world changed, think again
+      if (p.away === 'going') { if (p.ver !== ctx.ver) { p.away = null; p.state = 'idle'; decide(p, ctx); return; } }
       // The world changed (a part, a road, water): find the way again
-      if (!p.goal || !ctx.places.has(p.goal.place) || !ctx.places.get(p.goal.place).spots[p.goal.act]) { release(p, ctx.places); p.goal = null; p.state = 'idle'; decide(p, ctx); return; }
-      if (p.ver !== ctx.ver) {
+      else if (!p.goal || !ctx.places.has(p.goal.place) || !ctx.places.get(p.goal.place).spots[p.goal.act]) { release(p, ctx.places); p.goal = null; p.state = 'idle'; decide(p, ctx); return; }
+      else if (p.ver !== ctx.ver) {
         const pl = ctx.places.get(p.goal.place), g = p.goal;
         const i = g.i < pl.spots[g.act].length ? g.i : freeSpot(pl, g.act, p.id);
         release(p, ctx.places);
@@ -922,7 +999,7 @@ export function stepPerson(p, dt, ctx) {
         if (p.waitMate < 5) p.waitMate = 0;
       } else p.waitMate = 0;
       // Rain on the way to a bench, the water or a sight (0.75): think again, usually home or a shop
-      if (OUTDOOR.includes(p.goal.act) && rainy(ctx) && !p.with) {
+      if (p.goal && OUTDOOR.includes(p.goal.act) && rainy(ctx) && !p.with) {
         const act = p.goal.act;
         release(p, ctx.places); p.goal = null; p.path = null; p.state = 'idle';
         p.replans = (p.replans || 0) + 1;
@@ -942,17 +1019,18 @@ export function stepPerson(p, dt, ctx) {
           // and at a level crossing wait while it is closed (looking one step on, for a crosswalk reached over a corner of the road)
           const nx = p.path[p.pi + 1];
           if (!crossNow(p, ctx, Math.floor(tx), Math.floor(tz)) || (nx && ctx.roadAt(Math.floor(nx[0]), Math.floor(nx[1])) && !crossNow(p, ctx, Math.floor(nx[0]), Math.floor(nx[1])))) { if (p.action !== 'stand' || !p.lightWait) p.lightWaits = (p.lightWaits || 0) + 1; p.lightWait = (p.lightWait || 0) + dt; p.action = 'stand'; return; }
-          if (!curbClear(tx, tz, ctx.vehicles, p.curbWait > 8)) { p.curbWait += dt; p.action = 'stand'; return; }
+          if (!curbClear(tx, tz, ctx.vehicles, p.curbWait)) { p.curbWait += dt; p.action = 'stand'; return; }
         }
         p.lightWait = 0;
         // On the road: stop short of a moving vehicle just ahead and let it go first (a stopped one is holding for them)
-        if (onRoadNow && (p.yieldT || 0) < 6) {
+        if (onRoadNow && !(p.kerbAt && p.kerbAt[p.pi]) && (p.yieldT || 0) < 6) {
           const wx = tx - p.x, wz = tz - p.z;
           // (0.73) but not one coming straight at them, which holds for them: standing still there only keeps both on the road
           if (ctx.vehicles.some(v => { const vx = v.x - p.x, vz = v.z - p.z; return v.v > 0.05 && Math.hypot(vx, vz) < 1.3 && vx * wx + vz * wz > 0 && !facing(v, p); })) { p.yieldT = (p.yieldT || 0) + dt; p.action = 'stand'; return; }
         }
         if (!onRoadNow) p.yieldT = 0;
         p.curbWait = 0;
+        p.kerb = !!(p.kerbAt && p.kerbAt[p.pi]);
         p.action = 'walk';
         const dx = tx - p.x, dz = tz - p.z, dd = Math.hypot(dx, dz);
         if (dd > 1e-6) p.heading = Math.atan2(dx, dz);
@@ -1547,6 +1625,8 @@ export function pedestrianHold(m, peds) {
       if (s < -1.0 || s > e.len + 1.0) continue;
       const lat = Math.abs((p.x - e.from.x) * e.dz - (p.z - e.from.z) * e.dx);
       if (lat > e.width / 2 + 0.25) continue;
+      // Walking along by the kerb, clear of the vehicle's side (0.77): passed, not waited for
+      if (p.kerb && lat > e.width / 2 - 0.25) continue;
       const at = base + s;
       // Ahead of the vehicle, or level with its body (someone who stepped up close to a waiting vehicle): stay put
       if (at < m.t - m.len / 2 || at > m.t + m.len / 2 + 5) continue;
@@ -1565,7 +1645,7 @@ export const WAIT_ILL = 240;
 export function fallIll(p, ctx) {
   dropChat(p, ctx);
   release(p, ctx.places);
-  p.goal = null; p.path = null; p.talk = null; p.with = null; p.onward = null; p.viaRide = null;
+  p.goal = null; p.path = null; p.talk = null; p.with = null; p.onward = null; p.viaRide = null; p.away = null;
   p.state = 'sick'; p.action = 'sit'; p.lift = -0.13; p.carry = null; p.visible = true; p.umbrella = false;
   p.timer = WAIT_ILL;
   p.ill = (p.ill || 0) + 1;

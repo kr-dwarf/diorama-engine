@@ -16,7 +16,7 @@
     ]
   },
   "systems": {
-    "clock": {"start": "17:20", "speed": 1200},
+    "clock": {"start": "17:20", "speed": 120},
     "season": {"current": "autumn"},
     "weather": {"type": "clear", "intensity": 0.6},
     "traffic": {"green": 8}

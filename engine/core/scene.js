@@ -56,7 +56,7 @@ export function normalizeScene(raw) {
     systems: {
       clock: {
         start: typeof clock.start === 'string' ? clock.start : '13:50',
-        speed: clampInt(clock.speed, 1, 86400, 1200),
+        speed: clampInt(clock.speed, 1, 86400, 120),
         // The day count (0.70): kept only when it is not day 0
         ...(Number.isInteger(clock.day) && clock.day > 0 ? { day: Math.min(clock.day, 1e6) } : {}),
       },

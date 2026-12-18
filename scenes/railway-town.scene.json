@@ -127,7 +127,7 @@
   "systems": {
     "clock": {
       "start": "07:20",
-      "speed": 300
+      "speed": 120
     },
     "season": {
       "current": "autumn"

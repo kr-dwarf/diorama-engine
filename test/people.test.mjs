@@ -74,7 +74,8 @@ test('a day out: walking stays on open ground, and people sit, shop, post letter
 
 test('at night everyone is home', async () => {
   const e = await harbor('20:00');
-  run(e, 60 * 48); // the harbor clock runs 600 times faster: 8 hours
+  e.clock.setSpeed(600); // 0.77: the example clock is now 120 times faster; run this one at 600
+  run(e, 60 * 48); // 600 times faster: 8 hours
   const h = e.clock.time;
   assert.ok(h > 23 || h < 5, `it is night (${h.toFixed(2)})`);
   const out = e.peopleState().filter(p => p.visible || p.state === 'ride');

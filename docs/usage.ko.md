@@ -105,7 +105,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
     "roads": [{ "from": [4, 12], "to": [24, 12], "width": 2 }]
   },
   "systems": {
-    "clock": { "start": "07:30", "speed": 1200 },
+    "clock": { "start": "07:30", "speed": 120 },
     "season": { "current": "spring" },
     "weather": { "type": "clear", "intensity": 0.6 },
     "traffic": { "green": 8 }
@@ -130,7 +130,7 @@ http://localhost:8765/ 를 연다. `index.html`을 디스크에서 바로(`file:
 | `ground.tiles` | `{ "area": [x, z, 가로, 세로], "type" }`, type은 grass, path, soil, water, sand. 뒤에 적은 것이 위에 덮인다 |
 | `ground.roads` | `{ "from": [x, z], "to": [x, z], "width" }`, 폭 1~3, 가로나 세로만. 좌표는 중심선, 길 64개까지 |
 | `ground.rails` | `{ "from": [x, z], "to": [x, z] }`(0.31), 폭 한 칸, 가로나 세로만, 칸 가운데를 지난다. 48개까지. 길과 직각으로는 가로지를 수 있지만(건널목) 길을 따라 깔 수는 없다. 0.32부터는 양 끝이 땅 위에 있으면 물 8칸까지 다리로 건넌다 |
-| `systems.clock` | `start`는 "HH:MM", `speed`는 실제 1초에 흐르는 게임 초 (1200이면 하루가 72초) |
+| `systems.clock` | `start`는 "HH:MM", `speed`는 실제 1초에 흐르는 게임 초 (기본값 120이면 하루가 12분. 사람·버스·출동은 60~120에서 가장 잘 따라오고, 훨씬 빠르면 제대로 움직이기도 전에 밤이 된다) |
 | `systems.season.current` | spring, summer, autumn, winter |
 | `systems.weather` | `type` (clear, cloudy, rain, snow, fog)과 `intensity` 0~1 |
 | `systems.traffic.green` | 한 방향 초록 시간(초), 3~60. 노랑 2초와 모두 빨강 2초는 고정 |

@@ -207,8 +207,9 @@ test('the Tunnels and bridges example loads whole and its traffic crosses both b
 
 test('vehicles in scenes without bridges or tunnels drive exactly as in 0.58', async () => {
   // 0.73: people keep to pavements and crosswalks, so one walker (or a vehicle waiting for one) is elsewhere at the end; the rest is as before
+  // 0.77: a walker along the road keeps to the kerb and is passed, so the bus and a car are a hundredth of a cell on
   const was = {
-    'city-hall-square': 'bus-1:22.87,17.50 car-1:23.50,12.52 car-2:25.98,17.50',
+    'city-hall-square': 'bus-1:22.88,17.50 car-1:23.50,12.52 car-2:25.99,17.50',
     airport: 'airliner-1:24.04,12.79 airliner-2:16.75,22.62 helicopter-1:10.20,16.33 tug-1:11.99,12.50 tug-2:11.46,21.50 bus-1:15.06,20.50 taxi-1:4.25,21.50 car-1:2.55,21.50',
   };
   for (const [name, line] of Object.entries(was)) {

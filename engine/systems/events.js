@@ -122,6 +122,14 @@ export function stepDeliveries(vans, ctx, dt, edges) {
 export const isEmergency = meta => !!meta && meta.kind === 'mover' && (meta.travel || 'road') === 'road' && (meta.emergency === 'fire' || meta.emergency === 'medical');
 export const EVENT_HOURS = [8, 21];
 const ODDS = { fire: 0.08, medical: 0.15 }; // the chance, each hour of the day, of a new call when none is open
+// in a town of TOWN_HOUSES houses or TOWN_PEOPLE people or more (0.77): a smaller town has fewer, down to a fifth,
+// so ten people no longer see two or three of them taken ill each day
+const TOWN_HOUSES = 20, TOWN_PEOPLE = 40;
+export function eventOdds(ctx, edges) {
+  const scale = (n, full) => Math.max(0.2, Math.min(1, n / full));
+  const people = (ctx.people || []).length;
+  return { fire: ODDS.fire * scale(houses(ctx, edges).length, TOWN_HOUSES), medical: ODDS.medical * scale(people, TOWN_PEOPLE) };
+}
 const SPRAY = 15;       // seconds of water to put a fire out
 const BURN = 240;       // a fire nobody comes to burns out by itself after this many seconds
 const SMOKE = 20;       // seconds of smoke after the fire is out
@@ -220,8 +228,9 @@ export function stepEvents(ev, crews, ctx, dt, edges, seed) {
     if (ctx.rate > 0 && ctx.hour >= EVENT_HOURS[0] && ctx.hour < EVENT_HOURS[1]) {
       const roll = what => (hashString(`${seed}|${what}|${slot}`) % 1000) / 1000;
       const pick = what => hashString(`${seed}|${what}-pick|${slot}`);
-      if (has.fire && !ev.fires.size && roll('fire') < ODDS.fire) startFire(ev, ctx, edges, null, pick('fire'));
-      if (has.medical && !ev.ill.size && roll('ill') < ODDS.medical) takeIll(ev, ctx, edges, null, pick('ill'));
+      const odds = eventOdds(ctx, edges);
+      if (has.fire && !ev.fires.size && roll('fire') < odds.fire) startFire(ev, ctx, edges, null, pick('fire'));
+      if (has.medical && !ev.ill.size && roll('ill') < odds.medical) takeIll(ev, ctx, edges, null, pick('ill'));
     }
   }
   // Fires burn; a fire with nobody coming burns out by itself, then smokes a while

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.77.0 — alive check
+
+The last step of people and connections: 0.70 to 0.76 were run together in every example for a day or more, and
+five things that did not feel alive were fixed. No new parts.
+
+- **A slower clock:** the examples and new scenes now pass a day in 12 minutes (clock speed 120, was 300 to 1200).
+  On the old fast clocks people walked all day and some were still out at 2 in the morning, delivery trucks barely
+  got going, buses and trains were hardly ridden and someone taken ill waited most of a day. At 120 a town has
+  deliveries, rides, talks and calls every day. A scene saved with its own speed keeps it.
+- **No more standoffs at the curb:** a person and a vehicle could each wait for the other for a minute or more.
+  After 10 seconds at the curb a person now walks past a vehicle standing still beside the crossing (one in a queue,
+  or one holding for them), and after 20 past any that stands still. A moving vehicle still keeps them back.
+- **Away for the night:** in a scene with no houses (the airport, the city hall square, the army base) people used to
+  stand where they were all night, often several on one spot. They now walk off the nearest edge of the ground at
+  night, as if home were out of town, and walk back in from there in the morning.
+- **By the kerb:** where a house or shop stands right against a road there is no pavement, so a walk can run along
+  the road. There people now keep to the kerb, out of the lanes, and vehicles pass them instead of crawling behind.
+- **Fewer calls in a small town:** fires and people taken ill come as often as before in a town of 20 houses or
+  40 people, and less often in a smaller one, down to a fifth. Ten people no longer see two or three taken ill each
+  day.
+
 ## 0.76.0 — small events
 
 The seventh step of people and connections: small things now happen in town. Two new parts, a fire engine and an

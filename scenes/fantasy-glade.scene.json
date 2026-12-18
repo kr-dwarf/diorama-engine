@@ -166,7 +166,7 @@
   "systems": {
     "clock": {
       "start": "10:20",
-      "speed": 600
+      "speed": 120
     },
     "season": {
       "current": "summer"
