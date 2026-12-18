@@ -60,6 +60,20 @@ export function pickNext(e, rng) {
 }
 
 // ── Turns ──────────────────────────────────────────────
+// Turning round at a dead end (0.56): instead of flipping across in the width of the lane, the mover swings out to
+// the edge of the road, goes round a circle in the end of the road and comes back into the other lane, the way a car
+// turns in a cul-de-sac. R is the circle's radius, D the length of road it takes to swing out to it, and the circle
+// stops just short of the end of the road. Roads too narrow or too short for it keep the old tight turn.
+export function turnLoop(e) {
+  if (!e || !e.to || e.to.edges.length !== 1) return null;
+  const o = e.width / 4, R = e.width / 2 - 0.3;
+  if (R < o + 0.1) return null;
+  // c: from the end of the road back to the circle's center, so a car's side stays on the road at the far point
+  const D = Math.max(0.8, 3 * (R - o)), c = R + 0.2, r = c + D;
+  if (r > e.len / 2 - 0.05) return null;
+  return { o, R, D, c, r };
+}
+
 // How sharply a mover turns going from edge e onto edge f: 0 straight, 1 a right angle, 2 a U-turn
 export function turnOf(e, f) {
   if (!e || !f) return 0;
@@ -70,6 +84,8 @@ export function turnOf(e, f) {
 export function curveR(e, f) {
   const k = turnOf(e, f);
   if (!k) return 0;
+  const loop = k === 2 && turnLoop(e);
+  if (loop) return loop.r;
   const r = Math.max(halfAt(e.to, e.axis), halfAt(e.to, f.axis), k === 2 ? 0.6 : 0.3) + 0.2;
   return Math.max(0.05, Math.min(r, e.len / 2 - 0.05, f.len / 2 - 0.05));
 }
@@ -197,8 +213,38 @@ function bez(p0, p1, p2, p3, u) {
   const dz = 3 * w * w * (p1.z - p0.z) + 6 * w * u * (p2.z - p1.z) + 3 * u * u * (p3.z - p2.z);
   return { x, z, heading: Math.atan2(dx, dz) };
 }
+// The loop round the end of the road (see turnLoop), at u in [0, 1] of its length: an S-bend out to the circle,
+// half a circle to the left, and an S-bend back into the lane of the way back
+function loopPoint(e, L, u) {
+  const { o, R, D, c } = L, ux = e.dx, uz = e.dz, nx = -uz, nz = ux; // along the road, and to its right
+  const cx = e.to.x - ux * c, cz = e.to.z - uz * c; // the circle's center
+  const at = (a, b) => ({ x: cx + ux * a + nx * b, z: cz + uz * a + nz * b }); // a along, b to the right of the center
+  // An S-bend from lane offset o to offset R over D, as a smooth step: offset b(s), and its slope
+  const S = Math.hypot(D, R - o) * 1.04, A = Math.PI * R, total = 2 * S + A;
+  const bend = (s, from, to, dir) => {
+    const w = s * s * (3 - 2 * s), dw = 6 * s * (1 - s) / D;
+    const b = from + (to - from) * w, slope = (to - from) * dw; // db/da along the travel
+    return { b, slope: slope * dir };
+  };
+  let d = Math.min(1, Math.max(0, u)) * total, p, hx, hz;
+  if (d < S) { // going in: a runs from -D to 0, b from o to R
+    const s = d / S, q = bend(s, o, R, 1), a = -D + s * D;
+    p = at(a, q.b); hx = ux + nx * q.slope; hz = uz + nz * q.slope;
+  } else if (d < S + A) { // round the circle, turning left from heading along the road to heading back
+    const th = (d - S) / R; // 0 .. pi
+    p = at(R * Math.sin(th), R * Math.cos(th));
+    hx = ux * Math.cos(th) - nx * Math.sin(th); hz = uz * Math.cos(th) - nz * Math.sin(th);
+  } else { // coming out: a runs from 0 to -D, b from -R to -o
+    const s = (d - S - A) / S, q = bend(s, -R, -o, 1), a = -s * D;
+    p = at(a, q.b); hx = -ux + nx * q.slope; hz = -uz + nz * q.slope;
+  }
+  return { x: p.x, z: p.z, heading: Math.atan2(hx, hz) };
+}
+
 // The curve from edge e onto edge f, at u in [0, 1]
 function curvePoint(e, f, r, u) {
+  const loop = turnOf(e, f) === 2 && turnLoop(e);
+  if (loop) return loopPoint(e, loop, u);
   const p0 = lanePoint(e, e.len - r), p3 = lanePoint(f, r);
   const k = Math.max(Math.hypot(p3.x - p0.x, p3.z - p0.z) * 0.45, turnOf(e, f) === 2 ? 0.7 : 0.2);
   const p1 = { x: p0.x + e.dx * k, z: p0.z + e.dz * k }, p2 = { x: p3.x - f.dx * k, z: p3.z - f.dz * k };

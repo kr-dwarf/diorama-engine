@@ -4,7 +4,7 @@
   "name": "future",
   "title": { "en": "Near-future city", "ko": "가까운 미래 도시" },
   "era": "near future",
-  "about": { "en": "A city a little ahead of today: slim glass towers with roof gardens, driverless shuttles, charging posts, delivery drones on landing pads, unmanned corner shops, vertical farms, small wind turbines, parcel lockers, sweeping robots, e-scooter docks, pocket parks, air taxis and driverless delivery pods. Trees: birch and ginkgo. People at work: doctors and nurses at a clinic, and shopkeepers.", "ko": "오늘보다 조금 앞선 도시: 옥상 정원이 있는 날씬한 유리 탑, 운전석 없는 셔틀, 충전기, 착륙장의 배송 드론, 무인 가게, 수직 농장, 소형 풍력 발전기, 무인 택배함, 청소 로봇, 전동 킥보드 거치대, 쌈지 공원, 에어택시, 무인 배송 포드. 나무: 자작나무, 은행나무. 일하는 사람: 동네 의원의 의사와 간호사, 가게 주인." },
+  "about": { "en": "A city a little ahead of today: slim glass towers with roof gardens, driverless shuttles, charging posts, delivery drones on landing pads, unmanned corner shops, vertical farms, small wind turbines, parcel lockers, sweeping robots, e-scooter docks, pocket parks, air taxis and driverless delivery pods. Trees: birch and ginkgo. People at work: doctors and nurses at a clinic, and shopkeepers. A city hall and a library with clerks at work, a plain modern sculpture and flower planters.", "ko": "오늘보다 조금 앞선 도시: 옥상 정원이 있는 날씬한 유리 탑, 운전석 없는 셔틀, 충전기, 착륙장의 배송 드론, 무인 가게, 수직 농장, 소형 풍력 발전기, 무인 택배함, 청소 로봇, 전동 킥보드 거치대, 쌈지 공원, 에어택시, 무인 배송 포드. 나무: 자작나무, 은행나무. 일하는 사람: 동네 의원의 의사와 간호사, 가게 주인. 공무원이 일하는 시청과 도서관, 단순한 현대 조각, 꽃 화분도 있어요." },
   "style": "A clean city of the near future (about 2040). Slim towers of tinted glass between thin white floor slabs, vertical fins, roof gardens and solar panels everywhere, rounded driverless pods with light strips instead of headlights, charging posts with glowing rings, small four-rotor delivery drones, unmanned glass shops with a colored light band. White, light gray, glass in sea green, bronze or blue, with green planting and one bright accent color. No brands, logos, readable text or screens with words.",
   "parts": [
     { "ref": "glass-tower@1", "names": { "en": "Glass tower", "ko": "유리 타워" } },
@@ -30,6 +30,7 @@
     { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
     { "ref": "air-taxi@1", "names": { "en": "Air taxi", "ko": "에어택시" } },
     { "ref": "cargo-pod@1", "names": { "en": "Delivery pod", "ko": "배송 포드" } }, { "ref": "birch@1", "names": { "en": "Birch", "ko": "자작나무" } }, { "ref": "ginkgo@1", "names": { "en": "Ginkgo tree", "ko": "은행나무" } },
-    { "ref": "doctor@1", "names": { "en": "Doctor", "ko": "의사" } }, { "ref": "nurse@1", "names": { "en": "Nurse", "ko": "간호사" } }, { "ref": "clinic@1", "names": { "en": "Clinic", "ko": "동네 의원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } }
+    { "ref": "doctor@1", "names": { "en": "Doctor", "ko": "의사" } }, { "ref": "nurse@1", "names": { "en": "Nurse", "ko": "간호사" } }, { "ref": "clinic@1", "names": { "en": "Clinic", "ko": "동네 의원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } },
+    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "library@1", "names": { "en": "Library", "ko": "도서관" } }, { "ref": "sculpture@1", "names": { "en": "Sculpture", "ko": "조각" } }, { "ref": "planter@1", "names": { "en": "Flower planter", "ko": "꽃 화분" } }
   ]
 }

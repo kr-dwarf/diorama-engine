@@ -4,7 +4,7 @@
   "name": "eighties",
   "title": { "en": "1980s city", "ko": "1980년대 도시" },
   "era": "1980s",
-  "about": { "en": "A Korean city street of the 1980s: red-brick row houses with water tanks, a neighborhood store, phone booths, utility poles, coal briquettes, boxy sedans, a public bathhouse with a tall chimney, an apartment block, a tent bar, a playground, a delivery motorbike, stacked bottle crates, a three-wheeled truck and a city bus. Trees: ginkgo and cherry. People at work: police officers with a police box, mail carriers, cooks, street cleaners and shopkeepers.", "ko": "1980년대 도시 골목: 물탱크 얹은 빨간 벽돌 연립주택, 구멍가게, 공중전화, 전봇대, 연탄, 각진 옛날 승용차, 굴뚝 높은 목욕탕, 아파트, 포장마차, 놀이터, 배달 오토바이, 병 상자 더미, 삼륜 트럭, 시내버스. 나무: 은행나무, 벚나무. 일하는 사람: 파출소와 경찰관, 집배원, 요리사, 환경미화원, 가게 주인." },
+  "about": { "en": "A Korean city street of the 1980s: red-brick row houses with water tanks, a neighborhood store, phone booths, utility poles, coal briquettes, boxy sedans, a public bathhouse with a tall chimney, an apartment block, a tent bar, a playground, a delivery motorbike, stacked bottle crates, a three-wheeled truck and a city bus. Trees: ginkgo and cherry. People at work: police officers with a police box, mail carriers, cooks, street cleaners and shopkeepers. A city hall with clerks at work and a notice board.", "ko": "1980년대 도시 골목: 물탱크 얹은 빨간 벽돌 연립주택, 구멍가게, 공중전화, 전봇대, 연탄, 각진 옛날 승용차, 굴뚝 높은 목욕탕, 아파트, 포장마차, 놀이터, 배달 오토바이, 병 상자 더미, 삼륜 트럭, 시내버스. 나무: 은행나무, 벚나무. 일하는 사람: 파출소와 경찰관, 집배원, 요리사, 환경미화원, 가게 주인. 공무원이 일하는 시청과 게시판도 있어요." },
   "style": "A Korean city street of the 1980s. Red or brown brick walls with light mortar bands, flat concrete roofs with low parapets and round blue water tanks, iron balcony railings, metal doors, sliding glass shop fronts, corrugated canopies, rolling shutters, gray concrete utility poles, orange or blue phone booths, plastic crates, black coal briquettes. Boxy cars with chrome bumpers and square lights. Muted, slightly faded colors. No brands, logos or readable text.",
   "parts": [
     { "ref": "villa@1", "names": { "en": "Row house", "ko": "연립주택" } },
@@ -28,6 +28,7 @@
     "person-basic@2",
     { "ref": "three-wheeler@1", "names": { "en": "Three-wheeled truck", "ko": "삼륜 트럭" } },
     { "ref": "retro-bus@1", "names": { "en": "City bus", "ko": "시내버스" } }, { "ref": "ginkgo@1", "names": { "en": "Ginkgo tree", "ko": "은행나무" } }, { "ref": "cherry-tree@1", "names": { "en": "Cherry tree", "ko": "벚나무" } },
-    { "ref": "police-officer@1", "names": { "en": "Police officer", "ko": "경찰관" } }, { "ref": "mail-carrier@1", "names": { "en": "Mail carrier", "ko": "집배원" } }, { "ref": "cook@1", "names": { "en": "Cook", "ko": "요리사" } }, { "ref": "street-cleaner@1", "names": { "en": "Street cleaner", "ko": "환경미화원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } }, { "ref": "police-box@1", "names": { "en": "Police box", "ko": "파출소" } }
+    { "ref": "police-officer@1", "names": { "en": "Police officer", "ko": "경찰관" } }, { "ref": "mail-carrier@1", "names": { "en": "Mail carrier", "ko": "집배원" } }, { "ref": "cook@1", "names": { "en": "Cook", "ko": "요리사" } }, { "ref": "street-cleaner@1", "names": { "en": "Street cleaner", "ko": "환경미화원" } }, { "ref": "shopkeeper@1", "names": { "en": "Shopkeeper", "ko": "가게 주인" } }, { "ref": "police-box@1", "names": { "en": "Police box", "ko": "파출소" } },
+    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } }, { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } }, { "ref": "notice-board@1", "names": { "en": "Notice board", "ko": "게시판" } }
   ]
 }

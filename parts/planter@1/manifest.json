@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "planter@1",
+  "file": "part.js",
+  "sha256": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.6,
+  "does": [
+    "sit"
+  ],
+  "budget": 400,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "flowers": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

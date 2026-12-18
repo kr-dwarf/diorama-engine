@@ -26,7 +26,7 @@ const idOf = (e, part) => e.serialize().parts.find(p => p.part === part).id;
 
 test('the contract knows work: ten jobs, work as an activity, job on a worker and jobs on a workplace', async () => {
   assert.ok(ACTIVITIES.includes('work'));
-  assert.deepEqual([...JOBS].sort(), Object.values(WORKERS).sort());
+  for (const job of Object.values(WORKERS)) assert.ok(JOBS.includes(job), job); // 0.56 added clerk
   for (const [ref, job] of Object.entries(WORKERS)) {
     const m = (await mod(`${ref}@1`)).meta;
     assert.equal(m.job, job, ref);

@@ -1,0 +1,28 @@
+{
+  "manifest": 1,
+  "ref": "fountain@1",
+  "file": "part.js",
+  "sha256": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1,
+  "does": [
+    "sit"
+  ],
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

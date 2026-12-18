@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "clock-tower@1",
+  "file": "part.js",
+  "sha256": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.4,
+  "budget": 1000,
+  "listens": [
+    "time",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

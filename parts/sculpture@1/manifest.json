@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "sculpture@1",
+  "file": "part.js",
+  "sha256": "98b19d428421991d772dd838e5ed4a9b9a2b5b34d133ea2868330ecc1b86606f",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.2,
+  "budget": 600,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "form": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

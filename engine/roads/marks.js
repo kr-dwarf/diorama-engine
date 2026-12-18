@@ -1,6 +1,8 @@
 // Road markings: the yellow center line and the white crosswalk stripes, laid on the ground as it is
 // (moved out of engine.js in 0.41; unchanged). net is the road network, ground the ground (heightAt, width, depth).
 
+import { turnLoop } from '../systems/movers.js';
+
 export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
   const group = new THREE.Group();
   group.name = 'road-marks';
@@ -34,11 +36,15 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
     return false;
   };
   // Yellow center line (roads of width 2+), in half-cell pieces that follow the ground
+  // The yellow line stops short of a turning loop at a dead end (0.56), whose middle gets a round white mark
+  const loopClear = e => { const L = turnLoop(e); return L ? L.r + 0.2 : 0; };
   for (const e of net.edges) {
     if (e.width < 2 || e.dx + e.dz < 0) continue; // one direction only
+    const t0 = e.reverse ? loopClear(e.reverse) : 0, t1 = e.len - loopClear(e);
     for (let t = 0; t < e.len - 1e-6; t += 0.5) {
       const tt = Math.min(e.len, t + 0.5), mid = (t + tt) / 2;
       const x = e.from.x + e.dx * mid, z = e.from.z + e.dz * mid;
+      if (mid < t0 || mid > t1) continue;
       if (crossBox(x, z)) continue;
       quad(yellow, x, z, e.dx, e.dz, (tt - t) / 2, 0.035);
     }
@@ -58,6 +64,14 @@ export function buildRoadMarks(THREE, net, ground, lineMat, markMat) {
         quad(white, cx - e.dz * off, cz + e.dx * off, e.dx, e.dz, 0.32, 0.07);
       }
     }
+  }
+  for (const e of net.edges) {
+    const L = turnLoop(e);
+    if (!L || L.R - 0.3 < 0.12) continue;
+    const cx = e.to.x - e.dx * L.c, cz = e.to.z - e.dz * L.c, rad = Math.min(0.4, L.R - 0.3), seg = 18;
+    const pt = k => { const a = (k / seg) * Math.PI * 2, gx = cx + Math.cos(a) * rad, gz = cz + Math.sin(a) * rad; return [gx - ground.width / 2, ground.heightAt(gx, gz) + 0.03, gz - ground.depth / 2]; };
+    const mid = [cx - ground.width / 2, ground.heightAt(cx, cz) + 0.03, cz - ground.depth / 2];
+    for (let k = 0; k < seg; k++) white.push(...mid, ...pt(k + 1), ...pt(k)); // facing up
   }
   for (const [arr, m] of [[yellow, lineMat], [white, markMat]]) {
     if (!arr.length) continue;

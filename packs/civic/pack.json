@@ -1,0 +1,31 @@
+{
+  "format": "diorama-pack",
+  "version": 1,
+  "name": "civic",
+  "title": { "en": "City hall square", "ko": "시청 광장" },
+  "era": "today",
+  "about": { "en": "The middle of a town: a city hall with a front porch and columns, a library, a clock tower, a fountain people sit around, a notice board, flower planters and a plain modern sculpture. Clerks go to work at the city hall and the library in office hours. Around them benches, lamps, trees, a bus stop, buses, cars, people, children and a police box.", "ko": "동네 한가운데: 기둥 있는 현관의 시청, 도서관, 시계탑, 사람들이 둘러앉는 분수, 게시판, 꽃 화분, 단순한 현대 조각. 공무원은 근무 시간에 시청과 도서관으로 출근해요. 둘레에 벤치, 가로등, 나무, 버스 정류장, 버스, 승용차, 사람, 아이들, 파출소." },
+  "style": "The civic middle of a town of today. Pale stone or brick public buildings with columns and plain fronts, wide steps, a clock with plain marks and no numbers, water in a round basin, flower boxes. No flags, coats of arms, emblems, writing or logos.",
+  "parts": [
+    { "ref": "city-hall@1", "names": { "en": "City hall", "ko": "시청" } },
+    { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } },
+    { "ref": "library@1", "names": { "en": "Library", "ko": "도서관" } },
+    { "ref": "clock-tower@1", "names": { "en": "Clock tower", "ko": "시계탑" } },
+    { "ref": "fountain@1", "names": { "en": "Fountain", "ko": "분수" } },
+    { "ref": "notice-board@1", "names": { "en": "Notice board", "ko": "게시판" } },
+    { "ref": "planter@1", "names": { "en": "Flower planter", "ko": "꽃 화분" } },
+    { "ref": "sculpture@1", "names": { "en": "Sculpture", "ko": "조각" } },
+    { "ref": "child@2", "names": { "en": "Child", "ko": "아이" } },
+    { "ref": "ginkgo@1", "names": { "en": "Ginkgo tree", "ko": "은행나무" } },
+    { "ref": "police-box@1", "names": { "en": "Police box", "ko": "파출소" } },
+    "person-basic@2",
+    "bench@1",
+    "streetlamp@1",
+    "traffic-light@1",
+    "tree-basic@1",
+    "bus-stop@1",
+    "bus-basic@1",
+    "car-basic@1",
+    "postbox@1"
+  ]
+}

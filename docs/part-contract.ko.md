@@ -74,7 +74,7 @@ export const meta = {
 타지는 않는다. `child@1`과 `school@1`을 참고한다.
 
 일(0.53): 어른인 사람은 `job`을 적을 수 있다: `'police'`, `'firefighter'`, `'doctor'`, `'nurse'`, `'cook'`, `'shopkeeper'`,
-`'teacher'`, `'mail'`, `'cleaner'`, `'farmer'` 중 하나. `'work'`를 하는 정적 부품은 받는 직업을 같은 이름의 목록 `jobs`로
+`'teacher'`, `'mail'`, `'cleaner'`, `'farmer'`, (0.56) `'clerk'` 중 하나. `'work'`를 하는 정적 부품은 받는 직업을 같은 이름의 목록 `jobs`로
 적는다. `does: ['work']`에는 `jobs`가 있어야 하고, `jobs`는 그런 부품에만 쓴다. 일하는 시간(8시~9시 30분 사이에 시작해
 16시 30분~18시 30분 사이에 끝남)에는 직업을 받는 가장 가까운 곳으로 가고, 집배원, 환경미화원, 농부는 여러 곳을 돈다. 예전
 부품도 일꾼을 받는다(소방서는 소방관, 학교는 교사, 가게는 가게 주인). 일하는 동안 엔진은 `pose`를 `'work'` 동작으로 부르고

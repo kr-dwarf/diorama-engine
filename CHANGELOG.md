@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.56.0 — city hall
+
+- **Eight parts:** city hall, clerk, library, clock tower (a plain face with marks and no numbers), fountain (people
+  sit on its rim), notice board, flower planter and sculpture. Like every part here they carry no flags, emblems,
+  writing or logos.
+- **A new job:** clerk. In working hours clerks go to a city hall or a library, which both take them.
+- **Packs:** a new **City hall square** pack holds the eight parts with people, trees, benches, lamps, a police box and
+  a bus stop. Today's town and the near-future city gain city hall parts, and the 1980s street gains a city hall,
+  clerks and a notice board. The Joseon and medieval packs stay as they were.
+- **Example:** a City hall square scene on an autumn morning, with clerks on their way to work and a short side street
+  that ends in a turning loop.
+- **Turning round at a dead end:** a car or bus at the end of a road used to turn on the spot. On roads two cells wide
+  or more it now swings out and drives round a smooth loop inside the road's end, and the road gets a round white mark
+  in the middle of the loop, where the yellow center line stops. Roads one cell wide, or too short for a loop, turn as
+  before. The road's own corners stay square, because the ground is drawn by cells.
+
 ## 0.55.0 — fixes from real use
 
 Things that came up while using the engine on a computer. No new parts.

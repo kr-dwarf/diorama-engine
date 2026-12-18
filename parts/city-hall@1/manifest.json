@@ -1,0 +1,32 @@
+{
+  "manifest": 1,
+  "ref": "city-hall@1",
+  "file": "part.js",
+  "sha256": "ad03b7e36f32570c311ab727b9dd4312afcead388944e92a260f0b5e32555cee",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 2.1,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "clerk"
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

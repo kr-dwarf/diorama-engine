@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "notice-board@1",
+  "file": "part.js",
+  "sha256": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 300,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "wood": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}
