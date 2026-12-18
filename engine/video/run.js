@@ -41,9 +41,13 @@ export async function runScript(engine, script, opts = {}) {
         await session.advanceTo(Math.round((replaySteps * i) / Math.max(1, total - 1)), cap.runSteps);
       } else {
         for (const cue of director.cuesFor(i)) applySetting(engine, cue);
+        // The picture shows the world between the last two steps run, at alpha. Between steps (frac > 0) that means
+        // running one step past the frame's time (0.55: before, frames at 24 or 25 fps were drawn by turns half a
+        // step early and on time, so moving things went in little jumps)
         const { whole, frac } = stepsAt(script, i);
-        cap.runTo(startStep + whole);
-        alpha = frac || 1;
+        const past = frac > 1e-9;
+        cap.runTo(startStep + whole + (past ? 1 : 0));
+        alpha = past ? frac : 1;
       }
       const cam = director.frame(i);
       const px = cap.draw(cam, 1 / script.fps, alpha);

@@ -4,7 +4,7 @@
 // Everything is a few merged meshes, so long lines of track stay cheap to draw.
 // 0.32: bridges (a plank deck on stone piers with steel side girders) where rails cross water, and signal posts
 // before junctions with a green and a red lamp.
-import { railsWithAxis, bridgeDeckAt } from './rails.js';
+import { railsWithAxis, bridgeDeckAt, buildRailNetwork, isCorner } from './rails.js';
 
 const GAUGE = 0.2; // half the distance between the two rails
 
@@ -63,11 +63,17 @@ export function createRailDecor(THREE) {
       }
       for (const k of [0, 2, 1, 0, 3, 2]) bed.push(...pts[k]);
     };
+    // Corners (0.55): an L where two rails meet is drawn as a quarter circle, so the straight pieces stop half a cell short
+    const corners = buildRailNetwork(rails).nodes.filter(isCorner);
+    const cornerAt = (x, z) => corners.some(n => Math.abs(n.x - x) < 1e-6 && Math.abs(n.z - z) < 1e-6);
     for (const r of railsWithAxis(rails)) {
       const ux = r.axis === 'x' ? 1 : 0, uz = 1 - ux;
-      const a0 = r.axis === 'x' ? Math.min(r.from[0], r.to[0]) : Math.min(r.from[1], r.to[1]);
-      const a1 = r.axis === 'x' ? Math.max(r.from[0], r.to[0]) : Math.max(r.from[1], r.to[1]);
+      let a0 = r.axis === 'x' ? Math.min(r.from[0], r.to[0]) : Math.min(r.from[1], r.to[1]);
+      let a1 = r.axis === 'x' ? Math.max(r.from[0], r.to[0]) : Math.max(r.from[1], r.to[1]);
       const c = r.axis === 'x' ? r.from[1] : r.from[0];
+      const pt = a => (r.axis === 'x' ? [a, c] : [c, a]);
+      if (cornerAt(...pt(a0))) a0 += 0.5;
+      if (cornerAt(...pt(a1))) a1 -= 0.5;
       const yaw = r.axis === 'x' ? Math.PI / 2 : 0;
       for (let s = a0; s < a1 - 1e-6; s += 0.5) {
         const m = s + 0.25;
@@ -77,17 +83,41 @@ export function createRailDecor(THREE) {
         if (onBridge(x, z)) {
           // On a bridge: a plank under the sleepers instead of the gravel bed
           box(deck, x - W / 2, y + 0.0, z - D / 2, 0.9, 0.06, 0.5, yaw);
-          box(sleepers, x - W / 2, y + 0.045, z - D / 2, 0.66, 0.04, 0.12, yaw + Math.PI / 2);
+          box(sleepers, x - W / 2, y + 0.045, z - D / 2, 0.66, 0.04, 0.12, yaw);
         } else if (!onRoad) {
           quad(x, z, ux, uz, 0.25, 0.42, 0.025);
-          // A sleeper across the track
-          box(sleepers, x - W / 2, y + 0.045, z - D / 2, 0.66, 0.04, 0.12, yaw + Math.PI / 2);
+          // A sleeper across the track (0.55: it used to lie along the track)
+          box(sleepers, x - W / 2, y + 0.045, z - D / 2, 0.66, 0.04, 0.12, yaw);
         }
         // Two rails (a little lower across a road, where they sit in the road surface)
         const ry = y + (onRoad ? 0.035 : 0.085);
         for (const side of [-1, 1]) {
           const px = x + -uz * side * GAUGE, pz = z + ux * side * GAUGE;
           box(steel, px - W / 2, ry, pz - D / 2, 0.045, 0.05, 0.5, yaw);
+        }
+      }
+    }
+    // The bends: gravel, sleepers across the curve and two curved rails, in short straight pieces
+    const SEG = 6;
+    for (const n of corners) {
+      const [e0, e1] = n.edges;
+      const cx = n.x + 0.5 * e0.dx + 0.5 * e1.dx, cz = n.z + 0.5 * e0.dz + 0.5 * e1.dz;
+      const onP = (r, f) => { const co = Math.cos(f), si = Math.sin(f); return [cx - r * (e1.dx * co + e0.dx * si), cz - r * (e1.dz * co + e0.dz * si)]; };
+      const v = (x, z, y) => [x - W / 2, hAt(x, z) + y, z - D / 2];
+      for (let k = 0; k < SEG; k++) {
+        const f0 = (k / SEG) * Math.PI / 2, f1 = ((k + 1) / SEG) * Math.PI / 2, fm = (f0 + f1) / 2;
+        const [ix0, iz0] = onP(0.08, f0), [ox0, oz0] = onP(0.92, f0), [ix1, iz1] = onP(0.08, f1), [ox1, oz1] = onP(0.92, f1);
+        const q = [v(ix0, iz0, 0.025), v(ox0, oz0, 0.025), v(ox1, oz1, 0.025), v(ix1, iz1, 0.025)];
+        const area = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]);
+        for (const j of area < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) bed.push(...q[j]);
+        // Sleepers along the radius, about as far apart as on the straight
+        const [mx, mz] = onP(0.5, fm), [ax, az] = onP(0.2, fm), [bx, bz] = onP(0.8, fm);
+        if (k % 3 === 1) box(sleepers, mx - W / 2, hAt(mx, mz) + 0.045, mz - D / 2, 0.66, 0.04, 0.12, Math.atan2(bx - ax, bz - az) + Math.PI / 2);
+        // Two rails: a short straight piece on each radius
+        for (const rr of [0.5 - GAUGE, 0.5 + GAUGE]) {
+          const [x0, z0] = onP(rr, f0), [x1, z1] = onP(rr, f1);
+          const px = (x0 + x1) / 2, pz = (z0 + z1) / 2, len = Math.hypot(x1 - x0, z1 - z0) + 0.02;
+          box(steel, px - W / 2, hAt(px, pz) + 0.085, pz - D / 2, 0.045, 0.05, len, Math.atan2(x1 - x0, z1 - z0));
         }
       }
     }

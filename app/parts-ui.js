@@ -171,6 +171,9 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     if (setList.length) pc.appendChild(chip(t('pack.sets'), 'pack', SETS, !query && packName === SETS));
     pc.appendChild(chip(t('pack.mine'), 'pack', MINE, !query && packName === MINE));
     pc.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => { query = ''; $('part-find').value = ''; choosePack(b.dataset.pack); });
+    const on = pc.querySelector('.chip.on');
+    if (on && on.scrollIntoView && pc.scrollWidth > pc.clientWidth + 2) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    packNav();
     const list = shown();
     const parts = $('part-chips');
     parts.innerHTML = '';
@@ -354,6 +357,45 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     ed.hidden = !ed.hidden;
     $('my-new').textContent = t(ed.hidden ? 'my.new' : 'my.close');
   };
+  // The pack row on a computer (0.55): the mouse wheel moves it sideways, ‹ › buttons page through it, and it can
+  // be dragged with the mouse. Before, its scroll bar was hidden, so a mouse could not reach the packs at the back.
+  const row = $('pack-chips'), prev = $('pack-prev'), next = $('pack-next');
+  function packNav() {
+    const row = $('pack-chips'), prev = $('pack-prev'), next = $('pack-next');
+    if (!row || !prev || !next) return;
+    const over = row.scrollWidth > row.clientWidth + 2;
+    prev.hidden = next.hidden = !over;
+    prev.disabled = row.scrollLeft <= 1;
+    next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+  }
+  if (row && prev && next) {
+    row.addEventListener('wheel', e => {
+      if (row.scrollWidth <= row.clientWidth + 2) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      const before = row.scrollLeft;
+      row.scrollBy({ left: d * (e.deltaMode === 1 ? 30 : 1), behavior: 'auto' });
+      if (row.scrollLeft !== before) e.preventDefault();
+    }, { passive: false });
+    const page = k => row.scrollBy({ left: k * Math.max(80, row.clientWidth * 0.8) });
+    prev.onclick = () => page(-1);
+    next.onclick = () => page(1);
+    row.addEventListener('scroll', packNav, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(packNav).observe(row);
+    // Dragging with a mouse; a drag longer than a few pixels does not count as a click on a pack
+    let drag = null;
+    row.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, left: row.scrollLeft, moved: false }; });
+    row.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved) { drag.moved = true; row.classList.add('dragging'); try { row.setPointerCapture(e.pointerId); } catch { /* fine without */ } }
+      row.scrollLeft = drag.left - dx;
+    });
+    const stop = () => { if (drag && drag.moved) { row.classList.remove('dragging'); row.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true }); } drag = null; };
+    row.addEventListener('pointerup', stop);
+    row.addEventListener('pointercancel', () => { row.classList.remove('dragging'); drag = null; });
+  }
   $('part-find').addEventListener('input', e => { query = e.target.value.trim(); render(); });
   $('part-find').addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; query = ''; render(); } });
   $('my-prompt').onclick = copyRequest;

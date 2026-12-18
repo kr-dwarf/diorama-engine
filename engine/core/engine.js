@@ -35,7 +35,7 @@ import { createBatcher, batchable, shapeOf, BATCH_FROM, EXACT_FROM } from './bat
 import { mergeStill } from './merge.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
-import { buildRailNetwork, railCellsOf, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, BRIDGE_MAX } from '../rails/rails.js';
+import { buildRailNetwork, railCellsOf, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, joinNearEnds, BRIDGE_MAX } from '../rails/rails.js';
 import { createRailDecor } from '../rails/decor.js';
 
 // Mouse and touch feel of the camera (0.29)
@@ -762,10 +762,21 @@ export function createEngine(canvas, opts = {}) {
     if (railOverRoad(r, roadsWithAxis(), ground.width, ground.depth)) return { ok: false, code: 'railAlongRoad', reason: 'rails can cross a road but not run along it' };
     const rails = data.ground.rails || [];
     if (rails.length >= LIMITS.maxRails) return { ok: false, code: 'maxRails', reason: `at most ${LIMITS.maxRails} rails` };
-    data.ground.rails = normalizeRails([...rails, r], ground.width, ground.depth);
+    // 0.55: an end one cell short of another rail, or one cell past a corner, joins it (when that cell is free)
+    const join = joinNearEnds(r, rails);
+    const fits = q => !!q && railFitsWater(q) && !railCellsOf(q, ground.width, ground.depth).some(([x, z]) => occupancy[z * ground.width + x])
+      && !railOverRoad(q, roadsWithAxis(), ground.width, ground.depth);
+    const [jr] = normalizeRails([join.rail], ground.width, ground.depth);
+    let next = [...rails, r], made = r;
+    if (jr && fits(jr) && join.changed.every(c => fits(normalizeRails([c.rail], ground.width, ground.depth)[0]))) {
+      next = rails.map((q, k) => { const c = join.changed.find(x => x.index === k); return c ? c.rail : q; });
+      next.push(jr);
+      made = jr;
+    }
+    data.ground.rails = normalizeRails(next, ground.width, ground.depth);
     rebuildGround();
     changed();
-    return { ok: true, rail: r };
+    return { ok: true, rail: made };
   }
   const railFitsWater = r => !!railWaterRuns(r, ground.width, ground.depth, ground.isWater);
   // Double track (0.32): the rail drawn (if it is not there yet), a second rail beside it and a crossover at each
@@ -2495,9 +2506,14 @@ export function createEngine(canvas, opts = {}) {
     const keep = {
       ratio: renderer.getPixelRatio ? renderer.getPixelRatio() : 1,
       pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov, target: controls.target.clone(), enabled: controls.enabled,
+      trim: trimOn,
     };
     holding++;
-    capturing = { elapsed: 0 };
+    capturing = { elapsed: 0, far: 0 };
+    // 0.55: a video draws every part in full. What the screen leaves out or draws rough was worked out for the
+    // screen's own view, which the video camera leaves at once, so parts went missing or switched shape between
+    // frames (the video looked broken and jumpy).
+    if (trimOn) setTrim(false);
     controls.enabled = false;
     renderer.setPixelRatio(1);
     renderer.setSize(w, h, false);
@@ -2530,7 +2546,9 @@ export function createEngine(canvas, opts = {}) {
           camera.fov = cam.fov || 35;
           camera.updateProjectionMatrix();
           camera.lookAt(toWorldV(cam.look, look));
-          sky.setShadowFocus(look.x, look.z, camera.position.distanceTo(look));
+          // The shadow square only grows during a video (0.55), so shadows do not jump each time it would shrink
+          capturing.far = Math.max(capturing.far, camera.position.distanceTo(look));
+          sky.setShadowFocus(look.x, look.z, capturing.far);
         }
         batcher.sync();
         renderer.shadowMap.needsUpdate = true; // every video frame gets fresh shadows
@@ -2549,6 +2567,7 @@ export function createEngine(canvas, opts = {}) {
         controls.target.copy(keep.target); controls.enabled = keep.enabled;
         capturing = null;
         holding--;
+        if (keep.trim) setTrim(true);
         resize();
         controls.update();
       },

@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.54. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.55. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -457,15 +457,15 @@ place and a smaller engine file. 0.42 filled the Joseon village pack with six mo
 entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
 the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene.
+corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene. 0.55 fixed what came up in real use: the pack row now moves with a mouse, a rail drawn next to another joins it, corners and the ends of double track are round, and videos no longer flicker or judder.
 
 Next, one version at a time:
 
-1. **0.55 to 0.60, wider themes:** 0.55 a city
-   hall, 0.56 an airport, 0.57 an army base, 0.58 tunnels through hills and long bridges with traffic of many kinds
-   (engine work), 0.59 look-alikes of real landmarks with no logos or lettering, 0.60 fantasy.
-2. **0.61, another check:** a third round of checking and speed work like 0.41 and 0.51.
-3. **Big land, after 0.61 (no version number yet):** the goal is a 2000 x 2000 ground (four million cells). That
+1. **0.56 to 0.61, wider themes:** 0.56 a city
+   hall, 0.57 an airport, 0.58 an army base, 0.59 tunnels through hills and long bridges with traffic of many kinds
+   (engine work), 0.60 look-alikes of real landmarks with no logos or lettering, 0.61 fantasy.
+2. **0.62, another check:** a third round of checking and speed work like 0.41 and 0.51.
+3. **Big land, after 0.62 (no version number yet):** the goal is a 2000 x 2000 ground (four million cells). That
    needs three things first: loading the ground in chunks so only the area near the camera is in memory, simpler
    shapes for parts far away (level of detail), and drawing many copies of the same part in one go (instancing, such
    as ten thousand trees at once). Along with it, packaging the engine as a desktop app. Until then grounds stay at

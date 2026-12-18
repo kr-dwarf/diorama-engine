@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.55.0 — fixes from real use
+
+Things that came up while using the engine on a computer. No new parts.
+
+- **Pack row with a mouse:** on a computer the later packs could not be reached, because the row only scrolled by
+  touch. Now the mouse wheel moves it sideways, it can be dragged, and ‹ › buttons appear at its ends when it does not
+  fit. The chosen pack scrolls into view.
+- **Rails join:** a rail drawn one cell past a corner, one cell short of another rail, or diagonally next to one, now
+  joins it instead of leaving two dead ends. A gap of one cell in a straight line closes. Side-by-side rails of the
+  same direction still stay apart, and nothing joins through a cell a part stands on.
+- **Round corners:** where two rails meet at a right angle the track bends round in a quarter circle, and trains
+  follow the bend instead of turning on the spot. Crossings stay square.
+- **Double track ends:** the two short links at each end of double track are now round, so the ends are loops.
+- **Sleepers:** on straight track they lay along the rails by mistake; they now lie across.
+- **Video:** recordings flickered and jumped. Four causes are fixed: the screen's own trimming (parts left out or drawn
+  rough for the editor's view) was carried into the video, so now every part is drawn in full while recording; at
+  24 and 25 fps frames alternated between half a step early and on time, so each frame is now drawn at its exact time;
+  the shadow area grew and shrank with the camera, so it now only grows during a recording; and the software encoder
+  is tried first, with a key frame every second, since some hardware encoders give broken blocks.
+- Roadmap moved by one: 0.56 city hall, 0.57 airport, 0.58 army base, 0.59 tunnels and long bridges, 0.60 landmark
+  look-alikes, 0.61 fantasy, 0.62 another check, then the big land stage.
+
 ## 0.54.0 — people of the world
 
 Ten people in traditional dress from many countries, drawn plainly and respectfully, with no caricature or

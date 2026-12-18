@@ -26,6 +26,77 @@ export function buildRailNetwork(rails) { return buildNetwork(railsWithAxis(rail
 // Point on an edge's center line
 const at = (e, t) => ({ x: e.from.x + e.dx * t, z: e.from.z + e.dz * t });
 
+// Round corners (0.55): where exactly two rails meet at a right angle (an L), the track bends on a quarter circle
+// through the corner cell instead of a sharp right angle, and trains follow it. Crossings and junctions stay square.
+export const isCorner = n => !!n && n.edges.length === 2 && n.edges[0].axis !== n.edges[1].axis;
+const CORNER = 0.5; // the bend starts this far before the corner node (half a cell), radius 0.5
+// Point and heading on the bend at node P, coming in along (ax, az) and going out along (bx, bz); u from -0.5 to 0.5
+function bendAt(P, ax, az, bx, bz, u) {
+  const th = (u / CORNER + 1) * Math.PI / 4;
+  const cx = P.x - CORNER * ax + CORNER * bx, cz = P.z - CORNER * az + CORNER * bz;
+  const c = Math.cos(th), s = Math.sin(th);
+  return { x: cx - CORNER * bx * c + CORNER * ax * s, z: cz - CORNER * bz * c + CORNER * az * s, dx: bx * s + ax * c, dz: bz * s + az * c };
+}
+// Point and heading t cells along edge e, rounded at corners
+export function trackPoint(e, t) {
+  if (t > e.len - CORNER && t <= e.len && isCorner(e.to)) {
+    const f = e.to.edges.find(o => o !== e.reverse);
+    if (f) return bendAt(e.to, e.dx, e.dz, f.dx, f.dz, t - e.len);
+  }
+  if (t < CORNER && t >= 0 && isCorner(e.from)) {
+    const g = e.from.edges.find(o => o !== e);
+    if (g) return bendAt(e.from, -g.dx, -g.dz, e.dx, e.dz, t);
+  }
+  const p = at(e, t);
+  return { x: p.x, z: p.z, dx: e.dx, dz: e.dz };
+}
+
+// Joining a new rail to the rails near its ends (0.55). People often start the next stretch one cell past a corner
+// or stop one cell short of another rail; before, that left two dead ends side by side. For each end of the new
+// rail r that is not on a rail yet:
+// - the cell straight ahead is on a rail: the end reaches into it (a corner, a T, or two lines that touch);
+// - a rail of the other direction ends in the cell beside it, pointing at it: that rail reaches over to make a corner;
+// - a rail of the other direction ends diagonally ahead: both reach into the cell where they meet, making a corner.
+// Gives back { rail, changed: [{ index, rail }] } with the rails as they would be (nothing is changed here).
+export function joinNearEnds(r, rails) {
+  const ax = railAxis(r), i = ax === 'x' ? 0 : 1, j = 1 - i;
+  const list = railsWithAxis(rails);
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const onRail = (x, z) => list.some(q => {
+    const qi = q.axis === 'x' ? 0 : 1, qj = 1 - qi, p = [x, z];
+    return near(p[qj], q.from[qj]) && p[qi] >= Math.min(q.from[qi], q.to[qi]) - 1e-6 && p[qi] <= Math.max(q.from[qi], q.to[qi]) + 1e-6;
+  });
+  const out = { from: [...r.from], to: [...r.to] };
+  const changed = new Map();
+  for (const key of ['from', 'to']) {
+    const E = out[key], other = out[key === 'from' ? 'to' : 'from'];
+    if (onRail(E[0], E[1])) continue;
+    const u = Math.sign(E[i] - other[i]) || 1; // outward along the new rail
+    const ahead = [...E]; ahead[i] += u;
+    if (onRail(ahead[0], ahead[1])) { out[key] = ahead; continue; }
+    let done = false;
+    for (let k = 0; k < list.length && !done; k++) {
+      const q = changed.get(k) ? { ...changed.get(k), axis: list[k].axis } : list[k];
+      if (q.axis === ax) continue;
+      for (const qk of ['from', 'to']) {
+        const Q = q[qk], qo = q[qk === 'from' ? 'to' : 'from'];
+        const w = Math.sign(Q[j] - qo[j]) || 1; // outward along that rail (its axis is j)
+        // Beside: that rail's end, one step on, lands on E
+        if (near(Q[i], E[i]) && near(Q[j] + w, E[j])) {
+          const nq = { from: [...q.from], to: [...q.to] }; nq[qk] = [...E]; changed.set(k, nq); done = true; break;
+        }
+        // Diagonal: both meet one step on from each end
+        if (near(Q[i], E[i] + u) && near(Q[j] + w, E[j])) {
+          const G = [...E]; G[i] += u;
+          if (onRail(G[0], G[1])) continue;
+          const nq = { from: [...q.from], to: [...q.to] }; nq[qk] = G; changed.set(k, nq); out[key] = [...G]; done = true; break;
+        }
+      }
+    }
+  }
+  return { rail: out, changed: [...changed].map(([index, rail]) => ({ index, rail })) };
+}
+
 // Level crossings: every point where a rail crosses a road at a right angle.
 // { x, z, railAxis, roadHalf (half the road width), roadAxis }
 export function levelCrossings(rails, roads) {
@@ -99,8 +170,7 @@ export function pointBehind(m, s) {
     const seg = h[i], L = seg.t1 - seg.t0;
     if (s <= L + 1e-9 || i === 0) {
       const t = seg.t1 - s; // may run past the oldest piece (only right after seating)
-      const p = at(seg.edge, Math.max(-0.5, t));
-      return { x: p.x, z: p.z, dx: seg.edge.dx, dz: seg.edge.dz };
+      return trackPoint(seg.edge, Math.max(-0.5, t));
     }
     s -= L;
   }
@@ -183,8 +253,8 @@ export function carPoses(m, lengths) {
   return out;
 }
 export function trainHead(m) {
-  const p = at(m.edge, m.t);
-  return { x: p.x, z: p.z, heading: Math.atan2(m.edge.dx, m.edge.dz) };
+  const p = trackPoint(m.edge, m.t);
+  return { x: p.x, z: p.z, heading: Math.atan2(p.dx, p.dz) };
 }
 
 // Points along a train every half cell, from the head back

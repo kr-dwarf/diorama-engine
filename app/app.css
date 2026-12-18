@@ -111,7 +111,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Part picker: packs, search and cards with pictures */
 .pickbox { display: flex; flex-direction: column; gap: 8px; }
-.packs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
+.packrow { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.packs { flex: 1; min-width: 0; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px;
+  scroll-behavior: smooth; cursor: grab; }
+.packs.dragging { cursor: grabbing; scroll-behavior: auto; }
+.packnav { flex: none; width: 30px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+  color: var(--text); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.packnav:disabled { opacity: .35; cursor: default; }
 .packs::-webkit-scrollbar { display: none; }
 .chips.small.packs .chip { flex: none; padding: 0 12px; }
 .find { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);

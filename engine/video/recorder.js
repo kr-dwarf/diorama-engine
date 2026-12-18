@@ -15,9 +15,14 @@ function fail(code, reason) { const e = new Error(reason); e.code = code; return
 
 async function pickCodec(width, height, fps) {
   const bitrate = Math.min(16e6, Math.max(1e6, Math.round(width * height * fps * 0.12)));
-  for (const [codec, id] of [['vp09.00.40.08', 'V_VP9'], ['vp8', 'V_VP8']]) {
-    const config = { codec, width, height, bitrate, framerate: fps, latencyMode: 'quality' };
-    try { if ((await VideoEncoder.isConfigSupported(config)).supported) return { config, id }; } catch { /* try the next */ }
+  // 0.55: the encoder in software first. Some graphics cards' own VP9 encoders give broken, flickering blocks;
+  // the video is made frame by frame, not live, so the slower software encoder costs only a little waiting.
+  const level = width * height * fps > 2228224 * 30 ? '41' : '40';
+  for (const hw of ['prefer-software', undefined]) {
+    for (const [codec, id] of [[`vp09.00.${level}.08`, 'V_VP9'], ['vp8', 'V_VP8']]) {
+      const config = { codec, width, height, bitrate, framerate: fps, latencyMode: 'quality', ...(hw ? { hardwareAcceleration: hw } : {}) };
+      try { if ((await VideoEncoder.isConfigSupported(config)).supported) return { config, id }; } catch { /* try the next */ }
+    }
   }
   return null;
 }
@@ -59,7 +64,7 @@ export async function recordVideo(engine, script, opts = {}) {
       error: e => { broken = e; },
     });
     encoder.configure(codec.config);
-    const every = Math.max(1, fps * 2);
+    const every = Math.max(1, fps); // a key frame every second
     try {
       const res = await runScript(engine, script, {
         replayLog: opts.replayLog, signal: opts.signal,
