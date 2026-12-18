@@ -464,15 +464,43 @@ the same for the steam railway pack and added a steam yard set. 0.45 did the sam
 pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
 corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene. 0.55 fixed what came up in real use: the pack row now moves with a mouse, a rail drawn next to another joins it, corners and the ends of double track are round, and videos no longer flicker or judder. 0.56 built a city hall square: a city hall and a library where clerks work, a clock tower, a fountain, a notice board, flower planters and a sculpture, in a new pack and example; and cars at the dead end of a road now turn round in a smooth loop. 0.57 built an airport: a runway, a terminal where pilots work, a control tower, a hangar where ground crew work, a windsock, boarding stairs and baggage tugs, in a new pack and example; and airliners now land on a runway, roll to a stop, wait and take off again. 0.58 built an army base: barracks, a guard post, a watchtower, a field tent, sandbags, supply crates and an obstacle course where soldiers work, with army trucks, a scout car and tanks, in a new pack and example; and army vehicles now drive in convoys that keep together and take the same turns. 0.59 built tunnels and bridges: a road over water gets a short bridge on piers or a long bridge with towers and cables that boats pass under, a road through a hill goes into a tunnel, with a tanker truck, a car carrier, a motorcycle, a camper van, guardrails, traffic cones, road signs and highway lamps in a new pack and example. 0.60 built a landmark park: look-alikes of famous landmarks with no logos or lettering, from an iron lattice tower and a torch statue to a leaning tower, a pyramid, an old arena, a sail-roof hall, a palace gate, a city tower and a stone circle, with tour guides who work beside them; people now walk to landmarks on dry days to look at them, in a new pack and example. 0.61, the last of the wider themes, built a fantasy glade: a wizard tower, stone portals, crystals, a mushroom house, a floating island, a fairy ring, a lantern-hung elder tree, a potion stall and glowing carved stones, with wizards and a griffin; people who walk into a portal now come out of another one, in a new pack and example. 0.62 was a third check: long vehicles no longer get stuck on short dead ends, every part's manifest is also in one file, packs have more room, and old scenes get their road gaps joined when they load.
 
-Next, one version at a time:
+Next, one version at a time (agreed on Dec 18, 2026). No new parts from here on: the work goes into big land, then
+into how people live and move in the world, then into sizes and the page.
 
-1. **Big land (no version number yet):** the goal is a 2000 x 2000 ground (four million cells). That
-   needs three things first: loading the ground in chunks so only the area near the camera is in memory, simpler
-   shapes for parts far away (level of detail), and drawing many copies of the same part in one go (instancing, such
-   as ten thousand trees at once). Along with it, packaging the engine as a desktop app. Until then grounds stay at
-   400 x 400 or less, and grow only once big worlds stay smooth on an ordinary laptop.
-2. **Later:** more details that read their surroundings (yards, steps on height changes), people you design and
-   save, MP4 video, a UI overhaul once the features pile up, and an installer for Windows.
+**Big land.** The goal is a 2000 x 2000 ground (four million cells). Until 0.66 grounds stay at 400 x 400 or less.
+
+1. **0.63, chunks:** the ground in chunks; only the chunks near the camera are drawn and kept in memory.
+2. **0.64, level of detail:** parts far away are drawn with simpler shapes.
+3. **0.65, many copies at once:** the same part drawn in one go (ten thousand trees at once), and smaller saved scenes.
+4. **0.66, 2000 x 2000:** the big ground opens; vehicles and people run chunk by chunk; a big land example.
+5. **0.67, desktop app:** the engine packaged as an app you install.
+
+**Stable and fast.**
+
+6. **0.68, big land check:** long runs, memory, saving and loading.
+7. **0.69, speed:** smooth on an ordinary laptop.
+
+**People and connections (no new parts).**
+
+8. **0.70, daily life:** home, work, shops and home again, with weekends.
+9. **0.71, people together:** greeting, stopping to talk, walking with family or friends.
+10. **0.72, people and places:** queues at shops, sitting on benches, waiting at counters.
+11. **0.73, walking routes:** pavements and crossings that keep to the lights, walking on over bridges and through stations.
+12. **0.74, riding:** getting on and off buses, trains, boats and planes at stops and stations to reach a place.
+13. **0.75, weather and time:** umbrellas in the rain, home at night, seasonal events.
+14. **0.76, small events:** a fire brings a fire engine, a sick person an ambulance, and deliveries go round.
+15. **0.77, alive check:** 0.70 to 0.76 together in one scene, tuned.
+
+**Sizes, features, UI/UX.**
+
+16. **0.78, a size chart:** cell, person height, vehicle length and storey height.
+17. **0.79, sizes redone:** parts brought to the chart as new versions (name@2), so saved scenes open as before.
+18. **0.80, features:** the tools used most, improved.
+19. **0.81, UI/UX:** layout, and mouse and touch handling.
+20. **0.82, final check.**
+
+**Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
+MP4 video, and an installer for Windows.
 
 Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
 token-gated data or platform-bound sharing, and unlocks or scores switched on by default.
