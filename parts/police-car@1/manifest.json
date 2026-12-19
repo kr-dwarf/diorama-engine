@@ -1,0 +1,20 @@
+{
+  "manifest": 1,
+  "ref": "police-car@1",
+  "file": "part.js",
+  "sha256": "aa886f2cb56440fd78c08418285fdad7a2dc16c7b1bf36615923f70a4d2be244",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.8,
+  "travel": "road",
+  "speed": 2.4,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "weather"
+  ],
+  "params": {}
+}

@@ -1,7 +1,7 @@
 # Size table
 
 Made by `node tools/size-chart.mjs --write`. Each part at its newest version with default settings, measured in cells
-(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 139 parts are checked, 0 are outside the chart.
+(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 142 parts are checked, 0 are outside the chart.
 
 | Part | Kind | Cells | Length | Height | Wanted | |
 |---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `wizard@1` | grown person | 1×1 | 0.3 | 0.82 | height 0.62–0.84 | ok |
 | `child@2` | child | 1×1 | 0.16 | 0.47 | height 0.4–0.56 | ok |
 | `car-basic@2` | car | 1×2 | 1.7 | 0.59 | length 1.5–1.9, height 0.54–0.68 | ok |
+| `police-car@1` | car | 1×2 | 1.76 | 0.58 | length 1.5–1.9, height 0.54–0.68 | ok |
 | `retro-car@2` | car | 1×2 | 1.65 | 0.6 | length 1.5–1.9, height 0.54–0.68 | ok |
 | `scout-car@2` | car | 1×2 | 1.69 | 0.61 | length 1.5–1.9, height 0.54–0.68 | ok |
 | `taxi@2` | car | 1×2 | 1.7 | 0.6 | length 1.5–1.9, height 0.54–0.68 | ok |
@@ -54,7 +55,9 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `fire-engine@2` | lorry | 1×3 | 2.96 | 1.19 | length 2.4–4, height 1.1–1.5 | ok |
 | `fuel-truck@1` | lorry | 1×3 | 2.84 | 1.19 | length 2.4–4, height 1.1–1.5 | ok |
 | `military-truck@2` | lorry | 1×3 | 2.7 | 1.14 | length 2.4–4, height 1.1–1.5 | ok |
+| `moving-truck@1` | lorry | 1×3 | 2.77 | 1.25 | length 2.4–4, height 1.1–1.5 | ok |
 | `tanker-truck@2` | lorry | 1×3 | 2.78 | 1.17 | length 2.4–4, height 1.1–1.5 | ok |
+| `tow-truck@1` | lorry | 1×3 | 2.6 | 1.16 | length 2.4–4, height 1.1–1.5 | ok |
 | `truck-basic@2` | lorry | 1×3 | 2.64 | 1.16 | length 2.4–4, height 1.1–1.5 | ok |
 | `tank@2` | tracked vehicle | 1×3 | 2.68 | 0.97 | length 2.4–3, height 0.88–1.06 | ok |
 | `diesel-train@2` | train | 1×12 | 7.42 | 1.42 | height 1.36–1.6 | ok |

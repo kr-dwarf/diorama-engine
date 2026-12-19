@@ -31,9 +31,11 @@ import { createSeason } from '../systems/season.js';
 import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
 import { isDelivery, stepDeliveries, isEmergency, createEvents, stepEvents, startFire, takeIll } from '../systems/events.js';
+import { HAPPENING_KIND, createHappenings, stepHappenings, loseChild, breakDown } from '../systems/happenings.js';
 import { createFireLook } from '../systems/firelook.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether, stepTrainRiders, stepFerryCalls, stepFlights, pierLandings, isFerry, createSocial, socialNow, relationsOf, birthdayOf, YEAR_DAYS } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether, stepTrainRiders, stepFerryCalls, stepFlights, pierLandings, isFerry, createSocial, socialNow, relationsOf, birthdayOf, YEAR_DAYS, sitLift, createMarch, stepMarch, busLines, routesOf } from '../systems/people.js';
 import { createPartyLook } from '../systems/partylook.js';
+import { createRouteLook } from '../systems/routelook.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -136,6 +138,8 @@ export function createEngine(canvas, opts = {}) {
   let detailsOn = opts.details !== false, detailsDirty = true;
   // Small events (0.76): fires and someone taken ill, answered by fire engines and ambulances; never saved
   let events = createEvents();
+  let happenings = createHappenings();
+  let march = createMarch();
   const fireLook = createFireLook(THREE);
   world.add(fireLook.group);
   // Festivals, friends and birthdays (0.87): friends made on the way, a festival opened by hand, and party balloons;
@@ -143,6 +147,10 @@ export function createEngine(canvas, opts = {}) {
   let social = createSocial(), festivalUntil = null, festKey = -1, festPlaces = 0;
   const partyLook = createPartyLook(THREE);
   world.add(partyLook.group);
+  // Who goes where (0.88): lines from homes to work, school and shops, and the bus lines
+  const routeLook = createRouteLook(THREE);
+  world.add(routeLook.group);
+  let routesOn = false, routeFocus = null;
   bus.on('season', v => details.react({ season: v }));
   bus.on('weather', v => details.react({ weather: v }));
   bus.on('dayPhase', v => { details.react({ phase: v }); roadStructures.react(v); });
@@ -1148,7 +1156,7 @@ export function createEngine(canvas, opts = {}) {
       // A person saved off the open ground (at a counter, in a doorway, on a bench) opens where they stood and
       // steps out to the nearest open cell when they next walk (0.68); one placed there by a tap moves to that cell
       const at = near || loading ? entry.at : [c[0] + 0.5, c[1] + 0.5];
-      Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`), { child: mod.meta.age === 'child', job: mod.meta.job }));
+      Object.assign(m, createPerson(entry.id, at, entry.home, m.vmax, streamFor(data.seed, `person:${entry.id}`), { child: mod.meta.age === 'child', job: mod.meta.job, part: mod.meta.name }));
       if (!near && loading) m.exitAt = c;
     } else if (travel === 'road') {
       const hit = nearestEdge(net, entry.at[0], entry.at[1]);
@@ -1221,6 +1229,34 @@ export function createEngine(canvas, opts = {}) {
   }
   function poseOf(mv) {
     if (mv.travel === 'foot') return personPose(mv.m);
+    // Towed (0.88): a bus on the tow truck's hook rides close behind it, nose to its back
+    if (mv.m.towedBy) {
+      const tw = movers.get(mv.m.towedBy);
+      if (tw && tw.travel === 'road') {
+        // Along the way the tow truck came, so the bus follows it round corners
+        const q = moverPose(tw.m), back = (tw.m.len || 2.6) / 2 + (mv.m.len || 3.5) / 2 + 0.15;
+        const trail = tw.trail || [];
+        let px = q.x, pz = q.z, left = back;
+        for (let i = trail.length - 1; i >= 0 && left > 0; i--) {
+          const d = Math.hypot(trail[i].x - px, trail[i].z - pz);
+          if (d >= left) { const f = left / d; px += (trail[i].x - px) * f; pz += (trail[i].z - pz) * f; left = 0; break; }
+          left -= d; px = trail[i].x; pz = trail[i].z;
+        }
+        if (left > 0) { px -= Math.sin(q.heading) * left; pz -= Math.cos(q.heading) * left; }
+        // Facing the point on the trail a little ahead of it
+        let ax = q.x, az = q.z, ahead = back - 0.8;
+        { let cx = q.x, cz = q.z, l = ahead; for (let i = trail.length - 1; i >= 0 && l > 0; i--) { const d = Math.hypot(trail[i].x - cx, trail[i].z - cz); if (d >= l) { const f = l / d; ax = cx + (trail[i].x - cx) * f; az = cz + (trail[i].z - cz) * f; l = 0; break; } l -= d; cx = ax = trail[i].x; cz = az = trail[i].z; } }
+        const h = Math.hypot(ax - px, az - pz) > 1e-3 ? Math.atan2(ax - px, az - pz) : q.heading;
+        return { ...q, x: px, z: pz, heading: h };
+      }
+    }
+    // Broken down (0.88): pulled over, half onto the kerb, out of the way of the traffic
+    if (mv.m.broken && mv.travel === 'road' && mv.m.edge) {
+      const q = moverPose(mv.m), e = mv.m.edge;
+      const cx = e.from.x + e.dx * mv.m.t, cz = e.from.z + e.dz * mv.m.t, d = Math.hypot(q.x - cx, q.z - cz);
+      if (d > 1e-6) return { ...q, x: q.x + (q.x - cx) / d * 0.45, z: q.z + (q.z - cz) / d * 0.45 };
+      return q;
+    }
     if (mv.travel === 'rail') return trainHead(mv.m);
     return mv.travel === 'water' ? shipPose(mv.m) : mv.travel === 'air' ? planePose(mv.m) : moverPose(mv.m);
   }
@@ -1332,7 +1368,7 @@ export function createEngine(canvas, opts = {}) {
     const inst = instances.get(m.goal.place), r = inst.mod.meta.rooms[i];
     const ang = (inst.entry.rotate || 0) * Math.PI / 180, c = Math.cos(ang), s = Math.sin(ang);
     const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
-    return { x: cx + r.x * c - r.z * s, z: cz + r.x * s + r.z * c, y: inst.holder.position.y + r.y, heading: -ang + (r.face || 0), pose: r.pose };
+    return { x: cx + r.x * c - r.z * s, z: cz + r.x * s + r.z * c, y: inst.holder.position.y + sitLift(m.child, r.pose, r.y), heading: -ang + (r.face || 0), pose: r.pose };
   }
   let moverTime = 0;
   // Zones (0.66): only a ground bigger than 400 x 400 cells steps and draws its movers zone by zone
@@ -1349,6 +1385,8 @@ export function createEngine(canvas, opts = {}) {
       season: season ? season.current : 'summer',
       // The day (0.70): people keep weekdays and weekends
       day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false,
+      // The roads, for buses on their lines (0.88)
+      edges: net ? net.edges : [],
       // rate: the clock's speed while it runs, so stays last their time of day (0.70); 0 when it is stopped
       rate: clock && clock.playing ? clock.speed : 0,
       // now: seconds on the screen, so two who met do not stop again straight away (0.71)
@@ -1383,6 +1421,35 @@ export function createEngine(canvas, opts = {}) {
   }
   // Birthday parties (0.87): balloons above a house while its person has friends over
   function socialCtx() { return { day: clock ? clock.day : 0, hour: clock ? clock.time : 12, weekend: clock ? clock.weekend : false, season: season ? season.current : 'summer', lead: 0, social }; }
+  // The lines of who goes where (0.88), worked out again every couple of seconds while shown
+  const ROUTE_MAX = 600;
+  function routeData() {
+    if (!ground || !data) return { arcs: [], loops: [], people: [] };
+    const pw = ensurePeopleWorld(), places = pw.places, arcs = [], seen = new Set(), people = [];
+    const top = id => { const pl = places.get(id), v = ground.gridToWorld(pl.cx, pl.cz); return { x: v.x, y: ground.heightAt(pl.cx, pl.cz) + 0.9, z: v.z }; };
+    for (const mv of personList().sort((a, b) => (a.entry.id < b.entry.id ? -1 : 1))) {
+      const r = routesOf(mv.m, places);
+      people.push({ id: mv.entry.id, ...r });
+      if (!r.home) continue;
+      for (const kind of ['work', 'school', 'shop']) {
+        if (!r[kind] || r[kind] === r.home) continue;
+        const own = routeFocus === mv.entry.id, k = `${kind}|${r.home}|${r[kind]}`;
+        if (seen.has(k) && !own) continue;
+        seen.add(k);
+        if (arcs.length < ROUTE_MAX || own) arcs.push({ kind, a: top(r.home), b: top(r[kind]), own, who: mv.entry.id, from: r.home, to: r[kind] });
+      }
+    }
+    const busIds = [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => mv.entry.id).sort();
+    const loops = busLines(peopleCtx(0), busIds).map(l => l.stops.filter(id => places.has(id)).map(top));
+    return { arcs, loops, people };
+  }
+  function showRoutes() {
+    routeLook.group.visible = routesOn;
+    if (!routesOn) return;
+    const d = routeData();
+    routeLook.show(d.arcs.map(({ kind, a, b, own }) => ({ kind, a, b, own })), d.loops, routeFocus);
+    shadowDirty = true; idle.poke();
+  }
   function showParties(now) {
     const h = clock ? clock.time : 12;
     const list = [];
@@ -1396,19 +1463,58 @@ export function createEngine(canvas, opts = {}) {
     }
     partyLook.sync(list);
     partyLook.tick(now);
+    // A party that has just begun is news (0.88)
+    const hosts = new Set(list.map(p => p.id));
+    for (const p of list) if (!partiesSeen.has(p.id)) notice({ kind: 'birthday', id: p.id, x: p.x, z: p.z });
+    partiesSeen = hosts;
+  }
+  // News (0.88): a fire, someone taken ill, a lost child, a bus broken down, a festival, a birthday party, a moving
+  // truck at a house. Each goes out once on the bus as 'notice' ({ kind, id, x, z, day, hour }); the last 30 are kept.
+  let notices = [], partiesSeen = new Set(), firesSeen = new Set(), illSeen = new Set(), noticeN = 0;
+  function notice(n) {
+    const out = { n: ++noticeN, kind: n.kind, id: n.id || null, x: n.x, z: n.z, day: clock ? clock.day : 0, hour: clock ? clock.time : 12 };
+    notices.push(out);
+    if (notices.length > 30) notices.shift();
+    bus.emit('notice', out);
+  }
+  function noticeStep() {
+    for (const n of happenings.news.splice(0)) notice(n);
+    if (events.fires.size || firesSeen.size) {
+      for (const [id, f] of events.fires) if (!firesSeen.has(id) && !f.out) notice({ kind: 'fire', id, x: f.cx, z: f.cz });
+      firesSeen = new Set(events.fires.keys());
+    }
+    if (events.ill.size || illSeen.size) {
+      for (const id of events.ill.keys()) if (!illSeen.has(id)) { const mv = movers.get(id); if (mv) notice({ kind: 'ill', id, x: mv.m.x, z: mv.m.z }); }
+      illSeen = new Set(events.ill.keys());
+    }
   }
   // One fixed step of every mover. The pose before and after the step is kept so the screen
   // can draw movers part way between them (frame rates above or below the step rate stay smooth).
   // Events need a crew of that kind in the scene (0.76): no fire engine, no fires; no ambulance, nobody falls ill
+  // Gas stations, where a tow truck leaves a bus mended (0.88)
+  function garagesNow() {
+    const out = [];
+    for (const inst of instances.values()) if (/^gas-station@/.test(inst.entry.part)) out.push({ id: inst.entry.id, cx: inst.entry.at[0] + inst.fw / 2, cz: inst.entry.at[1] + inst.fd / 2 });
+    return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+  }
+  const hasHappening = kind => [...movers.values()].some(mv => HAPPENING_KIND(mv.mod.meta) === kind);
   const hasCrew = kind => [...movers.values()].some(mv => mv.travel === 'road' && isEmergency(mv.mod.meta) && mv.mod.meta.emergency === kind);
   function stepAllMovers(dt) {
     if (!movers.size) return;
     moverTime += dt;
     const list = [...movers.values()];
     for (const mv of list) mv.p0 = mv.p1 || poseOf(mv);
-    const by = tr => list.filter(mv => mv.travel === tr).map(mv => mv.m);
+    const by = tr => list.filter(mv => mv.travel === tr && !mv.m.towedBy && !mv.m.broken).map(mv => mv.m);
     const people = list.filter(mv => mv.travel === 'foot');
-    const roads = list.filter(mv => mv.travel === 'road');
+    // A bus unhooked from the tow truck (0.88) goes back onto the road where it was left
+    for (const mv of list) if (mv.travel === 'road' && mv.m.reseat) {
+      mv.m.reseat = false;
+      const p = poseOf(mv), hit = net && nearestEdge(net, p.x, p.z);
+      if (hit) seatMover(mv.m, hit, mv.m.rng);
+    }
+    // A broken-down bus (0.88) has pulled over to the kerb and a towed one rides the hook: neither is driven, and
+    // traffic passes them
+    const roads = list.filter(mv => mv.travel === 'road' && !mv.m.towedBy && !mv.m.broken);
     const trains = list.filter(mv => mv.travel === 'rail');
     let pt = prof ? performance.now() : 0;
     const pctx = people.length || list.some(mv => mv.m.riders && mv.m.riders.length) ? peopleCtx(dt) : null;
@@ -1429,6 +1535,15 @@ export function createEngine(canvas, opts = {}) {
       const crews = roads.filter(mv => isEmergency(mv.mod.meta));
       if (crews.length || events.fires.size || events.ill.size) stepEvents(events, crews.map(mv => ({ id: mv.entry.id, m: mv.m, kind: mv.mod.meta.emergency, x: mv.p0.x, z: mv.p0.z })), pctx, dt, net ? net.edges : [], data.seed | 0);
       for (const mv of crews) mv.obj.userData.call = !!mv.m.call;
+      // More happenings (0.88): a lost child and the police car, a bus broken down and the tow truck, the moving
+      // truck and the fuel truck
+      const hcrews = roads.filter(mv => HAPPENING_KIND(mv.mod.meta));
+      if (hcrews.length || happenings.lost.size || happenings.broken.size) {
+        const buses = list.filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, m: mv.m, x: mv.p0.x, z: mv.p0.z }));
+        const planes = list.filter(mv => mv.travel === 'air' && mv.m.lands).map(mv => ({ id: mv.entry.id, m: mv.m, x: mv.m.x, z: mv.m.z }));
+        stepHappenings(happenings, hcrews.map(mv => ({ id: mv.entry.id, m: mv.m, kind: HAPPENING_KIND(mv.mod.meta), x: mv.p0.x, z: mv.p0.z })), pctx, dt, net ? net.edges : [], data.seed | 0, { buses, planes, garages: garagesNow() });
+        for (const mv of hcrews) { mv.obj.userData.call = !!mv.m.call; mv.obj.userData.unload = !!mv.m.unloading; }
+      }
       const peds = pctx.people.filter(p => p.visible && p.state === 'walk' && pctx.roadAt(Math.floor(p.x), Math.floor(p.z)));
       for (const mv of roads) {
         const h = peds.length ? pedestrianHold(mv.m, peds) : Infinity;
@@ -1488,9 +1603,18 @@ export function createEngine(canvas, opts = {}) {
       } else for (const mv of people) stepPerson(mv.m, dt, pctx);
       // People together (0.71): those who know each other wave as they pass, and often stop to talk
       stepTogether(pctx.people, pctx);
+      // Soldiers march in file (0.88)
+      if (march.on || pctx.people.some(p => p.job === 'soldier')) stepMarch(march, pctx.people, pctx);
     }
     if (prof) pt = lap('movers.people', pt);
     for (const mv of list) mv.p1 = poseOf(mv);
+    // The way a tow truck has come, while it tows (0.88)
+    for (const mv of roads) {
+      if (!(mv.m.call && mv.m.call.kind === 'tow' && (mv.m.call.phase === 'tow' || mv.m.call.phase === 'leave' || mv.m.call.phase === 'hook'))) { mv.trail = null; continue; }
+      if (!mv.trail) { const bm = movers.get(mv.m.call.id); mv.trail = bm ? [{ x: bm.p1.x, z: bm.p1.z }] : []; }
+      const tr = mv.trail, q = mv.p1, last = tr[tr.length - 1];
+      if (!last || Math.hypot(q.x - last.x, q.z - last.z) > 0.1) { tr.push({ x: q.x, z: q.z }); if (tr.length > 120) tr.shift(); }
+    }
   }
   const lerpAngle = (a, b, f) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * f; };
   function between(p0, p1, f) {
@@ -1586,9 +1710,13 @@ export function createEngine(canvas, opts = {}) {
     peopleWorld = null;
     peopleDirty = true;
     events = createEvents();
+    happenings = createHappenings();
+    march = createMarch();
     fireLook.clear();
     social = createSocial(); festivalUntil = null; festKey = -1;
     partyLook.clear();
+    routeLook.clear(); routeFocus = null;
+    notices = []; partiesSeen = new Set(); firesSeen = new Set(); illSeen = new Set();
     if (bus.state.festival) bus.emit('festival', false);
     sharedRng = streamFor(data.seed, 'movers');
     weather.setRng(streamFor(data.seed, 'weather'));
@@ -2288,8 +2416,13 @@ export function createEngine(canvas, opts = {}) {
     if (events.fires.size || fireLook.count) showFires(now);
     // Festivals and parties (0.87): parts that listen to 'festival' light up, and balloons go up over a party
     const fest = festivalOn();
-    if (fest !== !!bus.state.festival) { bus.emit('festival', fest); shadowDirty = true; }
+    if (fest !== !!bus.state.festival) {
+      bus.emit('festival', fest); shadowDirty = true;
+      if (fest && peopleWorld) { const pl = [...peopleWorld.places.values()].find(q => q.spots.festival); if (pl) notice({ kind: 'festival', id: pl.id, x: pl.cx, z: pl.cz }); }
+    }
+    noticeStep();
     if (count % 30 === 0 || partyLook.count) showParties(now);
+    if (routesOn && count % 120 === 0) showRoutes();
     if (prof) t = lap('batchTick', t);
     for (const inst of [...instances.values(), ...movers.values()]) {
       if (inst.mod && !inst.broken && !inst.batch && typeof inst.mod.tick === 'function') {
@@ -3312,7 +3445,17 @@ export function createEngine(canvas, opts = {}) {
         family: rel.family, workmates: rel.work, friends: rel.friends,
         birthday: { day: b, inDays: ((b - (day % YEAR_DAYS)) + YEAR_DAYS) % YEAR_DAYS, every: YEAR_DAYS },
         today: dayOf(p, c), weekend: !!c.weekend,
+        // On a bus line (0.88)
+        busLine: p.state === 'ride' && p.rideMode === 'bus' && movers.get(p.bus) ? movers.get(p.bus).m.line || null : null,
       };
+    },
+    // Turn the view to a cell (0.88): the same angle and distance, moved so the cell is in the middle
+    lookAtCell(gx, gz) {
+      if (!ground) return false;
+      const v = view(), w = ground.gridToWorld(gx, gz), y = ground.heightAt(gx, gz);
+      const dx = w.x - v.look[0], dy = y - v.look[1], dz = w.z - v.look[2];
+      setView({ pos: [v.pos[0] + dx, v.pos[1] + dy, v.pos[2] + dz], look: [w.x, y, w.z], fov: v.fov });
+      return true;
     },
     // The person under a screen point, or the nearest one within a cell of where it meets the ground (0.87)
     personAt(clientX, clientY) {
@@ -3338,7 +3481,7 @@ export function createEngine(canvas, opts = {}) {
     get peopleCount() { return countOf('foot'); },
     // People: where each is, what they are doing, what they hold, their home and (when riding) their bus
     peopleState() {
-      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, riding: p.state === 'ride' ? (p.rideMode || 'bus') : null, rides: { ...(p.rides || {}) }, rodeThere: p.rodeThere || 0, hurry: p.state === 'walk' && !!p.hurry, replans: p.replans || 0, rainedOff: p.rainedOff || 0, sick: p.state === 'sick', care: p.state === 'inside' && !!p.care, ill: p.ill || 0, cared: p.cared || 0, recovered: p.recovered || 0, evacuated: p.evacuated || 0, away: p.away || null, kerb: p.state === 'walk' && !!p.kerb, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false, season: season ? season.current : 'summer' }) }; });
+      return personList().map(mv => { const p = mv.m; return { id: p.id, part: mv.entry.part, child: !!p.child, job: p.job || null, home: p.home, state: p.state, action: p.action, carry: p.carry, umbrella: !!p.umbrella, visible: p.visible, x: p.x, z: p.z, bus: p.bus, goal: p.goal ? { ...p.goal } : null, trips: p.trips, lunch: !!p.lunch, talk: p.state === 'talk' && p.talk ? p.talk.with : null, with: p.with || null, wave: p.waveT > 0, talks: p.talks || 0, meets: p.meets || 0, line: p.goal && p.goal.act === 'queue' ? p.goal.i : null, office: p.office || 0, patrols: p.patrols || 0, changes: p.changes || 0, lost: p.lost || 0, broughtHome: p.broughtHome || 0, chat: p.nb || null, talking: !!(p.talkNow || p.serveT > 0), lines: p.lines || 0, inLine: p.inLine || 0, gaveUp: p.gaveUp || 0, bought: p.bought || 0, chats: p.chats || 0, crosswalks: p.crosswalks || 0, midRoad: p.midRoad || 0, bridges: p.bridges || 0, trackCrossings: p.trackCrossings || 0, onTrack: p.onTrack || 0, platforms: p.platforms || 0, lightWaits: p.lightWaits || 0, waitingLight: p.lightWait > 0, riding: p.state === 'ride' ? (p.rideMode || 'bus') : null, rides: { ...(p.rides || {}) }, rodeThere: p.rodeThere || 0, hurry: p.state === 'walk' && !!p.hurry, replans: p.replans || 0, rainedOff: p.rainedOff || 0, sick: p.state === 'sick', care: p.state === 'inside' && !!p.care, ill: p.ill || 0, cared: p.cared || 0, recovered: p.recovered || 0, evacuated: p.evacuated || 0, away: p.away || null, kerb: p.state === 'walk' && !!p.kerb, day: dayOf(p, { day: clock ? clock.day : 0, weekend: clock ? clock.weekend : false, season: season ? season.current : 'summer' }) }; });
     },
     // Buses and their riders
     // Riding (0.74): who is on each train, ferry and plane, and how often a ferry has called at a pier
@@ -3357,8 +3500,35 @@ export function createEngine(canvas, opts = {}) {
     // Start a fire at a house (its id, or one picked for you), or have someone out walking taken ill; returns the id or null
     startFire(id = null) { if (!ground || !data || !hasCrew('fire')) return null; const c = peopleCtx(0); return startFire(events, c, net ? net.edges : [], id, hashString(`${data.seed}|fire-now|${events.counts.fires}`)); },
     takeIll(id = null) { if (!ground || !data || !hasCrew('medical')) return null; const c = peopleCtx(0); return takeIll(events, c, net ? net.edges : [], id, hashString(`${data.seed}|ill-now|${events.counts.ill}`)); },
+    // More happenings (0.88)
+    // Bus lines (0.88): each line's stops in order, the hub, and its buses
+    busLines() {
+      if (!ground || !data) return [];
+      const buses = [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => mv.entry.id).sort();
+      return busLines(peopleCtx(0), buses).map(l => ({ id: l.id, hub: l.hub, stops: [...l.stops], buses: [...l.buses] }));
+    },
+    // Who goes where (0.88): lines over the board from homes to work, school and shops, and the bus lines
+    setRoutes(on) { routesOn = !!on; if (!routesOn) routeLook.clear(); showRoutes(); bus.emit('routes', routesOn); return routesOn; },
+    get routes() { return routesOn; },
+    focusRoutes(id = null) { routeFocus = id || null; if (routesOn) showRoutes(); return routeFocus; },
+    routesState() { const d = routeData(); return { on: routesOn, focus: routeFocus, arcs: d.arcs.map(a => ({ kind: a.kind, who: a.who, from: a.from, to: a.to, own: a.own })), loops: d.loops.length, people: d.people, drawn: routeLook.count() }; },
+    // News (0.88): the last 30 things that happened, newest last
+    notices() { return notices.map(n => ({ ...n })); },
+    marchState() { return { on: march.on, leader: march.leader, files: [...march.files], marched: [...march.marched], legs: march.legs, done: march.done }; },
+    happeningsState() {
+      const crews = [...movers.values()].filter(mv => HAPPENING_KIND(mv.mod.meta)).map(mv => ({ id: mv.entry.id, part: mv.entry.part, kind: HAPPENING_KIND(mv.mod.meta), call: mv.m.call ? { kind: mv.m.call.kind, id: mv.m.call.id, phase: mv.m.call.phase } : null, lights: !!mv.obj.userData.call, unloading: !!mv.m.unloading, riders: [...(mv.m.riders || [])], calls: mv.m.calls || 0, moves: mv.m.moves || 0, fuelFor: mv.m.fuelFor || null }));
+      const broken = [...movers.values()].filter(mv => mv.m.broken || mv.m.towedBy).map(mv => ({ id: mv.entry.id, towedBy: mv.m.towedBy || null, mended: mv.m.mended || 0 }));
+      return { lost: [...happenings.lost.values()].map(x => ({ ...x })), broken, crews, counts: { ...happenings.counts } };
+    },
+    loseChild(id = null) { if (!ground || !data || !hasHappening('police')) return null; const c = peopleCtx(0); return loseChild(happenings, c, net ? net.edges : [], id, hashString(`${data.seed}|lost-now|${happenings.counts.lost}`)); },
+    breakDown(id = null) {
+      if (!ground || !data || !hasHappening('tow')) return null;
+      const c = peopleCtx(0);
+      const buses = [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => { const p = poseOf(mv); return { id: mv.entry.id, m: mv.m, x: p.x, z: p.z }; });
+      return breakDown(happenings, buses, c, id, hashString(`${data.seed}|break-now|${happenings.counts.breakdowns}`));
+    },
     shopDeliveries() { if (!ground || !data) return {}; return Object.fromEntries([...ensurePeopleWorld().places.values()].filter(pl => pl.spots.shop).map(pl => [pl.id, pl.deliveries || 0])); },
-    busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0 })); },
+    busState() { return [...movers.values()].filter(mv => mv.travel === 'road' && isBus(mv.mod.meta)).map(mv => ({ id: mv.entry.id, riders: [...(mv.m.riders || [])], stop: mv.m.busStop || null, dwell: mv.m.dwell > 0, line: mv.m.line || null, next: mv.m.lineAt || 0 })); },
     // Places people can go: part id, what can be done there and how many are using it
     // What a cell is to a person on foot (0.73): 'ground', 'pave', 'crosswalk', 'road', 'box', 'rail', 'trackCrossing', 'footway', 'platform', 'gate' or 'none'
     walkAt(x, z) { if (!ground || !data) return null; const pw = ensurePeopleWorld(); const k = Math.floor(z) * ground.width + Math.floor(x); return x < 0 || z < 0 || x >= ground.width || z >= ground.depth ? null : { kind: WALK_KIND[pw.walk.kind[k]], cost: pw.walk.cost[k], cross: pw.walk.cross[k] }; },

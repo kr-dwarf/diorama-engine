@@ -404,7 +404,9 @@ function landStep(p, dt, w, d, floorAt, runways, list = []) {
   }
   if (p.phase === 'wait') {
     p.wait -= dt; settle(p, dt);
-    if (p.wait <= 0) p.phase = 'takeoff';
+    // Waiting for the fuel truck (0.88), for up to the time the engine set
+    if (p.fuelWait > 0) p.fuelWait -= dt;
+    if (p.wait <= 0 && !(p.fuelWait > 0)) p.phase = 'takeoff';
     return true;
   }
   if (p.phase === 'takeoff') {

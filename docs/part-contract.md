@@ -249,7 +249,9 @@ nothing more; the engine steers it. Vehicles without `convoy` drive as before. S
 out walking falls ill, but only in a scene that has a crew of that kind. The engine drives the vehicle there by the
 shortest roads, a little faster than usual and through red lights once the crossing is clear, and back to its base
 afterwards. While it is on a call the engine sets `obj.userData.call` to true, so the part's `tick` can flash its
-lights; the rest is up to the engine. See `fire-engine@1` and `ambulance@1`.
+lights; the rest is up to the engine. See `fire-engine@1` and `ambulance@1`. Since 0.88 `emergency: 'police'` is a
+police car, which brings a lost child home, and `emergency: 'tow'` a tow truck, which tows a broken-down bus to the
+nearest gas station; see `police-car@1` and `tow-truck@1`.
 
 **Bridges and tunnels (0.59).** Road vehicles need nothing new for these; the engine lifts them over bridges, tilts
 them on the slopes and hides them inside tunnels. A road in a scene may carry `tunnel: true` (kept only when true):

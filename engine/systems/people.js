@@ -70,6 +70,7 @@
 // comes from hashes of the ids, never from a person's own stream; friends made while the scene runs are not saved.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
+import { routeTo } from './events.js';
 
 export const PEOPLE_LIMIT = 60;
 export const BUS_SEATS = 12;
@@ -80,16 +81,27 @@ export const WORK_AT = {
   'fire-station': ['firefighter'], school: ['teacher'],
   'shop-basic': ['shopkeeper'], 'corner-store': ['shopkeeper'], 'convenience-store': ['shopkeeper'], 'market-stall': ['shopkeeper'], 'fish-market': ['shopkeeper'],
   'seafood-restaurant': ['cook'], pojangmacha: ['cook'], 'bread-oven': ['cook'],
-  postbox: ['mail'], bench: ['cleaner'], 'bus-stop': ['cleaner'], streetlamp: ['cleaner'], 'recycling-bins': ['cleaner'],
+  postbox: ['mail'], 'post-office': ['mail'], bench: ['cleaner'], 'bus-stop': ['cleaner'], streetlamp: ['cleaner'], 'recycling-bins': ['cleaner'],
   'vegetable-garden': ['farmer'], 'straw-stack': ['farmer'], beehives: ['farmer'], well: ['farmer'],
 };
 // Jobs done on rounds, from place to place, rather than at one workplace
 export const ROUND_JOBS = ['mail', 'cleaner', 'farmer'];
+// Postboxes on a mail carrier's round between visits to the post office (0.88)
+export const MAIL_ROUND = 4;
 export const jobsOf = meta => (meta && Array.isArray(meta.jobs) ? meta.jobs : (meta && WORK_AT[meta.name]) || []);
 export const doesOf = meta => {
   const base = meta && Array.isArray(meta.does) ? meta.does : (meta && DEFAULT_DOES[meta.name]) || [];
   return jobsOf(meta).length && !base.includes('work') ? [...base, 'work'] : base;
 };
+// Where a person goes (0.88): home, work (not for those on rounds), school, the shop they go to most
+export function routesOf(p, places) {
+  const has = id => id && places.has(id) ? id : null;
+  let shop = null, most = 0;
+  for (const [id, n] of Object.entries(p.shopVisits || {})) if (places.has(id) && (n > most || (n === most && shop && id < shop))) { most = n; shop = id; }
+  return { home: has(p.home), work: p.job && !onRounds(p) ? has(p.lastWork) : null, school: p.child ? has(p.schoolAt) : null, shop };
+}
+// Knights' rounds (0.88): the fantasy buildings a knight walks between, standing a while in front of each
+export const PATROL_AT = new Set(['castle-tower', 'gatehouse', 'wall-gate', 'wizard-tower', 'stone-portal', 'crooked-cottage', 'wishing-well', 'tree-house']);
 export const isBus = meta => !!meta && meta.kind === 'mover' && (meta.travel || 'road') === 'road' && /^bus(-|$)/.test(meta.name);
 
 // Where people stand or sit at a part, in the part's own frame (front = +z, cells centered on 0).
@@ -171,7 +183,8 @@ export const BOARD = {
 export const RIDE_FAR = 14;
 const RIDE_MOST = 240, TRAIN_SEATS = 40, BOAT_SEATS = 16, PLANE_SEATS = 30;
 // A boat that carries people: a ferry or a steamer, or any boat whose part says passengers: true (0.74)
-export const isFerry = meta => !!meta && meta.kind === 'mover' && meta.travel === 'water' && (meta.passengers === true || /ferry|steamer/.test(meta.name || ''));
+// A gondola takes riders too (0.88)
+export const isFerry = meta => !!meta && meta.kind === 'mover' && meta.travel === 'water' && (meta.passengers === true || /ferry|steamer|gondola/.test(meta.name || ''));
 // Places where work is done in the open, at a spot in front of the part (0.53); elsewhere people work inside
 const OUTDOOR_WORK = new Set(['postbox', 'bench', 'bus-stop', 'streetlamp', 'recycling-bins', 'vegetable-garden', 'straw-stack', 'beehives', 'well']);
 
@@ -184,7 +197,8 @@ function toGrid(pl, x, z) {
 // Places: every working part that people can use. inst: { id, name, does, at, fw, fd, rotate }
 export function buildPlaces(list, walk) {
   const places = new Map();
-  for (const it of [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+  for (const it0 of [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    const it = PATROL_AT.has(it0.name) && !it0.does.includes('patrol') ? { ...it0, does: [...it0.does, 'patrol'] } : it0;
     if (!it.does.length) continue;
     const pl = { id: it.id, name: it.name, does: it.does, jobs: it.jobs || [], cx: it.at[0] + it.fw / 2, cz: it.at[1] + it.fd / 2, r: (it.rotate || 0) * Math.PI / 180, at: it.at, fw: it.fw, fd: it.fd, spots: {}, users: {} };
     const own = (x, z) => x >= it.at[0] && x < it.at[0] + it.fw && z >= it.at[1] && z < it.at[1] + it.fd;
@@ -416,6 +430,7 @@ export function createPerson(id, at, home, speed, rng, opts = {}) {
     child,
   };
   if (child) p.out = 14 + rng() * 2;
+  if (opts.part) p.part = opts.part;
   // Working hours come from a hash of the id, not the person's stream, so everything else they draw is as before
   if (opts.job && !child) {
     p.job = opts.job;
@@ -632,9 +647,19 @@ const offWork = (p, ctx) => worksToday(p, ctx) && ctx.hour >= p.workTo && ctx.ho
 // A place to work at: the nearest with room that takes their job. On rounds, one of the three nearest, never the
 // place they just left, so they move along.
 function findWork(p, places) {
+  // The post office (0.88): a mail carrier starts their round there, and comes back to it every few postboxes
+  if (p.job === 'mail' && !((p.mailStops ?? 9) < MAIL_ROUND)) {
+    let best = null, bd = Infinity;
+    for (const pl of places.values()) {
+      if (pl.name !== 'post-office' || !pl.spots.work || pl.id === p.lastWork) continue;
+      const i = freeSpot(pl, 'work', p.id), d = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+      if (i >= 0 && d < bd) { bd = d; best = [d, pl, i]; }
+    }
+    if (best) return best;
+  }
   const cands = [];
   for (const pl of places.values()) {
-    if (!pl.spots.work || !pl.jobs.includes(p.job) || (onRounds(p) && pl.id === p.lastWork)) continue;
+    if (!pl.spots.work || !pl.jobs.includes(p.job) || (onRounds(p) && pl.id === p.lastWork) || (p.job === 'mail' && pl.name === 'post-office')) continue;
     const i = freeSpot(pl, 'work', p.id);
     if (i >= 0) cands.push([Math.hypot(pl.cx - p.x, pl.cz - p.z), pl, i]);
   }
@@ -668,6 +693,11 @@ function decide(p, ctx, avoid) {
   if (!awake) { p.lunch = false; if (!goHome() && (homePl || !goAway(p, ctx))) pause(p, 8 + p.rng() * 8); return; }
   // Back from lunch, or its time is over: lunch is done
   if (p.lunch && (avoid === 'shop' || avoid === 'sit' || !workTime(p, ctx) || ctx.hour >= lunchAt(p) + 1.25)) p.lunch = false;
+  // A knight on their rounds (0.88), in the day
+  if (p.part === 'knight' && ctx.hour >= 8 && ctx.hour < 19 && !p.lunch && [...places.values()].filter(pl => pl.spots.patrol).length >= 2) {
+    if (!patrol(p, ctx)) pause(p, 6 + p.rng() * 6);
+    return;
+  }
   if (avoid !== 'work' && !p.lunch && workTime(p, ctx)) {
     const w = findWork(p, places);
     if (w && go(w[1], 'work', w[2])) return;
@@ -747,6 +777,9 @@ function arrive(p, ctx) {
   p.x = sp.x; p.z = sp.z; p.heading = sp.heading; p.lift = sp.lift;
   p.path = null;
   p.action = sp.pose;
+  // Where they go (0.88), for the lines of who goes where: the shops they go to, and their school
+  if (p.goal.act === 'shop' || p.goal.act === 'queue') { p.shopVisits = p.shopVisits || {}; p.shopVisits[pl.id] = (p.shopVisits[pl.id] || 0) + 1; }
+  if (p.goal.act === 'school') p.schoolAt = pl.id;
   // In line (0.72): wait, keeping the patience left from the places behind
   if (p.goal.act === 'queue') {
     if (p.qLeft == null) { p.lines = (p.lines || 0) + 1; const u = chance(p, 'patience', p.lines); p.qLeft = stay(ctx, 35 + u * 30, 25 + u * 25, 6); }
@@ -777,7 +810,10 @@ function arrive(p, ctx) {
   if (act === 'school') { p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 5 + r * 5, 20 + r * 20, 1); return; }
   if (act === 'work') {
     p.lastWork = pl.id;
+    // At the post office the mail carrier goes in, picks up the letters and comes out with the bag (0.88)
+    if (p.job === 'mail' && pl.name === 'post-office') { p.mailStops = 0; p.office = (p.office || 0) + 1; p.carry = 'bag'; p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 4, 8 + r * 6, 1); return; }
     if (sp.inside) { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 10 + r * 10, 30 + r * 30, 2); return; }
+    if (p.job === 'mail') p.mailStops = (p.mailStops ?? 0) + 1;
     p.state = 'do';
     p.carry = p.job === 'mail' ? 'letter' : null;
     p.timer = p.job === 'mail' ? 2.5 : onRounds(p) ? stay(ctx, 10 + r * 10, 20 + r * 20, 2) : stay(ctx, 25 + r * 25, 40 + r * 40, 3);
@@ -904,6 +940,22 @@ export function stepPerson(p, dt, ctx) {
       if (p.timer > 0) return;
       p.state = 'idle'; p.action = 'stand'; p.lift = 0; p.recovered = (p.recovered || 0) + 1;
       decide(p, ctx);
+      return;
+    case 'lost':
+      // Lost (0.88): looking about, now and then waving, until found; with nobody coming, on their own way home
+      p.timer -= dt;
+      p.lookT = (p.lookT || 0) + dt;
+      if (p.lookT > 4) { p.lookT = 0; p.waveT = 1.2; p.heading += Math.PI * 0.6; }
+      if (p.timer > 0) return;
+      p.state = 'idle'; p.action = 'stand'; p.lostEnd = 'own';
+      {
+        const h = p.home && ctx.places.get(p.home);
+        if (h && h.spots.home && !h.burning && goTo(p, h, 'home', 0, ctx)) return;
+      }
+      decide(p, ctx);
+      return;
+    case 'march':
+      // Marching in file (0.88): stepMarch moves them
       return;
     case 'pause':
       p.timer -= dt;
@@ -1080,12 +1132,20 @@ export function stepPerson(p, dt, ctx) {
   }
 }
 
+// A child's hips are lower than a grown-up's (0.21 against 0.32), and seats are set at a grown-up's hips (0.88):
+// a sitting child is raised by the difference, so they sit on the seat and not inside it. Sitting on the ground
+// (lift below 0) shrinks to a child's size instead.
+export const CHILD_SEAT = 0.11;
+export function sitLift(child, action, lift) {
+  if (!child || action !== 'sit') return lift;
+  return lift >= 0 ? lift + CHILD_SEAT : lift * 0.65;
+}
 // Where a person is drawn
 export function personPose(p) {
   // Side by side when walking together (0.71): each a little to their own side of the path
   let x = p.x, z = p.z;
   if (p.side && p.with && p.state === 'walk') { x += Math.cos(p.heading) * p.side; z -= Math.sin(p.heading) * p.side; }
-  return { x, z, heading: p.heading, y: p.lift, visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella, wave: p.waveT > 0, talking: (p.state === 'talk' && !!p.talk && !p.talk.listen) || !!p.talkNow || p.serveT > 0 };
+  return { x, z, heading: p.heading, y: sitLift(p.child, p.action, p.lift), visible: p.visible, action: p.action, carry: p.carry, phase: p.phase, umbrella: !!p.umbrella, wave: p.waveT > 0, talking: (p.state === 'talk' && !!p.talk && !p.talk.listen) || !!p.talkNow || p.serveT > 0 };
 }
 
 // ---- People and places (0.72) ----
@@ -1371,6 +1431,7 @@ export function stopAlong(e, pl) {
 // Does rider r get off at stop stId? At their own stop after a short ride; after a long ride at any stop
 // (the bus's route may never pass their stop on the right side).
 function wantsOff(r, stId, ctx) {
+  if (r.change) return r.change === stId;
   // Riding somewhere (0.74): off at the stop nearest the place, or after a long ride at one nearer to it than where
   // they got on; after a very long ride anywhere
   if (r.onward) {
@@ -1385,13 +1446,92 @@ function wantsOff(r, stId, ctx) {
   return r.rideT >= (stId === r.rideFrom ? 90 : 40);
 }
 
+// Bus lines (0.88). With three bus stops or more, the stops are joined into lines: with one bus, or three or four
+// stops, a single loop through them all; with more buses and stops, the stop nearest the middle of them all is the
+// hub, the others are shared out by their direction from it, and each line runs from the hub round its own stops
+// and back. Buses take the lines in turn (by id). A bus on a line drives from stop to stop in order along the
+// shortest way, stopping where someone waits or a rider gets off, and passes stops that are not on its line.
+// Someone going far gets on a bus whose line stops near where they are going; one whose line does not, but passes the
+// hub, takes them there to change to the line that does. Scenes with fewer than three stops keep buses as before.
+const linesMade = new WeakMap();
+export function busLines(ctx, busIds) {
+  const stops = [...ctx.places.values()].filter(pl => pl.spots.wait).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const key = `${ctx.ver}|${busIds.join(',')}|${stops.map(s => s.id).join(',')}`;
+  const had = linesMade.get(ctx.places);
+  if (had && had.key === key) return had.lines;
+  let lines = [];
+  if (stops.length >= 3 && busIds.length) {
+    const mx = stops.reduce((a, s) => a + s.cx, 0) / stops.length, mz = stops.reduce((a, s) => a + s.cz, 0) / stops.length;
+    const hub = stops.reduce((b, s) => (Math.hypot(s.cx - mx, s.cz - mz) < Math.hypot(b.cx - mx, b.cz - mz) - 1e-9 ? s : b), stops[0]);
+    const rest = stops.filter(s => s !== hub);
+    const n = busIds.length >= 2 && rest.length >= 4 ? Math.min(busIds.length, Math.floor(rest.length / 2), 4) : 1;
+    const tour = (from, list) => { const out = [], left = [...list]; let at = from; while (left.length) { let k = 0; for (let i = 1; i < left.length; i++) if (Math.hypot(left[i].cx - at.cx, left[i].cz - at.cz) < Math.hypot(left[k].cx - at.cx, left[k].cz - at.cz) - 1e-9) k = i; at = left.splice(k, 1)[0]; out.push(at); } return out; };
+    if (n === 1) lines = [{ id: 1, hub: hub.id, stops: [hub, ...tour(hub, rest)].map(s => s.id) }];
+    else {
+      const ang = s => Math.atan2(s.cz - hub.cz, s.cx - hub.cx);
+      const byAng = [...rest].sort((a, b) => ang(a) - ang(b) || (a.id < b.id ? -1 : 1));
+      for (let k = 0; k < n; k++) {
+        const part = byAng.slice(Math.round(k * byAng.length / n), Math.round((k + 1) * byAng.length / n));
+        lines.push({ id: k + 1, hub: hub.id, stops: [hub, ...tour(hub, part)].map(s => s.id) });
+      }
+    }
+    lines.forEach(l => { l.buses = busIds.filter((_, i) => i % lines.length === l.id - 1); });
+  }
+  linesMade.set(ctx.places, { key, lines });
+  return lines;
+}
+const busLineOf = (lines, busId) => lines.find(l => l.buses.includes(busId)) || null;
+// Steer a bus on its line toward its next stop, once on each road; true when the stop is beside this road ahead
+function steerLine(m, line, ctx) {
+  const n = line.stops.length;
+  for (let tries = 0; tries < n; tries++) {
+    const st = ctx.places.get(line.stops[(m.lineAt || 0) % n]);
+    if (!st) { m.lineAt = (m.lineAt || 0) + 1; continue; }
+    const s = stopAlong(m.edge, st);
+    // Gone past it: on to the next
+    if (s !== null && s < m.t - 0.2 && m.lineStop !== st.id) { m.lineAt = (m.lineAt || 0) + 1; m.lineGoals = null; continue; }
+    if (s !== null) return st;
+    if (!ctx.edges) return st;
+    if (!m.lineGoals || m.lineGoalsFor !== st.id) { m.lineGoals = new Set(ctx.edges.filter(e => stopAlong(e, st) !== null)); m.lineGoalsFor = st.id; m.lineSteered = null; }
+    if (!m.lineGoals.size) { m.lineAt = (m.lineAt || 0) + 1; m.lineGoals = null; continue; }
+    if (m.lineSteered !== m.edge && m.next && m.next.from === m.edge.to) {
+      m.lineSteered = m.edge;
+      const path = routeTo(m.edge, m.lineGoals);
+      if (!path) { m.lineAt = (m.lineAt || 0) + 1; m.lineGoals = null; continue; }
+      m.next = path[0];
+      if (path[1]) m.next2 = path[1];
+      else if (m.next2 && m.next2.from !== m.next.to) m.next2 = m.next.to.edges.find(o => o !== m.next.reverse) || m.next.reverse || m.next;
+    }
+    return st;
+  }
+  return null;
+}
+
 // One step of the bus stops. buses: [{ id, m, x, z }]; returns nothing, sets m.busHold (a t on the bus's edge) or null.
 export function stepBuses(buses, people, dt, ctx) {
-  const stops = [...ctx.places.values()].filter(pl => pl.spots.wait);
+  const allStops = [...ctx.places.values()].filter(pl => pl.spots.wait);
+  const lines = busLines(ctx, buses.map(b => b.id).sort());
   for (const b of buses) {
     const m = b.m;
     m.riders = m.riders || [];
     m.busHold = null;
+    const line = lines.length ? busLineOf(lines, b.id) : null;
+    m.line = line ? line.id : null;
+    const stops = line ? allStops.filter(s => line.stops.includes(s.id)) : allStops;
+    // A bus that has stood still a while on its way (held up at a crossing it cannot get out of) leaves its line's way
+    // for a while and takes another road out, so buses on lines never wait on each other round a block for good
+    if (line && !(m.dwell > 0)) {
+      m.stillT = m.v < 0.05 && !Number.isFinite(m.busHold) ? (m.stillT || 0) + dt : 0;
+      if (m.lineRest > 0) m.lineRest -= dt;
+      else if (m.stillT > 12 && m.commit !== m.edge && m.next) {
+        const outs = m.edge.to.edges.filter(o => o !== m.edge.reverse && o !== m.next);
+        if (outs.length) {
+          const alt = outs[0];
+          m.next = alt; m.next2 = alt.to.edges.find(o => o !== alt.reverse) || alt.reverse || alt;
+          m.lineRest = 30; m.lineSteered = m.edge; m.stillT = 0; m.detours = (m.detours || 0) + 1;
+        }
+      } else steerLine(m, line, ctx);
+    }
     if (m.dwell > 0) {
       m.dwell -= dt;
       m.busHold = m.t;
@@ -1415,6 +1555,7 @@ export function stepBuses(buses, people, dt, ctx) {
     }
     if (!target) { m.busStop = null; continue; }
     m.busStop = target.id;
+    if (line && target.id === line.stops[(m.lineAt || 0) % line.stops.length]) m.lineStop = target.id;
     m.busHold = ts;
     if (Math.abs(m.t - ts) < 0.12 && m.v < 0.05) {
       // Doors open: riders for this stop get off, people waiting here get on
@@ -1427,17 +1568,35 @@ export function stepBuses(buses, people, dt, ctx) {
         r.bus = null; r.rideTo = null; r.goal = null; r.rideMode = null;
         r.x = sp.access[0] + 0.5 + r.ox; r.z = sp.access[1] + 0.5 + r.oz;
         r.visible = true; r.lift = 0; r.state = 'idle'; r.action = 'stand';
+        // Changing buses at the hub (0.88): wait there for the line that goes on
+        if (r.change === target.id && r.onward) {
+          r.change = null; r.changes = (r.changes || 0) + 1;
+          const i = freeSpot(target, 'wait', r.id);
+          if (i >= 0 && goTo(r, target, 'wait', i, ctx)) continue;
+        }
+        r.change = null;
         if (!(r.onward && walkOn(r, ctx, true))) decide(r, ctx, 'wait');
       }
+      if (line && target.id === line.stops[(m.lineAt || 0) % line.stops.length]) { m.lineAt = (m.lineAt || 0) + 1; m.lineGoals = null; m.lineStop = null; }
       const others = stops.filter(s => s.id !== target.id);
       for (const p of people) {
         if (m.riders.length >= BUS_SEATS) break;
         if (p.state !== 'do' || !p.goal || p.goal.place !== target.id || p.goal.act !== 'wait') continue;
+        // On a line (0.88): someone going somewhere takes a bus whose line stops there, or that takes them to the hub to
+        // change; they leave a bus whose line does neither for the next one, unless no line goes there
+        let change = null;
+        if (line && p.onward && !line.stops.includes(p.onward.to)) {
+          const goes = lines.filter(l => l.stops.includes(p.onward.to));
+          if (goes.length && target.id === line.hub) continue;
+          if (goes.length && line.stops.includes(line.hub) && !goes.some(l => l.stops.includes(target.id))) change = line.hub;
+          else if (goes.length) continue;
+        }
         release(p, ctx.places);
         p.goal = null;
         p.state = 'ride'; p.visible = false; p.bus = b.id; p.rideT = 0; p.rideFrom = target.id; p.rideMode = 'bus';
         p.rideTo = others.length ? others[Math.floor(p.rng() * others.length)].id : target.id;
-        if (p.onward) p.rideTo = p.onward.to;
+        if (p.onward) p.rideTo = change || p.onward.to;
+        p.change = change;
         p.rides = { ...p.rides, bus: ((p.rides && p.rides.bus) || 0) + 1 };
         m.riders.push(p.id);
       }
@@ -1707,6 +1866,116 @@ export function admit(p, pl, ctx) {
   p.state = 'inside'; p.visible = false; p.lift = 0; p.care = true;
   p.timer = stay(ctx, 20, 60, 6);
   p.cared = (p.cared || 0) + 1;
+}
+// Lost (0.88): a child out walking stops where they are and looks about, now and then waving, until the police car
+// comes. Nobody comes within `wait` seconds: they find their own way and go on.
+export function getLost(p, ctx, wait) {
+  dropChat(p, ctx);
+  release(p, ctx.places);
+  p.goal = null; p.path = null; p.talk = null; p.with = null; p.onward = null; p.viaRide = null; p.away = null;
+  p.state = 'lost'; p.action = 'stand'; p.lift = 0; p.carry = null; p.visible = true;
+  p.timer = wait; p.lookT = 0;
+  p.lost = (p.lost || 0) + 1;
+}
+// Into the police car: out of sight, riding it as on a bus
+export function pickUpLost(p, id) {
+  p.goal = null; p.state = 'ride'; p.visible = false; p.lift = 0; p.bus = id; p.rideMode = 'police'; p.rideT = 0; p.action = 'stand';
+}
+// Brought home: out of the car at the kerb and in at their own door (or, with no home, on their way)
+export function bringHome(p, pl, ctx) {
+  p.bus = null; p.rideTo = null; p.rideMode = null; p.onward = null; p.goal = null;
+  p.state = 'idle'; p.action = 'stand'; p.lift = 0; p.visible = true; p.broughtHome = (p.broughtHome || 0) + 1;
+  if (pl && pl.spots.home && ctx.walk && goTo(p, pl, 'home', 0, ctx)) return;
+  decide(p, ctx);
+}
+// A knight's rounds (0.88): to the nearest patrol point they have not stood at lately, where they stand a while
+function patrol(p, ctx) {
+  const pts = [...ctx.places.values()].filter(pl => pl.spots.patrol);
+  if (pts.length < 2) return false;
+  p.patrolSeen = (p.patrolSeen || []).filter(id => ctx.places.has(id));
+  if (p.patrolSeen.length >= pts.length - 1) p.patrolSeen = p.patrolSeen.slice(-1);
+  let best = null, bd = Infinity;
+  for (const pl of pts) {
+    if (p.patrolSeen.includes(pl.id)) continue;
+    const i = freeSpot(pl, 'patrol', p.id), d = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+    if (i >= 0 && (d < bd - 1e-9 || (Math.abs(d - bd) <= 1e-9 && pl.id < best[0].id))) { bd = d; best = [pl, i]; }
+  }
+  if (!best || !goTo(p, best[0], 'patrol', best[1], ctx)) return false;
+  p.patrolSeen.push(best[0].id);
+  p.patrols = (p.patrols || 0) + 1;
+  return true;
+}
+
+// Marching (0.88): on weekdays at 9:00 and 15:00 the soldiers at work come out and march in a file behind the first
+// of them to the farthest place the army keeps (two or more soldiers, and such a place more than 4 cells off), halt
+// there in their file, and when the half hour is up go back to what they were doing.
+export const MARCH_AT = [9, 15], MARCH_LONG = 0.5;
+export function createMarch() { return { on: false, slot: null, leader: null, files: [], trail: [], legs: 0, done: 0, marched: [] }; }
+const marchTime = ctx => !ctx.weekend && MARCH_AT.some(h => ctx.hour >= h && ctx.hour < h + MARCH_LONG);
+function marchEnd(mr, ctx) {
+  for (const id of mr.files) {
+    const q = ctx.byId.get(id);
+    if (q && q.state === 'march') { q.state = 'idle'; q.action = 'stand'; q.visible = true; decide(q, ctx); }
+  }
+  const l = ctx.byId.get(mr.leader);
+  if (l) l.marching = false;
+  mr.on = false; mr.files = []; mr.trail = []; mr.leader = null; mr.done++;
+}
+const ARMY = new Set(['barracks', 'guard-post', 'watchtower', 'obstacle-course', 'armory', 'mess-hall', 'helipad', 'field-kitchen', 'radio-mast', 'searchlight']);
+export function stepMarch(mr, people, ctx) {
+  if (mr.on && !marchTime(ctx)) { marchEnd(mr, ctx); return; }
+  const slot = Math.floor((ctx.day || 0) * 24 + ctx.hour);
+  if (!mr.on) {
+    if (!marchTime(ctx) || mr.slot === slot) return;
+    const sol = people.filter(p => p.job === 'soldier' && !p.child && (p.state === 'inside' || p.state === 'do') && p.goal && p.goal.act === 'work').sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (sol.length < 2) return;
+    const lead = sol[0];
+    // To the army place farthest from where they are, through its own way in
+    const army = [...ctx.places.values()].filter(pl => ARMY.has(pl.name) && Object.keys(pl.spots).length);
+    let far = null, fd = -1;
+    for (const pl of army) { const d = Math.hypot(pl.cx - lead.x, pl.cz - lead.z); if (d > fd && d > 4) { fd = d; far = pl; } }
+    if (!far) return;
+    const act = far.spots.work ? 'work' : Object.keys(far.spots)[0];
+    const i = freeSpot(far, act, lead.id);
+    lead.timer = 0;
+    lead.exitAt = lead.state === 'inside' && lead.goal ? (ctx.places.get(lead.goal.place)?.spots[lead.goal.act]?.[lead.goal.i]?.access || null) : null;
+    if (i < 0 || !goTo(lead, far, act, i, ctx)) return;
+    lead.marching = true;
+    mr.slot = slot;
+    mr.on = true; mr.leader = lead.id; mr.trail = [{ x: lead.x, z: lead.z }]; mr.legs++;
+    mr.files = [];
+    for (const q of sol.slice(1)) {
+      release(q, ctx.places);
+      q.goal = null; q.path = null; q.talk = null; q.with = null; q.onward = null;
+      q.state = 'march'; q.action = 'stand'; q.visible = false; q.x = lead.x; q.z = lead.z; q.carry = null;
+      mr.files.push(q.id);
+    }
+    mr.marched = [lead.id, ...mr.files];
+    return;
+  }
+  const lead = ctx.byId.get(mr.leader);
+  if (!lead || !lead.marching) { marchEnd(mr, ctx); return; }
+  const last = mr.trail[mr.trail.length - 1];
+  if (Math.hypot(lead.x - last.x, lead.z - last.z) > 0.08) { mr.trail.push({ x: lead.x, z: lead.z }); if (mr.trail.length > 400) mr.trail.shift(); }
+  // There: the file halts in its row; when the time is up they all go back
+  const there = lead.state !== 'walk';
+  mr.files.forEach((id, k) => {
+    const q = ctx.byId.get(id);
+    if (!q || q.state !== 'march') return;
+    // Each a step and a half behind the one in front, along the way the first one walked
+    let left = (k + 1) * 0.6, px = lead.x, pz = lead.z, ok = false, hx = lead.x, hz = lead.z;
+    for (let j = mr.trail.length - 1; j >= 0; j--) {
+      const d = Math.hypot(mr.trail[j].x - px, mr.trail[j].z - pz);
+      if (d >= left) { const f = left / d; hx = px; hz = pz; px += (mr.trail[j].x - px) * f; pz += (mr.trail[j].z - pz) * f; ok = true; break; }
+      left -= d; hx = px; hz = pz; px = mr.trail[j].x; pz = mr.trail[j].z;
+    }
+    if (!ok) { q.visible = false; return; }
+    const moved = Math.hypot(px - q.x, pz - q.z);
+    if (Math.hypot(hx - px, hz - pz) > 1e-3) q.heading = Math.atan2(hx - px, hz - pz);
+    q.x = px; q.z = pz; q.visible = true;
+    q.action = there || moved < 1e-4 ? 'stand' : 'walk';
+    q.phase = lead.phase;
+  });
 }
 // A house on fire: everyone at home in it comes out
 export function evacuate(placeId, ctx) {

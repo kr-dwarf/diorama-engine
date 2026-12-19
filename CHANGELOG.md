@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.88.0 — happenings in town, bus lines and who goes where
+
+- **A child sits on the seat:** seats are set at a grown-up's hips, so a sitting child sank into a bench. A sitting
+  child is now raised by the difference (`CHILD_SEAT`, 0.11), on benches and in the rooms of the inside view.
+- **Three new vehicles** in the today pack: `police-car@1` (`emergency: 'police'`), `tow-truck@1`
+  (`emergency: 'tow'`) and `moving-truck@1`. The part contract now takes `emergency: 'police'` and `'tow'` too.
+- **A lost child:** with a police car in the scene, now and then in the day a child out walking gets lost and stands
+  looking about. The police car drives to them, takes them in and brings them home, where they walk in at the door.
+  With nobody coming in five minutes they find their own way.
+- **A bus breaks down:** with a tow truck in the scene, now and then a bus breaks down in the middle of a road, pulls
+  over half onto the kerb (traffic passes it) and lets its riders off. The tow truck stops in front of it, hooks it
+  up, tows it along the way it drives to the nearest gas station and leaves it there mended. With no garage it is
+  mended on the spot; with no tow truck coming in five minutes it starts again by itself.
+- **The moving truck:** from 9:00 to 17:00 it goes from house to house and stands in front of each for a while with
+  its roller door up, the ramp down and boxes beside it.
+- **Theme jobs:** a plane waiting on the runway waits up to a minute for the fuel truck, which drives up beside it
+  (or to the terminal where no road comes near) and fills it. On weekdays at 9:00 and 15:00 the soldiers at work march
+  in file behind the first of them to the farthest army place and halt there for the half hour. Knights walk their
+  rounds in the day between the castle tower, the gatehouse, the wall gate, the wizard tower and the other fantasy
+  places. A gondola takes riders between piers like a ferry. A mail carrier starts at the post office, picks up the
+  letters there and comes back every four postboxes.
+- **Bus lines:** with three bus stops or more, the stops are joined into lines. More buses and stops make several
+  lines that meet at the stop nearest the middle (the hub). A bus on a line drives from stop to stop along the shortest
+  way; someone going far takes a bus whose line stops near where they are going, or changes at the hub. A bus that
+  stands too long takes another road out for a while, so buses never wait on each other round a block. Scenes with
+  fewer than three stops keep their buses as before. The person card shows the line someone is riding.
+- **Who goes where:** a **Who goes where** button beside the clock draws arcs from each home to work (blue), school
+  (green) and the shop the person goes to most (orange), and each bus line through its stops (purple). With a
+  person's card open, that person's lines stand out.
+- **News:** a fire, someone taken ill, a lost child and the child home again, a bus broken down and mended, a
+  festival, a birthday party and a moving truck at a house each show a short note at the top of the page; a tap turns
+  the view there. The theme city has two more bus stops, a second bus, a police car, a tow truck, a moving truck and a
+  mail carrier.
+- **Engine:** `happeningsState()`, `loseChild(id?)`, `breakDown(id?)`, `marchState()`, `busLines()`, `setRoutes(on)`,
+  `routes`, `focusRoutes(id)`, `routesState()`, `notices()`, `lookAtCell(x, z)`; a `notice` event on the bus. Every new
+  choice comes from hashes, so scenes without the new vehicles and with fewer than three bus stops run as before.
+
 ## 0.87.0 — festivals, friends and the person card
 
 The first step of people events. Nothing here is saved: a reopened scene starts with the friends it always had.

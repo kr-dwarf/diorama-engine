@@ -29,7 +29,10 @@ test('meta: emergency is fire or medical on a road vehicle, nothing else; the tw
   assert.ok(metaCheck({ ...car, emergency: 'fire' }).ok);
   assert.ok(metaCheck({ ...car, emergency: 'medical' }).ok);
   assert.ok(metaCheck({ ...base, kind: 'mover', speed: 2, emergency: 'fire' }).ok, 'road is the default travel');
-  assert.ok(!metaCheck({ ...car, emergency: 'police' }).ok);
+  // 0.88: a police car ('police') and a tow truck ('tow') answer calls too; anything else is still refused
+  assert.ok(metaCheck({ ...car, emergency: 'police' }).ok);
+  assert.ok(metaCheck({ ...car, emergency: 'tow' }).ok);
+  assert.ok(!metaCheck({ ...car, emergency: 'taxi' }).ok);
   assert.ok(!metaCheck({ ...car, travel: 'air', emergency: 'medical' }).ok, 'not a helicopter');
   assert.ok(!metaCheck({ ...base, emergency: 'fire' }).ok, 'not a static part');
   assert.equal((await mod('fire-engine@2')).meta.emergency, 'fire');

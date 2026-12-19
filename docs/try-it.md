@@ -32,6 +32,10 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 11. **Festival and person card:** open the theme city, press **Festival** beside the clock and play the clock. People
     walk to the park bandstand and the stalls beside it open. In the Look tool tap one of them: a card shows who
     they are; press **Follow** and the view keeps them in the middle until you turn it.
+12. **A child on a bench:** in the theme city, wait until a child sits on a bench. They sit on the seat, not inside it.
+13. **Who goes where and news:** open the theme city, press **Who goes where** beside the clock and play the clock.
+    Arcs join homes to work, school and shops, and purple lines join the bus stops. When a note shows at the top
+    (a festival, a moving truck), tap it: the view goes there.
 
 ## On a computer
 

@@ -149,8 +149,9 @@ export function metaCheck(meta) {
   if (meta.lands !== undefined && (meta.lands !== true || kind !== 'mover' || meta.travel !== 'air')) errs.push('lands: true on a plane (travel air)');
   // convoy (0.58): a road vehicle that keeps with the convoy vehicle in front of it, taking the same turns.
   if (meta.convoy !== undefined && (meta.convoy !== true || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push('convoy: true on a road vehicle (travel road)');
-  // emergency (0.76): a fire engine ('fire') or an ambulance ('medical') that answers calls
-  if (meta.emergency !== undefined && (!['fire', 'medical'].includes(meta.emergency) || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push("emergency: 'fire' or 'medical' on a road vehicle (travel road)");
+  // emergency (0.76): a fire engine ('fire') or an ambulance ('medical') that answers calls; 0.88 adds a police car
+  // ('police', for a lost child) and a tow truck ('tow', for a bus that broke down)
+  if (meta.emergency !== undefined && (!['fire', 'medical', 'police', 'tow'].includes(meta.emergency) || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push("emergency: 'fire', 'medical', 'police' or 'tow' on a road vehicle (travel road)");
   // rooms (0.85): where people who are inside show when the insides are seen: up to 24 spots { x, y, z, pose, face }
   // in the part's own frame, inside its cells and under its height. Static parts only.
   if (meta.rooms !== undefined) {

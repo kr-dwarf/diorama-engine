@@ -139,7 +139,7 @@ const NEAR_BASE = 20;   // between calls, a vehicle farther than this from its b
 
 // The shortest way from the end of edge `from` to an edge in `goals` (a Set), as the list of edges to drive,
 // or null. Turning round only at dead ends, as the movers do.
-function routeTo(from, goals) {
+export function routeTo(from, goals) {
   const dist = new Map(), back = new Map(), heap = [];
   const push = (e, d) => { heap.push([d, e]); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let k = i; if (l < heap.length && heap[l][0] < heap[k][0]) k = l; if (r < heap.length && heap[r][0] < heap[k][0]) k = r; if (k === i) break; [heap[i], heap[k]] = [heap[k], heap[i]]; i = k; } } return top; };
@@ -167,7 +167,7 @@ const BRAKE = 3.5;
 
 // Drive toward `to`: once on each road, set the turns at its end along the shortest way. Returns the t on this
 // edge to stop at, or null while not yet beside it.
-function drive(m, to, edges, stop) {
+export function drive(m, to, edges, stop) {
   if (!m.goals || m.goalsFor !== to) { m.goals = stopEdges(edges, to); m.goalsFor = to; m.steered = null; }
   const s = dropAlong(m.edge, to, true);
   if (stop && s !== null && (m.callAt === to || s - m.t > (m.v * m.v) / (2 * BRAKE) + 0.15)) { m.callAt = to; return s; }

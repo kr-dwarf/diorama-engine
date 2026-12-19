@@ -186,6 +186,41 @@ function showInside(on) {
 $('inside').onclick = () => showInside(!engine.inside);
 i18n.onChange(() => showInside(engine.inside));
 
+// Who goes where (0.88): lines from homes to work, school and shops, and the bus lines; with a person's card open,
+// that person's lines stand out
+function showRoutes(on) {
+  engine.setRoutes(on);
+  if (on && personId) engine.focusRoutes(personId);
+  $('routes').setAttribute('aria-pressed', String(on));
+  $('routes').classList.toggle('on', on);
+  $('routes').textContent = t(on ? 'routes.hide' : 'routes.show');
+}
+$('routes').onclick = () => { const on = !engine.routes; showRoutes(on); if (on) toast(t('toast.routes')); };
+i18n.onChange(() => showRoutes(engine.routes));
+
+// News (0.88): a short note at the top for each thing that happens; a tap turns the view there, and each goes by
+// itself after a while. At most three show at once.
+const NOTICE_SHOW = 9000;
+function addNotice(n) {
+  const box = $('notices');
+  const el = document.createElement('div');
+  el.className = `notice ${n.kind}`;
+  el.setAttribute('role', 'button');
+  el.tabIndex = 0;
+  el.title = t('notice.go');
+  const dot = document.createElement('span'); dot.className = 'dot';
+  const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = t('notice.' + n.kind);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', t('notice.close'));
+  el.append(dot, txt, x);
+  const go = () => { stopFollow(); engine.lookAtCell(n.x, n.z); el.remove(); };
+  el.onclick = e => { if (e.target === x) { el.remove(); return; } go(); };
+  el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  box.append(el);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => el.remove(), NOTICE_SHOW);
+}
+engine.bus.on('notice', addNotice);
+
 // Festivals (0.87): the button shows only where a bandstand stands, and lights up while a festival is on
 function showFestival() {
   const f = engine.ground ? engine.festivalState() : { places: 0, on: false };
@@ -227,6 +262,7 @@ function personFacts(p) {
   let now = doing[what] || doing.idle || '';
   if (p.state === 'walk' && p.act && doing[p.act === 'home' && p.place && p.home && p.place.id !== p.home.id ? 'guest' : p.act]) now = t('person.walkTo', doing[p.act === 'home' && p.place && p.home && p.place.id !== p.home.id ? 'guest' : p.act]);
   add('person.now', now);
+  if (p.busLine) add('person.line', t('person.lineN', p.busLine));
   return rows;
 }
 function showPerson(id) {
@@ -246,8 +282,10 @@ function showPerson(id) {
   $('pc-follow').textContent = t(on ? 'person.unfollow' : 'person.follow');
   $('pc-follow').setAttribute('aria-pressed', String(on));
   $('person-card').hidden = false;
+  // With the lines of who goes where on, only this person's stand out (0.88)
+  if (engine.routes) engine.focusRoutes(id);
 }
-function hidePerson() { personId = null; $('person-card').hidden = true; }
+function hidePerson() { personId = null; $('person-card').hidden = true; if (engine.routes) engine.focusRoutes(null); }
 function stopFollow() { followId = null; if (followTimer) { clearInterval(followTimer); followTimer = null; } if (personId) showPerson(personId); }
 function follow(id) {
   stopFollow();
@@ -1173,6 +1211,7 @@ $('demo').onclick = async () => {
 
 async function openScene(scene) {
   const r = await engine.loadScene(scene);
+  $('notices').innerHTML = '';
   $('w').value = engine.ground.width;
   $('d').value = engine.ground.depth;
   showPower(engine.weather.intensity);

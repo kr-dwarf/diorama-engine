@@ -544,11 +544,13 @@
   "knight@1": "13de0a380905f822c5216b0fec1e17702411fd535e631b5f1c04d50af936655a",
   "leaning-tower@1": "2f147f2badd915cd0a2a3d73f239eee882c15c0b8c21f9118497dca3c6ec1c5b",
   "library@1": "36d22dd9fcd6978dab1e730ed91592357ae08f7922516e2e75fc51d1af38f43d",
+  "mail-carrier@1": "b0dd7d6831522663415a27656c02ede95215a2ef44a4e561019a135e77513d8d",
   "maple-tree@1": "4fc92dfa3395633a79fbbdaaf8197b143f676e4a904da4275126f91f5da3abe5",
   "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
   "medic@1": "c824afa026d482e919fa0e08b8716ac05bb33a3c775a0ded6d89fd9c02681a8c",
   "mess-hall@1": "2489a975c02a428368008aaf823d45f9940dcd67fc6578f574f69b116133b197",
   "military-truck@2": "58e46561dd64aab8c1ef9336a5ec3a68f208aaa6c4cb3ce328fed2ad0862e4f4",
+  "moving-truck@1": "c195331e6c716002853c3e0c946ee9a50be09fc721ccd66596fd96ee535577d5",
   "museum@1": "bf333f747aa9d7d8dd3ab5f06f117d226d43d72d264e7f93e0ac7a71c4371a77",
   "mushroom-house@1": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
   "noise-barrier@2": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
@@ -561,6 +563,7 @@
   "pilot@1": "4033efe43236fb77d75d9dc751ccaf8589dd0d4e61224bb0f42e0a57ce094061",
   "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
   "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
+  "police-car@1": "aa886f2cb56440fd78c08418285fdad7a2dc16c7b1bf36615923f70a4d2be244",
   "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
   "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
   "potion-stall@1": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
@@ -590,6 +593,7 @@
   "teacher@1": "81a9f0be7b3607ac63eee63e83f377e729d1553df103245733ab0ea1cf1c04e7",
   "torch-statue@1": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
   "tour-guide@1": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f",
+  "tow-truck@1": "c7ba88565429458f292b51629efa63660f0aed874cad7541be0b675b1f5f6bbf",
   "traffic-cones@1": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
   "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
   "tree-house@1": "e25c1dcec83f5b4ef817a30b3bc8decf19310b4082a711171b497ee02b9aa613",
@@ -2429,6 +2433,36 @@
    ],
    "rotate": 0,
    "params": {}
+  },
+  {
+   "id": "bus-stop-223",
+   "part": "bus-stop@2",
+   "at": [
+    14,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-228",
+   "part": "bus-stop@2",
+   "at": [
+    56,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-229",
+   "part": "bus-stop@2",
+   "at": [
+    44,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
   }
  ],
  "movers": [
@@ -2762,6 +2796,51 @@
    "at": [
     10,
     20
+   ],
+   "params": {}
+  },
+  {
+   "id": "bus-basic-230",
+   "part": "bus-basic@2",
+   "at": [
+    41.5,
+    8
+   ],
+   "params": {}
+  },
+  {
+   "id": "police-car-231",
+   "part": "police-car@1",
+   "at": [
+    21.5,
+    40
+   ],
+   "params": {}
+  },
+  {
+   "id": "tow-truck-232",
+   "part": "tow-truck@1",
+   "at": [
+    0.5,
+    10
+   ],
+   "params": {}
+  },
+  {
+   "id": "moving-truck-233",
+   "part": "moving-truck@1",
+   "at": [
+    61.5,
+    38
+   ],
+   "params": {}
+  },
+  {
+   "id": "mail-carrier-234",
+   "part": "mail-carrier@1",
+   "at": [
+    37,
+    37.5
    ],
    "params": {}
   }

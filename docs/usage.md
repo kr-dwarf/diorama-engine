@@ -600,6 +600,17 @@ A short tour of what changed for someone using the page. The full list is in `CH
 - In the **Look** tool, tap a person to see their card: name, home, work, friends, family, birthday, their day and
   what they are doing. **Follow** keeps them in view; turning the view yourself stops it.
 
+### Happenings, bus lines and who goes where (0.88)
+
+- With a **police car** in the scene a child now and then gets lost and is brought home; with a **tow truck**, a bus
+  now and then breaks down and is towed to the gas station; a **moving truck** stops at house after house in the day.
+- The **fuel truck** fills a plane waiting on the runway, soldiers **march** at 9:00 and 15:00 on weekdays, knights
+  walk their **rounds**, a **gondola** takes riders, and the **mail carrier** starts at the post office.
+- With three bus stops or more, buses run on **lines**; with several lines, people change at the hub.
+- **Who goes where**, beside the clock, draws lines from homes to work (blue), school (green) and shops (orange), and
+  the bus lines (purple). Open a person's card to see only their lines stand out.
+- Things that happen show a short note at the top; tap it to go there.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests
