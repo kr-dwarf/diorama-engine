@@ -300,6 +300,11 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* Who goes where (0.88), beside the clock */
 .row.time .routes { flex: none; white-space: nowrap; }
 .row.time .routes.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+/* 0.91: the clock, the play button and the time slider share the first line; See inside, Festival and Who goes where
+   each have a line of their own under it, so they never sit on the clock or run off the edge on a phone */
+.row.time { flex-wrap: wrap; }
+.row.time #slider { order: 1; }
+.row.time .inside, .row.time .festival, .row.time .routes { order: 2; flex: 1 1 100%; }
 /* News (0.88): short notes at the top; a tap goes there */
 .notices { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px;
   z-index: 7; pointer-events: none; width: min(360px, calc(100vw - 24px)); }

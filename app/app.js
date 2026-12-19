@@ -1488,23 +1488,11 @@ async function renderReports() {
   }
 }
 
-// Count line and autosave on every change
+// Autosave on every change. 0.91: the line listing what the scene holds is gone from Ground and examples (on a phone
+// it ran one letter to a line); this still gives the scene to save
 function updateCount() {
   if (!engine.ground) return null;
   const sc = engine.serialize();
-  const list = [...sc.parts, ...sc.movers];
-  const used = [...new Set(list.map(x => x.part))];
-  const counts = used.map(ref => t('count', partName(ref), list.filter(x => x.part === ref).length, i18n.unit(ref)));
-  const broken = engine.brokenList().length;
-  const hills = engine.ground.hills.length;
-  const roads = sc.ground.roads.length;
-  const rails = (sc.ground.rails || []).length;
-  $('count').textContent = (counts.join(' · ') || t('count.none'))
-    + (roads ? ` · ${t('count.roads', roads)}` : '')
-    + (rails ? ` · ${t('count.rails', rails)}` : '')
-    + (hills ? ` · ${t('count.hills', hills)}` : '')
-    + (sc.ground.terrain && sc.ground.terrain.mountains.length ? ` · ${t('count.mountains', sc.ground.terrain.mountains.length)}` : '')
-    + (broken ? ` · ${t('count.broken', broken)}` : '');
   return sc;
 }
 let repTimer = 0;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.91.0 — phone fixes from 0.90
+
+- **Clock row:** See inside, Festival and Who goes where each have a line of their own under the clock. On a phone
+  they sat on the clock and ran off the right edge.
+- **No list under Ground and examples:** the line that listed every kind of part in the scene is gone. On a phone a
+  big example's list ran one letter to a line.
+
 ## 0.90.0 — bigger examples
 
 - **Five theme examples grown to 64 x 48:** the airport, the army base, the fantasy glade, the world square and the city
