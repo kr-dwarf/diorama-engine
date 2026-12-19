@@ -32,7 +32,8 @@ import { createWeather } from '../systems/weather.js';
 import { planDetails, createDetails } from '../systems/details.js';
 import { isDelivery, stepDeliveries, isEmergency, createEvents, stepEvents, startFire, takeIll } from '../systems/events.js';
 import { createFireLook } from '../systems/firelook.js';
-import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether, stepTrainRiders, stepFerryCalls, stepFlights, pierLandings, isFerry } from '../systems/people.js';
+import { doesOf, jobsOf, isBus, buildPlaces, makeWalk, WALK_KIND, createPerson, stepPerson, personPose, stepBuses, dropRiders, nearestWalkable, pedestrianHold, releasePerson, dayOf, stepTogether, stepTrainRiders, stepFerryCalls, stepFlights, pierLandings, isFerry, createSocial, socialNow, relationsOf, birthdayOf, YEAR_DAYS } from '../systems/people.js';
+import { createPartyLook } from '../systems/partylook.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
 import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
@@ -84,6 +85,7 @@ export function createEngine(canvas, opts = {}) {
 
   const bus = createBus();
   bus.state.inside = false; // 0.85: the insides of buildings are hidden until setInside(true)
+  bus.state.festival = false; // 0.87: on while a festival is on
   const palette = createPalette(THREE);
   const sky = createSky(THREE, scene);
   if (light) sky.setShadowMapSize(1024);
@@ -136,6 +138,11 @@ export function createEngine(canvas, opts = {}) {
   let events = createEvents();
   const fireLook = createFireLook(THREE);
   world.add(fireLook.group);
+  // Festivals, friends and birthdays (0.87): friends made on the way, a festival opened by hand, and party balloons;
+  // none of it is saved
+  let social = createSocial(), festivalUntil = null, festKey = -1, festPlaces = 0;
+  const partyLook = createPartyLook(THREE);
+  world.add(partyLook.group);
   bus.on('season', v => details.react({ season: v }));
   bus.on('weather', v => details.react({ weather: v }));
   bus.on('dayPhase', v => { details.react({ phase: v }); roadStructures.react(v); });
@@ -1356,7 +1363,39 @@ export function createEngine(canvas, opts = {}) {
       // Riding (0.74): trains, ferries and planes that land carry people too
       trains: [...movers.values()].filter(mv => mv.travel === 'rail').length, boats: [...movers.values()].filter(mv => mv.travel === 'water' && isFerry(mv.mod.meta)).length,
       planes: [...movers.values()].filter(mv => mv.travel === 'air' && mv.m.lands).length,
+      // Festivals and friends (0.87)
+      social, festival: festivalOn(),
     };
+  }
+  // Festivals (0.87): how many places hold one (a bandstand), counted again when the parts change
+  function festivalPlaceCount() {
+    const key = instances.size * 7919 + (peopleWorld ? peopleWorld.ver : 0);
+    if (key !== festKey) { festKey = key; festPlaces = [...instances.values()].filter(i => i.mod && !i.broken && doesOf(i.mod.meta).includes('festival')).length; }
+    return festPlaces;
+  }
+  const wetNow = () => (weather.type === 'rain' || weather.type === 'snow' || weather.type === 'fog') && weather.intensity >= 0.25;
+  // On at weekend evenings from 17:00 to 21:30 when it is dry, or until 22:00 on the day one was opened by hand
+  function festivalOn() {
+    if (!clock || !festivalPlaceCount() || wetNow()) return false;
+    const h = clock.time, d = clock.day;
+    if (festivalUntil && d === festivalUntil.day && h < festivalUntil.hour) return true;
+    return !!clock.weekend && h >= 17 && h < 21.5;
+  }
+  // Birthday parties (0.87): balloons above a house while its person has friends over
+  function socialCtx() { return { day: clock ? clock.day : 0, hour: clock ? clock.time : 12, weekend: clock ? clock.weekend : false, season: season ? season.current : 'summer', lead: 0, social }; }
+  function showParties(now) {
+    const h = clock ? clock.time : 12;
+    const list = [];
+    if (peopleWorld && h >= 17.5 && h < 21) {
+      for (const pt of socialNow(personList().map(mv => mv.m), socialCtx()).parties) {
+        const inst = instances.get(pt.place);
+        if (!inst || !ground) continue;
+        const x = inst.entry.at[0] + inst.fw / 2, z = inst.entry.at[1] + inst.fd / 2;
+        list.push({ id: pt.place, x, y: ground.heightAt(x, z) + (inst.mod && inst.mod.meta ? inst.mod.meta.maxHeight : 1) * 0.8, z });
+      }
+    }
+    partyLook.sync(list);
+    partyLook.tick(now);
   }
   // One fixed step of every mover. The pose before and after the step is kept so the screen
   // can draw movers part way between them (frame rates above or below the step rate stay smooth).
@@ -1548,6 +1587,9 @@ export function createEngine(canvas, opts = {}) {
     peopleDirty = true;
     events = createEvents();
     fireLook.clear();
+    social = createSocial(); festivalUntil = null; festKey = -1;
+    partyLook.clear();
+    if (bus.state.festival) bus.emit('festival', false);
     sharedRng = streamFor(data.seed, 'movers');
     weather.setRng(streamFor(data.seed, 'weather'));
     rebuildRoads();
@@ -2244,6 +2286,10 @@ export function createEngine(canvas, opts = {}) {
     const now = (count + 1) * dt;
     batcher.tick(dt, now);
     if (events.fires.size || fireLook.count) showFires(now);
+    // Festivals and parties (0.87): parts that listen to 'festival' light up, and balloons go up over a party
+    const fest = festivalOn();
+    if (fest !== !!bus.state.festival) { bus.emit('festival', fest); shadowDirty = true; }
+    if (count % 30 === 0 || partyLook.count) showParties(now);
     if (prof) t = lap('batchTick', t);
     for (const inst of [...instances.values(), ...movers.values()]) {
       if (inst.mod && !inst.broken && !inst.batch && typeof inst.mod.tick === 'function') {
@@ -3233,6 +3279,55 @@ export function createEngine(canvas, opts = {}) {
     // See inside (0.85): lifts the roofs of parts that listen to 'inside' and shows the people in their rooms.
     // Only the picture changes, so it is not part of a replay or a scene file.
     setInside(on) { bus.emit('inside', !!on); shadowDirty = true; idle.poke(); return !!on; },
+    // Festivals (0.87): open one now, until 22:00 today (only where a bandstand or other festival place stands)
+    startFestival() {
+      if (!clock || !festivalPlaceCount()) return null;
+      festivalUntil = { day: clock.day, hour: 22 };
+      if (clock.time >= 22) festivalUntil = null;
+      idle.poke();
+      return festivalUntil ? { ...festivalUntil } : null;
+    },
+    stopFestival() { festivalUntil = null; idle.poke(); return true; },
+    festivalState() {
+      const sn = peopleWorld ? socialNow(personList().map(mv => mv.m), socialCtx()) : { festival: [], parties: [], visits: [] };
+      return { on: festivalOn(), places: festivalPlaceCount(), opened: festivalUntil ? { ...festivalUntil } : null, people: sn.festival };
+    },
+    // Friends made on the way, birthday parties and visits (0.87)
+    socialState() {
+      const sn = peopleWorld ? socialNow(personList().map(mv => mv.m), socialCtx()) : { festival: [], parties: [], visits: [] };
+      return { made: [...social.made].sort(), log: social.log.map(e => ({ ...e })), passes: social.passes.size, parties: sn.parties, visits: sn.visits };
+    },
+    // One person, for the person card (0.87): who they are, who they know and their day
+    personInfo(id) {
+      const mv = movers.get(id);
+      if (!mv || mv.travel !== 'foot' || !ground) return null;
+      const p = mv.m, c = peopleCtx(0);
+      const partOf = pid => { const i = pid && instances.get(pid); return i ? { id: pid, part: i.entry.part } : null; };
+      const rel = relationsOf(p, c);
+      const day = clock ? clock.day : 0, b = birthdayOf(p);
+      return {
+        id, part: mv.entry.part, child: !!p.child, job: p.job || null,
+        home: partOf(p.home), work: partOf(p.lastWork), visiting: p.state === 'inside' && p.goal && p.goal.act === 'home' && p.goal.place !== p.home ? partOf(p.goal.place) : null,
+        state: p.state, act: p.goal ? p.goal.act : null, place: p.goal ? partOf(p.goal.place) : null, visible: !!p.visible,
+        family: rel.family, workmates: rel.work, friends: rel.friends,
+        birthday: { day: b, inDays: ((b - (day % YEAR_DAYS)) + YEAR_DAYS) % YEAR_DAYS, every: YEAR_DAYS },
+        today: dayOf(p, c), weekend: !!c.weekend,
+      };
+    },
+    // The person under a screen point, or the nearest one within a cell of where it meets the ground (0.87)
+    personAt(clientX, clientY) {
+      const mid = pickMover(clientX, clientY);
+      if (mid && movers.get(mid) && movers.get(mid).travel === 'foot') return mid;
+      const g = pick(clientX, clientY);
+      if (!g) return null;
+      let best = null, bd = 0.9;
+      for (const mv of personList()) {
+        if (!mv.m.visible) continue;
+        const d = Math.hypot(mv.m.x - g.gx, mv.m.z - g.gz);
+        if (d < bd) { bd = d; best = mv.entry.id; }
+      }
+      return best;
+    },
     get inside() { return !!bus.state.inside; },
     shapeHill: api.shapeHill, setTerrain: api.setTerrain, addMountain: api.addMountain, removeMountainAt: api.removeMountainAt,
     clearMountains: api.clearMountains, setSea: api.setSea, paintWater: api.paintWater, flatten: api.flatten, setLand: api.setLand,

@@ -11,6 +11,7 @@ import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/reco
 import { packShare, unpackShare, LONG_LINK } from '../engine/video/share.js';
 import { createPartsUI, setName } from './parts-ui.js';
 import { createThumbs } from './thumbs.js';
+import { hashString } from '../engine/core/rng.js';
 import { createSlots, keepPrevious, readPrevious, sceneFileName, sameCell, cellsBetween } from './myscenes.js';
 
 const $ = id => document.getElementById(id);
@@ -184,6 +185,90 @@ function showInside(on) {
 }
 $('inside').onclick = () => showInside(!engine.inside);
 i18n.onChange(() => showInside(engine.inside));
+
+// Festivals (0.87): the button shows only where a bandstand stands, and lights up while a festival is on
+function showFestival() {
+  const f = engine.ground ? engine.festivalState() : { places: 0, on: false };
+  $('festival').hidden = !f.places;
+  $('festival').classList.toggle('on', !!f.on);
+  $('festival').setAttribute('aria-pressed', String(!!f.on));
+  $('festival').textContent = t(f.on ? 'festival.on' : 'festival.open');
+}
+engine.bus.on('festival', showFestival);
+i18n.onChange(showFestival);
+$('festival').onclick = () => {
+  const r = engine.startFestival();
+  toast(t(r ? 'toast.festival' : 'toast.festivalNone'));
+  if (r && !engine.clock.playing) engine.clock.play();
+  showFestival();
+};
+
+// The person card (0.87): tap a person in the Look tool to see who they are; Follow keeps them in view
+let personId = null, followId = null, followTimer = null;
+const personName = id => { const names = t('person.names'); return Array.isArray(names) ? names[hashString(`name|${id}`) % names.length] : id; };
+const hm = h => formatHM(((h % 24) + 24) % 24);
+function personFacts(p) {
+  const rows = [];
+  const add = (k, v) => rows.push([t(k), v]);
+  add('person.home', p.home ? partName(p.home.part) : t('person.noHome'));
+  if (p.child) add('person.job', t('person.child'));
+  else add('person.job', p.job ? t('job.' + p.job) + (p.work ? ` · ${partName(p.work.part)}` : '') : t('person.noJob'));
+  const friends = p.friends.slice(0, 5).map(f => personName(f.id) + (f.made ? ` ${t('person.newFriend')}` : ''));
+  add('person.friends', friends.length ? friends.join(', ') + (p.friends.length > 5 ? ' …' : '') : t('person.noFriends'));
+  if (p.family.length) add('person.family', t('person.familyN', p.family.length));
+  if (p.workmates.length) add('person.workmates', t('person.workN', p.workmates.length));
+  add('person.birthday', p.birthday.inDays === 0 ? t('person.birthdayToday') : t('person.inDays', p.birthday.inDays));
+  const day = [t('person.day', hm(p.today.wake), hm(p.today.back))];
+  if (p.today.works) day.push(t('person.work', hm(p.today.workFrom), hm(p.today.workTo)));
+  if (p.today.lunch) day.push(t('person.lunch', hm(p.today.lunch)));
+  add('person.today', day.join(', '));
+  const doing = t('person.doing') || {};
+  const what = p.visiting ? 'guest' : p.state === 'walk' ? 'walk' : p.state === 'inside' || p.state === 'do' ? p.act : p.state;
+  let now = doing[what] || doing.idle || '';
+  if (p.state === 'walk' && p.act && doing[p.act === 'home' && p.place && p.home && p.place.id !== p.home.id ? 'guest' : p.act]) now = t('person.walkTo', doing[p.act === 'home' && p.place && p.home && p.place.id !== p.home.id ? 'guest' : p.act]);
+  add('person.now', now);
+  return rows;
+}
+function showPerson(id) {
+  const p = id && engine.personInfo(id);
+  if (!p) { hidePerson(); return; }
+  personId = id;
+  $('pc-name').textContent = personName(id);
+  $('pc-kind').textContent = partName(p.part);
+  const dl = $('pc-facts');
+  dl.innerHTML = '';
+  for (const [k, v] of personFacts(p)) {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  const on = followId === id;
+  $('pc-follow').textContent = t(on ? 'person.unfollow' : 'person.follow');
+  $('pc-follow').setAttribute('aria-pressed', String(on));
+  $('person-card').hidden = false;
+}
+function hidePerson() { personId = null; $('person-card').hidden = true; }
+function stopFollow() { followId = null; if (followTimer) { clearInterval(followTimer); followTimer = null; } if (personId) showPerson(personId); }
+function follow(id) {
+  stopFollow();
+  followId = id;
+  let n = 0;
+  followTimer = setInterval(() => {
+    const tr = followId && engine.track(followId), v = engine.view();
+    if (!tr || !v) { stopFollow(); return; }
+    // Keep the same angle and distance, moved so the person stays in the middle
+    const dx = tr.x - v.look[0], dy = tr.y - v.look[1], dz = tr.z - v.look[2];
+    engine.setView({ pos: [v.pos[0] + dx, v.pos[1] + dy, v.pos[2] + dz], look: [tr.x, tr.y, tr.z], fov: v.fov });
+    if (personId && ++n % 20 === 0) showPerson(personId);
+  }, 50);
+  showPerson(id);
+  toast(t('toast.following'));
+}
+$('pc-follow').onclick = () => { if (followId === personId) stopFollow(); else if (personId) follow(personId); };
+$('pc-close').onclick = () => { stopFollow(); hidePerson(); };
+engine.onCameraStart(() => { if (followId) stopFollow(); });
+setInterval(() => { if (personId && !followId && !$('person-card').hidden) showPerson(personId); }, 1000);
+i18n.onChange(() => { if (personId) showPerson(personId); });
 engine.bus.on('clockPlaying', on => {
   $('ico-play').classList.toggle('off', on); $('ico-pause').classList.toggle('off', !on);
   $('play').setAttribute('aria-label', t(on ? 'aria.pause' : 'aria.play'));
@@ -885,7 +970,13 @@ canvas.addEventListener('pointerup', async e => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
-  if (moved > 6 || tool === 'look') return;
+  if (moved > 6) return;
+  // The Look tool: a tap on a person shows who they are (0.87)
+  if (tool === 'look') {
+    const id = engine.personAt(e.clientX, e.clientY);
+    if (id) showPerson(id); else if (personId && !followId) hidePerson();
+    return;
+  }
   // a drag tool's taps are strokes (0.80), and the right button only turns the view
   if (dragWanted() || (engine.dragTool && e.button === 2)) return;
   if (tool === 'place' && setName(current)) {
@@ -1087,6 +1178,7 @@ async function openScene(scene) {
   showPower(engine.weather.intensity);
   showTerrain();
   stopEditing();
+  stopFollow(); hidePerson(); showFestival();
   if (r.skipped) toast(t('toast.skipped', r.skipped));
   parts.checkTrust();
   renderReports();

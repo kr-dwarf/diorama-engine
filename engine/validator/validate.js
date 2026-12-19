@@ -5,7 +5,7 @@ import { sha256Hex } from '../core/hash.js';
 import { SIZE_AS } from '../core/sizes.js';
 
 // inside (0.85): true while the page shows the insides of buildings (roofs lifted), false otherwise
-export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic', 'inside'];
+export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic', 'inside', 'festival'];
 // What a person can be doing at a room spot (meta.rooms, 0.85)
 export const ROOM_POSES = ['stand', 'sit', 'work'];
 export const KINDS = ['static', 'mover'];
@@ -260,7 +260,9 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
         for (const x of ['green', 'yellow', 'red']) for (const z of ['green', 'yellow', 'red']) mod.react(obj, { traffic: { x, z } });
         mod.react(obj, { inside: true });
         mod.react(obj, { inside: false });
-        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' }, inside: true });
+        mod.react(obj, { festival: true });
+        mod.react(obj, { festival: false });
+        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' }, inside: true, festival: true });
       }
       if (typeof mod.tick === 'function') for (let i = 0; i < 10; i++) mod.tick(obj, 1 / 60, i / 60);
       // People: every pose, holding each thing, must stay inside the cell and under the height limit
@@ -302,7 +304,7 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
     checks.push({ id: 'height', label: 'Height limit', ok: true, detail: `tallest ${worstH.toFixed(2)} (allowed ${m.maxHeight})` });
     checks.push({ id: 'floating', label: 'No floating pieces', ok: true, detail: 'every piece touches the ground or another piece' });
     checks.push({ id: 'budget', label: 'Triangle budget', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
-    checks.push({ id: 'react', label: 'Signal reactions', ok: true, detail: typeof mod.react === 'function' ? '4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs, inside on and off: no errors' : 'no react (does not react)' });
+    checks.push({ id: 'react', label: 'Signal reactions', ok: true, detail: typeof mod.react === 'function' ? '4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs, inside and festival on and off: no errors' : 'no react (does not react)' });
     checks.push({ id: 'builds', label: 'Repeated builds', ok: true, detail: opts.light ? 'released part matching its manifest: one build with the defaults (the full 9 ran when it was released)' : `3 param sets × 3 seeds, all ${runs.length} passed` });
   } catch (e) {
     checks.push({ id: 'sandbox', label: 'Sandbox run', ok: false, detail: String(e && e.message || e) });

@@ -29,6 +29,9 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 10. **See inside:** open the small town, run the clock to the evening and press **See inside** beside the clock.
     Roofs lift off the houses, the shop and the school; people who went in sit on beds and at tables. Press it again
     (it now says **Roofs on**): the roofs come back and the people go out of sight.
+11. **Festival and person card:** open the theme city, press **Festival** beside the clock and play the clock. People
+    walk to the park bandstand and the stalls beside it open. In the Look tool tap one of them: a card shows who
+    they are; press **Follow** and the view keeps them in the middle until you turn it.
 
 ## On a computer
 

@@ -513,6 +513,8 @@
   "fairy-ring@1": "d97a4216d2ed1ea0731bbe4b9c916cfc7930520a31e92249894faedfe6d31e6a",
   "fence-gate@1": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
   "fence@2": "b26c06e1a6f6f503922a8aa467d69f97998529ae730566026be2ffcbb78ba4ce",
+  "festival-lights@1": "67de863ea3bdabaa879a9dd50636ee13f87b9039ef192bd1fde04be4cf03b362",
+  "festival-stall@1": "c91fdf4e416988e366357288c0264ab64922831a4b8f0e30c27854b93cd78c7e",
   "field-kitchen@1": "7aacda7ac36cdc918a8be3c40a4b48cdad175cd437910c04c557f708b3ba8be2",
   "field-tent@1": "0de9dfd7728d0ead290303d4ea540696de0fe5564eaf6cb053e580c8ce288b9e",
   "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
@@ -1763,7 +1765,53 @@
    "params": {}
   },
   {
-   "id": "adobe-house-117",
+   "id": "festival-stall-117",
+   "part": "festival-stall@1",
+   "at": [
+    32,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "treats": 0
+   }
+  },
+  {
+   "id": "festival-lights-118",
+   "part": "festival-lights@1",
+   "at": [
+    34,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "festival-stall-119",
+   "part": "festival-stall@1",
+   "at": [
+    36,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "treats": 1
+   }
+  },
+  {
+   "id": "festival-stall-120",
+   "part": "festival-stall@1",
+   "at": [
+    37,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "treats": 2
+   }
+  },
+  {
+   "id": "adobe-house-121",
    "part": "adobe-house@1",
    "at": [
     46,
@@ -1773,7 +1821,7 @@
    "params": {}
   },
   {
-   "id": "yurt-118",
+   "id": "yurt-122",
    "part": "yurt@1",
    "at": [
     48,
@@ -1783,7 +1831,7 @@
    "params": {}
   },
   {
-   "id": "stilt-house-119",
+   "id": "stilt-house-123",
    "part": "stilt-house@1",
    "at": [
     50,
@@ -1793,7 +1841,7 @@
    "params": {}
   },
   {
-   "id": "tea-house-120",
+   "id": "tea-house-124",
    "part": "tea-house@1",
    "at": [
     52,
@@ -1803,7 +1851,7 @@
    "params": {}
   },
   {
-   "id": "shrine-gate-121",
+   "id": "shrine-gate-125",
    "part": "shrine-gate@1",
    "at": [
     54,
@@ -1813,7 +1861,7 @@
    "params": {}
   },
   {
-   "id": "well-122",
+   "id": "well-126",
    "part": "well@1",
    "at": [
     54,
@@ -1823,7 +1871,7 @@
    "params": {}
   },
   {
-   "id": "camel-123",
+   "id": "camel-127",
    "part": "camel@1",
    "at": [
     55,
@@ -1833,7 +1881,7 @@
    "params": {}
   },
   {
-   "id": "spice-stall-124",
+   "id": "spice-stall-128",
    "part": "spice-stall@1",
    "at": [
     46,
@@ -1843,7 +1891,7 @@
    "params": {}
   },
   {
-   "id": "market-stall-125",
+   "id": "market-stall-129",
    "part": "market-stall@1",
    "at": [
     47,
@@ -1853,7 +1901,7 @@
    "params": {}
   },
   {
-   "id": "spice-stall-126",
+   "id": "spice-stall-130",
    "part": "spice-stall@1",
    "at": [
     49,
@@ -1863,7 +1911,7 @@
    "params": {}
   },
   {
-   "id": "palm-tree-127",
+   "id": "palm-tree-131",
    "part": "palm-tree@1",
    "at": [
     50,
@@ -1873,7 +1921,7 @@
    "params": {}
   },
   {
-   "id": "cherry-tree-128",
+   "id": "cherry-tree-132",
    "part": "cherry-tree@1",
    "at": [
     52,
@@ -1883,7 +1931,7 @@
    "params": {}
   },
   {
-   "id": "bench-129",
+   "id": "bench-133",
    "part": "bench@2",
    "at": [
     54,
@@ -1893,7 +1941,7 @@
    "params": {}
   },
   {
-   "id": "streetlamp-130",
+   "id": "streetlamp-134",
    "part": "streetlamp@2",
    "at": [
     55,
@@ -1903,7 +1951,7 @@
    "params": {}
   },
   {
-   "id": "yurt-131",
+   "id": "yurt-135",
    "part": "yurt@1",
    "at": [
     46,
@@ -1913,7 +1961,7 @@
    "params": {}
   },
   {
-   "id": "adobe-house-132",
+   "id": "adobe-house-136",
    "part": "adobe-house@1",
    "at": [
     48,
@@ -1923,7 +1971,7 @@
    "params": {}
   },
   {
-   "id": "tea-house-133",
+   "id": "tea-house-137",
    "part": "tea-house@1",
    "at": [
     50,
@@ -1933,7 +1981,7 @@
    "params": {}
   },
   {
-   "id": "shrine-gate-134",
+   "id": "shrine-gate-138",
    "part": "shrine-gate@1",
    "at": [
     53,
@@ -1943,7 +1991,7 @@
    "params": {}
   },
   {
-   "id": "spice-stall-135",
+   "id": "spice-stall-139",
    "part": "spice-stall@1",
    "at": [
     56,
@@ -1953,7 +2001,7 @@
    "params": {}
   },
   {
-   "id": "palm-tree-136",
+   "id": "palm-tree-140",
    "part": "palm-tree@1",
    "at": [
     57,
@@ -1963,7 +2011,7 @@
    "params": {}
   },
   {
-   "id": "gas-station-137",
+   "id": "gas-station-141",
    "part": "gas-station@1",
    "at": [
     4,
@@ -1973,7 +2021,7 @@
    "params": {}
   },
   {
-   "id": "highway-sign-138",
+   "id": "highway-sign-142",
    "part": "highway-sign@1",
    "at": [
     6,
@@ -1983,7 +2031,7 @@
    "params": {}
   },
   {
-   "id": "highway-lamp-139",
+   "id": "highway-lamp-143",
    "part": "highway-lamp@2",
    "at": [
     8,
@@ -1993,7 +2041,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-140",
+   "id": "noise-barrier-144",
    "part": "noise-barrier@2",
    "at": [
     9,
@@ -2003,7 +2051,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-141",
+   "id": "noise-barrier-145",
    "part": "noise-barrier@2",
    "at": [
     10,
@@ -2013,7 +2061,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-142",
+   "id": "noise-barrier-146",
    "part": "noise-barrier@2",
    "at": [
     11,
@@ -2023,7 +2071,7 @@
    "params": {}
   },
   {
-   "id": "highway-lamp-143",
+   "id": "highway-lamp-147",
    "part": "highway-lamp@2",
    "at": [
     12,
@@ -2033,7 +2081,7 @@
    "params": {}
   },
   {
-   "id": "birch-144",
+   "id": "birch-148",
    "part": "birch@1",
    "at": [
     13,
@@ -2043,7 +2091,7 @@
    "params": {}
   },
   {
-   "id": "fir-tree-145",
+   "id": "fir-tree-149",
    "part": "fir-tree@1",
    "at": [
     6,
@@ -2053,7 +2101,7 @@
    "params": {}
   },
   {
-   "id": "traffic-cones-146",
+   "id": "traffic-cones-150",
    "part": "traffic-cones@1",
    "at": [
     8,
@@ -2063,7 +2111,7 @@
    "params": {}
   },
   {
-   "id": "traffic-cones-147",
+   "id": "traffic-cones-151",
    "part": "traffic-cones@1",
    "at": [
     9,
@@ -2073,7 +2121,7 @@
    "params": {}
   },
   {
-   "id": "guardrail-148",
+   "id": "guardrail-152",
    "part": "guardrail@2",
    "at": [
     10,
@@ -2083,7 +2131,7 @@
    "params": {}
   },
   {
-   "id": "guardrail-149",
+   "id": "guardrail-153",
    "part": "guardrail@2",
    "at": [
     11,
@@ -2093,7 +2141,7 @@
    "params": {}
   },
   {
-   "id": "guardrail-150",
+   "id": "guardrail-154",
    "part": "guardrail@2",
    "at": [
     12,
@@ -2103,7 +2151,7 @@
    "params": {}
   },
   {
-   "id": "guardrail-151",
+   "id": "guardrail-155",
    "part": "guardrail@2",
    "at": [
     13,
@@ -2113,7 +2161,7 @@
    "params": {}
   },
   {
-   "id": "gas-station-152",
+   "id": "gas-station-156",
    "part": "gas-station@1",
    "at": [
     4,
@@ -2123,7 +2171,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-153",
+   "id": "noise-barrier-157",
    "part": "noise-barrier@2",
    "at": [
     7,
@@ -2133,7 +2181,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-154",
+   "id": "noise-barrier-158",
    "part": "noise-barrier@2",
    "at": [
     8,
@@ -2143,7 +2191,7 @@
    "params": {}
   },
   {
-   "id": "noise-barrier-155",
+   "id": "noise-barrier-159",
    "part": "noise-barrier@2",
    "at": [
     9,
@@ -2153,7 +2201,7 @@
    "params": {}
   },
   {
-   "id": "fir-tree-156",
+   "id": "fir-tree-160",
    "part": "fir-tree@1",
    "at": [
     11,
@@ -2163,7 +2211,7 @@
    "params": {}
   },
   {
-   "id": "willow-157",
+   "id": "willow-161",
    "part": "willow@1",
    "at": [
     15,
@@ -2173,7 +2221,7 @@
    "params": {}
   },
   {
-   "id": "house-basic-158",
+   "id": "house-basic-162",
    "part": "house-basic@3",
    "at": [
     24,
@@ -2183,7 +2231,7 @@
    "params": {}
   },
   {
-   "id": "house-basic-159",
+   "id": "house-basic-163",
    "part": "house-basic@3",
    "at": [
     27,
@@ -2193,7 +2241,7 @@
    "params": {}
   },
   {
-   "id": "shop-basic-160",
+   "id": "shop-basic-164",
    "part": "shop-basic@2",
    "at": [
     30,
@@ -2203,7 +2251,7 @@
    "params": {}
   },
   {
-   "id": "school-161",
+   "id": "school-165",
    "part": "school@3",
    "at": [
     33,
@@ -2213,7 +2261,7 @@
    "params": {}
   },
   {
-   "id": "clinic-162",
+   "id": "clinic-166",
    "part": "clinic@3",
    "at": [
     24,
@@ -2223,7 +2271,7 @@
    "params": {}
   },
   {
-   "id": "fire-station-163",
+   "id": "fire-station-167",
    "part": "fire-station@2",
    "at": [
     27,
@@ -2233,7 +2281,7 @@
    "params": {}
   },
   {
-   "id": "city-hall-164",
+   "id": "city-hall-168",
    "part": "city-hall@3",
    "at": [
     31,
@@ -2243,7 +2291,7 @@
    "params": {}
   },
   {
-   "id": "post-office-165",
+   "id": "post-office-169",
    "part": "post-office@1",
    "at": [
     35,
@@ -2253,7 +2301,7 @@
    "params": {}
   },
   {
-   "id": "community-center-166",
+   "id": "community-center-170",
    "part": "community-center@1",
    "at": [
     38,
@@ -2263,7 +2311,7 @@
    "params": {}
   },
   {
-   "id": "streetlamp-167",
+   "id": "streetlamp-171",
    "part": "streetlamp@2",
    "at": [
     24,
@@ -2273,7 +2321,7 @@
    "params": {}
   },
   {
-   "id": "bus-stop-168",
+   "id": "bus-stop-172",
    "part": "bus-stop@2",
    "at": [
     26,
@@ -2283,7 +2331,7 @@
    "params": {}
   },
   {
-   "id": "tree-basic-169",
+   "id": "tree-basic-173",
    "part": "tree-basic@1",
    "at": [
     29,
@@ -2293,7 +2341,7 @@
    "params": {}
   },
   {
-   "id": "bench-170",
+   "id": "bench-174",
    "part": "bench@2",
    "at": [
     32,
@@ -2303,7 +2351,7 @@
    "params": {}
   },
   {
-   "id": "streetlamp-171",
+   "id": "streetlamp-175",
    "part": "streetlamp@2",
    "at": [
     38,
@@ -2313,7 +2361,7 @@
    "params": {}
   },
   {
-   "id": "maple-tree-172",
+   "id": "maple-tree-176",
    "part": "maple-tree@1",
    "at": [
     36,
@@ -2323,7 +2371,7 @@
    "params": {}
   },
   {
-   "id": "tea-house-173",
+   "id": "tea-house-177",
    "part": "tea-house@1",
    "at": [
     44,
@@ -2333,7 +2381,7 @@
    "params": {}
   },
   {
-   "id": "cherry-tree-174",
+   "id": "cherry-tree-178",
    "part": "cherry-tree@1",
    "at": [
     44,
@@ -2343,7 +2391,7 @@
    "params": {}
   },
   {
-   "id": "stilt-house-175",
+   "id": "stilt-house-179",
    "part": "stilt-house@1",
    "at": [
     58,
@@ -2353,7 +2401,7 @@
    "params": {}
   },
   {
-   "id": "birch-176",
+   "id": "birch-180",
    "part": "birch@1",
    "at": [
     59,
@@ -2363,7 +2411,7 @@
    "params": {}
   },
   {
-   "id": "bench-177",
+   "id": "bench-181",
    "part": "bench@2",
    "at": [
     46,
@@ -2373,7 +2421,7 @@
    "params": {}
   },
   {
-   "id": "streetlamp-178",
+   "id": "streetlamp-182",
    "part": "streetlamp@2",
    "at": [
     50,
@@ -2385,7 +2433,7 @@
  ],
  "movers": [
   {
-   "id": "airport-shuttle-179",
+   "id": "airport-shuttle-183",
    "part": "airport-shuttle@1",
    "at": [
     10,
@@ -2394,7 +2442,7 @@
    "params": {}
   },
   {
-   "id": "fuel-truck-180",
+   "id": "fuel-truck-184",
    "part": "fuel-truck@1",
    "at": [
     30,
@@ -2403,7 +2451,7 @@
    "params": {}
   },
   {
-   "id": "airport-fire-truck-181",
+   "id": "airport-fire-truck-185",
    "part": "airport-fire-truck@1",
    "at": [
     50,
@@ -2412,7 +2460,7 @@
    "params": {}
   },
   {
-   "id": "car-basic-182",
+   "id": "car-basic-186",
    "part": "car-basic@2",
    "at": [
     21.5,
@@ -2421,7 +2469,7 @@
    "params": {}
   },
   {
-   "id": "taxi-183",
+   "id": "taxi-187",
    "part": "taxi@2",
    "at": [
     41.5,
@@ -2430,7 +2478,7 @@
    "params": {}
   },
   {
-   "id": "bus-basic-184",
+   "id": "bus-basic-188",
    "part": "bus-basic@2",
    "at": [
     10,
@@ -2439,7 +2487,7 @@
    "params": {}
   },
   {
-   "id": "rickshaw-185",
+   "id": "rickshaw-189",
    "part": "rickshaw@1",
    "at": [
     50,
@@ -2448,7 +2496,7 @@
    "params": {}
   },
   {
-   "id": "military-truck-186",
+   "id": "military-truck-190",
    "part": "military-truck@2",
    "at": [
     61.5,
@@ -2457,7 +2505,7 @@
    "params": {}
   },
   {
-   "id": "car-basic-187",
+   "id": "car-basic-191",
    "part": "car-basic@2",
    "at": [
     0.5,
@@ -2466,7 +2514,7 @@
    "params": {}
   },
   {
-   "id": "truck-basic-188",
+   "id": "truck-basic-192",
    "part": "truck-basic@2",
    "at": [
     30,
@@ -2475,7 +2523,7 @@
    "params": {}
   },
   {
-   "id": "camper-van-189",
+   "id": "camper-van-193",
    "part": "camper-van@2",
    "at": [
     0.5,
@@ -2484,7 +2532,7 @@
    "params": {}
   },
   {
-   "id": "gondola-190",
+   "id": "gondola-194",
    "part": "gondola@1",
    "at": [
     52,
@@ -2493,7 +2541,7 @@
    "params": {}
   },
   {
-   "id": "boat-basic-191",
+   "id": "boat-basic-195",
    "part": "boat-basic@2",
    "at": [
     50,
@@ -2502,7 +2550,7 @@
    "params": {}
   },
   {
-   "id": "person-basic-192",
+   "id": "person-basic-196",
    "part": "person-basic@2",
    "at": [
     30,
@@ -2511,7 +2559,7 @@
    "params": {}
   },
   {
-   "id": "person-basic-193",
+   "id": "person-basic-197",
    "part": "person-basic@2",
    "at": [
     34,
@@ -2520,7 +2568,7 @@
    "params": {}
   },
   {
-   "id": "child-194",
+   "id": "child-198",
    "part": "child@2",
    "at": [
     36,
@@ -2529,7 +2577,7 @@
    "params": {}
   },
   {
-   "id": "knight-195",
+   "id": "knight-199",
    "part": "knight@1",
    "at": [
     10,
@@ -2538,7 +2586,7 @@
    "params": {}
   },
   {
-   "id": "knight-196",
+   "id": "knight-200",
    "part": "knight@1",
    "at": [
     6,
@@ -2547,7 +2595,7 @@
    "params": {}
   },
   {
-   "id": "wizard-197",
+   "id": "wizard-201",
    "part": "wizard@1",
    "at": [
     12,
@@ -2556,7 +2604,7 @@
    "params": {}
   },
   {
-   "id": "medic-198",
+   "id": "medic-202",
    "part": "medic@1",
    "at": [
     55,
@@ -2565,7 +2613,7 @@
    "params": {}
   },
   {
-   "id": "soldier-199",
+   "id": "soldier-203",
    "part": "soldier@1",
    "at": [
     52,
@@ -2574,7 +2622,7 @@
    "params": {}
   },
   {
-   "id": "clerk-200",
+   "id": "clerk-204",
    "part": "clerk@1",
    "at": [
     28,
@@ -2583,7 +2631,7 @@
    "params": {}
   },
   {
-   "id": "pilot-201",
+   "id": "pilot-205",
    "part": "pilot@1",
    "at": [
     8,
@@ -2592,7 +2640,7 @@
    "params": {}
   },
   {
-   "id": "ground-crew-202",
+   "id": "ground-crew-206",
    "part": "ground-crew@1",
    "at": [
     12,
@@ -2601,7 +2649,7 @@
    "params": {}
   },
   {
-   "id": "hanbok-203",
+   "id": "hanbok-207",
    "part": "hanbok@1",
    "at": [
     48,
@@ -2610,7 +2658,7 @@
    "params": {}
   },
   {
-   "id": "kimono-204",
+   "id": "kimono-208",
    "part": "kimono@1",
    "at": [
     52,
@@ -2619,7 +2667,7 @@
    "params": {}
   },
   {
-   "id": "sari-205",
+   "id": "sari-209",
    "part": "sari@1",
    "at": [
     56,
@@ -2628,7 +2676,7 @@
    "params": {}
   },
   {
-   "id": "poncho-206",
+   "id": "poncho-210",
    "part": "poncho@1",
    "at": [
     46,
@@ -2637,7 +2685,7 @@
    "params": {}
   },
   {
-   "id": "tour-guide-207",
+   "id": "tour-guide-211",
    "part": "tour-guide@1",
    "at": [
     31,
@@ -2646,7 +2694,7 @@
    "params": {}
   },
   {
-   "id": "person-basic-208",
+   "id": "person-basic-212",
    "part": "person-basic@2",
    "at": [
     26,
@@ -2655,7 +2703,7 @@
    "params": {}
   },
   {
-   "id": "child-209",
+   "id": "child-213",
    "part": "child@2",
    "at": [
     34,
@@ -2664,7 +2712,7 @@
    "params": {}
   },
   {
-   "id": "teacher-210",
+   "id": "teacher-214",
    "part": "teacher@1",
    "at": [
     33,
@@ -2673,7 +2721,7 @@
    "params": {}
   },
   {
-   "id": "firefighter-211",
+   "id": "firefighter-215",
    "part": "firefighter@1",
    "at": [
     28,
@@ -2682,7 +2730,7 @@
    "params": {}
   },
   {
-   "id": "doctor-212",
+   "id": "doctor-216",
    "part": "doctor@1",
    "at": [
     25,
@@ -2691,7 +2739,7 @@
    "params": {}
   },
   {
-   "id": "airliner-213",
+   "id": "airliner-217",
    "part": "airliner@1",
    "at": [
     20,
@@ -2700,7 +2748,7 @@
    "params": {}
   },
   {
-   "id": "helicopter-214",
+   "id": "helicopter-218",
    "part": "helicopter@2",
    "at": [
     55,
@@ -2709,7 +2757,7 @@
    "params": {}
   },
   {
-   "id": "griffin-215",
+   "id": "griffin-219",
    "part": "griffin@1",
    "at": [
     10,

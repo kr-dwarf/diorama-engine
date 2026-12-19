@@ -176,6 +176,8 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `egg-nest@1` | not checked (free) | 2×2 | 1.55 | 0.89 |  |  |
 | `fairy-ring@1` | not checked (fantasy) | 2×2 | 1.84 | 0.19 |  |  |
 | `fence-gate@1` |  | 1×1 | 0.43 | 0.69 |  |  |
+| `festival-lights@1` | not checked (free) | 2×1 | 0.4 | 1.23 |  |  |
+| `festival-stall@1` | not checked (free) | 1×1 | 0.81 | 1.04 |  |  |
 | `field-kitchen@1` | not checked (free) | 2×1 | 0.8 | 1.25 |  |  |
 | `field-tent@1` | not checked (prop) | 2×2 | 1.87 | 0.76 |  |  |
 | `fishing-pier@1` | not checked (structure) | 1×2 | 1.94 | 0.91 |  |  |

@@ -121,6 +121,7 @@ the roofs on or off. See `template-house@1`, `house-basic@3`, `shop-basic@2`, `s
 | `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
 | `traffic` | `{ x, z }`, each `green`, `yellow` or `red`. z is the color for a head facing +z, x for a head facing +x |
 | `inside` | `true` while the page shows the insides of buildings (0.85), `false` otherwise |
+| `festival` | `true` while a festival is on at a bandstand (0.87), `false` otherwise; stalls and lights open for it |
 
 `traffic` arrives in the part's own frame: when a part is rotated 90 or 270 degrees, the engine swaps x and z.
 A crossing becomes signalized when a part listening to `traffic` is within 2 cells of its corner, and buses then obey it.

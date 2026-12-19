@@ -60,13 +60,21 @@
 // it at a later landing. Where trains or ferries run, people also take one now and then for a trip and come back.
 // Children do not ride, and nor does anyone walking out with family (0.71). Whether a far trip goes by a ride comes
 // from distances only, never from a person's own stream.
+//
+// Festivals, friends and birthdays (0.87): a bandstand does 'festival'. On weekend evenings from 17:00 to 21:30, when
+// it is dry (or whenever the engine opens one with startFestival), people out and about often walk over and stand in a
+// ring around it, facing it, cheering now and then, until it ends or rain starts. Strangers who pass each other on foot
+// again and again (FRIEND_AT times) become friends, and talk the first time. On a free evening from 17:30 to 21:00 a
+// person now and then goes to see a friend at home (one visit a day), and on a person's birthday (one day in each
+// YEAR_DAYS, from a hash of the id) they stay home in the evening and friends who are free come over. Every choice
+// comes from hashes of the ids, never from a person's own stream; friends made while the scene runs are not saved.
 import { lanePoint } from '../roads/roads.js';
 import { hashString } from '../core/rng.js';
 
 export const PEOPLE_LIMIT = 60;
 export const BUS_SEATS = 12;
 // Parts made before 'does' existed: what people can do at them
-export const DEFAULT_DOES = { 'house-basic': ['home'], bench: ['sit'], 'bus-stop': ['wait'], postbox: ['post'] };
+export const DEFAULT_DOES = { 'house-basic': ['home'], bench: ['sit'], 'bus-stop': ['wait'], postbox: ['post'], bandstand: ['festival'] };
 // Parts made before 0.53 where people work, and the jobs they take
 export const WORK_AT = {
   'fire-station': ['firefighter'], school: ['teacher'],
@@ -133,6 +141,17 @@ function landmarkDefs(it, act) {
   if (act === 'work') return [{ x: lw / 2 + 0.3, z: ld / 2 + 0.3, pose: 'work', face: 0, check: true }];
   return null;
 }
+// Spots around a bandstand at a festival (0.87): a ring in the cells just around it, everyone facing the middle.
+// check: the spot's own cell must be free.
+function festivalDefs(it) {
+  const q = ((Math.round((it.rotate || 0) / 90) % 4) + 4) % 4;
+  const lw = q % 2 ? it.fd : it.fw, ld = q % 2 ? it.fw : it.fd;
+  const out = [];
+  for (let x = -lw / 2 + 0.5; x < lw / 2; x++) { out.push({ x, z: ld / 2 + 0.5 }); out.push({ x, z: -ld / 2 - 0.5 }); }
+  for (let z = -ld / 2 + 0.5; z < ld / 2; z++) { out.push({ x: lw / 2 + 0.5, z }); out.push({ x: -lw / 2 - 0.5, z }); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ x: sx * (lw / 2 + 0.4), z: sz * (ld / 2 + 0.4) });
+  return out.map(d => ({ ...d, pose: 'stand', face: 0, toCenter: true, check: true }));
+}
 // The spot at a portal (0.61): in the cell just in front of the gate, facing it. check: that cell must be free.
 function portalDefs(it) {
   const q = ((Math.round((it.rotate || 0) / 90) % 4) + 4) % 4;
@@ -173,7 +192,7 @@ export function buildPlaces(list, walk) {
       const sights = it.does.includes('visit');
       const out = act === 'work' && (OUTDOOR_WORK.has(it.name) || sights);
       const mine = SPOTS[`${it.name}@${it.version}`] || SPOTS[it.name]; // a version with its own spots (0.85) comes first
-      const defs = (act === 'board' && BOARD[it.name].spots) || (mine && mine[act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
+      const defs = (act === 'board' && BOARD[it.name].spots) || (mine && mine[act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || (act === 'festival' && festivalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);
@@ -199,7 +218,7 @@ export function buildPlaces(list, walk) {
         }
         if (!ac) continue;
         if (d.generic) p = { x: ac[0] + 0.5, z: ac[1] + 0.5 };
-        const heading = d.generic ? Math.atan2(pl.cx - p.x, pl.cz - p.z) : -pl.r + d.face;
+        const heading = d.generic || d.toCenter ? Math.atan2(pl.cx - p.x, pl.cz - p.z) : -pl.r + d.face;
         pl.spots[act].push({ x: p.x, z: p.z, heading, lift: d.lift || 0, pose: d.pose, inside: !!d.inside, access: ac });
       }
       pl.users[act] = pl.spots[act].map(() => (INSIDE[act] ? [] : null));
@@ -586,7 +605,7 @@ export function weatherPace(p, ctx) {
   return 1;
 }
 // Things to do in the open, given up when it starts to rain on the way there
-const OUTDOOR = ['sit', 'fish', 'visit'];
+const OUTDOOR = ['sit', 'fish', 'visit', 'festival'];
 
 // Up and about: after waking, and early enough to get home before their evening (ctx.lead allows for a fast clock)
 const awakeAt = (p, ctx) => ctx.hour >= wakeAt(p, ctx) && ctx.hour + (ctx.lead || 0) < backAt(p, ctx);
@@ -657,6 +676,7 @@ function decide(p, ctx, avoid) {
     const sc = nearestSchool(p, places);
     if (sc && goTo(p, sc, 'school', freeSpot(sc, 'school', p.id), ctx)) return;
   }
+  if (!p.lunch && social(p, ctx, avoid, go, goHome)) return;
   const wet = rainy(ctx);
   const opts = [];
   const add = (act, wgt) => { if (wgt > 0 && act !== avoid) opts.push([act, wgt]); };
@@ -738,7 +758,10 @@ function arrive(p, ctx) {
   p.trips++;
   if (p.viaRide) { p.rodeThere = (p.rodeThere || 0) + 1; p.viaRide = null; }
   const act = p.goal.act, r = p.rng();
+  // A guest at a friend's home (0.87) stays a shorter while
+  if (act === 'home' && p.goal.place !== p.home) { p.with = null; p.state = 'inside'; p.visible = false; p.carry = null; p.guests = (p.guests || 0) + 1; p.timer = stay(ctx, 8 + r * 10, 40 + r * 40, 2); return; }
   if (act === 'home') { p.with = null; p.state = 'inside'; p.visible = false; p.carry = null; p.timer = stay(ctx, 10 + r * 20, 30 + r * 60, 2); return; }
+  if (act === 'festival') { p.state = 'do'; p.qLeft = null; p.festivals = (p.festivals || 0) + 1; p.timer = stay(ctx, 30 + r * 30, 40 + r * 50, 4); return; }
   if (act === 'shop' && sp.inside) { p.state = 'inside'; p.visible = false; p.timer = stay(ctx, 6 + r * 8, 10 + r * 15, 2); return; }
   // At a counter in the open (0.72): wait for the keeper, then be served
   if (act === 'shop') {
@@ -913,6 +936,10 @@ export function stepPerson(p, dt, ctx) {
       if (p.goal && !ctx.places.has(p.goal.place)) { p.goal = null; p.state = 'idle'; p.visible = true; decide(p, ctx); return; }
       p.timer -= dt;
       if (p.timer > 0) return;
+      // A guest goes on when the visit is over (0.87)
+      if (atHome && p.goal.place !== p.home) { leave(p, ctx, 'guest'); return; }
+      // On their birthday evening a person stays home for the party (0.87)
+      if (atHome && partyNow(p, ctx)) { p.timer = stay(ctx, 8, 20, 1); return; }
       if (atHome) {
         const awake = awakeAt(p, ctx);
         const keep = !awake || (rainy(ctx) && p.rng() < 0.5);
@@ -958,6 +985,12 @@ export function stepPerson(p, dt, ctx) {
       // In line, at a counter, or side by side with someone they know (0.72)
       if (p.goal.act === 'queue') { stepLine(p, dt, ctx); return; }
       if (p.goal.act === 'shop') { stepCounter(p, dt, ctx); return; }
+      // At a festival (0.87): cheering now and then, until it ends
+      if (p.goal.act === 'festival') {
+        p.phase = (p.phase + dt * 3) % (Math.PI * 2);
+        if (p.waveT <= 0 && chance(p, 'cheer', Math.floor((ctx.now || 0) / 3)) < 0.06) p.waveT = 1.2;
+        if (!ctx.festival && p.timer > 0) p.timer = 0;
+      }
       if (p.nb) keepChat(p, dt, ctx);
       // Time to go home: get up from the bench or leave the stop early
       // Rain or snow sends people fishing home early
@@ -1147,7 +1180,7 @@ export function benchPull(p, pl, ctx) {
     const q = ctx.byId && ctx.byId.get(id);
     if (!q) continue;
     other = true;
-    if (knows(p, q, homeSizes(ctx))) known = true;
+    if (knows(p, q, homeSizes(ctx), madeOf(ctx))) known = true;
   }
   return known ? -3 : other ? 2.5 : 0;
 }
@@ -1161,7 +1194,7 @@ function nextTo(p, ctx) {
     if (id === null || id === p.id || Array.isArray(id) || (act === 'queue' && Math.abs(j - p.goal.i) !== 1)) continue;
     const q = ctx.byId && ctx.byId.get(id);
     if (!q || q.state !== 'do' || !q.goal || q.goal.place !== pl.id || q.goal.act !== act || q.nb) continue;
-    if (Math.hypot(q.x - p.x, q.z - p.z) > 1 || !knows(p, q, homeSizes(ctx))) continue;
+    if (Math.hypot(q.x - p.x, q.z - p.z) > 1 || !knows(p, q, homeSizes(ctx), madeOf(ctx))) continue;
     p.nb = q.id; q.nb = p.id;
     p.chatT = q.chatT = 0;
     p.chatSide = p.id < q.id ? 0 : 1; q.chatSide = 1 - p.chatSide;
@@ -1210,10 +1243,12 @@ const homeSizes = ctx => {
 };
 // How two people know each other: 'family' (the same family at home), 'work' (they have worked at the same place),
 // 'friend' (about one pair in five, from a hash of the two ids) or null for strangers
-export function knows(a, b, sizes) {
+export function knows(a, b, sizes, made) {
   if (!a || !b || a === b) return null;
   if (a.home && a.home === b.home && familyOf(a, sizes) === familyOf(b, sizes)) return 'family';
   if (a.job && b.job && a.lastWork && a.lastWork === b.lastWork) return 'work';
+  // Friends made on the way (0.87)
+  if (made && made.has(pairKey(a, b))) return 'friend';
   return hashString(`friend|${pairKey(a, b)}`) / 4294967296 < FRIEND_SHARE ? 'friend' : null;
 }
 const TALK_SHARE = { family: 0.3, friend: 0.55, work: 0.4 };
@@ -1292,8 +1327,9 @@ export function stepTogether(people, ctx) {
         p.seen[q.id] = now; q.seen[p.id] = now;
         if (Object.keys(p.seen).length > 24) for (const k of Object.keys(p.seen)) if (now - p.seen[k] >= 60) delete p.seen[k];
         if (Object.keys(q.seen).length > 24) for (const k of Object.keys(q.seen)) if (now - q.seen[k] >= 60) delete q.seen[k];
-        const k = knows(p, q, homeSizes(ctx));
-        if (!k) continue;
+        const k = knows(p, q, homeSizes(ctx), madeOf(ctx));
+        // Strangers who keep passing each other become friends (0.87)
+        if (!k) { if (ctx.social && befriend(p, q, ctx)) break; continue; }
         meet(p, q, k, ctx);
         break;
       }
@@ -1681,4 +1717,101 @@ export function evacuate(placeId, ctx) {
     leave(p, ctx, 'home');
   }
   return n;
+}
+
+// ---- Festivals, friends and birthdays (0.87) ----
+export const FRIEND_AT = 3;
+export const YEAR_DAYS = 28;
+export const PARTY_FROM = 17.5, PARTY_TO = 21;
+const VISIT_FROM = 17.5, VISIT_TO = 21;
+const madeOf = ctx => (ctx.social ? ctx.social.made : null);
+// The day in each YEAR_DAYS that is a person's birthday
+export const birthdayOf = p => hashString(`birthday|${p.id}`) % YEAR_DAYS;
+export const isBirthday = (p, day) => ((day || 0) % YEAR_DAYS + YEAR_DAYS) % YEAR_DAYS === birthdayOf(p);
+const partyNow = (p, ctx) => !!p.home && isBirthday(p, ctx.day) && ctx.hour >= PARTY_FROM && ctx.hour < PARTY_TO && awakeAt(p, ctx);
+// The social state of a scene while it runs: how often two strangers have passed, and the pairs who became friends
+export function createSocial() { return { passes: new Map(), made: new Set(), log: [] }; }
+// Two strangers pass: count it, and at FRIEND_AT they become friends and stop to talk (when neither is busy and it is dry)
+function befriend(p, q, ctx) {
+  const key = pairKey(p, q), n = (ctx.social.passes.get(key) || 0) + 1;
+  ctx.social.passes.set(key, n);
+  if (n < FRIEND_AT || busy(p, ctx) || busy(q, ctx) || rainy(ctx)) return false;
+  ctx.social.made.add(key);
+  ctx.social.passes.delete(key);
+  ctx.social.log.push({ a: p.id < q.id ? p.id : q.id, b: p.id < q.id ? q.id : p.id, day: ctx.day || 0, hour: ctx.hour });
+  if (ctx.social.log.length > 200) ctx.social.log.shift();
+  p.meets = (p.meets || 0) + 1; q.meets = (q.meets || 0) + 1;
+  p.waveT = q.waveT = 1.4;
+  const t = stay(ctx, 8, 6, 3);
+  const face = (a, b) => { a.heading = Math.atan2(b.x - a.x, b.z - a.z); };
+  for (const [a, b] of [[p, q], [q, p]]) { a.state = 'talk'; a.timer = t; a.action = 'talk'; a.talk = { with: b.id }; face(a, b); a.talks = (a.talks || 0) + 1; }
+  q.phase = (p.phase + Math.PI) % (Math.PI * 2);
+  return true;
+}
+// Everyone a person knows as a friend, by id: from the hash of the two ids, or made on the way
+export function friendsOf(p, ctx) {
+  const sizes = homeSizes(ctx), made = madeOf(ctx);
+  return (ctx.people || []).filter(q => q !== p && knows(p, q, sizes, made) === 'friend');
+}
+// Is this person at home now (inside their own home)?
+const homeNow = q => q.state === 'inside' && q.goal && q.goal.act === 'home' && q.goal.place === q.home;
+// Festivals, birthdays and visits, before the usual choice. Returns true when the person is on their way.
+function social(p, ctx, avoid, go, goHome) {
+  const { places } = ctx;
+  // A festival: often go and stand around the bandstand
+  if (ctx.festival && avoid !== 'festival' && !rainy(ctx)) {
+    p.festDraws = (p.festDraws || 0) + 1;
+    if (chance(p, 'festival', p.festDraws) < (p.child ? 0.6 : 0.5)) {
+      let best = null, bd = Infinity;
+      for (const pl of places.values()) {
+        if (!pl.spots.festival) continue;
+        const i = freeSpot(pl, 'festival', p.id);
+        const dd = Math.hypot(pl.cx - p.x, pl.cz - p.z);
+        if (i >= 0 && dd < bd - 1e-9) { bd = dd; best = [pl, i]; }
+      }
+      if (best && go(best[0], 'festival', best[1])) return true;
+    }
+  }
+  if (ctx.hour < VISIT_FROM || ctx.hour >= VISIT_TO || p.child && ctx.hour >= 20) return false;
+  // Their own birthday: home for the party
+  if (partyNow(p, ctx) && avoid !== 'home' && !(p.goal && p.goal.place === p.home)) { if (goHome()) return true; }
+  if (avoid === 'guest' || p.visitDay === (ctx.day || 0)) return false;
+  // A friend at home: on their birthday most friends come over; any other day now and then
+  const friends = friendsOf(p, ctx).filter(q => q.home && q.home !== p.home && homeNow(q) && places.has(q.home) && !places.get(q.home).burning)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (!friends.length) return false;
+  p.visitDraws = (p.visitDraws || 0) + 1;
+  const party = friends.find(q => partyNow(q, ctx));
+  const host = party || friends[Math.floor(chance(p, 'visitWho', p.visitDraws) * friends.length)];
+  if (chance(p, 'visit', p.visitDraws) >= (party ? 0.85 : 0.1)) return false;
+  const pl = places.get(host.home);
+  const i = freeSpot(pl, 'home', p.id);
+  if (i < 0 || !go(pl, 'home', i)) return false;
+  p.visitDay = ctx.day || 0;
+  p.visiting = host.id;
+  return true;
+}
+// Who is at a festival, at each party, and who is visiting whom: for the engine's state and looks
+export function socialNow(people, ctx) {
+  const festival = people.filter(p => p.goal && p.goal.act === 'festival' && p.state === 'do').map(p => p.id);
+  const parties = [];
+  for (const p of people) {
+    if (!partyNow(p, ctx) || !homeNow(p)) continue;
+    const guests = people.filter(q => q !== p && q.state === 'inside' && q.goal && q.goal.act === 'home' && q.goal.place === p.home && q.home !== p.home).map(q => q.id);
+    if (guests.length) parties.push({ host: p.id, place: p.home, guests });
+  }
+  const visits = people.filter(q => q.state === 'inside' && q.goal && q.goal.act === 'home' && q.goal.place !== q.home).map(q => ({ guest: q.id, place: q.goal.place }));
+  return { festival, parties, visits };
+}
+// Everyone a person knows, by kind (0.87): family at home, workmates, and friends (made: met on the way)
+export function relationsOf(p, ctx) {
+  const sizes = homeSizes(ctx), made = madeOf(ctx);
+  const out = { family: [], work: [], friends: [] };
+  for (const q of [...(ctx.people || [])].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const k = knows(p, q, sizes, made);
+    if (k === 'family') out.family.push(q.id);
+    else if (k === 'work') out.work.push(q.id);
+    else if (k === 'friend') out.friends.push({ id: q.id, made: !!(made && made.has(pairKey(p, q))) });
+  }
+  return out;
 }

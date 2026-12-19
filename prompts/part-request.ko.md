@@ -32,7 +32,7 @@ export const meta = {
   params: {                    // 선택: 사람이 정할 수 있는 숫자, min <= default <= max
     floors: { type: 'number', min: 1, max: 2, default: 2 },
   },
-  listens: ['dayPhase', 'season'], // 선택: time, dayPhase, season, weather, inside
+  listens: ['dayPhase', 'season'], // 선택: time, dayPhase, season, weather, inside, festival
 };
 
 export function build(ctx, params) {

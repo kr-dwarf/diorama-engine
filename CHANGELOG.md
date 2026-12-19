@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.87.0 — festivals, friends and the person card
+
+The first step of people events. Nothing here is saved: a reopened scene starts with the friends it always had.
+
+- **Festival days:** a bandstand now holds festivals (`does: ['festival']`). On weekend evenings from 17:00 to 21:30,
+  when it is dry, people out and about often walk over and stand in a ring round it, facing it and cheering now and
+  then, until it ends or rain starts. A **Festival** button beside the clock shows where a bandstand stands and opens
+  one now, until 22:00. A new signal, `festival`, is on while one is on.
+- **Two new parts** for it, in the city hall square pack: `festival-stall@1` (shut on ordinary days; opens into a
+  counter under a striped canopy with treats and paper lanterns) and `festival-lights@1` (two poles with a string of
+  flags and twinkling bulbs). The theme city has three stalls and a string of lights by its park bandstand.
+- **Friends are made:** two strangers who pass each other on foot three times (`FRIEND_AT`) become friends and stop to
+  talk the first time; from then on they wave, talk and sit together like other friends.
+- **Visits:** on a free evening from 17:30 to 21:00 a person now and then goes to see a friend at home (one visit a
+  day), and shows in the friend's rooms with See inside.
+- **Birthdays:** each person has a birthday, one day in every 28. That evening they go home, most friends who are
+  free come over, and a bunch of balloons goes up over the house while the party lasts.
+- **The person card:** in the Look tool a tap on a person shows their name, where they live, their work, their
+  friends (new ones marked), family and workmates, how far off their birthday is, their day and what they are doing
+  now. **Follow** keeps them in the middle of the view until you turn it yourself.
+- **Engine:** `festivalState()`, `startFestival()`, `stopFestival()`, `socialState()`, `personInfo(id)` and
+  `personAt(x, y)`. Every choice comes from hashes of the ids, never a person's own stream, so the recorded checks of
+  every example stayed the same.
+
 ## 0.86.0 — bigger themes and a theme city
 
 - **45 new parts for the five smallest themes,** nine each, all made from the templates and passing the part check

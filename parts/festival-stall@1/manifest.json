@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "festival-stall@1",
+  "file": "part.js",
+  "sha256": "c91fdf4e416988e366357288c0264ab64922831a4b8f0e30c27854b93cd78c7e",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.1,
+  "budget": 800,
+  "listens": [
+    "festival",
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "treats": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

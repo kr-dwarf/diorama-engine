@@ -590,6 +590,16 @@ A short tour of what changed for someone using the page. The full list is in `CH
   at the blackboard, clerks at the counter, the shopkeeper behind the till. More people than spots stay out of sight.
 - A part made for the engine can have rooms too: see "Rooms and the inside view" in the part contract.
 
+### Festivals, friends and the person card (0.87)
+
+- A bandstand holds a festival on weekend evenings from 17:00 to 21:30 when it is dry: people gather round it and
+  festival stalls and lights open. **Festival**, beside the clock, opens one now until 22:00 (it shows only where a
+  bandstand stands).
+- Strangers who pass each other three times become friends. On free evenings people now and then visit a friend at
+  home, and on a person's birthday (one day in 28) friends come over and balloons go up over the house.
+- In the **Look** tool, tap a person to see their card: name, home, work, friends, family, birthday, their day and
+  what they are doing. **Follow** keeps them in view; turning the view yourself stops it.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests

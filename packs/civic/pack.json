@@ -27,6 +27,8 @@
     { "ref": "drinking-fountain@1", "names": { "en": "Drinking fountain", "ko": "음수대" } },
     { "ref": "public-toilet@1", "names": { "en": "Public toilet", "ko": "공중화장실" } },
     { "ref": "info-kiosk@1", "names": { "en": "Information kiosk", "ko": "관광 안내소" } },
+    { "ref": "festival-stall@1", "names": { "en": "Festival stall", "ko": "축제 노점" } },
+    { "ref": "festival-lights@1", "names": { "en": "Festival lights", "ko": "축제 줄 조명" } },
     "person-basic@2",
     "bench@2",
     "streetlamp@2",

@@ -32,7 +32,7 @@ export const meta = {
   params: {                    // optional: numbers people can set; min <= default <= max
     floors: { type: 'number', min: 1, max: 2, default: 2 },
   },
-  listens: ['dayPhase', 'season'], // optional: time, dayPhase, season, weather, inside
+  listens: ['dayPhase', 'season'], // optional: time, dayPhase, season, weather, inside, festival
 };
 
 export function build(ctx, params) {

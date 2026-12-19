@@ -107,6 +107,7 @@ export const meta = {
 | `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
 | `traffic` | `{ x, z }`. 각각 `green`, `yellow`, `red`. z는 +z 쪽을 보는 등이 보여 줄 색, x는 +x 쪽을 보는 등이 보여 줄 색 |
 | `inside` | 페이지가 건물 속을 보여 주는 동안 `true`(0.85), 아니면 `false` |
+| `festival` | 음악당에서 축제가 열리는 동안 `true`(0.87), 아니면 `false`. 노점과 조명이 이때 열린다 |
 
 `traffic`은 부품 기준 방향으로 온다. 부품을 90도나 270도 돌려 놓으면 엔진이 x와 z를 바꿔 준다. 신호(`traffic`)를 듣는 부품이 교차로 모서리 2칸 안에 있으면 그 교차로는 신호등 교차로가 되고, 버스가 신호를 지킨다.
 
