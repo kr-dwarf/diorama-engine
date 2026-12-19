@@ -579,6 +579,17 @@ A short tour of what changed for someone using the page. The full list is in `CH
 - **The question** before an example replaces your scene shows above the panel, so its buttons can be reached.
 - **The mode strip** is one short line on a phone; the full words are in its tooltip.
 
+### Inside the buildings (0.85)
+
+- **See inside**, beside the clock (or the I key), lifts the roofs of buildings that have rooms; press it again
+  (**Roofs on**) to put them back. Only the picture changes; nothing is saved and replays are the same.
+- The house, the shop, the school, the city hall, the fire station and the clinic have new versions with rooms
+  (`house-basic@3`, `shop-basic@2`, `school@3`, `city-hall@3`, `fire-station@2`, `clinic@3`). The packs, sets and
+  example scenes use them; scenes saved before keep the old versions, which have no rooms.
+- People who went in show at their room spots: at home on the bed or at the table, children at desks with a teacher
+  at the blackboard, clerks at the counter, the shopkeeper behind the till. More people than spots stay out of sight.
+- A part made for the engine can have rooms too: see "Rooms and the inside view" in the part contract.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests

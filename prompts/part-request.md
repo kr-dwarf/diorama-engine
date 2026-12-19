@@ -32,7 +32,7 @@ export const meta = {
   params: {                    // optional: numbers people can set; min <= default <= max
     floors: { type: 'number', min: 1, max: 2, default: 2 },
   },
-  listens: ['dayPhase', 'season'], // optional: time, dayPhase, season, weather
+  listens: ['dayPhase', 'season'], // optional: time, dayPhase, season, weather, inside
 };
 
 export function build(ctx, params) {
@@ -86,7 +86,8 @@ Export only `meta`, `build`, `react`, `tick` and `pose`. No `export default`. No
   | `fence` | 0.4-0.6 | |
 
   Other kinds: small, motorcycle, tank, train, highwayLamp, pole, trafficLight, postbox, booth, vending, shelter,
-  barrier, guardrail. For a building with no `floors` param, add `floors: N` to meta.
+  barrier, guardrail. For a building with no `floors` param, add `floors: N` to meta. For a landmark, a beast, a
+  cart or a prop that no row fits, write `sizeAs: 'free'`.
 - **Fill the footprint.** Cover most of the cells you take.
 - **Detail in three layers:** the big shapes that make the outline (walls and a pitched roof; body, cabin, wheels;
   trunk and leaves), then edges (a plinth, eaves 0.1-0.15 past the walls, window frames, a bumper), then one to three
@@ -102,6 +103,17 @@ Export only `meta`, `build`, `react`, `tick` and `pose`. No `export default`. No
   `react` receives in `obj.userData`, since it gets only what changed.
 - **Params** must each change something.
 - **Sizes to keep:** a door 0.3 wide and 0.55 high, a pane about 0.3 × 0.3, a grown person 0.68 tall, a car 1.7 long.
+
+## A building with rooms inside (optional)
+
+The page can lift the roofs to show the insides. To take part, a building:
+
+- is hollow: a floor slab and four thin walls (about 0.06 thick), with the furniture standing on the floor inside;
+- listens to `'inside'`, puts the roof, the chimney and any floor above the ground floor in one group, and in `react`
+  hides that group when `s.inside` is true and shows it again when it is false (snow only shows with the roof on);
+- adds `rooms` to meta: where people inside show then, 1-24 spots like
+  `{ x: -0.4, y: 0.08, z: 0, pose: 'sit', face: 0 }`, inside the cells, `y` where the feet go (about the seat height
+  minus 0.28 for `'sit'`), `pose` `'stand'`, `'sit'` or `'work'`, `face` the way they look (0 is +z, π/2 is +x).
 
 ## Moving parts
 

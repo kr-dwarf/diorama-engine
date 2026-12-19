@@ -8,7 +8,7 @@ change (look for CHANGE). Copy the folder closest to what you make to `parts/<yo
 
 | Template | What it shows |
 |---|---|
-| [`template-house@1`](template-house@1/part.js) | a 1 or 2 floor house: walls, pitched roof with eaves, door and step, panes lit at night, chimney, snow in winter |
+| [`template-house@1`](template-house@1/part.js) | a 1 or 2 floor house: hollow walls with a room inside (shown when the roofs lift), pitched roof with eaves, door and step, panes lit at night, chimney, snow in winter |
 | [`template-car@1`](template-car@1/part.js) | a road vehicle: wheels at y = 0, body, cabin, headlights at night |
 | [`template-person@1`](template-person@1/part.js) | a person: hips, knees and shoulders for `pose`, a letter and a bag to hold |
 | [`template-tree@1`](template-tree@1/part.js) | a tree: trunk, clumps of leaves resting on each other, `ctx.rng`, colors by season |

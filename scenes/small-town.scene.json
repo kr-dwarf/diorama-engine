@@ -156,7 +156,7 @@
     },
     {
       "id": "house-1",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         5,
         9
@@ -169,7 +169,7 @@
     },
     {
       "id": "house-2",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         8,
         9
@@ -182,7 +182,7 @@
     },
     {
       "id": "house-3",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         17,
         9
@@ -195,7 +195,7 @@
     },
     {
       "id": "house-4",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         20,
         9
@@ -208,7 +208,7 @@
     },
     {
       "id": "house-5",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         5,
         13
@@ -221,7 +221,7 @@
     },
     {
       "id": "house-6",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         8,
         13
@@ -234,7 +234,7 @@
     },
     {
       "id": "house-7",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         17,
         13
@@ -247,7 +247,7 @@
     },
     {
       "id": "house-8",
-      "part": "house-basic@1",
+      "part": "house-basic@3",
       "at": [
         20,
         13
@@ -598,7 +598,7 @@
     },
     {
       "id": "fire-station-1",
-      "part": "fire-station@1",
+      "part": "fire-station@2",
       "at": [
         16,
         22
@@ -694,7 +694,7 @@
     },
     {
       "id": "clinic-1",
-      "part": "clinic@2",
+      "part": "clinic@3",
       "at": [
         12,
         21

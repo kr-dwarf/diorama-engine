@@ -4,7 +4,10 @@
 import { sha256Hex } from '../core/hash.js';
 import { SIZE_AS } from '../core/sizes.js';
 
-export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
+// inside (0.85): true while the page shows the insides of buildings (roofs lifted), false otherwise
+export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic', 'inside'];
+// What a person can be doing at a room spot (meta.rooms, 0.85)
+export const ROOM_POSES = ['stand', 'sit', 'work'];
 export const KINDS = ['static', 'mover'];
 export const TRAVELS = ['road', 'water', 'air', 'foot', 'rail']; // where a mover goes: buses on roads, ships on water, planes in the air, people on foot, trains on rails (0.31)
 // What people can do at a part (meta.does): go home, sit, wait for the bus, shop, post a letter, go to school (0.25), fish (0.26)
@@ -30,6 +33,7 @@ export function manifestFromMeta(meta, sha256) {
   if (typeof meta.job === 'string') m.job = meta.job;
   if (Array.isArray(meta.jobs) && meta.jobs.length) m.jobs = [...meta.jobs];
   if (meta.shore === true) m.shore = true;
+  if (Array.isArray(meta.rooms) && meta.rooms.length) m.rooms = JSON.parse(JSON.stringify(meta.rooms));
   m.budget = meta.budget || DEFAULT_BUDGET;
   m.listens = [...(meta.listens || [])];
   m.params = JSON.parse(JSON.stringify(meta.params || {}));
@@ -147,6 +151,14 @@ export function metaCheck(meta) {
   if (meta.convoy !== undefined && (meta.convoy !== true || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push('convoy: true on a road vehicle (travel road)');
   // emergency (0.76): a fire engine ('fire') or an ambulance ('medical') that answers calls
   if (meta.emergency !== undefined && (!['fire', 'medical'].includes(meta.emergency) || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push("emergency: 'fire' or 'medical' on a road vehicle (travel road)");
+  // rooms (0.85): where people who are inside show when the insides are seen: up to 24 spots { x, y, z, pose, face }
+  // in the part's own frame, inside its cells and under its height. Static parts only.
+  if (meta.rooms !== undefined) {
+    const ok = Array.isArray(meta.rooms) && meta.rooms.length >= 1 && meta.rooms.length <= 24 && kind !== 'mover' && Array.isArray(fp) && meta.rooms.every(r => r && typeof r === 'object'
+      && [r.x, r.y, r.z].every(Number.isFinite) && Math.abs(r.x) <= fp[0] / 2 && Math.abs(r.z) <= fp[1] / 2 && r.y >= 0 && r.y <= meta.maxHeight
+      && ROOM_POSES.includes(r.pose) && (r.face === undefined || Number.isFinite(r.face)));
+    if (!ok) errs.push(`rooms: 1-24 spots { x, y, z, pose: ${ROOM_POSES.join('/')}, face } inside the cells, on a static part`);
+  }
   // sizeAs (0.84): which row of the size chart the part is measured against; floors with 'building' only
   if (meta.sizeAs !== undefined && !SIZE_AS.includes(meta.sizeAs)) errs.push(`sizeAs: one of ${SIZE_AS.join(', ')}`);
   if (meta.floors !== undefined && (meta.sizeAs !== 'building' || !Number.isInteger(meta.floors) || meta.floors < 1 || meta.floors > 30)) errs.push("floors: 1-30 on a part with sizeAs 'building'");
@@ -246,7 +258,9 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
         for (const season of ['spring', 'summer', 'autumn', 'winter']) mod.react(obj, { season });
         for (const weather of ['clear', 'cloudy', 'rain', 'snow', 'fog']) mod.react(obj, { weather });
         for (const x of ['green', 'yellow', 'red']) for (const z of ['green', 'yellow', 'red']) mod.react(obj, { traffic: { x, z } });
-        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' } });
+        mod.react(obj, { inside: true });
+        mod.react(obj, { inside: false });
+        mod.react(obj, { season: 'winter', weather: 'snow', dayPhase: 'night', time: 23, traffic: { x: 'red', z: 'green' }, inside: true });
       }
       if (typeof mod.tick === 'function') for (let i = 0; i < 10; i++) mod.tick(obj, 1 / 60, i / 60);
       // People: every pose, holding each thing, must stay inside the cell and under the height limit
@@ -288,7 +302,7 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
     checks.push({ id: 'height', label: 'Height limit', ok: true, detail: `tallest ${worstH.toFixed(2)} (allowed ${m.maxHeight})` });
     checks.push({ id: 'floating', label: 'No floating pieces', ok: true, detail: 'every piece touches the ground or another piece' });
     checks.push({ id: 'budget', label: 'Triangle budget', ok: worstTri <= budget, detail: `${worstTri} / ${budget}` });
-    checks.push({ id: 'react', label: 'Signal reactions', ok: true, detail: typeof mod.react === 'function' ? '4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs: no errors' : 'no react (does not react)' });
+    checks.push({ id: 'react', label: 'Signal reactions', ok: true, detail: typeof mod.react === 'function' ? '4 day phases, 0-24 h, 4 seasons, 5 weathers, 9 light pairs, inside on and off: no errors' : 'no react (does not react)' });
     checks.push({ id: 'builds', label: 'Repeated builds', ok: true, detail: opts.light ? 'released part matching its manifest: one build with the defaults (the full 9 ran when it was released)' : `3 param sets × 3 seeds, all ${runs.length} passed` });
   } catch (e) {
     checks.push({ id: 'sandbox', label: 'Sandbox run', ok: false, detail: String(e && e.message || e) });

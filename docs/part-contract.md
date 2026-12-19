@@ -33,7 +33,8 @@ Giving the job to another AI? Paste [the AI brief](ai-brief.md) in first.
 
 A part that passes can still look poor. The check measures it once more and warns when:
 
-- **Size:** it is outside the size chart for its kind, or it has no `sizeAs` and the engine cannot tell its kind.
+- **Size:** it is outside the size chart for its kind, or it has no `sizeAs` and the engine cannot tell its kind
+  (`sizeAs: 'free'` says it has no row on purpose).
 - **Fills its cells:** a static part covers less than 30% of a footprint of two cells or more, or a vehicle is less
   than half its footprint long.
 - **Detail:** it has fewer than 3 pieces, or fewer than 40 triangles on two cells or more; or more than 300 pieces.
@@ -80,7 +81,19 @@ say when it is too big or too small: `person`, `child`, `car`, `small`, `motorcy
 `train`, `boat`, `aircraft`, `tree`, `streetlamp`, `highwayLamp`, `pole`, `trafficLight`, `bench`, `postbox`,
 `booth`, `vending`, `shelter`, `fence`, `barrier`, `guardrail` or `building`. A building's floors come from a
 `floors` param's default, else `meta.floors` (1-30), else 1. Without `sizeAs` only parts the engine knows by name are
-measured, and the check warns that it could not tell.
+measured, and the check warns that it could not tell. `free` (0.85) says the chart has no row for it (a landmark, a
+beast, a cart, a prop), so its size is left unchecked on purpose and nothing is warned.
+
+**Rooms and the inside view (0.85).** A building can show its inside. It listens to `inside` and, when `react` gets
+`{ inside: true }`, hides its roof, the snow on it and any floor above the ground floor, so the rooms show from above;
+`{ inside: false }` puts them back. Keep what lifts away in one group and hide the group, so the engine draws it as one
+piece. Build it hollow (a floor and thin walls) with the furniture inside. `meta.rooms`
+lists where people who are in it show then: 1 to 24 spots `{ x, y, z, pose, face }` in the part's own frame, inside its
+cells, `y` above the ground (where the feet go; about the seat height minus 0.28 for `'sit'`), `pose` one of `'stand'`,
+`'sit'` or `'work'`, and `face` the way they look (0 is +z, π/2 is +x). People take the spots in a fixed order; more
+people than spots stay out of sight. Only the picture changes: where people are and what they do is the same with
+the roofs on or off. See `template-house@1`, `house-basic@3`, `shop-basic@2`, `school@3`, `city-hall@3`,
+`fire-station@2` and `clinic@3`.
 
 ## Coordinates
 
@@ -107,6 +120,7 @@ measured, and the check warns that it could not tell.
 | `season` | `spring`, `summer`, `autumn`, `winter` |
 | `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
 | `traffic` | `{ x, z }`, each `green`, `yellow` or `red`. z is the color for a head facing +z, x for a head facing +x |
+| `inside` | `true` while the page shows the insides of buildings (0.85), `false` otherwise |
 
 `traffic` arrives in the part's own frame: when a part is rotated 90 or 270 degrees, the engine swaps x and z.
 A crossing becomes signalized when a part listening to `traffic` is within 2 cells of its corner, and buses then obey it.

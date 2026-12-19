@@ -107,6 +107,8 @@ const SPOTS = {
   'police-box': { work: [{ x: 0.3, z: 0.62, pose: 'work', face: 0 }, { x: 0, z: 0.4, pose: 'stand', face: Math.PI, inside: true }] },
   clinic: { work: [{ x: 0, z: 0.9, pose: 'stand', face: Math.PI, inside: true }] },
   // Firefighters work on the apron: one beside the parked engine, one in front of the right door
+  // 0.85: the station with rooms is deeper, so its crew works on the apron in front of the bays
+  'fire-station@2': { work: [{ x: -0.42, z: 0.86, pose: 'work', face: -Math.PI / 2 }, { x: 0.3, z: 0.86, pose: 'work', face: 0 }, { x: 0.65, z: 0.9, pose: 'stand', face: Math.PI, inside: true }] },
   'fire-station': { work: [{ x: -0.24, z: 0.55, pose: 'work', face: -Math.PI / 2 }, { x: 0.32, z: 0.55, pose: 'work', face: 0 }, { x: 0.09, z: 0.15, pose: 'stand', face: Math.PI, inside: true }] },
   // Customers stand in the open at the stall's counter (0.72), facing the keeper behind it
   'market-stall': { work: [{ x: 0, z: -0.25, pose: 'stand', face: 0 }], shop: [{ x: -0.35, z: 0.56, pose: 'stand', face: Math.PI }, { x: 0.35, z: 0.56, pose: 'stand', face: Math.PI }] },
@@ -170,7 +172,8 @@ export function buildPlaces(list, walk) {
     for (const act of BOARD[it.name] ? [...it.does, 'board'] : it.does) {
       const sights = it.does.includes('visit');
       const out = act === 'work' && (OUTDOOR_WORK.has(it.name) || sights);
-      const defs = (act === 'board' && BOARD[it.name].spots) || (SPOTS[it.name] && SPOTS[it.name][act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
+      const mine = SPOTS[`${it.name}@${it.version}`] || SPOTS[it.name]; // a version with its own spots (0.85) comes first
+      const defs = (act === 'board' && BOARD[it.name].spots) || (mine && mine[act]) || (sights && landmarkDefs(it, act)) || (act === 'portal' && portalDefs(it)) || [{ ...GENERIC, x: 0, z: 0, generic: true, inside: act in INSIDE && !out, pose: out ? 'work' : 'stand' }];
       pl.spots[act] = [];
       for (const d of defs) {
         let p = toGrid(pl, d.x, d.z);

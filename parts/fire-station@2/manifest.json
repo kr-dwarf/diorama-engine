@@ -1,0 +1,43 @@
+{
+  "manifest": 1,
+  "ref": "fire-station@2",
+  "file": "part.js",
+  "sha256": "8aa1715b11457bb99d040b210d878eb5a63ba3ac322f9e3ca79fdd634bed2009",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3,
+  "rooms": [
+    {
+      "x": 0.6,
+      "y": 0.12,
+      "z": 0.32,
+      "pose": "sit",
+      "face": 3.141592653589793
+    },
+    {
+      "x": 0.6,
+      "y": 0.12,
+      "z": -0.38,
+      "pose": "stand",
+      "face": 3.141592653589793
+    },
+    {
+      "x": -0.74,
+      "y": 0.12,
+      "z": 0.42,
+      "pose": "work",
+      "face": 1.5707963267948966
+    }
+  ],
+  "budget": 2000,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather",
+    "inside"
+  ],
+  "params": {}
+}

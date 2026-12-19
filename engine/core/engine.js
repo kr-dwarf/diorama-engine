@@ -83,6 +83,7 @@ export function createEngine(canvas, opts = {}) {
   const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const bus = createBus();
+  bus.state.inside = false; // 0.85: the insides of buildings are hidden until setInside(true)
   const palette = createPalette(THREE);
   const sky = createSky(THREE, scene);
   if (light) sky.setShadowMapSize(1024);
@@ -1081,7 +1082,7 @@ export function createEngine(canvas, opts = {}) {
     const w = ground.width, cells = walkCells();
     const walk = makeWalk(w, ground.depth, cells.cost);
     walk.kind = cells.kind; walk.foot = cells.foot; walk.cross = cells.cross;
-    const list = [...instances.values()].filter(i => i.mod && !i.broken).map(i => ({ id: i.entry.id, name: i.mod.meta.name, does: doesOf(i.mod.meta), jobs: jobsOf(i.mod.meta), at: i.entry.at, fw: i.fw, fd: i.fd, rotate: i.entry.rotate }));
+    const list = [...instances.values()].filter(i => i.mod && !i.broken).map(i => ({ id: i.entry.id, name: i.mod.meta.name, version: i.mod.meta.version, does: doesOf(i.mod.meta), jobs: jobsOf(i.mod.meta), at: i.entry.at, fw: i.fw, fd: i.fd, rotate: i.entry.rotate }));
     const places = buildPlaces(list, walk);
     // Riding (0.74): where a boat stops off the end of each pier
     pierLandings(places, (x, z) => x >= 0 && z >= 0 && x < w && z < ground.depth && ground.isWater(x, z));
@@ -1272,6 +1273,18 @@ export function createEngine(canvas, opts = {}) {
     if (mv.travel === 'foot') {
       hd.visible = p.visible !== false;
       hd.position.y = footHeight(mv.vis.x, mv.vis.z) + (p.y || 0);
+      // Seen inside (0.85): while the insides are shown, a person who is in a part with rooms stands or sits at one
+      // of its room spots. Only the picture changes; where the person is and what they do stay the same.
+      const room = !hd.visible && bus.state.inside ? roomSpot(mv.m) : null;
+      if (room) {
+        hd.visible = true;
+        hd.position.copy(ground.gridToWorld(room.x, room.z));
+        hd.position.y = room.y;
+        hd.rotation.y = room.heading;
+        mv.vis = { x: room.x, z: room.z, h: room.heading };
+        if (typeof mv.mod.pose === 'function' && !mv.broken) safeCall(mv, 'pose', () => mv.mod.pose(mv.obj, { action: room.pose, phase: t * 3, carry: null }));
+        return;
+      }
       if (hd.visible && typeof mv.mod.pose === 'function' && !mv.broken) safeCall(mv, 'pose', () => mv.mod.pose(mv.obj, { action: p.action, phase: p.phase, carry: p.carry }));
       // Fish, flowers and umbrellas, which person parts do not draw themselves (0.27)
       if (hd.visible && !mv.broken) poseHeld(mv, p);
@@ -1287,6 +1300,32 @@ export function createEngine(canvas, opts = {}) {
       hd.rotation.x = p.pitch;
       hd.rotation.z = p.bank;
     }
+  }
+  // Room spots (0.85): who is inside each part with meta.rooms, worked out once per step, in a fixed order, so each
+  // person keeps the same spot while they stay in. More people than spots: the rest stay out of sight.
+  let roomsAt = null, roomsKey = -1;
+  function roomSpot(m) {
+    if (!peopleWorld || !m.goal || m.state !== 'inside') return null;
+    if (roomsKey !== moverTime || !roomsAt) {
+      roomsKey = moverTime;
+      roomsAt = new Map();
+      for (const q of personList().map(mv => mv.m).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+        if (q.state !== 'inside' || !q.goal) continue;
+        const inst = instances.get(q.goal.place);
+        const rooms = inst && !inst.broken && inst.mod && inst.mod.meta.rooms;
+        if (!Array.isArray(rooms) || !rooms.length) continue;
+        const list = roomsAt.get(q.goal.place) || [];
+        if (list.length < rooms.length) list.push(q.id);
+        roomsAt.set(q.goal.place, list);
+      }
+    }
+    const list = roomsAt.get(m.goal.place);
+    const i = list ? list.indexOf(m.id) : -1;
+    if (i < 0) return null;
+    const inst = instances.get(m.goal.place), r = inst.mod.meta.rooms[i];
+    const ang = (inst.entry.rotate || 0) * Math.PI / 180, c = Math.cos(ang), s = Math.sin(ang);
+    const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
+    return { x: cx + r.x * c - r.z * s, z: cz + r.x * s + r.z * c, y: inst.holder.position.y + r.y, heading: -ang + (r.face || 0), pose: r.pose };
   }
   let moverTime = 0;
   // Zones (0.66): only a ground bigger than 400 x 400 cells steps and draws its movers zone by zone
@@ -3191,6 +3230,10 @@ export function createEngine(canvas, opts = {}) {
     get season() { return season ? season.current : 'summer'; },
     get weather() { return weather.toJSON(); },
     setSeason: api.setSeason, setWeather: api.setWeather, setWeatherIntensity: api.setWeatherIntensity,
+    // See inside (0.85): lifts the roofs of parts that listen to 'inside' and shows the people in their rooms.
+    // Only the picture changes, so it is not part of a replay or a scene file.
+    setInside(on) { bus.emit('inside', !!on); shadowDirty = true; idle.poke(); return !!on; },
+    get inside() { return !!bus.state.inside; },
     shapeHill: api.shapeHill, setTerrain: api.setTerrain, addMountain: api.addMountain, removeMountainAt: api.removeMountainAt,
     clearMountains: api.clearMountains, setSea: api.setSea, paintWater: api.paintWater, flatten: api.flatten, setLand: api.setLand,
     get terrain() { return data ? data.ground.terrain : null; },

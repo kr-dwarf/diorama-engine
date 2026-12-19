@@ -7,7 +7,7 @@
   "about": { "en": "The middle of a town: a city hall with a front porch and columns, a library, a clock tower, a fountain people sit around, a notice board, flower planters and a plain modern sculpture. Clerks go to work at the city hall and the library in office hours. Around them benches, lamps, trees, a bus stop, buses, cars, people, children and a police box.", "ko": "동네 한가운데: 기둥 있는 현관의 시청, 도서관, 시계탑, 사람들이 둘러앉는 분수, 게시판, 꽃 화분, 단순한 현대 조각. 공무원은 근무 시간에 시청과 도서관으로 출근해요. 둘레에 벤치, 가로등, 나무, 버스 정류장, 버스, 승용차, 사람, 아이들, 파출소." },
   "style": "The civic middle of a town of today. Pale stone or brick public buildings with columns and plain fronts, wide steps, a clock with plain marks and no numbers, water in a round basin, flower boxes. No flags, coats of arms, emblems, writing or logos.",
   "parts": [
-    { "ref": "city-hall@2", "names": { "en": "City hall", "ko": "시청" } },
+    { "ref": "city-hall@3", "names": { "en": "City hall", "ko": "시청" } },
     { "ref": "clerk@1", "names": { "en": "Clerk", "ko": "공무원" } },
     { "ref": "library@1", "names": { "en": "Library", "ko": "도서관" } },
     { "ref": "clock-tower@1", "names": { "en": "Clock tower", "ko": "시계탑" } },

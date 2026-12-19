@@ -42,7 +42,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const range = r => (r ? `${r[0]}–${r[1]}` : '');
 
 export async function tableText(rows) {
-  const { CHART, CELL_M } = await imp('engine/core/sizes.js');
+  const { CHART, CELL_M, partKind } = await imp('engine/core/sizes.js');
   const checked = rows.filter(r => r.check.kind);
   const off = checked.filter(r => !r.check.ok);
   const lines = [
@@ -61,7 +61,8 @@ export async function tableText(rows) {
   });
   for (const r of sorted) {
     const c = r.check;
-    const kind = c.kind ? (c.kind === 'storey' ? `building, ${c.floors} floor${c.floors > 1 ? 's' : ''}` : CHART[c.kind].label) : '';
+    const free = !c.kind && partKind(r.meta).free;
+    const kind = c.kind ? (c.kind === 'storey' ? `building, ${c.floors} floor${c.floors > 1 ? 's' : ''}` : CHART[c.kind].label) : free ? `not checked (${free})` : '';
     const want = c.kind ? [c.want.len && `length ${range(c.want.len)}`, c.want.h && `height ${range(c.want.h)}`].filter(Boolean).join(', ') : '';
     const mark = c.kind ? (c.ok ? 'ok' : c.off.map(o => `${o.what === 'len' ? 'length' : 'height'} too ${o.by === 'short' ? (o.what === 'h' ? 'low' : 'short') : (o.what === 'h' ? 'high' : 'long')}`).join(', ')) : '';
     lines.push(`| \`${r.ref}\` | ${kind} | ${r.meta.footprint.join('×')} | ${r.size.len} | ${r.size.h} | ${want} | ${mark} |`);

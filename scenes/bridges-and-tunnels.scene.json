@@ -1417,7 +1417,7 @@
     "guardrail@2": "b0904e347d177e68e259cdafd0c0117007b9e56c6ed234febb43e7388347c2bf",
     "highway-lamp@2": "065028e09f277cf572dceb94a4dac471712b7bbf4a6ea922e76bb9fe2da6bdb3",
     "highway-sign@1": "366c6a6bdac470c6e51930678dc313232fd8fe3f5f060942b8c05e73ea993913",
-    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
     "motorcycle@2": "d346b39c2ce927d9664d6680be8710844abb3da587541c627cae884c7cabe5c3",
     "noise-barrier@2": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
     "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
@@ -1631,7 +1631,7 @@
     },
     {
       "id": "house-basic-19",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         4,
         15
@@ -1641,7 +1641,7 @@
     },
     {
       "id": "house-basic-20",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         7,
         16
@@ -1651,7 +1651,7 @@
     },
     {
       "id": "house-basic-21",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         12,
         15
@@ -1871,7 +1871,7 @@
     },
     {
       "id": "shop-basic-1",
-      "part": "shop-basic@1",
+      "part": "shop-basic@2",
       "at": [
         45,
         1

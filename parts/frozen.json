@@ -268,6 +268,12 @@
     "train@2": "c9b8d1b2ea014f6e6aaae9d3a8c7ec24bb0e66b1b674e603291ad88bc310f21a",
     "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb",
     "utility-pole@2": "3d14cce7bca2e7efa28406408bf2556f9e1b3d4e7c8a4e9b6924c043719a2192",
-    "vending-machine@2": "e5a0522c73c56666395d656bad2f9ced3105a0df5b20f48610d462fcebaef9e4"
+    "vending-machine@2": "e5a0522c73c56666395d656bad2f9ced3105a0df5b20f48610d462fcebaef9e4",
+    "city-hall@3": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
+    "clinic@3": "c131cff75c284ccb92317fb84fa884396b7552787a361fb2633fdca1bfe55f5c",
+    "fire-station@2": "8aa1715b11457bb99d040b210d878eb5a63ba3ac322f9e3ca79fdd634bed2009",
+    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+    "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+    "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b"
   }
 }

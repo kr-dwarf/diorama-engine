@@ -32,7 +32,7 @@ export const meta = {
   params: {                    // 선택: 사람이 정할 수 있는 숫자, min <= default <= max
     floors: { type: 'number', min: 1, max: 2, default: 2 },
   },
-  listens: ['dayPhase', 'season'], // 선택: time, dayPhase, season, weather
+  listens: ['dayPhase', 'season'], // 선택: time, dayPhase, season, weather, inside
 };
 
 export function build(ctx, params) {
@@ -85,7 +85,8 @@ export function react(obj, s) {}
   | `fence` | 0.4~0.6 | |
 
   다른 종류: small, motorcycle, tank, train, highwayLamp, pole, trafficLight, postbox, booth, vending, shelter,
-  barrier, guardrail. `floors` 값이 없는 건물은 meta에 `floors: N`을 적는다.
+  barrier, guardrail. `floors` 값이 없는 건물은 meta에 `floors: N`을 적는다. 맞는 줄이 없는 랜드마크, 동물, 수레,
+  소품은 `sizeAs: 'free'`라고 적는다.
 - **칸을 채운다.** 차지한 칸 대부분을 덮는다.
 - **디테일은 세 겹:** 윤곽을 만드는 큰 모양(벽과 박공지붕, 차체와 객실과 바퀴, 줄기와 잎), 그다음 테두리(받침, 벽보다
   0.1~0.15 나온 처마, 창틀, 범퍼), 그다음 포인트 하나에서 셋(굴뚝, 간판, 등). 집은 메시 10~40개, 차량 10~30, 소품 4~15.
@@ -100,6 +101,17 @@ export function react(obj, s) {}
   `obj.userData`에 적어 둔다.
 - **값(params)**은 저마다 무언가를 바꿔야 한다.
 - **지킬 크기:** 문 폭 0.3·높이 0.55, 창 0.3 × 0.3쯤, 어른 키 0.68, 승용차 길이 1.7.
+
+## 속에 방이 있는 건물 (선택)
+
+페이지는 지붕을 들어 건물 속을 보여 줄 수 있다. 여기에 함께하려면 건물은:
+
+- 속이 비어 있다. 바닥 판과 얇은 벽 네 개(두께 0.06쯤)로 만들고, 가구는 안쪽 바닥 위에 둔다.
+- `'inside'`를 듣고, 지붕, 굴뚝, 1층 위의 층을 그룹 하나에 넣어 두었다가, `react`에서 `s.inside`가 참이면 그 그룹을
+  숨기고 거짓이면 다시 보인다(눈은 지붕이 있을 때만 보인다).
+- meta에 `rooms`를 적는다. 그때 안에 있는 사람이 보일 1~24개의 자리로, 예를 들어
+  `{ x: -0.4, y: 0.08, z: 0, pose: 'sit', face: 0 }`. 칸 안이어야 하고, `y`는 발이 놓일 높이(`'sit'`이면 대략 앉는 면
+  높이에서 0.28을 뺀 값), `pose`는 `'stand'`, `'sit'`, `'work'` 중 하나, `face`는 바라보는 쪽(0은 +z, π/2는 +x)이다.
 
 ## 움직이는 부품
 

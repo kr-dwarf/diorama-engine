@@ -73,7 +73,7 @@
     "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
     "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
     "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
-    "city-hall@2": "0d296e47a9b004a90d76057071ee41c03e2f86077cc060a0fdb7e9e242cdc9ba",
+    "city-hall@3": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
     "clerk@1": "f237e891c95f1c26d74cdab22d95f530002c3fbe75e75849a58c64de029487c7",
     "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
     "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
@@ -92,7 +92,7 @@
   "parts": [
     {
       "id": "city-hall-1",
-      "part": "city-hall@2",
+      "part": "city-hall@3",
       "at": [
         12,
         4

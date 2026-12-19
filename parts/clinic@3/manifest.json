@@ -1,0 +1,64 @@
+{
+  "manifest": 1,
+  "ref": "clinic@3",
+  "file": "part.js",
+  "sha256": "c131cff75c284ccb92317fb84fa884396b7552787a361fb2633fdca1bfe55f5c",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.5,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "doctor",
+    "nurse"
+  ],
+  "rooms": [
+    {
+      "x": 0.52,
+      "y": 0.11,
+      "z": -0.09,
+      "pose": "stand",
+      "face": 1.5707963267948966
+    },
+    {
+      "x": -0.1,
+      "y": 0.11,
+      "z": -0.26,
+      "pose": "stand",
+      "face": 0
+    },
+    {
+      "x": -0.7,
+      "y": 0.09,
+      "z": -0.22,
+      "pose": "sit",
+      "face": 0
+    },
+    {
+      "x": -0.48,
+      "y": 0.09,
+      "z": -0.22,
+      "pose": "sit",
+      "face": 0
+    },
+    {
+      "x": 0.8,
+      "y": 0.12,
+      "z": -0.09,
+      "pose": "sit",
+      "face": -1.5707963267948966
+    }
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather",
+    "inside"
+  ],
+  "params": {}
+}

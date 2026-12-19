@@ -25,6 +25,7 @@ export const PROBE = {
   season: ['spring', 'summer', 'autumn', 'winter'],
   weather: ['clear', 'cloudy', 'rain', 'snow', 'fog'],
   time: [0, 3, 6, 9, 12, 15, 18, 21],
+  inside: [false, true], // 0.85: roofs lifted to show the insides
 };
 // Poses a person part can be given (arms and legs move, things in hand show and hide)
 export const POSES = (() => {

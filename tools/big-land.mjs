@@ -88,10 +88,10 @@ for (const [ti, [cx, cz]] of towns.entries()) {
   for (let z = z0; z < z1; z += 9) for (let x = x0; x < x1; x += 7) {
     if (Math.abs(z - cz) < 6 || Math.abs(x - cx) < 6) continue;
     const r = rng();
-    if (r < 0.12) place('shop-basic@1', x, z, { color: Math.floor(rng() * 4), awning: Math.floor(rng() * 3) });
+    if (r < 0.12) place('shop-basic@2', x, z, { color: Math.floor(rng() * 4), awning: Math.floor(rng() * 3) });
     else if (r < 0.16) place('convenience-store@1', x, z, {});
     else if (r < 0.2) place('apartment-block@1', x, z, {});
-    else place('house-basic@2', x, z, { floors: rng() < 0.4 ? 2 : 1, roof: Math.floor(rng() * 3), chimney: rng() < 0.7 ? 1 : 0 });
+    else place('house-basic@3', x, z, { floors: rng() < 0.4 ? 2 : 1, roof: Math.floor(rng() * 3), chimney: rng() < 0.7 ? 1 : 0 });
     place(pick(['tree-basic@1', 'maple-tree@1', 'ginkgo@1']), x + 4, z + 5, {});
   }
   place('school@1', cx + 8, cz + 8, { color: ti % 4 });
@@ -104,7 +104,7 @@ for (const [ti, [cx, cz]] of towns.entries()) {
 // Farms between the towns: a farmhouse, a garden, straw and a windmill or a wind turbine
 const farms = [[250, 1250], [760, 1250], [1250, 1300], [1720, 1300], [260, 760], [1260, 800], [1700, 760], [600, 1780], [1400, 1780]];
 for (const [fx, fz] of farms) {
-  place('house-basic@2', fx, fz, { floors: 1, roof: 1, chimney: 1 });
+  place('house-basic@3', fx, fz, { floors: 1, roof: 1, chimney: 1 });
   for (let i = 0; i < 6; i++) place('vegetable-garden@1', fx + 8 + (i % 3) * 5, fz + Math.floor(i / 3) * 5, {});
   place('straw-stack@1', fx - 4, fz + 6, {});
   place(rng() < 0.5 ? 'windmill@1' : 'wind-turbine@1', fx + 26, fz - 2, {});
@@ -133,7 +133,7 @@ for (const [ti, [cx, cz]] of towns.entries()) {
 }
 for (let i = 0; i < 8; i++) mover(i % 3 ? 'car-basic@1' : 'truck-basic@1', [200 + i * 220 + 0.5, 1000.5], { color: i % 5 });
 for (let i = 0; i < 4; i++) mover('car-basic@1', [1000.5, 700 + i * 300 + 0.5], { color: (i + 2) % 6 });
-const homes = scene.parts.filter(p => p.part === 'house-basic@2');
+const homes = scene.parts.filter(p => p.part === 'house-basic@3');
 for (const [ti, [cx, cz]] of towns.entries()) {
   const near = homes.filter(h => Math.abs(h.at[0] - cx) < S && Math.abs(h.at[1] - cz) < S);
   for (let i = 0; i < 18; i++) {

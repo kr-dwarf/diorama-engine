@@ -41,6 +41,8 @@ so a bus, a ship or an airliner cannot be its true length. The chart says how lo
 A building's height is its floors times 1.1 to 1.3, plus up to 1.4 for a roof. The floors come from the part's
 `floors` setting, or for a building with a fixed number of floors from the list in `sizes.js`.
 Landmarks, fantasy things, carts and most small props are listed in the table with their size but not checked.
+Since 0.85 every part is one or the other: the table says "not checked" and why (landmark, fantasy, cart, prop or
+structure) for those left out on purpose, and a new part can say the same with `sizeAs: 'free'`.
 
 **How it is measured.** Each part's newest version is built once with its default settings. Length is how far it
 reaches along z (the way a mover faces), height is its highest point. Hidden pieces count too.

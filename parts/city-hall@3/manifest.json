@@ -1,0 +1,77 @@
+{
+  "manifest": 1,
+  "ref": "city-hall@3",
+  "file": "part.js",
+  "sha256": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 3,
+  "does": [
+    "work"
+  ],
+  "jobs": [
+    "clerk"
+  ],
+  "rooms": [
+    {
+      "x": -0.3,
+      "y": 0.14,
+      "z": -0.33,
+      "pose": "stand",
+      "face": 0
+    },
+    {
+      "x": 0.3,
+      "y": 0.14,
+      "z": -0.33,
+      "pose": "stand",
+      "face": 0
+    },
+    {
+      "x": -1.02,
+      "y": 0.14,
+      "z": -0.05,
+      "pose": "sit",
+      "face": 1.5707963267948966
+    },
+    {
+      "x": 1.02,
+      "y": 0.14,
+      "z": -0.05,
+      "pose": "sit",
+      "face": -1.5707963267948966
+    },
+    {
+      "x": -0.25,
+      "y": 0.14,
+      "z": 0.24,
+      "pose": "sit",
+      "face": 3.141592653589793
+    },
+    {
+      "x": 0.25,
+      "y": 0.14,
+      "z": 0.24,
+      "pose": "sit",
+      "face": 3.141592653589793
+    }
+  ],
+  "budget": 2400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather",
+    "inside"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

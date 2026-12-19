@@ -1,0 +1,60 @@
+{
+  "manifest": 1,
+  "ref": "shop-basic@2",
+  "file": "part.js",
+  "sha256": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.4,
+  "does": [
+    "shop"
+  ],
+  "rooms": [
+    {
+      "x": 0.62,
+      "y": 0.16,
+      "z": 0.02,
+      "pose": "stand",
+      "face": -1.5707963267948966
+    },
+    {
+      "x": -0.1,
+      "y": 0.16,
+      "z": -0.28,
+      "pose": "stand",
+      "face": 3.141592653589793
+    },
+    {
+      "x": -0.5,
+      "y": 0.16,
+      "z": 0.05,
+      "pose": "stand",
+      "face": -1.5707963267948966
+    }
+  ],
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather",
+    "inside"
+  ],
+  "params": {
+    "color": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "awning": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

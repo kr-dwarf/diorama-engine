@@ -152,7 +152,7 @@ test('water is not painted over parts or roads', async () => {
   const e = makeEngine(); await e.loadScene(readScene('small-town'));
   const parts = e.count, roads = e.roads.length;
   assert.equal(e.paintWater({ gx: 10.5, gz: 4.5 }, true, 1).code, 'waterBlocked', 'road cell');
-  const p = e.serialize().parts.find(x => x.part === 'house-basic@1');
+  const p = e.serialize().parts.find(x => x.part.startsWith('house-basic@')); // @3 since 0.85
   assert.equal(e.paintWater({ gx: p.at[0] + 0.5, gz: p.at[1] + 0.5 }, true, 1).code, 'waterBlocked', 'house cell');
   const r = e.paintWater({ gx: 1.5, gz: 1.5 }, true, 3);
   assert.ok(r.ok && r.added > 0);

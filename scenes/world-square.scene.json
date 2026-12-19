@@ -65,7 +65,7 @@
     "deel@1": "97bc3d6e3343e4f3e7aba705fc08ba6e0ed4a85a236e9f56df6a8b8b943f3e98",
     "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
     "hanbok@1": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
-    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
     "kilt@1": "fbed8744f5896c63ed19ed80df65285eaacbd4da439285ae737ce6f8dc117375",
     "kimono@1": "8a763307fcdddeb77a236215cf8395c61a70714c94b673385dbe00a2555e711d",
     "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
@@ -74,7 +74,7 @@
     "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
     "qipao@1": "b44ad11e9f2f1126a4835d611d480a3a06a0aec8c1926b6f17ff729d15887972",
     "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
-    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
+    "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
     "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
     "tracht@1": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
@@ -233,7 +233,7 @@
     },
     {
       "id": "house-basic-1",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         0,
         0
@@ -243,7 +243,7 @@
     },
     {
       "id": "house-basic-2",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         4,
         0
@@ -253,7 +253,7 @@
     },
     {
       "id": "house-basic-3",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         21,
         0
@@ -263,7 +263,7 @@
     },
     {
       "id": "house-basic-4",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         24,
         0
@@ -273,7 +273,7 @@
     },
     {
       "id": "house-basic-5",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         0,
         8
@@ -283,7 +283,7 @@
     },
     {
       "id": "house-basic-6",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         24,
         8
@@ -293,7 +293,7 @@
     },
     {
       "id": "shop-basic-1",
-      "part": "shop-basic@1",
+      "part": "shop-basic@2",
       "at": [
         0,
         13
@@ -303,7 +303,7 @@
     },
     {
       "id": "shop-basic-2",
-      "part": "shop-basic@1",
+      "part": "shop-basic@2",
       "at": [
         23,
         13

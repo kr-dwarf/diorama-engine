@@ -96,11 +96,11 @@
     "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
     "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
     "fishing-pier@1": "44c573344d72bbb96f9e9d1042d9dbaff1c326ff1cc02b99775719687500469e",
-    "house-basic@2": "dc61989bbf7e66b3037b8dcda81bfdfb302139305cb7611e1fe32f6c9b1a0023",
+    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
     "plane-basic@2": "d32ff1ad17bb981ae0dad9025b05dbe11b383c9e68ef21f94a2b3247560a1c41",
     "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
-    "shop-basic@1": "97555914c6ba2a9a66a9d37b5d37a589253415d145d422ea2a55d668345efbe9",
+    "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
     "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
     "traffic-light@2": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
     "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
@@ -109,7 +109,7 @@
   "parts": [
     {
       "id": "house-basic-1",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         2,
         6
@@ -123,7 +123,7 @@
     },
     {
       "id": "house-basic-2",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         6,
         6
@@ -137,7 +137,7 @@
     },
     {
       "id": "house-basic-3",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         10,
         6
@@ -151,7 +151,7 @@
     },
     {
       "id": "house-basic-4",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         18,
         6
@@ -165,7 +165,7 @@
     },
     {
       "id": "house-basic-5",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         22,
         6
@@ -179,7 +179,7 @@
     },
     {
       "id": "house-basic-6",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         26,
         6
@@ -193,7 +193,7 @@
     },
     {
       "id": "house-basic-7",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         3,
         13
@@ -207,7 +207,7 @@
     },
     {
       "id": "house-basic-8",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         7,
         13
@@ -221,7 +221,7 @@
     },
     {
       "id": "house-basic-9",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         19,
         13
@@ -235,7 +235,7 @@
     },
     {
       "id": "house-basic-10",
-      "part": "house-basic@2",
+      "part": "house-basic@3",
       "at": [
         23,
         13
@@ -413,7 +413,7 @@
     },
     {
       "id": "shop-basic-1",
-      "part": "shop-basic@1",
+      "part": "shop-basic@2",
       "at": [
         11,
         8

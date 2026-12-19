@@ -85,7 +85,7 @@ export function qualityCheck(THREE, mod, makeCtx, opts = {}) {
       warn('size', 'Size chart', `${what} ${o.got} cells (${metres(o.got)} m); a ${pk.kind === 'storey' ? `${pk.floors}-floor building` : CHART[pk.kind].label} is ${o.want[0]}–${o.want[1]} cells`,
         o.what === 'h' ? `scale the part so its top is between ${o.want[0]} and ${o.want[1]} (docs/size-chart.md)` : `make it ${o.want[0]}–${o.want[1]} cells long along z (docs/size-chart.md)`);
     }
-  } else if (!m.joins && !m.runway) {
+  } else if (!m.joins && !m.runway && !pk.free) {
     warn('sizeAs', 'Size chart', 'not checked: the engine does not know what kind of thing this is',
       `add sizeAs to meta, one of the size chart's kinds (for example 'car', 'tree' or 'building' with floors), so its size is checked`);
   }

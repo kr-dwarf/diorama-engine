@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
 import * as THREE from '../vendor/three.module.min.js';
 // 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
-const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
+const now = ref => { for (let v = 9; v > 1; v--) { try { readFileSync(new URL(`../parts/${ref}@${v}/part.js`, import.meta.url)); return `${ref}@${v}`; } catch { /* no such version */ } } return `${ref}@1`; };
 
 const { metaCheck, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const { buildNetwork } = await import(pathToFileURL(resolve(root, 'engine/roads/roads.js')).href);
@@ -57,7 +57,7 @@ test('packs: a City hall square pack, and today, eighties and future gain city h
   const index = JSON.parse(readFileSync(resolve(root, 'packs/index.json'), 'utf8'));
   assert.ok(JSON.stringify(index).includes('"civic"'));
   for (const ref of NEW) assert.ok(pack('civic').includes(now(ref)), `civic has ${ref}`);
-  for (const n of ['today', 'eighties', 'future']) for (const ref of ['city-hall@2', 'clerk@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
+  for (const n of ['today', 'eighties', 'future']) for (const ref of [now('city-hall'), 'clerk@1']) assert.ok(pack(n).includes(ref), `${n} has ${ref}`);
   for (const n of ['joseon', 'medieval']) for (const ref of NEW) assert.ok(!pack(n).includes(now(ref)), `${n} has no ${ref}`);
 });
 

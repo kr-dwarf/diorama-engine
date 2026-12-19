@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.85.0 — inside the buildings
+
+- **See inside:** a button beside the clock (and the I key) lifts the roofs, and any upper floor, of buildings that
+  have rooms, so their insides show from above. Press it again (**Roofs on**) to put them back. Only the picture
+  changes: nothing is saved, and replays and scenes are the same either way.
+- **Six buildings with rooms,** as new versions so saved scenes keep the old ones: `house-basic@3` (a bedroom and a
+  kitchen), `shop-basic@2` (shelves of goods and a counter with a till), `school@3` (two classrooms with desks and
+  blackboards), `city-hall@3` (a lobby with a counter, benches and two offices), `fire-station@2` (the engine in its
+  bay, lockers, a pole and a crew table) and `clinic@3` (a waiting room, a reception desk and an examination room).
+  The packs, sets and example scenes use them.
+- **People inside:** someone who went into a building with rooms shows at one of its room spots while the insides
+  are seen: on the bed or at the table at home, at a desk at school, behind the counter at the shop or the city hall.
+- **The part contract:** a new signal, `inside`, and `meta.rooms`, the spots where people inside show (up to 24, each
+  with a place, a pose and a direction). The validator and the merger try `inside` on and off. `template-house@1`, the
+  AI brief, the contract and the style guide say how to make a building with an inside.
+- **Every part has a size kind:** five buildings joined the size chart and the other 88 parts it had no row for
+  (landmarks, fantasy, carts, props, structures) are now marked as left out on purpose, so the quality check no
+  longer warns about any part here. A new part can say the same with `sizeAs: 'free'`.
+
 ## 0.84.0 — a stronger part contract
 
 So that a part made by any AI, even a weak one, comes out close to the parts already here. No new parts.

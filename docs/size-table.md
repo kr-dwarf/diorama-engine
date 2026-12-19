@@ -1,7 +1,7 @@
 # Size table
 
 Made by `node tools/size-chart.mjs --write`. Each part at its newest version with default settings, measured in cells
-(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 113 parts are checked, 0 are outside the chart.
+(one cell is 2.5 m). See [the size chart](size-chart.md) for the ranges. 118 parts are checked, 0 are outside the chart.
 
 | Part | Kind | Cells | Length | Height | Wanted | |
 |---|---|---|---|---|---|---|
@@ -72,24 +72,29 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `bathhouse@1` | building, 2 floors | 2×2 | 1.55 | 2.75 | height 2.2–4 | ok |
 | `beach-hut@1` | building, 1 floor | 1×1 | 0.95 | 1.15 | height 1.1–2.7 | ok |
 | `blacksmith@1` | building, 1 floor | 2×1 | 0.98 | 1.38 | height 1.1–2.7 | ok |
+| `chapel@1` | building, 1 floor | 2×2 | 1.96 | 2.39 | height 1.1–2.7 | ok |
 | `choga@1` | building, 1 floor | 2×2 | 1.43 | 1.47 | height 1.1–2.7 | ok |
-| `city-hall@2` | building, 2 floors | 3×2 | 1.96 | 2.39 | height 2.2–4 | ok |
-| `clinic@2` | building, 1 floor | 2×1 | 0.96 | 1.21 | height 1.1–2.7 | ok |
+| `city-hall@3` | building, 2 floors | 3×2 | 1.59 | 2.76 | height 2.2–4 | ok |
+| `clinic@3` | building, 1 floor | 2×1 | 0.98 | 1.3 | height 1.1–2.7 | ok |
 | `convenience-store@1` | building, 1 floor | 2×1 | 0.97 | 1.22 | height 1.1–2.7 | ok |
 | `corner-store@1` | building, 1 floor | 2×1 | 0.94 | 1.49 | height 1.1–2.7 | ok |
-| `fire-station@1` | building, 2 floors | 2×2 | 1.96 | 2.4 | height 2.2–4 | ok |
+| `fire-station@2` | building, 2 floors | 2×2 | 1.61 | 2.99 | height 2.2–4 | ok |
+| `fish-market@1` | building, 1 floor | 2×2 | 1.97 | 1.79 | height 1.1–2.7 | ok |
 | `freight-shed@1` | building, 1 floor | 2×2 | 1.97 | 1.16 | height 1.1–2.7 | ok |
 | `gas-station@1` | building, 1 floor | 2×2 | 1.96 | 1.47 | height 1.1–2.7 | ok |
+| `gatehouse@1` | building, 1 floor | 2×1 | 0.97 | 1.76 | height 1.1–2.7 | ok |
 | `glass-tower@2` | building, 6 floors | 2×2 | 1.85 | 6.86 | height 6.6–9.2 | ok |
 | `goods-shed@1` | building, 1 floor | 2×2 | 1.41 | 1.26 | height 1.1–2.7 | ok |
+| `hangar@1` | building, 1 floor | 3×3 | 2.96 | 1.68 | height 1.1–2.7 | ok |
 | `hanok@1` | building, 1 floor | 3×3 | 2.9 | 2.22 | height 1.1–2.7 | ok |
-| `house-basic@2` | building, 1 floor | 2×2 | 1.7 | 2.5 | height 1.1–2.7 | ok |
+| `house-basic@3` | building, 1 floor | 2×2 | 1.8 | 2.3 | height 1.1–2.7 | ok |
 | `library@1` | building, 1 floor | 2×2 | 1.96 | 1.16 | height 1.1–2.7 | ok |
 | `mushroom-house@1` | building, 1 floor | 2×2 | 1.93 | 2.29 | height 1.1–2.7 | ok |
+| `old-station@1` | building, 1 floor | 3×6 | 5.99 | 1.63 | height 1.1–2.7 | ok |
 | `police-box@2` | building, 1 floor | 1×1 | 0.94 | 1.2 | height 1.1–2.7 | ok |
-| `school@2` | building, 2 floors | 3×2 | 1.76 | 2.48 | height 2.2–4 | ok |
+| `school@3` | building, 2 floors | 3×2 | 1.67 | 2.74 | height 2.2–4 | ok |
 | `seafood-restaurant@2` | building, 1 floor | 2×1 | 0.96 | 1.2 | height 1.1–2.7 | ok |
-| `shop-basic@1` | building, 1 floor | 2×2 | 1.61 | 2.1 | height 1.1–2.7 | ok |
+| `shop-basic@2` | building, 1 floor | 2×2 | 1.61 | 1.8 | height 1.1–2.7 | ok |
 | `signal-box@2` | building, 2 floors | 2×2 | 1.63 | 2.3 | height 2.2–4 | ok |
 | `timber-house@1` | building, 2 floors | 2×2 | 1.79 | 2.66 | height 2.2–4 | ok |
 | `villa@1` | building, 2 floors | 2×2 | 1.65 | 2.39 | height 2.2–4 | ok |
@@ -118,100 +123,95 @@ Made by `node tools/size-chart.mjs --write`. Each part at its newest version wit
 | `fence@2` | fence | 1×1 | 0.2 | 0.55 | height 0.4–0.6 | ok |
 | `noise-barrier@2` | noise barrier | 1×1 | 0.09 | 1.39 | height 1.2–2 | ok |
 | `guardrail@2` | guardrail | 1×1 | 0.07 | 0.31 | height 0.28–0.34 | ok |
-| `arena-ruin@1` |  | 4×4 | 3.96 | 1.37 |  |  |
-| `baggage-tug@1` |  | 1×2 | 1.63 | 0.57 |  |  |
-| `beach-parasol@1` |  | 1×1 | 0.96 | 0.95 |  |  |
-| `beehives@1` |  | 1×1 | 0.96 | 0.8 |  |  |
-| `bike-rack@1` |  | 2×1 | 1 | 0.77 |  |  |
-| `boarding-stairs@1` |  | 1×1 | 0.89 | 0.79 |  |  |
-| `bottle-crates@1` |  | 1×1 | 0.57 | 0.44 |  |  |
-| `bread-oven@1` |  | 1×1 | 0.98 | 0.79 |  |  |
-| `briquette-stack@1` |  | 1×1 | 0.73 | 0.59 |  |  |
-| `broadcast-tower@1` |  | 2×2 | 1.96 | 6.06 |  |  |
-| `buffer-stop@1` |  | 1×1 | 1 | 0.71 |  |  |
-| `cargo-pod@1` |  | 1×1 | 0.76 | 0.57 |  |  |
-| `castle-tower@1` |  | 2×2 | 1.84 | 5.37 |  |  |
-| `chapel@1` |  | 2×2 | 1.96 | 2.39 |  |  |
-| `charger@1` |  | 1×1 | 0.91 | 1.15 |  |  |
-| `clock-tower@1` |  | 1×1 | 0.6 | 2.37 |  |  |
-| `coal-stage@1` |  | 2×1 | 0.92 | 0.91 |  |  |
-| `container-stack@1` |  | 2×1 | 0.62 | 1.18 |  |  |
-| `control-tower@1` |  | 1×1 | 0.96 | 3.16 |  |  |
-| `crystal-cluster@1` |  | 1×1 | 0.71 | 1.02 |  |  |
-| `delivery-bike@1` |  | 1×1 | 0.32 | 0.53 |  |  |
-| `dragon@1` |  | 2×3 | 2.69 | 1.7 |  |  |
-| `drone-pad@1` |  | 1×1 | 0.88 | 0.73 |  |  |
-| `fairy-ring@1` |  | 2×2 | 1.84 | 0.19 |  |  |
+| `arena-ruin@1` | not checked (landmark) | 4×4 | 3.96 | 1.37 |  |  |
+| `baggage-tug@1` | not checked (cart) | 1×2 | 1.63 | 0.57 |  |  |
+| `beach-parasol@1` | not checked (prop) | 1×1 | 0.96 | 0.95 |  |  |
+| `beehives@1` | not checked (prop) | 1×1 | 0.96 | 0.8 |  |  |
+| `bike-rack@1` | not checked (prop) | 2×1 | 1 | 0.77 |  |  |
+| `boarding-stairs@1` | not checked (structure) | 1×1 | 0.89 | 0.79 |  |  |
+| `bottle-crates@1` | not checked (prop) | 1×1 | 0.57 | 0.44 |  |  |
+| `bread-oven@1` | not checked (prop) | 1×1 | 0.98 | 0.79 |  |  |
+| `briquette-stack@1` | not checked (prop) | 1×1 | 0.73 | 0.59 |  |  |
+| `broadcast-tower@1` | not checked (landmark) | 2×2 | 1.96 | 6.06 |  |  |
+| `buffer-stop@1` | not checked (prop) | 1×1 | 1 | 0.71 |  |  |
+| `cargo-pod@1` | not checked (cart) | 1×1 | 0.76 | 0.57 |  |  |
+| `castle-tower@1` | not checked (landmark) | 2×2 | 1.84 | 5.37 |  |  |
+| `charger@1` | not checked (prop) | 1×1 | 0.91 | 1.15 |  |  |
+| `clock-tower@1` | not checked (landmark) | 1×1 | 0.6 | 2.37 |  |  |
+| `coal-stage@1` | not checked (structure) | 2×1 | 0.92 | 0.91 |  |  |
+| `container-stack@1` | not checked (prop) | 2×1 | 0.62 | 1.18 |  |  |
+| `control-tower@1` | not checked (landmark) | 1×1 | 0.96 | 3.16 |  |  |
+| `crystal-cluster@1` | not checked (fantasy) | 1×1 | 0.71 | 1.02 |  |  |
+| `delivery-bike@1` | not checked (cart) | 1×1 | 0.32 | 0.53 |  |  |
+| `dragon@1` | not checked (fantasy) | 2×3 | 2.69 | 1.7 |  |  |
+| `drone-pad@1` | not checked (structure) | 1×1 | 0.88 | 0.73 |  |  |
+| `fairy-ring@1` | not checked (fantasy) | 2×2 | 1.84 | 0.19 |  |  |
 | `fence-gate@1` |  | 1×1 | 0.43 | 0.69 |  |  |
-| `field-tent@1` |  | 2×2 | 1.87 | 0.76 |  |  |
-| `fish-market@1` |  | 2×2 | 1.97 | 1.79 |  |  |
-| `fishing-pier@1` |  | 1×2 | 1.94 | 0.91 |  |  |
-| `floating-isle@1` |  | 2×2 | 1.65 | 2.4 |  |  |
-| `fountain@1` |  | 2×2 | 1.96 | 0.96 |  |  |
-| `gatehouse@1` |  | 2×1 | 0.97 | 1.76 |  |  |
-| `gear-pile@1` |  | 1×1 | 0.96 | 0.33 |  |  |
-| `griffin@1` |  | 2×3 | 2.17 | 1.56 |  |  |
-| `guard-post@1` |  | 1×1 | 0.94 | 0.48 |  |  |
-| `gull-post@1` |  | 1×1 | 0.96 | 0.7 |  |  |
-| `halt-platform@1` |  | 1×4 | 4 | 0.75 |  |  |
-| `hangar@1` |  | 3×3 | 2.96 | 1.68 |  |  |
-| `hay-cart@1` |  | 1×2 | 1.61 | 0.9 |  |  |
-| `highway-sign@1` |  | 2×1 | 0.36 | 1.28 |  |  |
-| `horse-cart@1` |  | 1×2 | 1.76 | 0.76 |  |  |
-| `jangdokdae@1` |  | 2×1 | 0.92 | 0.63 |  |  |
-| `jangseung@1` |  | 1×1 | 0.88 | 1.77 |  |  |
-| `jeongja@1` |  | 2×2 | 2 | 2.21 |  |  |
-| `lattice-tower@1` |  | 3×3 | 2.96 | 7.15 |  |  |
-| `leaning-tower@1` |  | 2×2 | 1.96 | 2.97 |  |  |
-| `lifeguard-tower@1` |  | 1×1 | 0.98 | 1.7 |  |  |
-| `lighthouse@1` |  | 2×2 | 1.76 | 4.24 |  |  |
-| `market-stall@1` |  | 2×1 | 0.63 | 1.47 |  |  |
-| `net-rack@1` |  | 2×1 | 0.61 | 1.14 |  |  |
-| `notice-board@1` |  | 1×1 | 0.6 | 0.76 |  |  |
-| `obstacle-course@1` |  | 3×1 | 0.94 | 0.82 |  |  |
-| `oil-lamp@1` |  | 1×1 | 0.36 | 1.04 |  |  |
-| `old-station@1` |  | 3×6 | 5.99 | 1.63 |  |  |
-| `outdoor-gym@1` |  | 2×1 | 0.91 | 1.13 |  |  |
-| `ox-cart@1` |  | 1×2 | 1.86 | 0.77 |  |  |
-| `palace-gate@1` |  | 3×2 | 1.39 | 1.9 |  |  |
-| `parcel-locker@1` |  | 2×1 | 0.9 | 1.34 |  |  |
-| `planter@1` |  | 1×1 | 0.92 | 0.49 |  |  |
-| `platform-cart@1` |  | 1×1 | 0.81 | 0.48 |  |  |
-| `playground@1` |  | 2×2 | 1.94 | 0.98 |  |  |
-| `pocket-park@1` |  | 2×2 | 1.9 | 1.4 |  |  |
-| `pojangmacha@1` |  | 1×1 | 0.83 | 0.82 |  |  |
-| `potion-stall@1` |  | 2×1 | 0.96 | 1.58 |  |  |
-| `pyramid@1` |  | 4×4 | 3.96 | 2.51 |  |  |
-| `rail-station@1` |  | 2×6 | 6 | 0.98 |  |  |
-| `recycling-bins@1` |  | 1×1 | 0.7 | 0.87 |  |  |
-| `robot-sweeper@1` |  | 1×1 | 0.39 | 0.24 |  |  |
-| `rune-stone@1` |  | 1×1 | 0.84 | 1.47 |  |  |
+| `field-tent@1` | not checked (prop) | 2×2 | 1.87 | 0.76 |  |  |
+| `fishing-pier@1` | not checked (structure) | 1×2 | 1.94 | 0.91 |  |  |
+| `floating-isle@1` | not checked (fantasy) | 2×2 | 1.65 | 2.4 |  |  |
+| `fountain@1` | not checked (prop) | 2×2 | 1.96 | 0.96 |  |  |
+| `gear-pile@1` | not checked (prop) | 1×1 | 0.96 | 0.33 |  |  |
+| `griffin@1` | not checked (fantasy) | 2×3 | 2.17 | 1.56 |  |  |
+| `guard-post@1` | not checked (structure) | 1×1 | 0.94 | 0.48 |  |  |
+| `gull-post@1` | not checked (prop) | 1×1 | 0.96 | 0.7 |  |  |
+| `halt-platform@1` | not checked (structure) | 1×4 | 4 | 0.75 |  |  |
+| `hay-cart@1` | not checked (cart) | 1×2 | 1.61 | 0.9 |  |  |
+| `highway-sign@1` | not checked (prop) | 2×1 | 0.36 | 1.28 |  |  |
+| `horse-cart@1` | not checked (cart) | 1×2 | 1.76 | 0.76 |  |  |
+| `jangdokdae@1` | not checked (prop) | 2×1 | 0.92 | 0.63 |  |  |
+| `jangseung@1` | not checked (landmark) | 1×1 | 0.88 | 1.77 |  |  |
+| `jeongja@1` | not checked (landmark) | 2×2 | 2 | 2.21 |  |  |
+| `lattice-tower@1` | not checked (landmark) | 3×3 | 2.96 | 7.15 |  |  |
+| `leaning-tower@1` | not checked (landmark) | 2×2 | 1.96 | 2.97 |  |  |
+| `lifeguard-tower@1` | not checked (structure) | 1×1 | 0.98 | 1.7 |  |  |
+| `lighthouse@1` | not checked (landmark) | 2×2 | 1.76 | 4.24 |  |  |
+| `market-stall@1` | not checked (prop) | 2×1 | 0.63 | 1.47 |  |  |
+| `net-rack@1` | not checked (prop) | 2×1 | 0.61 | 1.14 |  |  |
+| `notice-board@1` | not checked (prop) | 1×1 | 0.6 | 0.76 |  |  |
+| `obstacle-course@1` | not checked (structure) | 3×1 | 0.94 | 0.82 |  |  |
+| `oil-lamp@1` | not checked (prop) | 1×1 | 0.36 | 1.04 |  |  |
+| `outdoor-gym@1` | not checked (structure) | 2×1 | 0.91 | 1.13 |  |  |
+| `ox-cart@1` | not checked (cart) | 1×2 | 1.86 | 0.77 |  |  |
+| `palace-gate@1` | not checked (landmark) | 3×2 | 1.39 | 1.9 |  |  |
+| `parcel-locker@1` | not checked (prop) | 2×1 | 0.9 | 1.34 |  |  |
+| `planter@1` | not checked (prop) | 1×1 | 0.92 | 0.49 |  |  |
+| `platform-cart@1` | not checked (cart) | 1×1 | 0.81 | 0.48 |  |  |
+| `playground@1` | not checked (structure) | 2×2 | 1.94 | 0.98 |  |  |
+| `pocket-park@1` | not checked (structure) | 2×2 | 1.9 | 1.4 |  |  |
+| `pojangmacha@1` | not checked (cart) | 1×1 | 0.83 | 0.82 |  |  |
+| `potion-stall@1` | not checked (fantasy) | 2×1 | 0.96 | 1.58 |  |  |
+| `pyramid@1` | not checked (landmark) | 4×4 | 3.96 | 2.51 |  |  |
+| `rail-station@1` | not checked (structure) | 2×6 | 6 | 0.98 |  |  |
+| `recycling-bins@1` | not checked (prop) | 1×1 | 0.7 | 0.87 |  |  |
+| `robot-sweeper@1` | not checked (cart) | 1×1 | 0.39 | 0.24 |  |  |
+| `rune-stone@1` | not checked (fantasy) | 1×1 | 0.84 | 1.47 |  |  |
 | `runway@1` |  | 2×14 | 14 | 0.09 |  |  |
-| `sail-hall@1` |  | 4×3 | 2.95 | 1.67 |  |  |
-| `sandbags@1` |  | 1×1 | 0.33 | 0.25 |  |  |
-| `scooter-dock@1` |  | 1×1 | 0.92 | 0.69 |  |  |
-| `sculpture@1` |  | 1×1 | 0.56 | 1.15 |  |  |
-| `semaphore@1` |  | 1×1 | 0.3 | 1.6 |  |  |
-| `smart-kiosk@1` |  | 2×1 | 0.86 | 1.16 |  |  |
-| `sotdae@1` |  | 1×1 | 0.54 | 2.26 |  |  |
-| `stone-circle@1` |  | 3×3 | 2.96 | 0.78 |  |  |
-| `stone-pagoda@1` |  | 1×1 | 0.86 | 1.51 |  |  |
-| `stone-portal@1` |  | 2×1 | 0.96 | 2.08 |  |  |
+| `sail-hall@1` | not checked (landmark) | 4×3 | 2.95 | 1.67 |  |  |
+| `sandbags@1` | not checked (prop) | 1×1 | 0.33 | 0.25 |  |  |
+| `scooter-dock@1` | not checked (prop) | 1×1 | 0.92 | 0.69 |  |  |
+| `sculpture@1` | not checked (landmark) | 1×1 | 0.56 | 1.15 |  |  |
+| `semaphore@1` | not checked (prop) | 1×1 | 0.3 | 1.6 |  |  |
+| `smart-kiosk@1` | not checked (prop) | 2×1 | 0.86 | 1.16 |  |  |
+| `sotdae@1` | not checked (landmark) | 1×1 | 0.54 | 2.26 |  |  |
+| `stone-circle@1` | not checked (landmark) | 3×3 | 2.96 | 0.78 |  |  |
+| `stone-pagoda@1` | not checked (landmark) | 1×1 | 0.86 | 1.51 |  |  |
+| `stone-portal@1` | not checked (fantasy) | 2×1 | 0.96 | 2.08 |  |  |
 | `stone-wall@2` |  | 1×1 | 0.47 | 0.65 |  |  |
-| `straw-stack@1` |  | 1×1 | 0.8 | 1.18 |  |  |
-| `supply-crates@1` |  | 1×1 | 0.6 | 0.41 |  |  |
-| `tetrapods@1` |  | 2×2 | 1.89 | 0.52 |  |  |
-| `torch-statue@1` |  | 2×2 | 1.9 | 3.33 |  |  |
-| `traffic-cones@1` |  | 1×1 | 0.73 | 0.21 |  |  |
-| `treadle-mill@1` |  | 2×1 | 0.95 | 1.49 |  |  |
-| `vegetable-garden@1` |  | 2×1 | 0.96 | 0.83 |  |  |
-| `vertical-farm@1` |  | 2×2 | 1.8 | 3.66 |  |  |
+| `straw-stack@1` | not checked (prop) | 1×1 | 0.8 | 1.18 |  |  |
+| `supply-crates@1` | not checked (prop) | 1×1 | 0.6 | 0.41 |  |  |
+| `tetrapods@1` | not checked (prop) | 2×2 | 1.89 | 0.52 |  |  |
+| `torch-statue@1` | not checked (landmark) | 2×2 | 1.9 | 3.33 |  |  |
+| `traffic-cones@1` | not checked (prop) | 1×1 | 0.73 | 0.21 |  |  |
+| `treadle-mill@1` | not checked (prop) | 2×1 | 0.95 | 1.49 |  |  |
+| `vegetable-garden@1` | not checked (structure) | 2×1 | 0.96 | 0.83 |  |  |
+| `vertical-farm@1` | not checked (structure) | 2×2 | 1.8 | 3.66 |  |  |
 | `wall-gate@1` |  | 1×1 | 0.54 | 1.19 |  |  |
-| `watchtower@1` |  | 1×1 | 0.9 | 2.25 |  |  |
-| `water-tower@1` |  | 2×2 | 1.32 | 2.49 |  |  |
-| `watermill@1` |  | 2×2 | 1.82 | 1.49 |  |  |
-| `well@1` |  | 1×1 | 0.74 | 1.37 |  |  |
-| `wind-turbine@1` |  | 1×1 | 0.54 | 2.45 |  |  |
-| `windmill@1` |  | 3×2 | 1.52 | 4.16 |  |  |
-| `windsock@1` |  | 1×1 | 0.36 | 0.94 |  |  |
-| `wizard-tower@1` |  | 2×2 | 1.86 | 4.57 |  |  |
+| `watchtower@1` | not checked (structure) | 1×1 | 0.9 | 2.25 |  |  |
+| `water-tower@1` | not checked (landmark) | 2×2 | 1.32 | 2.49 |  |  |
+| `watermill@1` | not checked (structure) | 2×2 | 1.82 | 1.49 |  |  |
+| `well@1` | not checked (prop) | 1×1 | 0.74 | 1.37 |  |  |
+| `wind-turbine@1` | not checked (landmark) | 1×1 | 0.54 | 2.45 |  |  |
+| `windmill@1` | not checked (landmark) | 3×2 | 1.52 | 4.16 |  |  |
+| `windsock@1` | not checked (prop) | 1×1 | 0.36 | 0.94 |  |  |
+| `wizard-tower@1` | not checked (fantasy) | 2×2 | 1.86 | 4.57 |  |  |

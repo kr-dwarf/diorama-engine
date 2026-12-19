@@ -26,6 +26,9 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
    second time.
 9. **Save and open:** save under a name, open another example, then open the saved one. It is the same as before.
    When an example would replace your scene, the question shows above the panel, with its buttons in reach.
+10. **See inside:** open the small town, run the clock to the evening and press **See inside** beside the clock.
+    Roofs lift off the houses, the shop and the school; people who went in sit on beds and at tables. Press it again
+    (it now says **Roofs on**): the roofs come back and the people go out of sight.
 
 ## On a computer
 

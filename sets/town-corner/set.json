@@ -17,7 +17,7 @@
  ],
  "items": [
   {
-   "ref": "fire-station@1",
+   "ref": "fire-station@2",
    "at": [
     0,
     0
@@ -61,7 +61,7 @@
    }
   },
   {
-   "ref": "house-basic@2",
+   "ref": "house-basic@3",
    "at": [
     8,
     0
@@ -99,7 +99,7 @@
    }
   },
   {
-   "ref": "shop-basic@1",
+   "ref": "shop-basic@2",
    "at": [
     2,
     2
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "ref": "house-basic@2",
+   "ref": "house-basic@3",
    "at": [
     8,
     2

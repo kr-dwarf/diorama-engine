@@ -17,14 +17,14 @@
  ],
  "items": [
   {
-   "ref": "house-basic@2",
+   "ref": "house-basic@3",
    "at": [
     0,
     0
    ]
   },
   {
-   "ref": "shop-basic@1",
+   "ref": "shop-basic@2",
    "at": [
     3,
     0

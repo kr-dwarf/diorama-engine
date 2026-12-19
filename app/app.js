@@ -24,6 +24,7 @@ const PARTS = {
   'tree-basic@1': { params: () => ({ height: Math.round((2.4 + Math.random() * 2.4) * 10) / 10 }) },
   'house-basic@1': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3) }) },
   'house-basic@2': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3), chimney: Math.random() < 0.7 ? 1 : 0 }) },
+  'house-basic@3': { params: () => ({ floors: Math.random() < 0.4 ? 2 : 1, roof: Math.floor(Math.random() * 3), chimney: Math.random() < 0.7 ? 1 : 0 }) },
   'bench@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'bench@2': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'postbox@1': { params: () => ({}) },
@@ -37,6 +38,7 @@ const PARTS = {
   'bus-stop@1': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'bus-stop@2': { params: () => ({ color: Math.floor(Math.random() * 3) }) },
   'shop-basic@1': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
+  'shop-basic@2': { params: () => ({ color: Math.floor(Math.random() * 4), awning: Math.floor(Math.random() * 3) }) },
   'person-basic@1': { mover: 'personWalks', params: () => ({ ...look }) },
   'person-basic@2': { mover: 'personWalks', params: () => ({ ...look }) },
   // Children (0.25) use the same look designer as grown-ups
@@ -44,6 +46,7 @@ const PARTS = {
   'child@2': { mover: 'childWalks', params: () => ({ ...look }) },
   'school@1': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
   'school@2': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
+  'school@3': { params: () => ({ color: Math.floor(Math.random() * 4) }) },
   // Fishing pier (0.26): goes at the water's edge, its front over the water
   'fishing-pier@1': { params: () => ({ wood: Math.floor(Math.random() * 3) }) },
   'streetlamp@1': { params: () => ({}) },
@@ -172,6 +175,15 @@ function showDay() {
 }
 engine.bus.on('day', showDay);
 $('wday').onclick = () => { if (engine.clock) engine.clock.setDay(engine.clock.day + 1); };
+// See inside (0.85): lifts the roofs of buildings that have rooms and shows the people in them; I does the same
+function showInside(on) {
+  engine.setInside(on);
+  $('inside').setAttribute('aria-pressed', String(on));
+  $('inside').classList.toggle('on', on);
+  $('inside').textContent = t(on ? 'inside.hide' : 'inside.show');
+}
+$('inside').onclick = () => showInside(!engine.inside);
+i18n.onChange(() => showInside(engine.inside));
 engine.bus.on('clockPlaying', on => {
   $('ico-play').classList.toggle('off', on); $('ico-pause').classList.toggle('off', !on);
   $('play').setAttribute('aria-label', t(on ? 'aria.pause' : 'aria.play'));
@@ -1459,6 +1471,7 @@ document.addEventListener('keydown', ev => {
     if (tool === 'place') { ev.preventDefault(); $('rotate').click(); return; }
     if (tool === 'edit' && editing && !$('edit-card').hidden && !$('edit-turn').hidden) { ev.preventDefault(); $('edit-rot').click(); return; }
   }
+  if (onScene && plain && (ev.key === 'i' || ev.key === 'I')) { ev.preventDefault(); showInside(!engine.inside); return; }
   // Delete (or Backspace) removes what the edit tool has picked (0.80)
   if (onScene && plain && (ev.key === 'Delete' || ev.key === 'Backspace') && tool === 'edit') {
     if (manyMode && engine.manySelected.length && !manyAct) { ev.preventDefault(); removeManyNow(); return; }

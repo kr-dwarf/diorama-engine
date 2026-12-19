@@ -1,0 +1,69 @@
+{
+  "manifest": 1,
+  "ref": "house-basic@3",
+  "file": "part.js",
+  "sha256": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.9,
+  "rooms": [
+    {
+      "x": -0.5,
+      "y": 0.08,
+      "z": -0.02,
+      "pose": "sit",
+      "face": 0
+    },
+    {
+      "x": 0.27,
+      "y": 0.08,
+      "z": 0.2,
+      "pose": "sit",
+      "face": 1.5707963267948966
+    },
+    {
+      "x": 0.68,
+      "y": 0.08,
+      "z": 0.2,
+      "pose": "sit",
+      "face": -1.5707963267948966
+    },
+    {
+      "x": 0.5,
+      "y": 0.1,
+      "z": -0.4,
+      "pose": "stand",
+      "face": 3.141592653589793
+    }
+  ],
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather",
+    "inside"
+  ],
+  "params": {
+    "floors": {
+      "type": "number",
+      "min": 1,
+      "max": 2,
+      "default": 1
+    },
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    },
+    "chimney": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 1
+    }
+  }
+}

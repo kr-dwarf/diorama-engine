@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
 // 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
-const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
+const now = ref => { for (let v = 9; v > 1; v--) { try { readFileSync(new URL(`../parts/${ref}@${v}/part.js`, import.meta.url)); return `${ref}@${v}`; } catch { /* no such version */ } } return `${ref}@1`; };
 
 const { metaCheck, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const mod = async ref => import(pathToFileURL(resolve(root, `parts/${ref}/part.js`)).href);

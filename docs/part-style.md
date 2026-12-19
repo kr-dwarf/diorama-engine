@@ -57,6 +57,13 @@ sitting on `y0` has its middle at `y0 + h / 2`. Snow, a sign or a lamp sits on t
 - **Seasons and weather:** snow on roofs in winter or while it snows, leaves that turn in autumn. Listen to `season`
   and `weather` and keep what you receive in `obj.userData`, since `react` gets only what changed.
 
+## Insides
+
+A building people go into can have rooms (see the part contract, "Rooms and the inside view"). Seen from above with
+the roof lifted, it should read at a glance: a few rooms divided by thin walls, two or three pieces of furniture each
+(a bed, a table and chairs, a counter, desks), a floor color that differs from the walls, and nothing taller than the
+walls. Put the room spots where a person would be: on the edge of a bed, on a chair, behind a counter.
+
 ## Variety
 
 - **Params** for what a person would choose: colors, floors, a style. Every param should change something.

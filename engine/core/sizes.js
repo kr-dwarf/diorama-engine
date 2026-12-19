@@ -76,26 +76,49 @@ export const FLOORS = {
   'convenience-store': 1, 'corner-store': 1, 'fire-station': 2, 'freight-shed': 1, 'gas-station': 1, 'goods-shed': 1,
   hanok: 1, library: 1, 'mushroom-house': 1, 'police-box': 1, school: 2, 'seafood-restaurant': 1, 'shop-basic': 1,
   'signal-box': 2,
+  // 0.85: buildings that were unchecked before
+  chapel: 1, 'fish-market': 1, 'old-station': 1, hangar: 1, gatehouse: 1,
 };
+
+// Parts left out of the size chart on purpose (0.85), and why: landmarks and fantasy are made like souvenir models at
+// their own scale; carts, props and structures (platforms, towers, piers, gardens) have no row a size could be held
+// to. The size check skips them without a warning. A new part can say the same with sizeAs: 'free'.
+const FREE_OF = {
+  landmark: ['arena-ruin', 'broadcast-tower', 'clock-tower', 'jangseung', 'lattice-tower', 'leaning-tower', 'lighthouse', 'palace-gate',
+    'pyramid', 'sail-hall', 'sculpture', 'stone-circle', 'stone-pagoda', 'torch-statue', 'water-tower', 'windmill', 'wind-turbine',
+    'castle-tower', 'control-tower', 'jeongja', 'sotdae'],
+  fantasy: ['crystal-cluster', 'dragon', 'fairy-ring', 'floating-isle', 'griffin', 'potion-stall', 'rune-stone', 'stone-portal', 'wizard-tower'],
+  cart: ['baggage-tug', 'delivery-bike', 'hay-cart', 'horse-cart', 'ox-cart', 'platform-cart', 'robot-sweeper', 'cargo-pod', 'pojangmacha'],
+  prop: ['beach-parasol', 'beehives', 'bike-rack', 'bottle-crates', 'bread-oven', 'briquette-stack', 'buffer-stop', 'charger', 'container-stack',
+    'gear-pile', 'gull-post', 'highway-sign', 'jangdokdae', 'market-stall', 'net-rack', 'notice-board', 'oil-lamp', 'parcel-locker', 'planter',
+    'recycling-bins', 'sandbags', 'scooter-dock', 'semaphore', 'smart-kiosk', 'straw-stack', 'supply-crates', 'tetrapods', 'traffic-cones',
+    'well', 'windsock', 'field-tent', 'fountain', 'treadle-mill'],
+  structure: ['boarding-stairs', 'coal-stage', 'drone-pad', 'fishing-pier', 'guard-post', 'halt-platform', 'lifeguard-tower', 'obstacle-course',
+    'outdoor-gym', 'playground', 'pocket-park', 'rail-station', 'vegetable-garden', 'vertical-farm', 'watchtower', 'watermill'],
+};
+export const FREE = Object.fromEntries(Object.entries(FREE_OF).flatMap(([why, names]) => names.map(n => [n, why])));
 
 const nameOf = ref => String(ref).split('@')[0];
 const round = v => Math.round(v * 100) / 100;
 
 // What a part may say it is with meta.sizeAs (0.84), so a new part gets the size check without being named here.
 // 'building' is one floor or more: meta.floors, or the default of a `floors` param, says how many (1 if neither).
-export const SIZE_AS = [...Object.keys(CHART).filter(k => k !== 'storey'), 'building'];
+// 'free' (0.85): a thing the chart has no row for, left out of the size check on purpose
+export const SIZE_AS = [...Object.keys(CHART).filter(k => k !== 'storey'), 'building', 'free'];
 
 // The kind of a part and, for a building, its floors (from FLOORS or the default of a `floors` param)
 export function partKind(meta) {
   const name = meta.name;
   const paramFloors = meta.params && meta.params.floors && Number.isFinite(meta.params.floors.default) ? meta.params.floors.default : null;
   if (typeof meta.sizeAs === 'string' && SIZE_AS.includes(meta.sizeAs)) {
+    if (meta.sizeAs === 'free') return { kind: null, free: 'free' };
     if (meta.sizeAs !== 'building') return { kind: meta.sizeAs };
     return { kind: 'storey', floors: paramFloors || (Number.isInteger(meta.floors) ? meta.floors : 1) };
   }
   if (PART_KIND[name]) return { kind: PART_KIND[name] };
   const floors = paramFloors || FLOORS[name];
-  return floors ? { kind: 'storey', floors } : { kind: null };
+  if (floors) return { kind: 'storey', floors };
+  return FREE[name] ? { kind: null, free: FREE[name] } : { kind: null };
 }
 
 // The ranges a part should fall in: { len, h } in cells, either may be missing

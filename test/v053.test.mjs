@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { makeEngine, readScene, root } from './headless.mjs';
 import * as THREE from '../vendor/three.module.min.js';
 // 0.79: the packs hold the resized parts (name@2, docs/size-chart.md) where there is one
-const now = ref => { try { readFileSync(new URL(`../parts/${ref}@2/part.js`, import.meta.url)); return `${ref}@2`; } catch { return `${ref}@1`; } };
+const now = ref => { for (let v = 9; v > 1; v--) { try { readFileSync(new URL(`../parts/${ref}@${v}/part.js`, import.meta.url)); return `${ref}@${v}`; } catch { /* no such version */ } } return `${ref}@1`; };
 
 const { metaCheck, ACTIVITIES, JOBS } = await import(pathToFileURL(resolve(root, 'engine/validator/validate.js')).href);
 const { createPalette } = await import(pathToFileURL(resolve(root, 'engine/palette/palette.js')).href);
@@ -135,8 +135,8 @@ test('packs and scenes have the workers, and every new part is frozen', async ()
   for (const ref of ['police-officer', 'firefighter', 'doctor', 'nurse', 'cook', 'shopkeeper', 'teacher', 'mail-carrier', 'street-cleaner', 'police-box', 'clinic']) assert.ok(pack('today').includes(now(ref)), `today has ${ref}`);
   for (const n of ['joseon', 'medieval']) assert.ok(pack(n).includes('farmer@1'), `${n} has farmers`);
   assert.ok(pack('eighties').includes('police-box@2'));
-  assert.ok(pack('future').includes('clinic@2'));
-  for (const n of ['joseon', 'medieval']) for (const ref of ['police-box@2', 'clinic@2', 'police-officer@1', 'doctor@1']) assert.ok(!pack(n).includes(ref), `${n} has no ${ref}`);
+  assert.ok(pack('future').includes(now('clinic')));
+  for (const n of ['joseon', 'medieval']) for (const ref of ['police-box@2', now('clinic'), 'police-officer@1', 'doctor@1']) assert.ok(!pack(n).includes(ref), `${n} has no ${ref}`);
   const e = makeEngine(); await e.loadScene(readScene('small-town'));
   assert.deepEqual(e.brokenList(), []);
   const jobs = new Set(e.peopleState().map(p => p.job).filter(Boolean));

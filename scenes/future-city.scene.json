@@ -90,7 +90,7 @@
     "drone-pad@1": "e6b6a0a25bb17b13cfbb9049dec6fa6e88cc84c03729b6803efadda6782eff5c",
     "glass-tower@2": "c7dbed3d5657c32575b7932757d2b505d667f83ac30841ad1018daf3ea5bc5cf",
     "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "school@2": "0b8e885e4d0a2810308e0393a900e491d9c93b36a3ac7facb5c5130483e2cb54",
+    "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
     "shuttle@2": "fcb93c9ae3cf6ae81c46d03dc1772779d7a6fe5318f1cd1f67703ca3fd9e2a89",
     "smart-kiosk@1": "00b42b431a5502b339f6d09b536de1e4970c744faff1140546e549c0ef65b190",
     "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
@@ -268,7 +268,7 @@
     },
     {
       "id": "school-1",
-      "part": "school@2",
+      "part": "school@3",
       "at": [
         16,
         11
@@ -701,7 +701,7 @@
     },
     {
       "id": "clinic-1",
-      "part": "clinic@2",
+      "part": "clinic@3",
       "at": [
         2,
         9
