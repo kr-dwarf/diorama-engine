@@ -2,8 +2,8 @@
  "engine": "0.8",
  "seed": 8601,
  "ground": {
-  "width": 64,
-  "depth": 48,
+  "width": 128,
+  "depth": 96,
   "cell": 1,
   "heights": "flat",
   "terrain": {
@@ -357,8 +357,8 @@
     "area": [
      0,
      0,
-     64,
-     48
+     128,
+     96
     ],
     "type": "grass"
    }
@@ -370,7 +370,7 @@
      1
     ],
     "to": [
-     62,
+     65,
      1
     ],
     "width": 2
@@ -381,7 +381,7 @@
      46
     ],
     "to": [
-     62,
+     65,
      46
     ],
     "width": 2
@@ -393,7 +393,7 @@
     ],
     "to": [
      1,
-     46
+     49
     ],
     "width": 2
    },
@@ -404,7 +404,7 @@
     ],
     "to": [
      62,
-     46
+     49
     ],
     "width": 2
    },
@@ -414,7 +414,7 @@
      16
     ],
     "to": [
-     62,
+     65,
      16
     ],
     "width": 2
@@ -425,7 +425,7 @@
      31
     ],
     "to": [
-     62,
+     65,
      31
     ],
     "width": 2
@@ -437,7 +437,7 @@
     ],
     "to": [
      22,
-     46
+     49
     ],
     "width": 2
    },
@@ -448,7 +448,139 @@
     ],
     "to": [
      42,
-     46
+     49
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     1,
+     2
+    ],
+    "to": [
+     3,
+     2
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     49
+    ],
+    "to": [
+     2,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     65,
+     2
+    ],
+    "to": [
+     65,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     81,
+     2
+    ],
+    "to": [
+     81,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     97,
+     2
+    ],
+    "to": [
+     97,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     113,
+     2
+    ],
+    "to": [
+     113,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     125,
+     2
+    ],
+    "to": [
+     125,
+     93
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     65,
+     2
+    ],
+    "to": [
+     125,
+     2
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     49
+    ],
+    "to": [
+     125,
+     49
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     65
+    ],
+    "to": [
+     125,
+     65
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     81
+    ],
+    "to": [
+     125,
+     81
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     93
+    ],
+    "to": [
+     125,
+     93
     ],
     "width": 2
    }
@@ -502,6 +634,7 @@
   "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
   "community-center@1": "f5852c3fb906fb4f3a4dee61f07cd8efebb299511571a8aedf5fb0cd4d49d699",
   "control-tower@1": "d33ab1d1bada249b5a794c94f820a97d0a50079a79d24f588ba8dcf0fd761bae",
+  "convenience-store@1": "b0f075d00c30200d81ba5135fbdb2f402e92c25ddec7994a79d802936729cb3a",
   "courthouse@1": "8b84ed8969d1a58cb176c6abe33aa1293666d9c0b5fb24058362caa57061e075",
   "crooked-cottage@1": "6ecb4f0e7cb07c25d9421aa576cefb7f7946b95a412f61b9413a12442a1130d0",
   "crystal-cluster@1": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
@@ -555,6 +688,8 @@
   "mushroom-house@1": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
   "noise-barrier@2": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
   "notice-board@1": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
+  "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
+  "outdoor-gym@1": "d236ef5631ee33965e9aff29d72de0c72894f4c7309470fee74661e687b4001b",
   "owl-perch@1": "d2532a6962634631a71531b45c6d1f90a4b77103932a82d50d7206130227a9b2",
   "palace-gate@1": "e49321f0c8b13a6d97c42c2d51e0e236904a4d8075fc0e30c09d6a88e423689f",
   "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
@@ -566,6 +701,7 @@
   "police-car@1": "aa886f2cb56440fd78c08418285fdad7a2dc16c7b1bf36615923f70a4d2be244",
   "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
   "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
   "potion-stall@1": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
   "public-toilet@1": "a7541052dc7fdb0077888f2c34fa0efac93051ccea90d01706823b13908498ea",
   "radar-tower@1": "d36387894c1a8f29eb366f83bc0f5ff78f494862c80627345501c16c5440bffb",
@@ -575,6 +711,7 @@
   "sandbags@1": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
   "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
   "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+  "sculpture@1": "98b19d428421991d772dd838e5ed4a9b9a2b5b34d133ea2868330ecc1b86606f",
   "searchlight@1": "57f00de11c0316505f1dd20d6e19978df0ad2e2a8f285cde31ec16ffb962fc57",
   "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
   "shrine-gate@1": "66fbf09bbf6a6bcb45b377da71d924628057dbe96f0b869a8e8ee30c025d795c",
@@ -598,6 +735,7 @@
   "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
   "tree-house@1": "e25c1dcec83f5b4ef817a30b3bc8decf19310b4082a711171b497ee02b9aa613",
   "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb",
+  "vending-machine@2": "e5a0522c73c56666395d656bad2f9ced3105a0df5b20f48610d462fcebaef9e4",
   "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
   "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
   "willow@1": "607aa9473db60b75c88d690c168e69b7b6c1f5275e24f9f5f4c72dc47da43873",
@@ -2463,6 +2601,4692 @@
    ],
    "rotate": 0,
    "params": {}
+  },
+  {
+   "id": "theme-city-school-13",
+   "part": "school@3",
+   "at": [
+    107,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-school-14",
+   "part": "school@3",
+   "at": [
+    26,
+    66
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fire-station-17",
+   "part": "fire-station@2",
+   "at": [
+    98,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-gas-station-24",
+   "part": "gas-station@1",
+   "at": [
+    109,
+    78
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-postbox-25",
+   "part": "postbox@2",
+   "at": [
+    123,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-postbox-26",
+   "part": "postbox@2",
+   "at": [
+    115,
+    66
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-postbox-31",
+   "part": "postbox@2",
+   "at": [
+    55,
+    66
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-helipad-42",
+   "part": "helipad@1",
+   "at": [
+    12,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-stone-portal-49",
+   "part": "stone-portal@1",
+   "at": [
+    98,
+    55
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-50",
+   "part": "bus-stop@2",
+   "at": [
+    62,
+    75
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-51",
+   "part": "bus-stop@2",
+   "at": [
+    21,
+    63
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-52",
+   "part": "bus-stop@2",
+   "at": [
+    94,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-53",
+   "part": "bus-stop@2",
+   "at": [
+    82,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-54",
+   "part": "bus-stop@2",
+   "at": [
+    122,
+    24
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-55",
+   "part": "bus-stop@2",
+   "at": [
+    122,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-56",
+   "part": "bus-stop@2",
+   "at": [
+    66,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-57",
+   "part": "bus-stop@2",
+   "at": [
+    122,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-stop-58",
+   "part": "bus-stop@2",
+   "at": [
+    3,
+    87
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-80",
+   "part": "oak-tree@1",
+   "at": [
+    85,
+    5
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-81",
+   "part": "ginkgo@1",
+   "at": [
+    89,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-82",
+   "part": "cherry-tree@1",
+   "at": [
+    92,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-83",
+   "part": "house-basic@3",
+   "at": [
+    94,
+    5
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-yurt-84",
+   "part": "yurt@1",
+   "at": [
+    98,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-85",
+   "part": "maple-tree@1",
+   "at": [
+    107,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-86",
+   "part": "house-basic@3",
+   "at": [
+    110,
+    5
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-fir-tree-88",
+   "part": "fir-tree@1",
+   "at": [
+    116,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-89",
+   "part": "tree-basic@1",
+   "at": [
+    119,
+    5
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-91",
+   "part": "ginkgo@1",
+   "at": [
+    70,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-93",
+   "part": "cherry-tree@1",
+   "at": [
+    83,
+    8
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-94",
+   "part": "oak-tree@1",
+   "at": [
+    86,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-95",
+   "part": "rune-stone@1",
+   "at": [
+    88,
+    7
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-97",
+   "part": "shop-basic@2",
+   "at": [
+    98,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "theme-city-maple-tree-98",
+   "part": "maple-tree@1",
+   "at": [
+    101,
+    7
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-99",
+   "part": "supply-crates@1",
+   "at": [
+    103,
+    8
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-100",
+   "part": "streetlamp@2",
+   "at": [
+    106,
+    8
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-101",
+   "part": "maple-tree@1",
+   "at": [
+    109,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-103",
+   "part": "palm-tree@1",
+   "at": [
+    119,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-104",
+   "part": "crooked-cottage@1",
+   "at": [
+    122,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-106",
+   "part": "palm-tree@1",
+   "at": [
+    68,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-107",
+   "part": "cherry-tree@1",
+   "at": [
+    70,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-108",
+   "part": "tree-basic@1",
+   "at": [
+    74,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-market-stall-110",
+   "part": "market-stall@1",
+   "at": [
+    82,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-111",
+   "part": "maple-tree@1",
+   "at": [
+    85,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-112",
+   "part": "rune-stone@1",
+   "at": [
+    88,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-113",
+   "part": "crystal-cluster@1",
+   "at": [
+    91,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-116",
+   "part": "shrine-gate@1",
+   "at": [
+    101,
+    10
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-117",
+   "part": "ginkgo@1",
+   "at": [
+    107,
+    10
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-118",
+   "part": "bench@2",
+   "at": [
+    109,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-120",
+   "part": "rune-stone@1",
+   "at": [
+    116,
+    10
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-121",
+   "part": "fir-tree@1",
+   "at": [
+    119,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-122",
+   "part": "fir-tree@1",
+   "at": [
+    121,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-124",
+   "part": "vending-machine@2",
+   "at": [
+    71,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-125",
+   "part": "ginkgo@1",
+   "at": [
+    77,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-127",
+   "part": "tree-basic@1",
+   "at": [
+    86,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-128",
+   "part": "info-kiosk@1",
+   "at": [
+    89,
+    14
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-129",
+   "part": "vending-machine@2",
+   "at": [
+    91,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-132",
+   "part": "cherry-tree@1",
+   "at": [
+    103,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-133",
+   "part": "maple-tree@1",
+   "at": [
+    107,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-yurt-134",
+   "part": "yurt@1",
+   "at": [
+    110,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-136",
+   "part": "palm-tree@1",
+   "at": [
+    116,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-137",
+   "part": "streetlamp@2",
+   "at": [
+    119,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-139",
+   "part": "palm-tree@1",
+   "at": [
+    68,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-140",
+   "part": "outdoor-gym@1",
+   "at": [
+    71,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-141",
+   "part": "info-kiosk@1",
+   "at": [
+    73,
+    16
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-143",
+   "part": "house-basic@3",
+   "at": [
+    82,
+    16
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-shrine-gate-144",
+   "part": "shrine-gate@1",
+   "at": [
+    86,
+    17
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-145",
+   "part": "crooked-cottage@1",
+   "at": [
+    94,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-147",
+   "part": "maple-tree@1",
+   "at": [
+    104,
+    16
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-148",
+   "part": "cherry-tree@1",
+   "at": [
+    106,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-150",
+   "part": "shop-basic@2",
+   "at": [
+    122,
+    17
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "theme-city-ginkgo-152",
+   "part": "ginkgo@1",
+   "at": [
+    68,
+    20
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-153",
+   "part": "spice-stall@1",
+   "at": [
+    71,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-155",
+   "part": "vending-machine@2",
+   "at": [
+    86,
+    19
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-156",
+   "part": "oak-tree@1",
+   "at": [
+    89,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-157",
+   "part": "maple-tree@1",
+   "at": [
+    92,
+    20
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-158",
+   "part": "house-basic@3",
+   "at": [
+    94,
+    20
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-ginkgo-160",
+   "part": "ginkgo@1",
+   "at": [
+    103,
+    20
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-164",
+   "part": "streetlamp@2",
+   "at": [
+    67,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-165",
+   "part": "fir-tree@1",
+   "at": [
+    71,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-166",
+   "part": "maple-tree@1",
+   "at": [
+    77,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-168",
+   "part": "outdoor-gym@1",
+   "at": [
+    88,
+    23
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-171",
+   "part": "oak-tree@1",
+   "at": [
+    101,
+    23
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-172",
+   "part": "maple-tree@1",
+   "at": [
+    104,
+    22
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-173",
+   "part": "palm-tree@1",
+   "at": [
+    109,
+    23
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-175",
+   "part": "bench@2",
+   "at": [
+    118,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-176",
+   "part": "supply-crates@1",
+   "at": [
+    121,
+    22
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-178",
+   "part": "fountain@1",
+   "at": [
+    67,
+    26
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-179",
+   "part": "bench@2",
+   "at": [
+    70,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-180",
+   "part": "oak-tree@1",
+   "at": [
+    77,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-potion-stall-182",
+   "part": "potion-stall@1",
+   "at": [
+    82,
+    26
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-183",
+   "part": "oak-tree@1",
+   "at": [
+    89,
+    25
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-184",
+   "part": "shrine-gate@1",
+   "at": [
+    91,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-187",
+   "part": "palm-tree@1",
+   "at": [
+    100,
+    26
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-188",
+   "part": "maple-tree@1",
+   "at": [
+    106,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-189",
+   "part": "cherry-tree@1",
+   "at": [
+    109,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-191",
+   "part": "palm-tree@1",
+   "at": [
+    115,
+    26
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-193",
+   "part": "planter@1",
+   "at": [
+    67,
+    28
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-194",
+   "part": "bench@2",
+   "at": [
+    70,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-195",
+   "part": "streetlamp@2",
+   "at": [
+    73,
+    28
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-196",
+   "part": "fir-tree@1",
+   "at": [
+    76,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-198",
+   "part": "spice-stall@1",
+   "at": [
+    82,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-199",
+   "part": "fir-tree@1",
+   "at": [
+    85,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-200",
+   "part": "tree-basic@1",
+   "at": [
+    89,
+    28
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-201",
+   "part": "crystal-cluster@1",
+   "at": [
+    91,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-202",
+   "part": "fairy-ring@1",
+   "at": [
+    94,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-204",
+   "part": "ginkgo@1",
+   "at": [
+    100,
+    29
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-206",
+   "part": "oak-tree@1",
+   "at": [
+    115,
+    28
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-207",
+   "part": "house-basic@3",
+   "at": [
+    122,
+    29
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-maple-tree-209",
+   "part": "maple-tree@1",
+   "at": [
+    67,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-210",
+   "part": "spice-stall@1",
+   "at": [
+    71,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-211",
+   "part": "windsock@1",
+   "at": [
+    73,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-212",
+   "part": "palm-tree@1",
+   "at": [
+    76,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-213",
+   "part": "vending-machine@2",
+   "at": [
+    79,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-214",
+   "part": "house-basic@3",
+   "at": [
+    82,
+    31
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-maple-tree-215",
+   "part": "maple-tree@1",
+   "at": [
+    85,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-216",
+   "part": "ginkgo@1",
+   "at": [
+    88,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-217",
+   "part": "rune-stone@1",
+   "at": [
+    91,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-218",
+   "part": "windsock@1",
+   "at": [
+    94,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-220",
+   "part": "fir-tree@1",
+   "at": [
+    109,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-223",
+   "part": "radar-tower@1",
+   "at": [
+    67,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-community-center-225",
+   "part": "community-center@1",
+   "at": [
+    82,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-226",
+   "part": "maple-tree@1",
+   "at": [
+    86,
+    34
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-227",
+   "part": "crooked-cottage@1",
+   "at": [
+    94,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-post-office-228",
+   "part": "post-office@1",
+   "at": [
+    98,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-229",
+   "part": "ginkgo@1",
+   "at": [
+    101,
+    34
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-230",
+   "part": "shop-basic@2",
+   "at": [
+    110,
+    34
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "theme-city-fir-tree-232",
+   "part": "fir-tree@1",
+   "at": [
+    115,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-233",
+   "part": "fountain@1",
+   "at": [
+    122,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-235",
+   "part": "bench@2",
+   "at": [
+    67,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-236",
+   "part": "bench@2",
+   "at": [
+    70,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-237",
+   "part": "cherry-tree@1",
+   "at": [
+    77,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-239",
+   "part": "cherry-tree@1",
+   "at": [
+    83,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-240",
+   "part": "streetlamp@2",
+   "at": [
+    91,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-241",
+   "part": "sculpture@1",
+   "at": [
+    94,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-243",
+   "part": "info-kiosk@1",
+   "at": [
+    100,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-244",
+   "part": "house-basic@3",
+   "at": [
+    110,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-mushroom-house-246",
+   "part": "mushroom-house@1",
+   "at": [
+    122,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-248",
+   "part": "fountain@1",
+   "at": [
+    68,
+    41
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-249",
+   "part": "ginkgo@1",
+   "at": [
+    71,
+    41
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-250",
+   "part": "streetlamp@2",
+   "at": [
+    73,
+    41
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-252",
+   "part": "ginkgo@1",
+   "at": [
+    83,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-253",
+   "part": "streetlamp@2",
+   "at": [
+    88,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-254",
+   "part": "radar-tower@1",
+   "at": [
+    92,
+    41
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-256",
+   "part": "house-basic@3",
+   "at": [
+    98,
+    41
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-oak-tree-257",
+   "part": "oak-tree@1",
+   "at": [
+    100,
+    41
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-258",
+   "part": "crystal-cluster@1",
+   "at": [
+    106,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-259",
+   "part": "ginkgo@1",
+   "at": [
+    109,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-261",
+   "part": "oak-tree@1",
+   "at": [
+    116,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-262",
+   "part": "rune-stone@1",
+   "at": [
+    118,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-264",
+   "part": "streetlamp@2",
+   "at": [
+    68,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-265",
+   "part": "ginkgo@1",
+   "at": [
+    71,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-266",
+   "part": "ginkgo@1",
+   "at": [
+    74,
+    44
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-267",
+   "part": "rune-stone@1",
+   "at": [
+    77,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-269",
+   "part": "palm-tree@1",
+   "at": [
+    85,
+    43
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-270",
+   "part": "cherry-tree@1",
+   "at": [
+    88,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-271",
+   "part": "maple-tree@1",
+   "at": [
+    91,
+    44
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-barracks-273",
+   "part": "barracks@2",
+   "at": [
+    98,
+    44
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-274",
+   "part": "radar-tower@1",
+   "at": [
+    101,
+    44
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-watchtower-275",
+   "part": "watchtower@1",
+   "at": [
+    104,
+    43
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-276",
+   "part": "planter@1",
+   "at": [
+    109,
+    44
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-278",
+   "part": "fairy-ring@1",
+   "at": [
+    122,
+    44
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-280",
+   "part": "rune-stone@1",
+   "at": [
+    68,
+    46
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-281",
+   "part": "crooked-cottage@1",
+   "at": [
+    70,
+    46
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-282",
+   "part": "planter@1",
+   "at": [
+    73,
+    46
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-283",
+   "part": "shrine-gate@1",
+   "at": [
+    77,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-mess-hall-286",
+   "part": "mess-hall@1",
+   "at": [
+    85,
+    46
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-288",
+   "part": "sculpture@1",
+   "at": [
+    91,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-290",
+   "part": "info-kiosk@1",
+   "at": [
+    98,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-post-office-297",
+   "part": "post-office@1",
+   "at": [
+    118,
+    46
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-298",
+   "part": "windsock@1",
+   "at": [
+    122,
+    47
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-301",
+   "part": "supply-crates@1",
+   "at": [
+    4,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-302",
+   "part": "house-basic@3",
+   "at": [
+    8,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-house-basic-304",
+   "part": "house-basic@3",
+   "at": [
+    14,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-shop-basic-305",
+   "part": "shop-basic@2",
+   "at": [
+    17,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "theme-city-crystal-cluster-306",
+   "part": "crystal-cluster@1",
+   "at": [
+    20,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-308",
+   "part": "windsock@1",
+   "at": [
+    25,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-309",
+   "part": "house-basic@3",
+   "at": [
+    28,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-house-basic-312",
+   "part": "house-basic@3",
+   "at": [
+    37,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-shop-basic-313",
+   "part": "shop-basic@2",
+   "at": [
+    41,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "theme-city-house-basic-316",
+   "part": "house-basic@3",
+   "at": [
+    50,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-planter-318",
+   "part": "planter@1",
+   "at": [
+    55,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-clinic-319",
+   "part": "clinic@3",
+   "at": [
+    59,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-320",
+   "part": "planter@1",
+   "at": [
+    62,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tea-house-322",
+   "part": "tea-house@1",
+   "at": [
+    68,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-barracks-324",
+   "part": "barracks@2",
+   "at": [
+    74,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-hangar-325",
+   "part": "hangar@1",
+   "at": [
+    77,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-mushroom-house-327",
+   "part": "mushroom-house@1",
+   "at": [
+    83,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-331",
+   "part": "spice-stall@1",
+   "at": [
+    94,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-333",
+   "part": "house-basic@3",
+   "at": [
+    101,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-fountain-334",
+   "part": "fountain@1",
+   "at": [
+    103,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-339",
+   "part": "house-basic@3",
+   "at": [
+    118,
+    50
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-library-340",
+   "part": "library@1",
+   "at": [
+    122,
+    50
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-343",
+   "part": "palm-tree@1",
+   "at": [
+    4,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-344",
+   "part": "vending-machine@2",
+   "at": [
+    7,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-345",
+   "part": "radar-tower@1",
+   "at": [
+    16,
+    52
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-346",
+   "part": "streetlamp@2",
+   "at": [
+    23,
+    52
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-347",
+   "part": "oak-tree@1",
+   "at": [
+    31,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-348",
+   "part": "maple-tree@1",
+   "at": [
+    50,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-349",
+   "part": "bench@2",
+   "at": [
+    52,
+    53
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-350",
+   "part": "streetlamp@2",
+   "at": [
+    58,
+    52
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-351",
+   "part": "maple-tree@1",
+   "at": [
+    61,
+    53
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-353",
+   "part": "cherry-tree@1",
+   "at": [
+    68,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-354",
+   "part": "streetlamp@2",
+   "at": [
+    71,
+    53
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-watchtower-355",
+   "part": "watchtower@1",
+   "at": [
+    74,
+    52
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-358",
+   "part": "house-basic@3",
+   "at": [
+    82,
+    52
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-bench-359",
+   "part": "bench@2",
+   "at": [
+    86,
+    52
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-360",
+   "part": "fir-tree@1",
+   "at": [
+    88,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-361",
+   "part": "house-basic@3",
+   "at": [
+    94,
+    53
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-radar-tower-363",
+   "part": "radar-tower@1",
+   "at": [
+    101,
+    53
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-364",
+   "part": "tree-basic@1",
+   "at": [
+    107,
+    53
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-366",
+   "part": "palm-tree@1",
+   "at": [
+    116,
+    53
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-library-367",
+   "part": "library@1",
+   "at": [
+    122,
+    52
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-370",
+   "part": "ginkgo@1",
+   "at": [
+    14,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-371",
+   "part": "palm-tree@1",
+   "at": [
+    17,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-372",
+   "part": "tree-basic@1",
+   "at": [
+    35,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-373",
+   "part": "shrine-gate@1",
+   "at": [
+    40,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-374",
+   "part": "sculpture@1",
+   "at": [
+    43,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-375",
+   "part": "streetlamp@2",
+   "at": [
+    47,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-376",
+   "part": "ginkgo@1",
+   "at": [
+    49,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-377",
+   "part": "cherry-tree@1",
+   "at": [
+    59,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-379",
+   "part": "maple-tree@1",
+   "at": [
+    74,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-380",
+   "part": "crystal-cluster@1",
+   "at": [
+    77,
+    55
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-mushroom-house-382",
+   "part": "mushroom-house@1",
+   "at": [
+    82,
+    55
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-383",
+   "part": "streetlamp@2",
+   "at": [
+    86,
+    55
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-384",
+   "part": "sculpture@1",
+   "at": [
+    95,
+    55
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-385",
+   "part": "house-basic@3",
+   "at": [
+    98,
+    56
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-oak-tree-386",
+   "part": "oak-tree@1",
+   "at": [
+    101,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-387",
+   "part": "fountain@1",
+   "at": [
+    106,
+    55
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-388",
+   "part": "info-kiosk@1",
+   "at": [
+    110,
+    56
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-390",
+   "part": "fir-tree@1",
+   "at": [
+    118,
+    56
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-391",
+   "part": "fountain@1",
+   "at": [
+    122,
+    55
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-394",
+   "part": "planter@1",
+   "at": [
+    10,
+    59
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-395",
+   "part": "tree-basic@1",
+   "at": [
+    16,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-396",
+   "part": "streetlamp@2",
+   "at": [
+    19,
+    59
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-397",
+   "part": "ginkgo@1",
+   "at": [
+    28,
+    59
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-398",
+   "part": "vending-machine@2",
+   "at": [
+    35,
+    59
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-399",
+   "part": "tree-basic@1",
+   "at": [
+    44,
+    59
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-400",
+   "part": "tree-basic@1",
+   "at": [
+    47,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-401",
+   "part": "shrine-gate@1",
+   "at": [
+    50,
+    58
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-402",
+   "part": "oak-tree@1",
+   "at": [
+    56,
+    58
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-403",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    59
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-info-kiosk-405",
+   "part": "info-kiosk@1",
+   "at": [
+    77,
+    58
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-407",
+   "part": "house-basic@3",
+   "at": [
+    82,
+    58
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-outdoor-gym-408",
+   "part": "outdoor-gym@1",
+   "at": [
+    85,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-409",
+   "part": "fairy-ring@1",
+   "at": [
+    89,
+    59
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-410",
+   "part": "oak-tree@1",
+   "at": [
+    92,
+    59
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-411",
+   "part": "house-basic@3",
+   "at": [
+    94,
+    58
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-ginkgo-413",
+   "part": "ginkgo@1",
+   "at": [
+    109,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-415",
+   "part": "shrine-gate@1",
+   "at": [
+    116,
+    58
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-416",
+   "part": "cherry-tree@1",
+   "at": [
+    118,
+    58
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-420",
+   "part": "sculpture@1",
+   "at": [
+    5,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-421",
+   "part": "outdoor-gym@1",
+   "at": [
+    8,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-mushroom-house-422",
+   "part": "mushroom-house@1",
+   "at": [
+    10,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-423",
+   "part": "shop-basic@2",
+   "at": [
+    14,
+    62
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "theme-city-museum-424",
+   "part": "museum@1",
+   "at": [
+    17,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-425",
+   "part": "cherry-tree@1",
+   "at": [
+    23,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-426",
+   "part": "streetlamp@2",
+   "at": [
+    29,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-convenience-store-427",
+   "part": "convenience-store@1",
+   "at": [
+    32,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-428",
+   "part": "fairy-ring@1",
+   "at": [
+    34,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tea-house-429",
+   "part": "tea-house@1",
+   "at": [
+    43,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-430",
+   "part": "info-kiosk@1",
+   "at": [
+    47,
+    61
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-431",
+   "part": "streetlamp@2",
+   "at": [
+    49,
+    61
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-432",
+   "part": "outdoor-gym@1",
+   "at": [
+    52,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-433",
+   "part": "maple-tree@1",
+   "at": [
+    55,
+    61
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-434",
+   "part": "shrine-gate@1",
+   "at": [
+    59,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-435",
+   "part": "shop-basic@2",
+   "at": [
+    62,
+    61
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "theme-city-ginkgo-437",
+   "part": "ginkgo@1",
+   "at": [
+    70,
+    61
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-438",
+   "part": "crooked-cottage@1",
+   "at": [
+    73,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-439",
+   "part": "vending-machine@2",
+   "at": [
+    77,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-museum-441",
+   "part": "museum@1",
+   "at": [
+    82,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-post-office-442",
+   "part": "post-office@1",
+   "at": [
+    85,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-443",
+   "part": "outdoor-gym@1",
+   "at": [
+    92,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-library-444",
+   "part": "library@1",
+   "at": [
+    94,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-445",
+   "part": "vending-machine@2",
+   "at": [
+    98,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-446",
+   "part": "house-basic@3",
+   "at": [
+    101,
+    62
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-house-basic-447",
+   "part": "house-basic@3",
+   "at": [
+    103,
+    62
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-yurt-449",
+   "part": "yurt@1",
+   "at": [
+    110,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-451",
+   "part": "crooked-cottage@1",
+   "at": [
+    115,
+    62
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-452",
+   "part": "bench@2",
+   "at": [
+    118,
+    61
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-453",
+   "part": "ginkgo@1",
+   "at": [
+    121,
+    61
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-498",
+   "part": "rune-stone@1",
+   "at": [
+    5,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-499",
+   "part": "maple-tree@1",
+   "at": [
+    10,
+    67
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-watchtower-500",
+   "part": "watchtower@1",
+   "at": [
+    13,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-501",
+   "part": "tree-basic@1",
+   "at": [
+    16,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-502",
+   "part": "bench@2",
+   "at": [
+    20,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-503",
+   "part": "tree-basic@1",
+   "at": [
+    32,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-504",
+   "part": "oak-tree@1",
+   "at": [
+    35,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-505",
+   "part": "ginkgo@1",
+   "at": [
+    38,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-506",
+   "part": "spice-stall@1",
+   "at": [
+    44,
+    67
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-507",
+   "part": "ginkgo@1",
+   "at": [
+    46,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-508",
+   "part": "fir-tree@1",
+   "at": [
+    50,
+    67
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-509",
+   "part": "vending-machine@2",
+   "at": [
+    55,
+    67
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-510",
+   "part": "fairy-ring@1",
+   "at": [
+    62,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-512",
+   "part": "bench@2",
+   "at": [
+    67,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-513",
+   "part": "oak-tree@1",
+   "at": [
+    71,
+    67
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-514",
+   "part": "fir-tree@1",
+   "at": [
+    74,
+    67
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-hangar-516",
+   "part": "hangar@1",
+   "at": [
+    82,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-517",
+   "part": "cherry-tree@1",
+   "at": [
+    89,
+    68
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-518",
+   "part": "cherry-tree@1",
+   "at": [
+    92,
+    67
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-519",
+   "part": "house-basic@3",
+   "at": [
+    94,
+    68
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-maple-tree-521",
+   "part": "maple-tree@1",
+   "at": [
+    103,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-522",
+   "part": "shop-basic@2",
+   "at": [
+    110,
+    68
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "theme-city-oak-tree-524",
+   "part": "oak-tree@1",
+   "at": [
+    115,
+    68
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-525",
+   "part": "maple-tree@1",
+   "at": [
+    118,
+    67
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-529",
+   "part": "crystal-cluster@1",
+   "at": [
+    4,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-530",
+   "part": "fir-tree@1",
+   "at": [
+    8,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-531",
+   "part": "fir-tree@1",
+   "at": [
+    11,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-532",
+   "part": "maple-tree@1",
+   "at": [
+    14,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-533",
+   "part": "outdoor-gym@1",
+   "at": [
+    16,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-534",
+   "part": "oak-tree@1",
+   "at": [
+    19,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-535",
+   "part": "planter@1",
+   "at": [
+    23,
+    70
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-536",
+   "part": "bench@2",
+   "at": [
+    26,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-537",
+   "part": "streetlamp@2",
+   "at": [
+    29,
+    70
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-538",
+   "part": "crystal-cluster@1",
+   "at": [
+    34,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-539",
+   "part": "fairy-ring@1",
+   "at": [
+    37,
+    70
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-540",
+   "part": "bench@2",
+   "at": [
+    41,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-541",
+   "part": "bench@2",
+   "at": [
+    47,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-542",
+   "part": "tree-basic@1",
+   "at": [
+    56,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-clinic-543",
+   "part": "clinic@3",
+   "at": [
+    62,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-545",
+   "part": "supply-crates@1",
+   "at": [
+    67,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-546",
+   "part": "palm-tree@1",
+   "at": [
+    71,
+    70
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-547",
+   "part": "info-kiosk@1",
+   "at": [
+    73,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-550",
+   "part": "streetlamp@2",
+   "at": [
+    89,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-museum-552",
+   "part": "museum@1",
+   "at": [
+    98,
+    70
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-553",
+   "part": "cherry-tree@1",
+   "at": [
+    101,
+    70
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-554",
+   "part": "maple-tree@1",
+   "at": [
+    106,
+    71
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-clinic-555",
+   "part": "clinic@3",
+   "at": [
+    110,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-557",
+   "part": "palm-tree@1",
+   "at": [
+    115,
+    71
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-558",
+   "part": "oak-tree@1",
+   "at": [
+    119,
+    70
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-559",
+   "part": "shop-basic@2",
+   "at": [
+    122,
+    70
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "theme-city-streetlamp-562",
+   "part": "streetlamp@2",
+   "at": [
+    7,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-563",
+   "part": "tree-basic@1",
+   "at": [
+    20,
+    73
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-564",
+   "part": "sculpture@1",
+   "at": [
+    23,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-565",
+   "part": "shrine-gate@1",
+   "at": [
+    32,
+    74
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-566",
+   "part": "radar-tower@1",
+   "at": [
+    34,
+    73
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-567",
+   "part": "maple-tree@1",
+   "at": [
+    37,
+    74
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-568",
+   "part": "oak-tree@1",
+   "at": [
+    40,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-569",
+   "part": "vending-machine@2",
+   "at": [
+    46,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-570",
+   "part": "streetlamp@2",
+   "at": [
+    53,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-571",
+   "part": "cherry-tree@1",
+   "at": [
+    55,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-572",
+   "part": "vending-machine@2",
+   "at": [
+    58,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-575",
+   "part": "palm-tree@1",
+   "at": [
+    67,
+    74
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-577",
+   "part": "bench@2",
+   "at": [
+    83,
+    73
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-578",
+   "part": "fir-tree@1",
+   "at": [
+    86,
+    74
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-581",
+   "part": "cherry-tree@1",
+   "at": [
+    100,
+    73
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-582",
+   "part": "tree-basic@1",
+   "at": [
+    103,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-583",
+   "part": "palm-tree@1",
+   "at": [
+    106,
+    73
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-584",
+   "part": "planter@1",
+   "at": [
+    109,
+    74
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-586",
+   "part": "cherry-tree@1",
+   "at": [
+    118,
+    74
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-589",
+   "part": "bench@2",
+   "at": [
+    5,
+    77
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-590",
+   "part": "crystal-cluster@1",
+   "at": [
+    7,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-592",
+   "part": "ginkgo@1",
+   "at": [
+    19,
+    77
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-593",
+   "part": "streetlamp@2",
+   "at": [
+    22,
+    76
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-594",
+   "part": "palm-tree@1",
+   "at": [
+    29,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-595",
+   "part": "tree-basic@1",
+   "at": [
+    32,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-596",
+   "part": "bench@2",
+   "at": [
+    34,
+    77
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-597",
+   "part": "ginkgo@1",
+   "at": [
+    41,
+    77
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-598",
+   "part": "ginkgo@1",
+   "at": [
+    43,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-599",
+   "part": "maple-tree@1",
+   "at": [
+    50,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-600",
+   "part": "shrine-gate@1",
+   "at": [
+    52,
+    76
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-601",
+   "part": "fountain@1",
+   "at": [
+    61,
+    76
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-603",
+   "part": "oak-tree@1",
+   "at": [
+    67,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-604",
+   "part": "streetlamp@2",
+   "at": [
+    71,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-605",
+   "part": "streetlamp@2",
+   "at": [
+    74,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-606",
+   "part": "cherry-tree@1",
+   "at": [
+    76,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-608",
+   "part": "oak-tree@1",
+   "at": [
+    83,
+    77
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-609",
+   "part": "cherry-tree@1",
+   "at": [
+    85,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-vending-machine-610",
+   "part": "vending-machine@2",
+   "at": [
+    89,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-611",
+   "part": "fir-tree@1",
+   "at": [
+    92,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-613",
+   "part": "windsock@1",
+   "at": [
+    98,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-614",
+   "part": "tree-basic@1",
+   "at": [
+    101,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-616",
+   "part": "fir-tree@1",
+   "at": [
+    115,
+    77
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-617",
+   "part": "maple-tree@1",
+   "at": [
+    118,
+    76
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-618",
+   "part": "house-basic@3",
+   "at": [
+    122,
+    76
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-planter-622",
+   "part": "planter@1",
+   "at": [
+    8,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-631",
+   "part": "crystal-cluster@1",
+   "at": [
+    34,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-sculpture-632",
+   "part": "sculpture@1",
+   "at": [
+    37,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-636",
+   "part": "windsock@1",
+   "at": [
+    49,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-windsock-645",
+   "part": "windsock@1",
+   "at": [
+    76,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-planter-647",
+   "part": "planter@1",
+   "at": [
+    82,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-651",
+   "part": "outdoor-gym@1",
+   "at": [
+    94,
+    79
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-663",
+   "part": "fountain@1",
+   "at": [
+    4,
+    83
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-664",
+   "part": "house-basic@3",
+   "at": [
+    8,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-maple-tree-665",
+   "part": "maple-tree@1",
+   "at": [
+    11,
+    83
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-666",
+   "part": "streetlamp@2",
+   "at": [
+    14,
+    83
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-667",
+   "part": "fountain@1",
+   "at": [
+    16,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crooked-cottage-668",
+   "part": "crooked-cottage@1",
+   "at": [
+    20,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-669",
+   "part": "fairy-ring@1",
+   "at": [
+    22,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-rune-stone-670",
+   "part": "rune-stone@1",
+   "at": [
+    25,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-671",
+   "part": "tree-basic@1",
+   "at": [
+    29,
+    83
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-672",
+   "part": "fairy-ring@1",
+   "at": [
+    31,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-673",
+   "part": "outdoor-gym@1",
+   "at": [
+    34,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-674",
+   "part": "spice-stall@1",
+   "at": [
+    37,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-crystal-cluster-675",
+   "part": "crystal-cluster@1",
+   "at": [
+    43,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-676",
+   "part": "oak-tree@1",
+   "at": [
+    47,
+    83
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shop-basic-677",
+   "part": "shop-basic@2",
+   "at": [
+    50,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "theme-city-streetlamp-678",
+   "part": "streetlamp@2",
+   "at": [
+    52,
+    83
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-hangar-679",
+   "part": "hangar@1",
+   "at": [
+    59,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-681",
+   "part": "house-basic@3",
+   "at": [
+    68,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-potion-stall-682",
+   "part": "potion-stall@1",
+   "at": [
+    71,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-683",
+   "part": "house-basic@3",
+   "at": [
+    74,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-house-basic-684",
+   "part": "house-basic@3",
+   "at": [
+    77,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-community-center-686",
+   "part": "community-center@1",
+   "at": [
+    82,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-convenience-store-687",
+   "part": "convenience-store@1",
+   "at": [
+    94,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-barracks-688",
+   "part": "barracks@2",
+   "at": [
+    98,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-689",
+   "part": "house-basic@3",
+   "at": [
+    101,
+    82
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "theme-city-convenience-store-690",
+   "part": "convenience-store@1",
+   "at": [
+    103,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tea-house-691",
+   "part": "tea-house@1",
+   "at": [
+    106,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-convenience-store-692",
+   "part": "convenience-store@1",
+   "at": [
+    110,
+    83
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-694",
+   "part": "oak-tree@1",
+   "at": [
+    115,
+    83
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-outdoor-gym-695",
+   "part": "outdoor-gym@1",
+   "at": [
+    118,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-watchtower-696",
+   "part": "watchtower@1",
+   "at": [
+    121,
+    82
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-699",
+   "part": "streetlamp@2",
+   "at": [
+    4,
+    85
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-700",
+   "part": "streetlamp@2",
+   "at": [
+    26,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-701",
+   "part": "oak-tree@1",
+   "at": [
+    35,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-702",
+   "part": "fairy-ring@1",
+   "at": [
+    43,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-703",
+   "part": "bench@2",
+   "at": [
+    50,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-radar-tower-704",
+   "part": "radar-tower@1",
+   "at": [
+    53,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-706",
+   "part": "ginkgo@1",
+   "at": [
+    74,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-707",
+   "part": "bench@2",
+   "at": [
+    77,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fairy-ring-709",
+   "part": "fairy-ring@1",
+   "at": [
+    82,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-710",
+   "part": "supply-crates@1",
+   "at": [
+    85,
+    86
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-711",
+   "part": "tree-basic@1",
+   "at": [
+    89,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-714",
+   "part": "streetlamp@2",
+   "at": [
+    100,
+    86
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-715",
+   "part": "fountain@1",
+   "at": [
+    104,
+    86
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fountain-716",
+   "part": "fountain@1",
+   "at": [
+    106,
+    85
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-mushroom-house-717",
+   "part": "mushroom-house@1",
+   "at": [
+    110,
+    86
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-719",
+   "part": "oak-tree@1",
+   "at": [
+    115,
+    86
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-720",
+   "part": "fir-tree@1",
+   "at": [
+    118,
+    86
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-supply-crates-721",
+   "part": "supply-crates@1",
+   "at": [
+    121,
+    85
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-bench-724",
+   "part": "bench@2",
+   "at": [
+    7,
+    89
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-725",
+   "part": "ginkgo@1",
+   "at": [
+    11,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-726",
+   "part": "ginkgo@1",
+   "at": [
+    19,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-727",
+   "part": "fir-tree@1",
+   "at": [
+    26,
+    88
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-ginkgo-728",
+   "part": "ginkgo@1",
+   "at": [
+    34,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-shrine-gate-729",
+   "part": "shrine-gate@1",
+   "at": [
+    37,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-730",
+   "part": "fir-tree@1",
+   "at": [
+    40,
+    88
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-731",
+   "part": "fir-tree@1",
+   "at": [
+    44,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-streetlamp-732",
+   "part": "streetlamp@2",
+   "at": [
+    56,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-733",
+   "part": "oak-tree@1",
+   "at": [
+    59,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-734",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    89
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "theme-city-oak-tree-736",
+   "part": "oak-tree@1",
+   "at": [
+    74,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-fir-tree-737",
+   "part": "fir-tree@1",
+   "at": [
+    77,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-oak-tree-739",
+   "part": "oak-tree@1",
+   "at": [
+    83,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-cherry-tree-740",
+   "part": "cherry-tree@1",
+   "at": [
+    85,
+    88
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-tree-basic-741",
+   "part": "tree-basic@1",
+   "at": [
+    88,
+    88
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-house-basic-743",
+   "part": "house-basic@3",
+   "at": [
+    98,
+    88
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "theme-city-bench-744",
+   "part": "bench@2",
+   "at": [
+    101,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-palm-tree-745",
+   "part": "palm-tree@1",
+   "at": [
+    106,
+    89
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-maple-tree-746",
+   "part": "maple-tree@1",
+   "at": [
+    109,
+    89
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-748",
+   "part": "spice-stall@1",
+   "at": [
+    116,
+    88
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-info-kiosk-749",
+   "part": "info-kiosk@1",
+   "at": [
+    118,
+    88
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "theme-city-clinic-753",
+   "part": "clinic@3",
+   "at": [
+    5,
+    91
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-market-stall-765",
+   "part": "market-stall@1",
+   "at": [
+    41,
+    91
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-spice-stall-771",
+   "part": "spice-stall@1",
+   "at": [
+    58,
+    91
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-convenience-store-775",
+   "part": "convenience-store@1",
+   "at": [
+    71,
+    91
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "theme-city-convenience-store-788",
+   "part": "convenience-store@1",
+   "at": [
+    109,
+    91
+   ],
+   "rotate": 0,
+   "params": {}
   }
  ],
  "movers": [
@@ -2841,6 +7665,518 @@
    "at": [
     37,
     37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-bus-basic-794",
+   "part": "bus-basic@2",
+   "at": [
+    117.5,
+    92.5
+   ],
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "theme-city-bus-basic-795",
+   "part": "bus-basic@2",
+   "at": [
+    51.5,
+    80.5
+   ],
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "theme-city-bus-basic-796",
+   "part": "bus-basic@2",
+   "at": [
+    113.5,
+    77.75
+   ],
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "theme-city-bus-basic-797",
+   "part": "bus-basic@2",
+   "at": [
+    81.5,
+    42.5
+   ],
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "theme-city-car-basic-798",
+   "part": "car-basic@2",
+   "at": [
+    2.5,
+    62.75
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-799",
+   "part": "car-basic@2",
+   "at": [
+    97.5,
+    90.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-800",
+   "part": "car-basic@2",
+   "at": [
+    84.5,
+    92.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-801",
+   "part": "car-basic@2",
+   "at": [
+    2.5,
+    90.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-802",
+   "part": "car-basic@2",
+   "at": [
+    113.5,
+    9.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-803",
+   "part": "car-basic@2",
+   "at": [
+    103.5,
+    2.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-804",
+   "part": "car-basic@2",
+   "at": [
+    77.5,
+    65.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-car-basic-805",
+   "part": "car-basic@2",
+   "at": [
+    17.5,
+    81.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-taxi-806",
+   "part": "taxi@2",
+   "at": [
+    65.5,
+    52.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-taxi-807",
+   "part": "taxi@2",
+   "at": [
+    57.5,
+    81.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-taxi-808",
+   "part": "taxi@2",
+   "at": [
+    96.5,
+    15.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-truck-basic-809",
+   "part": "truck-basic@2",
+   "at": [
+    96.5,
+    58.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-truck-basic-810",
+   "part": "truck-basic@2",
+   "at": [
+    1.5,
+    86.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-811",
+   "part": "person-basic@2",
+   "at": [
+    93.5,
+    53.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-812",
+   "part": "person-basic@2",
+   "at": [
+    104.5,
+    85.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-813",
+   "part": "person-basic@2",
+   "at": [
+    109.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-814",
+   "part": "person-basic@2",
+   "at": [
+    73.5,
+    83.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-815",
+   "part": "person-basic@2",
+   "at": [
+    95.5,
+    60.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-816",
+   "part": "person-basic@2",
+   "at": [
+    82.5,
+    50.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-817",
+   "part": "person-basic@2",
+   "at": [
+    120.5,
+    9.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-818",
+   "part": "person-basic@2",
+   "at": [
+    103.5,
+    83.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-819",
+   "part": "person-basic@2",
+   "at": [
+    101.5,
+    90.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-820",
+   "part": "person-basic@2",
+   "at": [
+    98.5,
+    6.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-821",
+   "part": "person-basic@2",
+   "at": [
+    100.5,
+    55.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-822",
+   "part": "person-basic@2",
+   "at": [
+    71.5,
+    45.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-823",
+   "part": "person-basic@2",
+   "at": [
+    82.5,
+    19.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-824",
+   "part": "person-basic@2",
+   "at": [
+    93.5,
+    35.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-825",
+   "part": "person-basic@2",
+   "at": [
+    82.5,
+    51.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-826",
+   "part": "person-basic@2",
+   "at": [
+    75.5,
+    61.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-827",
+   "part": "person-basic@2",
+   "at": [
+    94.5,
+    8.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-828",
+   "part": "person-basic@2",
+   "at": [
+    93.5,
+    58.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-829",
+   "part": "person-basic@2",
+   "at": [
+    72.5,
+    47.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-830",
+   "part": "person-basic@2",
+   "at": [
+    7.5,
+    83.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-831",
+   "part": "person-basic@2",
+   "at": [
+    85.5,
+    15.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-832",
+   "part": "person-basic@2",
+   "at": [
+    84.5,
+    60.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-833",
+   "part": "person-basic@2",
+   "at": [
+    7.5,
+    82.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-person-basic-834",
+   "part": "person-basic@2",
+   "at": [
+    73.5,
+    51.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-835",
+   "part": "child@2",
+   "at": [
+    100.5,
+    58.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-836",
+   "part": "child@2",
+   "at": [
+    93.5,
+    38.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-837",
+   "part": "child@2",
+   "at": [
+    83.5,
+    57.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-838",
+   "part": "child@2",
+   "at": [
+    105.5,
+    62.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-839",
+   "part": "child@2",
+   "at": [
+    104.5,
+    84.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-840",
+   "part": "child@2",
+   "at": [
+    110.5,
+    61.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-841",
+   "part": "child@2",
+   "at": [
+    49.5,
+    52.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-child-842",
+   "part": "child@2",
+   "at": [
+    100.5,
+    50.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-hanbok-843",
+   "part": "hanbok@1",
+   "at": [
+    39.5,
+    50.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-kimono-844",
+   "part": "kimono@1",
+   "at": [
+    99.5,
+    3.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-knight-845",
+   "part": "knight@1",
+   "at": [
+    82.5,
+    51.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-knight-846",
+   "part": "knight@1",
+   "at": [
+    10.5,
+    51.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-soldier-847",
+   "part": "soldier@1",
+   "at": [
+    100.5,
+    47.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-soldier-848",
+   "part": "soldier@1",
+   "at": [
+    122.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "theme-city-clerk-849",
+   "part": "clerk@1",
+   "at": [
+    61.5,
+    61.5
    ],
    "params": {}
   }

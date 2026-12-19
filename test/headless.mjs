@@ -29,4 +29,12 @@ const renderer = { setPixelRatio() {}, shadowMap: {}, setSize() {}, render() {} 
 
 const { createEngine } = await import(pathToFileURL(resolve(root, 'engine/core/engine.js')).href);
 export function makeEngine(extra = {}) { return createEngine(canvas, { renderer, ...extra }); }
-export function readScene(name) { return JSON.parse(readFileSync(resolve(root, `scenes/${name}.scene.json`), 'utf8')); }
+// 0.90: the examples that grew (airport, army base, fantasy glade, world square, city hall square, small town, theme
+// city) are kept as they were in test/fixtures/scenes-0.89, so the tests that check the engine still moves, draws and
+// chooses exactly as before go on reading the same scenes. readExample reads the example as it is now.
+export const OLD_SCENES = resolve(root, 'test/fixtures/scenes-0.89');
+export function readScene(name) {
+  const old = resolve(OLD_SCENES, `${name}.scene.json`);
+  return JSON.parse(readFileSync(existsSync(old) ? old : resolve(root, `scenes/${name}.scene.json`), 'utf8'));
+}
+export function readExample(name) { return JSON.parse(readFileSync(resolve(root, `scenes/${name}.scene.json`), 'utf8')); }

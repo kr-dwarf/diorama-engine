@@ -17,7 +17,7 @@ import { createSlots, keepPrevious, readPrevious, sceneFileName, sameCell, cells
 const $ = id => document.getElementById(id);
 // The saved scene keeps its 0.4 key: format 0.5 only adds ground.terrain, and old saves still open.
 const SAVE_KEY = 'diorama-engine-v0.4-scene';
-const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'railway-town', 'steam-valley', 'world-square', 'city-hall-square', 'airport', 'army-base', 'bridges-and-tunnels', 'landmark-park', 'fantasy-glade', 'theme-city', 'big-land', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
+const EXAMPLES = ['demo', 'small-town', 'island', 'harbor', 'seaside-town', 'railway-town', 'steam-valley', 'world-square', 'city-hall-square', 'airport', 'army-base', 'bridges-and-tunnels', 'landmark-park', 'fantasy-glade', 'theme-city', 'big-city', 'big-land', 'joseon-village', 'city-1980s', 'medieval-village', 'future-city'];
 // Where an example opens the camera, in cells. The big land (0.66) opens over its west town, not the whole land.
 const START_VIEWS = { 'big-land': { pos: [610, 120, 1150], look: [500, 0, 1000] } };
 // The page's own random settings for built-in parts. Parts from other packs, and parts made here, get random settings within their meta.

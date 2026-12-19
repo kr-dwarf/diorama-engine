@@ -10,8 +10,14 @@ export const isBig = (w, d) => w * d > BIG_GROUND;
 // it is 40 and 60, as before; a bigger ground allows that many per zone, up to MOST_MOVERS and MOST_PEOPLE.
 export const SMALL_MOVERS = 40, SMALL_PEOPLE = 60, MOST_MOVERS = 320, MOST_PEOPLE = 480;
 export function zoneCount(w, d) { return Math.ceil(w / ZONE) * Math.ceil(d / ZONE); }
+// 0.90: a ground up to 400 x 400 bigger than the old examples allows more as it grows: one vehicle per 250 cells and
+// one person per 100, from 40 and 60 up to 100 and 160 (a 128 x 96 town: 49 and 123).
+export const MID_MOVERS = 100, MID_PEOPLE = 160;
 export function moverLimits(w, d) {
-  if (!isBig(w, d)) return { movers: SMALL_MOVERS, people: SMALL_PEOPLE };
+  if (!isBig(w, d)) {
+    const n = w * d;
+    return { movers: Math.min(MID_MOVERS, Math.max(SMALL_MOVERS, Math.round(n / 250))), people: Math.min(MID_PEOPLE, Math.max(SMALL_PEOPLE, Math.round(n / 100))) };
+  }
   const n = zoneCount(w, d);
   return { movers: Math.min(MOST_MOVERS, SMALL_MOVERS * n), people: Math.min(MOST_PEOPLE, SMALL_PEOPLE * n) };
 }

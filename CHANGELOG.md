@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.90.0 — bigger examples
+
+- **Five theme examples grown to 64 x 48:** the airport, the army base, the fantasy glade, the world square and the city
+  hall square keep their old scene in one corner. New roads ring it and run through new land with homes, work places,
+  their theme's own parts, parks, bus stops, buses and people. Every road joins one network, and the buses run on a
+  line or two.
+- **The small town grown to 64 x 48:** new neighborhoods round the old town, five bus stops on two lines, and the
+  police car, the tow truck and the moving truck, so the 0.88 happenings show there too.
+- **The theme city grown to 128 x 96:** the old 64 x 48 city sits in the top left; the new land mixes every theme, with
+  nine more bus stops and four bus lines.
+- **A new example, the big city (192 x 128):** the theme city with a ring of new districts in the medieval, Joseon,
+  near-future, seaside and 1980s styles round it, all on one road network with four bus lines.
+- **More people and vehicles on a mid-sized ground:** a ground up to 400 x 400 now takes one vehicle per 250 cells and
+  one person per 100, from 40 and 60 up to 100 and 160. The old examples' sizes keep 40 and 60.
+- **Look-alikes from 12 copies on a wide ground:** from 128 x 64 cells, a kind that comes 12 times or more is drawn
+  from look-alike copies, as on a big ground. On the theme city that saves about 350 draw calls.
+- Measured on the whole view with nothing left out: the theme city has 642 parts, 98 movers, 1560 draw calls and 544
+  shadow draw calls; the big city 1295 parts, 149 movers, 2144 and 739. Both are much more than the 64 x 48 theme city
+  (830 and 336), so they are best opened on a computer or with light mode on a phone. People are about half of it.
+
 ## 0.89.0 — lighter drawing
 
 - **Still parts joined per area:** parts that never move (or only change color with the season and weather) are

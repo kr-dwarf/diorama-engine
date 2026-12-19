@@ -623,7 +623,10 @@ export function createEngine(canvas, opts = {}) {
     drop();
     return joinBatch(inst, bkey);
   }
-  const batchFrom = () => (ground && ground.lazyChunks ? BIG_BATCH_FROM : BATCH_FROM);
+  // 0.90: a wide ground (from 128 x 64 cells, like the 128 x 96 theme city) draws a kind from look-alikes from
+  // BIG_BATCH_FROM copies too, as a big ground does; it has many kinds of tree that each come 12 to 31 times.
+  const WIDE_GROUND = 128 * 64;
+  const batchFrom = () => (ground && (ground.lazyChunks || ground.width * ground.depth >= WIDE_GROUND) ? BIG_BATCH_FROM : BATCH_FROM);
   const shapesSeen = new Map();
   const pure = new Map(); // key -> the one shape of a kind that built without random numbers
   const randomKinds = new Set(); // keys whose build asked for random numbers

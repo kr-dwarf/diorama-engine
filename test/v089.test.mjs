@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { makeEngine, root, readScene } from './headless.mjs';
+import { makeEngine, root, readScene, readExample } from './headless.mjs';
 
 const imp = p => import(pathToFileURL(resolve(root, p)).href);
 const read = p => readFileSync(resolve(root, p), 'utf8');
@@ -102,7 +102,7 @@ test('an example opens from its bundle with one read, and a part that does not m
         if (tamper) copy.parts[tamper] += '\n// changed';
         assert.ok(e.useBundle(copy) >= BUNDLE_FROM);
       }
-      const r = await e.loadScene(readScene(name));
+      const r = await e.loadScene(readExample(name));
       assert.equal(r.skipped || 0, 0);
       return { reads: reads.filter(u => /\/part\.js$/.test(u)).length, parts: e.serialize().parts.length };
     } finally { globalThis.fetch = f0; }
@@ -129,7 +129,7 @@ test('the bundles hold exactly the released parts each big example uses, and are
   for (const f of files) {
     const b = JSON.parse(read(`bundles/${f}`));
     assert.ok(Object.keys(b.parts).length >= BUNDLE_FROM);
-    const scene = readScene(b.scene);
+    const scene = readExample(b.scene);
     const used = new Set([...scene.parts, ...scene.movers].map(p => p.part));
     for (const [ref, src] of Object.entries(b.parts)) {
       assert.ok(used.has(ref), `${f}: ${ref}`);

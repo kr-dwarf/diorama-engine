@@ -19,12 +19,13 @@ const flat = (w, d, movers = []) => ({ engine: '0.8', seed: 5, ground: { width: 
 
 test('grounds open up to 2000 x 2000, and a big ground may hold more movers and people', () => {
   assert.equal(S.LIMITS.maxSize, 2000);
-  assert.deepEqual(Z.moverLimits(400, 400), { movers: 40, people: 60 });
+  assert.deepEqual(Z.moverLimits(64, 48), { movers: 40, people: 60 });
+  assert.deepEqual(Z.moverLimits(400, 400), { movers: 100, people: 160 }); // 0.90: more on a mid-sized ground
   assert.deepEqual(Z.moverLimits(512, 512), { movers: 160, people: 240 });
   assert.deepEqual(Z.moverLimits(2000, 2000), { movers: 320, people: 480 });
   const many = Array.from({ length: 900 }, (_, i) => ({ id: `car-${i}`, part: 'car-basic@1', at: [i % 50, 5] }));
   assert.equal(S.normalizeScene(flat(2000, 2000, many)).movers.length, 800);
-  assert.equal(S.normalizeScene(flat(400, 400, many)).movers.length, 100);
+  assert.equal(S.normalizeScene(flat(400, 400, many)).movers.length, 260); // 0.90: 100 vehicles and 160 people
   assert.equal(S.normalizeScene(flat(2400, 2000)).ground.width, 2000);
 });
 
@@ -106,8 +107,9 @@ test('a big ground lets more cars on, and a small one stops at 40, saying how ma
   assert.equal(last.ok, true);
   assert.equal(big.moversState().length, 45);
   const small = makeEngine();
-  await small.loadScene({ ...flat(400, 400), ground: { width: 400, depth: 400, roads: [{ from: [2, 10], to: [398, 10], width: 2 }] } });
-  for (let i = 0; i < 41; i++) last = await small.place('car-basic@1', { gx: 4 + i * 9, gz: 10 });
+  // 0.90: a ground of 400 x 400 takes 100 now; one the size of the old examples stops at 40
+  await small.loadScene({ ...flat(200, 40), ground: { width: 200, depth: 40, roads: [{ from: [2, 10], to: [198, 10], width: 2 }] } });
+  for (let i = 0; i < 41; i++) last = await small.place('car-basic@1', { gx: 4 + i * 4.5, gz: 10 });
   assert.equal(last.ok, false);
   assert.equal(last.code, 'maxMovers');
   assert.equal(last.limit, 40);

@@ -39,9 +39,14 @@ test('on a big ground a kind is drawn together from 12 copies, on a small one fr
   assert.equal(st.copies, BIG_BATCH_FROM);
 
   const small = makeEngine();
-  await small.loadScene(forest(120, BIG_BATCH_FROM + 5));
+  await small.loadScene(forest(80, BIG_BATCH_FROM + 5));
   assert.equal(small.ground.lazyChunks, false);
   assert.equal(small.drawStats().alone, BIG_BATCH_FROM + 5);
+  // 0.90: a wide ground (from 128 x 64 cells) that is not big draws together from 12 copies too
+  const wide = makeEngine();
+  await wide.loadScene(forest(128, BIG_BATCH_FROM));
+  assert.equal(wide.ground.lazyChunks, false);
+  assert.equal(wide.drawStats().alone, 0);
 });
 
 test('every example scene is a small ground, so it is drawn as before', async () => {

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { makeEngine, root } from './headless.mjs';
+import { makeEngine, root, readScene } from './headless.mjs';
 import { bigTown } from '../tools/profile.mjs';
 import { costs, VIEWS } from '../tools/view-cost.mjs';
 
@@ -115,8 +115,9 @@ test('the rough copy of a shape has fewer triangles, and small shapes are left a
 test('the example scenes draw exactly as before from all three looks', async () => {
   // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it. The theme city (0.86) is wider than
   // the street look, so some of it is out of view and left out there: test/v086.test.mjs looks at it
-  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json') && !['big-land.scene.json', 'theme-city.scene.json'].includes(f))) {
-    const c = await costs(JSON.parse(readFileSync(join(root, 'scenes', f), 'utf8')));
+  // 0.90: the examples that grew are read as they were (test/fixtures/scenes-0.89); the big city is new and big
+  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json') && !['big-land.scene.json', 'theme-city.scene.json', 'big-city.scene.json'].includes(f))) {
+    const c = await costs(readScene(f.replace('.scene.json', '')));
     for (const [v] of VIEWS) {
       // 0.40: the picture is the same; the shadow pass may only get lighter
       // 0.79: a few small parts are their true size now (postbox@2 is half as tall), so from the whole ground some are a

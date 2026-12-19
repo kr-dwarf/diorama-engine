@@ -1,0 +1,739 @@
+{
+  "engine": "0.8",
+  "seed": 5404,
+  "ground": {
+    "width": 28,
+    "depth": 22,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          28,
+          22
+        ],
+        "type": "grass"
+      },
+      {
+        "area": [
+          7,
+          5,
+          14,
+          11
+        ],
+        "type": "path"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          0,
+          19
+        ],
+        "to": [
+          27,
+          19
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "10:20",
+      "speed": 120
+    },
+    "season": {
+      "current": "spring"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "ao-dai@1": "f4847dcfd69432d2e816014d7aef8e9fd68735a12645ad49fc2632c16ca30b4e",
+    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+    "boubou@1": "e68266964e1e29c59e5dd55a7bf6906aa67d1603f0a081dc6f39ac8c5ef8fc83",
+    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+    "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
+    "deel@1": "97bc3d6e3343e4f3e7aba705fc08ba6e0ed4a85a236e9f56df6a8b8b943f3e98",
+    "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
+    "hanbok@1": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
+    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+    "kilt@1": "fbed8744f5896c63ed19ed80df65285eaacbd4da439285ae737ce6f8dc117375",
+    "kimono@1": "8a763307fcdddeb77a236215cf8395c61a70714c94b673385dbe00a2555e711d",
+    "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+    "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
+    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+    "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
+    "qipao@1": "b44ad11e9f2f1126a4835d611d480a3a06a0aec8c1926b6f17ff729d15887972",
+    "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
+    "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "tracht@1": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
+    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+    "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de"
+  },
+  "parts": [
+    {
+      "id": "well-1",
+      "part": "well@1",
+      "at": [
+        13,
+        10
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-1",
+      "part": "market-stall@1",
+      "at": [
+        7,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-2",
+      "part": "market-stall@1",
+      "at": [
+        10,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-3",
+      "part": "market-stall@1",
+      "at": [
+        14,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-4",
+      "part": "market-stall@1",
+      "at": [
+        17,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "market-stall-5",
+      "part": "market-stall@1",
+      "at": [
+        8,
+        14
+      ],
+      "rotate": 2,
+      "params": {}
+    },
+    {
+      "id": "market-stall-6",
+      "part": "market-stall@1",
+      "at": [
+        18,
+        14
+      ],
+      "rotate": 2,
+      "params": {}
+    },
+    {
+      "id": "bench-1",
+      "part": "bench@2",
+      "at": [
+        7,
+        10
+      ],
+      "rotate": 1,
+      "params": {}
+    },
+    {
+      "id": "bench-2",
+      "part": "bench@2",
+      "at": [
+        20,
+        10
+      ],
+      "rotate": 3,
+      "params": {}
+    },
+    {
+      "id": "bench-3",
+      "part": "bench@2",
+      "at": [
+        11,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "bench-4",
+      "part": "bench@2",
+      "at": [
+        15,
+        14
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-1",
+      "part": "streetlamp@2",
+      "at": [
+        7,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-2",
+      "part": "streetlamp@2",
+      "at": [
+        20,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-3",
+      "part": "streetlamp@2",
+      "at": [
+        7,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-4",
+      "part": "streetlamp@2",
+      "at": [
+        20,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-1",
+      "part": "house-basic@3",
+      "at": [
+        0,
+        0
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-2",
+      "part": "house-basic@3",
+      "at": [
+        4,
+        0
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-3",
+      "part": "house-basic@3",
+      "at": [
+        21,
+        0
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-4",
+      "part": "house-basic@3",
+      "at": [
+        24,
+        0
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "house-basic-5",
+      "part": "house-basic@3",
+      "at": [
+        0,
+        8
+      ],
+      "rotate": 1,
+      "params": {}
+    },
+    {
+      "id": "house-basic-6",
+      "part": "house-basic@3",
+      "at": [
+        24,
+        8
+      ],
+      "rotate": 3,
+      "params": {}
+    },
+    {
+      "id": "shop-basic-1",
+      "part": "shop-basic@2",
+      "at": [
+        0,
+        13
+      ],
+      "rotate": 1,
+      "params": {}
+    },
+    {
+      "id": "shop-basic-2",
+      "part": "shop-basic@2",
+      "at": [
+        23,
+        13
+      ],
+      "rotate": 3,
+      "params": {}
+    },
+    {
+      "id": "bus-stop-1",
+      "part": "bus-stop@2",
+      "at": [
+        12,
+        17
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-1",
+      "part": "cherry-tree@1",
+      "at": [
+        9,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-2",
+      "part": "cherry-tree@1",
+      "at": [
+        16,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-1",
+      "part": "tree-basic@1",
+      "at": [
+        3,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-2",
+      "part": "tree-basic@1",
+      "at": [
+        22,
+        5
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "palm-tree-1",
+      "part": "palm-tree@1",
+      "at": [
+        4,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-1",
+      "part": "fir-tree@1",
+      "at": [
+        21,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "tree-basic-3",
+      "part": "tree-basic@1",
+      "at": [
+        12,
+        0
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "cherry-tree-3",
+      "part": "cherry-tree@1",
+      "at": [
+        3,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "hanbok-1",
+      "part": "hanbok@1",
+      "at": [
+        8,
+        7
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 0,
+        "tone": 0,
+        "cut": 0
+      }
+    },
+    {
+      "id": "hanbok-2",
+      "part": "hanbok@1",
+      "at": [
+        17,
+        13
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 5,
+        "style": 2,
+        "tone": 3,
+        "cut": 1
+      }
+    },
+    {
+      "id": "kimono-1",
+      "part": "kimono@1",
+      "at": [
+        17,
+        13
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 4,
+        "style": 2,
+        "tone": 2
+      }
+    },
+    {
+      "id": "kimono-2",
+      "part": "kimono@1",
+      "at": [
+        14,
+        12
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 1,
+        "tone": 1
+      }
+    },
+    {
+      "id": "qipao-1",
+      "part": "qipao@1",
+      "at": [
+        16,
+        10
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 1,
+        "tone": 0
+      }
+    },
+    {
+      "id": "qipao-2",
+      "part": "qipao@1",
+      "at": [
+        16,
+        7
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 1,
+        "style": 0,
+        "tone": 3
+      }
+    },
+    {
+      "id": "ao-dai-1",
+      "part": "ao-dai@1",
+      "at": [
+        18,
+        13
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "tone": 2
+      }
+    },
+    {
+      "id": "ao-dai-2",
+      "part": "ao-dai@1",
+      "at": [
+        18,
+        11
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 5,
+        "style": 2,
+        "tone": 1
+      }
+    },
+    {
+      "id": "sari-1",
+      "part": "sari@1",
+      "at": [
+        10,
+        10
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 4,
+        "style": 2,
+        "tone": 0
+      }
+    },
+    {
+      "id": "sari-2",
+      "part": "sari@1",
+      "at": [
+        16,
+        11
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 3,
+        "style": 1,
+        "tone": 3
+      }
+    },
+    {
+      "id": "boubou-1",
+      "part": "boubou@1",
+      "at": [
+        14,
+        7
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 2,
+        "style": 1,
+        "tone": 2
+      }
+    },
+    {
+      "id": "boubou-2",
+      "part": "boubou@1",
+      "at": [
+        17,
+        8
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 1,
+        "style": 0,
+        "tone": 1
+      }
+    },
+    {
+      "id": "deel-1",
+      "part": "deel@1",
+      "at": [
+        16,
+        10
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "tone": 0
+      }
+    },
+    {
+      "id": "deel-2",
+      "part": "deel@1",
+      "at": [
+        19,
+        9
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 5,
+        "style": 2,
+        "tone": 3
+      }
+    },
+    {
+      "id": "poncho-1",
+      "part": "poncho@1",
+      "at": [
+        13,
+        13
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 4,
+        "style": 2,
+        "tone": 2
+      }
+    },
+    {
+      "id": "poncho-2",
+      "part": "poncho@1",
+      "at": [
+        9,
+        8
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 3,
+        "style": 1,
+        "tone": 1
+      }
+    },
+    {
+      "id": "kilt-1",
+      "part": "kilt@1",
+      "at": [
+        10,
+        11
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 2,
+        "style": 1,
+        "tone": 0
+      }
+    },
+    {
+      "id": "kilt-2",
+      "part": "kilt@1",
+      "at": [
+        16,
+        12
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 0,
+        "tone": 3
+      }
+    },
+    {
+      "id": "tracht-1",
+      "part": "tracht@1",
+      "at": [
+        9,
+        13
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 0,
+        "tone": 2,
+        "cut": 0
+      }
+    },
+    {
+      "id": "tracht-2",
+      "part": "tracht@1",
+      "at": [
+        14,
+        12
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 5,
+        "style": 2,
+        "tone": 1,
+        "cut": 1
+      }
+    },
+    {
+      "id": "person-basic-1",
+      "part": "person-basic@2",
+      "at": [
+        10,
+        4
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 0,
+        "style": 0,
+        "top": 1,
+        "bottom": 0,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-2",
+      "part": "person-basic@2",
+      "at": [
+        3,
+        13
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 2,
+        "style": 1,
+        "top": 2,
+        "bottom": 1,
+        "hat": 0
+      }
+    },
+    {
+      "id": "person-basic-3",
+      "part": "person-basic@2",
+      "at": [
+        7,
+        16
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 4,
+        "style": 2,
+        "top": 3,
+        "bottom": 2,
+        "hat": 0
+      }
+    }
+  ]
+}

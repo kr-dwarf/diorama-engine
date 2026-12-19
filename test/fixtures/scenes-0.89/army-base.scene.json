@@ -1,0 +1,710 @@
+{
+  "engine": "0.8",
+  "seed": 5806,
+  "ground": {
+    "width": 36,
+    "depth": 28,
+    "cell": 1,
+    "heights": "flat",
+    "tiles": [
+      {
+        "area": [
+          0,
+          0,
+          36,
+          28
+        ],
+        "type": "grass"
+      },
+      {
+        "area": [
+          5,
+          6,
+          11,
+          16
+        ],
+        "type": "path"
+      },
+      {
+        "area": [
+          19,
+          6,
+          12,
+          16
+        ],
+        "type": "path"
+      }
+    ],
+    "roads": [
+      {
+        "from": [
+          3,
+          4
+        ],
+        "to": [
+          32,
+          4
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          3,
+          23
+        ],
+        "to": [
+          32,
+          23
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          3,
+          4
+        ],
+        "to": [
+          3,
+          23
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          32,
+          4
+        ],
+        "to": [
+          32,
+          23
+        ],
+        "width": 2
+      },
+      {
+        "from": [
+          17,
+          4
+        ],
+        "to": [
+          17,
+          23
+        ],
+        "width": 2
+      }
+    ]
+  },
+  "systems": {
+    "clock": {
+      "start": "09:20",
+      "speed": 120
+    },
+    "season": {
+      "current": "autumn"
+    },
+    "weather": {
+      "type": "clear",
+      "intensity": 0.5
+    },
+    "traffic": {
+      "green": 8
+    }
+  },
+  "pins": {
+    "barracks@2": "0bef552713e1ce736c0540e810a887652b5400ac9ac21a5d9abd0c59d601850e",
+    "field-tent@1": "0de9dfd7728d0ead290303d4ea540696de0fe5564eaf6cb053e580c8ce288b9e",
+    "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
+    "guard-post@1": "43119be16397f10e034eb5b931f8a8d4b5053d1193430065392a712cd68552c1",
+    "helicopter@2": "642605fc4922e7e767eea0dffb30d1949392deab664bd117248cf6a3754fd6d4",
+    "military-truck@2": "58e46561dd64aab8c1ef9336a5ec3a68f208aaa6c4cb3ce328fed2ad0862e4f4",
+    "obstacle-course@1": "2f1dcacc1751f40e485aeb2ef3e8a7c5014aa6e744d910bcbaf663d54ca95d62",
+    "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+    "sandbags@1": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
+    "scout-car@2": "f716ecc038afd389f66067aad2a4681437fa4e4260db81385a7b31b88f5bd853",
+    "soldier@1": "c60f287dc57a384e5f85cd0a4bed387ca8f8036f2723925eebf490241fba40ca",
+    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+    "supply-crates@1": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
+    "tank@2": "f1db79fee6aceb0e01e9e6dec60dacbeb48ea3b1c12552a9101310826f6b7855",
+    "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
+    "water-tower@1": "e0962409b24572a393d1bdc4ef933f4d20295fc4be246655d6f44b270b606b84"
+  },
+  "parts": [
+    {
+      "id": "barracks-1",
+      "part": "barracks@2",
+      "at": [
+        6,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "barracks-2",
+      "part": "barracks@2",
+      "at": [
+        10,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "barracks-3",
+      "part": "barracks@2",
+      "at": [
+        20,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "field-tent-4",
+      "part": "field-tent@1",
+      "at": [
+        6,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "field-tent-5",
+      "part": "field-tent@1",
+      "at": [
+        9,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "field-tent-6",
+      "part": "field-tent@1",
+      "at": [
+        20,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 2
+      }
+    },
+    {
+      "id": "supply-crates-7",
+      "part": "supply-crates@1",
+      "at": [
+        12,
+        13
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 0
+      }
+    },
+    {
+      "id": "supply-crates-8",
+      "part": "supply-crates@1",
+      "at": [
+        12,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 1
+      }
+    },
+    {
+      "id": "supply-crates-9",
+      "part": "supply-crates@1",
+      "at": [
+        23,
+        14
+      ],
+      "rotate": 0,
+      "params": {
+        "tone": 2
+      }
+    },
+    {
+      "id": "sandbags-10",
+      "part": "sandbags@1",
+      "at": [
+        14,
+        7
+      ],
+      "rotate": 0,
+      "params": {
+        "shape": 0
+      }
+    },
+    {
+      "id": "sandbags-11",
+      "part": "sandbags@1",
+      "at": [
+        14,
+        9
+      ],
+      "rotate": 90,
+      "params": {
+        "shape": 1
+      }
+    },
+    {
+      "id": "sandbags-12",
+      "part": "sandbags@1",
+      "at": [
+        26,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "shape": 0
+      }
+    },
+    {
+      "id": "sandbags-13",
+      "part": "sandbags@1",
+      "at": [
+        27,
+        12
+      ],
+      "rotate": 0,
+      "params": {
+        "shape": 1
+      }
+    },
+    {
+      "id": "obstacle-course-14",
+      "part": "obstacle-course@1",
+      "at": [
+        6,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "obstacle-course-15",
+      "part": "obstacle-course@1",
+      "at": [
+        10,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "obstacle-course-16",
+      "part": "obstacle-course@1",
+      "at": [
+        21,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "watchtower-17",
+      "part": "watchtower@1",
+      "at": [
+        29,
+        6
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "watchtower-18",
+      "part": "watchtower@1",
+      "at": [
+        29,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "watchtower-19",
+      "part": "watchtower@1",
+      "at": [
+        5,
+        20
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "guard-post-20",
+      "part": "guard-post@1",
+      "at": [
+        1,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "water-tower-21",
+      "part": "water-tower@1",
+      "at": [
+        25,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-22",
+      "part": "streetlamp@2",
+      "at": [
+        15,
+        11
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-23",
+      "part": "streetlamp@2",
+      "at": [
+        15,
+        16
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-24",
+      "part": "streetlamp@2",
+      "at": [
+        19,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "streetlamp-25",
+      "part": "streetlamp@2",
+      "at": [
+        9,
+        21
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-26",
+      "part": "fir-tree@1",
+      "at": [
+        1,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-27",
+      "part": "fir-tree@1",
+      "at": [
+        8,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-28",
+      "part": "fir-tree@1",
+      "at": [
+        15,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-29",
+      "part": "fir-tree@1",
+      "at": [
+        24,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-30",
+      "part": "fir-tree@1",
+      "at": [
+        33,
+        1
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-31",
+      "part": "pine-tree@1",
+      "at": [
+        1,
+        25
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-32",
+      "part": "pine-tree@1",
+      "at": [
+        9,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-33",
+      "part": "pine-tree@1",
+      "at": [
+        20,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-34",
+      "part": "pine-tree@1",
+      "at": [
+        30,
+        26
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-35",
+      "part": "pine-tree@1",
+      "at": [
+        34,
+        15
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "fir-tree-36",
+      "part": "fir-tree@1",
+      "at": [
+        34,
+        7
+      ],
+      "rotate": 0,
+      "params": {}
+    },
+    {
+      "id": "pine-tree-37",
+      "part": "pine-tree@1",
+      "at": [
+        0,
+        18
+      ],
+      "rotate": 0,
+      "params": {}
+    }
+  ],
+  "movers": [
+    {
+      "id": "truck-1",
+      "part": "military-truck@2",
+      "at": [14, 4.5],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "truck-2",
+      "part": "military-truck@2",
+      "at": [10, 4.5],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "scout-1",
+      "part": "scout-car@2",
+      "at": [6.5, 4.5],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "tank-1",
+      "part": "tank@2",
+      "at": [29, 23.5],
+      "params": {
+        "color": 0
+      }
+    },
+    {
+      "id": "tank-2",
+      "part": "tank@2",
+      "at": [25, 23.5],
+      "params": {
+        "color": 2
+      }
+    },
+    {
+      "id": "truck-3",
+      "part": "military-truck@2",
+      "at": [21, 23.5],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "scout-2",
+      "part": "scout-car@2",
+      "at": [
+        32.5,
+        12
+      ],
+      "params": {
+        "color": 1
+      }
+    },
+    {
+      "id": "helicopter-1",
+      "part": "helicopter@2",
+      "at": [
+        18,
+        14
+      ],
+      "params": {}
+    },
+    {
+      "id": "soldier-1",
+      "part": "soldier@1",
+      "at": [
+        8,
+        11
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 0,
+        "style": 0,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-2",
+      "part": "soldier@1",
+      "at": [
+        11,
+        11
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 1,
+        "style": 1,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-3",
+      "part": "soldier@1",
+      "at": [
+        14,
+        11
+      ],
+      "params": {
+        "skin": 3,
+        "hair": 0,
+        "style": 0,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-4",
+      "part": "soldier@1",
+      "at": [
+        22,
+        11
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 5,
+        "style": 2,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-5",
+      "part": "soldier@1",
+      "at": [
+        25,
+        17
+      ],
+      "params": {
+        "skin": 4,
+        "hair": 0,
+        "style": 0,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-6",
+      "part": "soldier@1",
+      "at": [
+        28,
+        16
+      ],
+      "params": {
+        "skin": 1,
+        "hair": 2,
+        "style": 1,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-7",
+      "part": "soldier@1",
+      "at": [
+        1,
+        9
+      ],
+      "params": {
+        "skin": 2,
+        "hair": 0,
+        "style": 0,
+        "tone": 0
+      }
+    },
+    {
+      "id": "soldier-8",
+      "part": "soldier@1",
+      "at": [
+        14,
+        17
+      ],
+      "params": {
+        "skin": 0,
+        "hair": 3,
+        "style": 0,
+        "tone": 0
+      }
+    }
+  ]
+}

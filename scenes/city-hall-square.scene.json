@@ -1,565 +1,1996 @@
 {
-  "engine": "0.8",
-  "seed": 5605,
-  "ground": {
-    "width": 28,
-    "depth": 22,
-    "cell": 1,
-    "heights": "flat",
-    "tiles": [
-      {
-        "area": [
-          0,
-          0,
-          28,
-          22
-        ],
-        "type": "grass"
-      },
-      {
-        "area": [
-          6,
-          7,
-          16,
-          9
-        ],
-        "type": "path"
-      }
+ "engine": "0.8",
+ "seed": 5605,
+ "ground": {
+  "width": 64,
+  "depth": 48,
+  "cell": 1,
+  "heights": "flat",
+  "tiles": [
+   {
+    "area": [
+     0,
+     0,
+     64,
+     48
     ],
-    "roads": [
-      {
-        "from": [
-          0,
-          18
-        ],
-        "to": [
-          27,
-          18
-        ],
-        "width": 2
-      },
-      {
-        "from": [
-          24,
-          7
-        ],
-        "to": [
-          24,
-          18
-        ],
-        "width": 2
-      }
-    ]
-  },
-  "systems": {
-    "clock": {
-      "start": "08:40",
-      "speed": 120
-    },
-    "season": {
-      "current": "autumn"
-    },
-    "weather": {
-      "type": "clear",
-      "intensity": 0.5
-    },
-    "traffic": {
-      "green": 8
-    }
-  },
-  "pins": {
-    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
-    "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
-    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
-    "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
-    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
-    "city-hall@3": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
-    "clerk@1": "f237e891c95f1c26d74cdab22d95f530002c3fbe75e75849a58c64de029487c7",
-    "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
-    "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
-    "ginkgo@1": "9041c2897401fb4b2286c31bab980ab8df19299ce1b93e0a03229d1f959b4f6a",
-    "library@1": "36d22dd9fcd6978dab1e730ed91592357ae08f7922516e2e75fc51d1af38f43d",
-    "notice-board@1": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
-    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
-    "police-box@2": "e39a4db631859455cf57ce43e277a2ec097494dfd411f52916143e122e3a7bf9",
-    "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
-    "sculpture@1": "98b19d428421991d772dd838e5ed4a9b9a2b5b34d133ea2868330ecc1b86606f",
-    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
-    "traffic-light@2": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
-    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
-  },
-  "parts": [
-    {
-      "id": "city-hall-1",
-      "part": "city-hall@3",
-      "at": [
-        12,
-        4
-      ],
-      "rotate": 0,
-      "params": {
-        "stone": 0
-      }
-    },
-    {
-      "id": "library-2",
-      "part": "library@1",
-      "at": [
-        6,
-        5
-      ],
-      "rotate": 0,
-      "params": {
-        "brick": 0
-      }
-    },
-    {
-      "id": "clock-tower-3",
-      "part": "clock-tower@1",
-      "at": [
-        18,
-        5
-      ],
-      "rotate": 0,
-      "params": {
-        "stone": 0
-      }
-    },
-    {
-      "id": "fountain-4",
-      "part": "fountain@1",
-      "at": [
-        12,
-        9
-      ],
-      "rotate": 0,
-      "params": {
-        "stone": 0
-      }
-    },
-    {
-      "id": "sculpture-5",
-      "part": "sculpture@1",
-      "at": [
-        18,
-        10
-      ],
-      "rotate": 0,
-      "params": {
-        "form": 0
-      }
-    },
-    {
-      "id": "notice-board-6",
-      "part": "notice-board@1",
-      "at": [
-        9,
-        8
-      ],
-      "rotate": 0,
-      "params": {
-        "wood": 0
-      }
-    },
-    {
-      "id": "notice-board-7",
-      "part": "notice-board@1",
-      "at": [
-        16,
-        13
-      ],
-      "rotate": 0,
-      "params": {
-        "wood": 1
-      }
-    },
-    {
-      "id": "planter-8",
-      "part": "planter@1",
-      "at": [
-        10,
-        7
-      ],
-      "rotate": 0,
-      "params": {
-        "flowers": 0
-      }
-    },
-    {
-      "id": "planter-9",
-      "part": "planter@1",
-      "at": [
-        16,
-        7
-      ],
-      "rotate": 0,
-      "params": {
-        "flowers": 1
-      }
-    },
-    {
-      "id": "planter-10",
-      "part": "planter@1",
-      "at": [
-        10,
-        12
-      ],
-      "rotate": 0,
-      "params": {
-        "flowers": 2
-      }
-    },
-    {
-      "id": "planter-11",
-      "part": "planter@1",
-      "at": [
-        15,
-        12
-      ],
-      "rotate": 0,
-      "params": {
-        "flowers": 0
-      }
-    },
-    {
-      "id": "bench-12",
-      "part": "bench@2",
-      "at": [
-        11,
-        11
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bench-13",
-      "part": "bench@2",
-      "at": [
-        14,
-        11
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bench-14",
-      "part": "bench@2",
-      "at": [
-        9,
-        11
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bench-15",
-      "part": "bench@2",
-      "at": [
-        17,
-        8
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-16",
-      "part": "streetlamp@2",
-      "at": [
-        8,
-        13
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-17",
-      "part": "streetlamp@2",
-      "at": [
-        20,
-        13
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-18",
-      "part": "streetlamp@2",
-      "at": [
-        11,
-        7
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-19",
-      "part": "streetlamp@2",
-      "at": [
-        15,
-        7
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "ginkgo-20",
-      "part": "ginkgo@1",
-      "at": [
-        3,
-        3
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "ginkgo-21",
-      "part": "ginkgo@1",
-      "at": [
-        3,
-        9
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "ginkgo-22",
-      "part": "ginkgo@1",
-      "at": [
-        21,
-        2
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "tree-basic-23",
-      "part": "tree-basic@1",
-      "at": [
-        3,
-        13
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3.4
-      }
-    },
-    {
-      "id": "tree-basic-24",
-      "part": "tree-basic@1",
-      "at": [
-        26,
-        4
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 3
-      }
-    },
-    {
-      "id": "ginkgo-25",
-      "part": "ginkgo@1",
-      "at": [
-        26,
-        11
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "ginkgo-26",
-      "part": "ginkgo@1",
-      "at": [
-        20,
-        8
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bus-stop-27",
-      "part": "bus-stop@2",
-      "at": [
-        8,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "postbox-28",
-      "part": "postbox@2",
-      "at": [
-        13,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "police-box-29",
-      "part": "police-box@2",
-      "at": [
-        21,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "traffic-light-30",
-      "part": "traffic-light@2",
-      "at": [
-        22,
-        16
-      ],
-      "rotate": 0,
-      "params": {}
-    }
+    "type": "grass"
+   },
+   {
+    "area": [
+     10,
+     11,
+     16,
+     9
+    ],
+    "type": "path"
+   }
   ],
-  "movers": [
-    {
-      "id": "clerk-1",
-      "part": "clerk@1",
-      "at": [
-        2,
-        16
-      ],
-      "params": {
-        "skin": 0,
-        "hair": 0,
-        "style": 0,
-        "top": 0
-      }
-    },
-    {
-      "id": "clerk-2",
-      "part": "clerk@1",
-      "at": [
-        6,
-        16
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 3,
-        "style": 1,
-        "top": 3
-      }
-    },
-    {
-      "id": "clerk-3",
-      "part": "clerk@1",
-      "at": [
-        18,
-        16
-      ],
-      "params": {
-        "skin": 4,
-        "hair": 1,
-        "style": 2,
-        "top": 5
-      }
-    },
-    {
-      "id": "clerk-4",
-      "part": "clerk@1",
-      "at": [
-        21,
-        12
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 4,
-        "style": 0,
-        "top": 6
-      }
-    },
-    {
-      "id": "person-1",
-      "part": "person-basic@2",
-      "at": [
-        12,
-        13
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-2",
-      "part": "person-basic@2",
-      "at": [
-        17,
-        14
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-3",
-      "part": "person-basic@2",
-      "at": [
-        8,
-        10
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-4",
-      "part": "person-basic@2",
-      "at": [
-        5,
-        14
-      ],
-      "params": {}
-    },
-    {
-      "id": "child-1",
-      "part": "child@2",
-      "at": [
-        13,
-        13
-      ],
-      "params": {}
-    },
-    {
-      "id": "child-2",
-      "part": "child@2",
-      "at": [
-        14,
-        14
-      ],
-      "params": {}
-    },
-    {
-      "id": "bus-1",
-      "part": "bus-basic@2",
-      "at": [
-        6,
-        18.5
-      ],
-      "params": {
-        "color": 1
-      }
-    },
-    {
-      "id": "car-1",
-      "part": "car-basic@2",
-      "at": [
-        16,
-        17.5
-      ],
-      "params": {
-        "color": 0
-      }
-    },
-    {
-      "id": "car-2",
-      "part": "car-basic@2",
-      "at": [
-        24.5,
-        12
-      ],
-      "params": {
-        "color": 2
-      }
-    }
+  "roads": [
+   {
+    "from": [
+     2,
+     22
+    ],
+    "to": [
+     33,
+     22
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     28,
+     11
+    ],
+    "to": [
+     28,
+     22
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     2,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     33,
+     2
+    ],
+    "to": [
+     33,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     47,
+     2
+    ],
+    "to": [
+     47,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     61,
+     2
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     61,
+     2
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     27
+    ],
+    "to": [
+     61,
+     27
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     41
+    ],
+    "to": [
+     61,
+     41
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     45
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   }
   ]
+ },
+ "systems": {
+  "clock": {
+   "start": "08:40",
+   "speed": 120
+  },
+  "season": {
+   "current": "autumn"
+  },
+  "weather": {
+   "type": "clear",
+   "intensity": 0.5
+  },
+  "traffic": {
+   "green": 8
+  }
+ },
+ "pins": {
+  "bandstand@1": "9a04cac9406b22cc404b9517eb5d1f0280099bebc4d67f129d85b8c7c8d67d9d",
+  "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+  "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+  "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+  "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+  "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+  "city-hall@3": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
+  "clerk@1": "f237e891c95f1c26d74cdab22d95f530002c3fbe75e75849a58c64de029487c7",
+  "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
+  "courthouse@1": "8b84ed8969d1a58cb176c6abe33aa1293666d9c0b5fb24058362caa57061e075",
+  "drinking-fountain@1": "e0a5a172975e8dc596045e8fd8b47ba903e86718e88c7dfd9d809c7ce89c51e8",
+  "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
+  "ginkgo@1": "9041c2897401fb4b2286c31bab980ab8df19299ce1b93e0a03229d1f959b4f6a",
+  "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+  "info-kiosk@1": "4da5cda694239624823d7a0851033ddd9db241d3ac0274ec0e8e0b0fd8babd2a",
+  "library@1": "36d22dd9fcd6978dab1e730ed91592357ae08f7922516e2e75fc51d1af38f43d",
+  "museum@1": "bf333f747aa9d7d8dd3ab5f06f117d226d43d72d264e7f93e0ac7a71c4371a77",
+  "notice-board@1": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
+  "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+  "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
+  "police-box@2": "e39a4db631859455cf57ce43e277a2ec097494dfd411f52916143e122e3a7bf9",
+  "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
+  "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+  "sculpture@1": "98b19d428421991d772dd838e5ed4a9b9a2b5b34d133ea2868330ecc1b86606f",
+  "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+  "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+  "taxi@2": "453868bac9d7ce04bb75f8bee92a671b35eef685ad9d5a830f6a5d0152372fea",
+  "traffic-light@2": "42d4164fb31c23c1c10a70e47b7fb5641ab187932146061199074b43bd830ac2",
+  "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215"
+ },
+ "parts": [
+  {
+   "id": "city-hall-1",
+   "part": "city-hall@3",
+   "at": [
+    16,
+    8
+   ],
+   "rotate": 0,
+   "params": {
+    "stone": 0
+   }
+  },
+  {
+   "id": "library-2",
+   "part": "library@1",
+   "at": [
+    10,
+    9
+   ],
+   "rotate": 0,
+   "params": {
+    "brick": 0
+   }
+  },
+  {
+   "id": "clock-tower-3",
+   "part": "clock-tower@1",
+   "at": [
+    22,
+    9
+   ],
+   "rotate": 0,
+   "params": {
+    "stone": 0
+   }
+  },
+  {
+   "id": "fountain-4",
+   "part": "fountain@1",
+   "at": [
+    16,
+    13
+   ],
+   "rotate": 0,
+   "params": {
+    "stone": 0
+   }
+  },
+  {
+   "id": "sculpture-5",
+   "part": "sculpture@1",
+   "at": [
+    22,
+    14
+   ],
+   "rotate": 0,
+   "params": {
+    "form": 0
+   }
+  },
+  {
+   "id": "notice-board-6",
+   "part": "notice-board@1",
+   "at": [
+    13,
+    12
+   ],
+   "rotate": 0,
+   "params": {
+    "wood": 0
+   }
+  },
+  {
+   "id": "notice-board-7",
+   "part": "notice-board@1",
+   "at": [
+    20,
+    17
+   ],
+   "rotate": 0,
+   "params": {
+    "wood": 1
+   }
+  },
+  {
+   "id": "planter-8",
+   "part": "planter@1",
+   "at": [
+    14,
+    11
+   ],
+   "rotate": 0,
+   "params": {
+    "flowers": 0
+   }
+  },
+  {
+   "id": "planter-9",
+   "part": "planter@1",
+   "at": [
+    20,
+    11
+   ],
+   "rotate": 0,
+   "params": {
+    "flowers": 1
+   }
+  },
+  {
+   "id": "planter-10",
+   "part": "planter@1",
+   "at": [
+    14,
+    16
+   ],
+   "rotate": 0,
+   "params": {
+    "flowers": 2
+   }
+  },
+  {
+   "id": "planter-11",
+   "part": "planter@1",
+   "at": [
+    19,
+    16
+   ],
+   "rotate": 0,
+   "params": {
+    "flowers": 0
+   }
+  },
+  {
+   "id": "bench-12",
+   "part": "bench@2",
+   "at": [
+    15,
+    15
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-13",
+   "part": "bench@2",
+   "at": [
+    18,
+    15
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-14",
+   "part": "bench@2",
+   "at": [
+    13,
+    15
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-15",
+   "part": "bench@2",
+   "at": [
+    21,
+    12
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-16",
+   "part": "streetlamp@2",
+   "at": [
+    12,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-17",
+   "part": "streetlamp@2",
+   "at": [
+    24,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-18",
+   "part": "streetlamp@2",
+   "at": [
+    15,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-19",
+   "part": "streetlamp@2",
+   "at": [
+    19,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "ginkgo-20",
+   "part": "ginkgo@1",
+   "at": [
+    7,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "ginkgo-21",
+   "part": "ginkgo@1",
+   "at": [
+    7,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "ginkgo-22",
+   "part": "ginkgo@1",
+   "at": [
+    25,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-basic-23",
+   "part": "tree-basic@1",
+   "at": [
+    7,
+    17
+   ],
+   "rotate": 0,
+   "params": {
+    "height": 3.4
+   }
+  },
+  {
+   "id": "tree-basic-24",
+   "part": "tree-basic@1",
+   "at": [
+    30,
+    8
+   ],
+   "rotate": 0,
+   "params": {
+    "height": 3
+   }
+  },
+  {
+   "id": "ginkgo-25",
+   "part": "ginkgo@1",
+   "at": [
+    30,
+    15
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "ginkgo-26",
+   "part": "ginkgo@1",
+   "at": [
+    24,
+    12
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-27",
+   "part": "bus-stop@2",
+   "at": [
+    12,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "postbox-28",
+   "part": "postbox@2",
+   "at": [
+    17,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "police-box-29",
+   "part": "police-box@2",
+   "at": [
+    25,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "traffic-light-30",
+   "part": "traffic-light@2",
+   "at": [
+    26,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-school-5",
+   "part": "school@3",
+   "at": [
+    34,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bandstand-10",
+   "part": "bandstand@1",
+   "at": [
+    53,
+    24
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-postbox-15",
+   "part": "postbox@2",
+   "at": [
+    48,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-postbox-16",
+   "part": "postbox@2",
+   "at": [
+    28,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bus-stop-17",
+   "part": "bus-stop@2",
+   "at": [
+    53,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bus-stop-18",
+   "part": "bus-stop@2",
+   "at": [
+    41,
+    42
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bus-stop-19",
+   "part": "bus-stop@2",
+   "at": [
+    44,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bus-stop-20",
+   "part": "bus-stop@2",
+   "at": [
+    58,
+    30
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-shop-basic-31",
+   "part": "shop-basic@2",
+   "at": [
+    62,
+    2
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "city-hall-square-tree-basic-32",
+   "part": "tree-basic@1",
+   "at": [
+    37,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-33",
+   "part": "streetlamp@2",
+   "at": [
+    43,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-drinking-fountain-35",
+   "part": "drinking-fountain@1",
+   "at": [
+    49,
+    5
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-36",
+   "part": "ginkgo@1",
+   "at": [
+    52,
+    4
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-37",
+   "part": "house-basic@3",
+   "at": [
+    58,
+    4
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-shop-basic-39",
+   "part": "shop-basic@2",
+   "at": [
+    34,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "city-hall-square-ginkgo-40",
+   "part": "ginkgo@1",
+   "at": [
+    38,
+    7
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-planter-41",
+   "part": "planter@1",
+   "at": [
+    41,
+    8
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-post-office-44",
+   "part": "post-office@1",
+   "at": [
+    62,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-police-box-45",
+   "part": "police-box@2",
+   "at": [
+    34,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-sculpture-46",
+   "part": "sculpture@1",
+   "at": [
+    38,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-info-kiosk-47",
+   "part": "info-kiosk@1",
+   "at": [
+    41,
+    10
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-post-office-48",
+   "part": "post-office@1",
+   "at": [
+    44,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-50",
+   "part": "tree-basic@1",
+   "at": [
+    50,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-51",
+   "part": "bench@2",
+   "at": [
+    52,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-52",
+   "part": "ginkgo@1",
+   "at": [
+    56,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-53",
+   "part": "house-basic@3",
+   "at": [
+    58,
+    11
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "city-hall-square-planter-55",
+   "part": "planter@1",
+   "at": [
+    35,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-56",
+   "part": "streetlamp@2",
+   "at": [
+    38,
+    14
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-drinking-fountain-57",
+   "part": "drinking-fountain@1",
+   "at": [
+    40,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-shop-basic-58",
+   "part": "shop-basic@2",
+   "at": [
+    44,
+    13
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "city-hall-square-ginkgo-60",
+   "part": "ginkgo@1",
+   "at": [
+    50,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-post-office-61",
+   "part": "post-office@1",
+   "at": [
+    58,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-62",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    13
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-63",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    17
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-streetlamp-64",
+   "part": "streetlamp@2",
+   "at": [
+    38,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-65",
+   "part": "tree-basic@1",
+   "at": [
+    41,
+    16
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-66",
+   "part": "bench@2",
+   "at": [
+    43,
+    16
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-68",
+   "part": "streetlamp@2",
+   "at": [
+    50,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-69",
+   "part": "ginkgo@1",
+   "at": [
+    53,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-planter-70",
+   "part": "planter@1",
+   "at": [
+    59,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-planter-71",
+   "part": "planter@1",
+   "at": [
+    62,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-72",
+   "part": "streetlamp@2",
+   "at": [
+    35,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-73",
+   "part": "ginkgo@1",
+   "at": [
+    41,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-75",
+   "part": "bench@2",
+   "at": [
+    52,
+    19
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-76",
+   "part": "streetlamp@2",
+   "at": [
+    55,
+    20
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-78",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    20
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-79",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    23
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-info-kiosk-80",
+   "part": "info-kiosk@1",
+   "at": [
+    37,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-81",
+   "part": "streetlamp@2",
+   "at": [
+    41,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-82",
+   "part": "bench@2",
+   "at": [
+    43,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-84",
+   "part": "streetlamp@2",
+   "at": [
+    50,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-info-kiosk-86",
+   "part": "info-kiosk@1",
+   "at": [
+    55,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-shop-basic-87",
+   "part": "shop-basic@2",
+   "at": [
+    58,
+    23
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "city-hall-square-info-kiosk-95",
+   "part": "info-kiosk@1",
+   "at": [
+    49,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-police-box-97",
+   "part": "police-box@2",
+   "at": [
+    55,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-101",
+   "part": "house-basic@3",
+   "at": [
+    4,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-library-102",
+   "part": "library@1",
+   "at": [
+    8,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-notice-board-103",
+   "part": "notice-board@1",
+   "at": [
+    11,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-104",
+   "part": "house-basic@3",
+   "at": [
+    14,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "city-hall-square-courthouse-105",
+   "part": "courthouse@1",
+   "at": [
+    16,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-drinking-fountain-106",
+   "part": "drinking-fountain@1",
+   "at": [
+    20,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-107",
+   "part": "tree-basic@1",
+   "at": [
+    26,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-108",
+   "part": "house-basic@3",
+   "at": [
+    28,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "city-hall-square-bench-110",
+   "part": "bench@2",
+   "at": [
+    38,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-111",
+   "part": "bench@2",
+   "at": [
+    41,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-112",
+   "part": "house-basic@3",
+   "at": [
+    43,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-114",
+   "part": "house-basic@3",
+   "at": [
+    50,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-115",
+   "part": "house-basic@3",
+   "at": [
+    56,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "city-hall-square-planter-119",
+   "part": "planter@1",
+   "at": [
+    5,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-120",
+   "part": "bench@2",
+   "at": [
+    13,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-121",
+   "part": "ginkgo@1",
+   "at": [
+    20,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-122",
+   "part": "ginkgo@1",
+   "at": [
+    22,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-123",
+   "part": "streetlamp@2",
+   "at": [
+    25,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-police-box-124",
+   "part": "police-box@2",
+   "at": [
+    28,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-126",
+   "part": "tree-basic@1",
+   "at": [
+    35,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-streetlamp-127",
+   "part": "streetlamp@2",
+   "at": [
+    43,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-planter-129",
+   "part": "planter@1",
+   "at": [
+    50,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-130",
+   "part": "ginkgo@1",
+   "at": [
+    52,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-134",
+   "part": "tree-basic@1",
+   "at": [
+    8,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-135",
+   "part": "tree-basic@1",
+   "at": [
+    10,
+    34
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-ginkgo-136",
+   "part": "ginkgo@1",
+   "at": [
+    13,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-137",
+   "part": "tree-basic@1",
+   "at": [
+    20,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-bench-139",
+   "part": "bench@2",
+   "at": [
+    35,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-planter-140",
+   "part": "planter@1",
+   "at": [
+    38,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-info-kiosk-141",
+   "part": "info-kiosk@1",
+   "at": [
+    40,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-police-box-143",
+   "part": "police-box@2",
+   "at": [
+    55,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-147",
+   "part": "house-basic@3",
+   "at": [
+    4,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "city-hall-square-ginkgo-148",
+   "part": "ginkgo@1",
+   "at": [
+    11,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-tree-basic-149",
+   "part": "tree-basic@1",
+   "at": [
+    13,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-150",
+   "part": "house-basic@3",
+   "at": [
+    19,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-shop-basic-151",
+   "part": "shop-basic@2",
+   "at": [
+    23,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "city-hall-square-ginkgo-152",
+   "part": "ginkgo@1",
+   "at": [
+    28,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-154",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    37
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-museum-155",
+   "part": "museum@1",
+   "at": [
+    37,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-shop-basic-156",
+   "part": "shop-basic@2",
+   "at": [
+    41,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-157",
+   "part": "house-basic@3",
+   "at": [
+    44,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-house-basic-159",
+   "part": "house-basic@3",
+   "at": [
+    49,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "city-hall-square-ginkgo-160",
+   "part": "ginkgo@1",
+   "at": [
+    52,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-house-basic-161",
+   "part": "house-basic@3",
+   "at": [
+    58,
+    37
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "city-hall-square-shop-basic-162",
+   "part": "shop-basic@2",
+   "at": [
+    62,
+    37
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 0
+   }
+  }
+ ],
+ "movers": [
+  {
+   "id": "clerk-1",
+   "part": "clerk@1",
+   "at": [
+    6,
+    20
+   ],
+   "params": {
+    "skin": 0,
+    "hair": 0,
+    "style": 0,
+    "top": 0
+   }
+  },
+  {
+   "id": "clerk-2",
+   "part": "clerk@1",
+   "at": [
+    10,
+    20
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 3,
+    "style": 1,
+    "top": 3
+   }
+  },
+  {
+   "id": "clerk-3",
+   "part": "clerk@1",
+   "at": [
+    22,
+    20
+   ],
+   "params": {
+    "skin": 4,
+    "hair": 1,
+    "style": 2,
+    "top": 5
+   }
+  },
+  {
+   "id": "clerk-4",
+   "part": "clerk@1",
+   "at": [
+    25,
+    16
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 4,
+    "style": 0,
+    "top": 6
+   }
+  },
+  {
+   "id": "person-1",
+   "part": "person-basic@2",
+   "at": [
+    16,
+    17
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-2",
+   "part": "person-basic@2",
+   "at": [
+    21,
+    18
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-3",
+   "part": "person-basic@2",
+   "at": [
+    12,
+    14
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-4",
+   "part": "person-basic@2",
+   "at": [
+    9,
+    18
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-1",
+   "part": "child@2",
+   "at": [
+    17,
+    17
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-2",
+   "part": "child@2",
+   "at": [
+    18,
+    18
+   ],
+   "params": {}
+  },
+  {
+   "id": "bus-1",
+   "part": "bus-basic@2",
+   "at": [
+    10,
+    22.5
+   ],
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "car-1",
+   "part": "car-basic@2",
+   "at": [
+    20,
+    21.5
+   ],
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "car-2",
+   "part": "car-basic@2",
+   "at": [
+    28.5,
+    16
+   ],
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "city-hall-square-bus-basic-205",
+   "part": "bus-basic@2",
+   "at": [
+    14.5,
+    44.5
+   ],
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "city-hall-square-bus-basic-206",
+   "part": "bus-basic@2",
+   "at": [
+    61.5,
+    23.75
+   ],
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "city-hall-square-car-basic-207",
+   "part": "car-basic@2",
+   "at": [
+    53.5,
+    41.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-car-basic-208",
+   "part": "car-basic@2",
+   "at": [
+    1.65,
+    44.62
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-car-basic-209",
+   "part": "car-basic@2",
+   "at": [
+    35.25,
+    45.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-car-basic-210",
+   "part": "car-basic@2",
+   "at": [
+    42.5,
+    40.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-taxi-211",
+   "part": "taxi@2",
+   "at": [
+    60.5,
+    12.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-212",
+   "part": "person-basic@2",
+   "at": [
+    58.5,
+    36.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-213",
+   "part": "person-basic@2",
+   "at": [
+    3.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-214",
+   "part": "person-basic@2",
+   "at": [
+    57.5,
+    30.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-215",
+   "part": "person-basic@2",
+   "at": [
+    31.5,
+    28.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-216",
+   "part": "person-basic@2",
+   "at": [
+    62.5,
+    12.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-217",
+   "part": "person-basic@2",
+   "at": [
+    6.5,
+    38.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-218",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-219",
+   "part": "person-basic@2",
+   "at": [
+    62.5,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-220",
+   "part": "person-basic@2",
+   "at": [
+    7.5,
+    31.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-221",
+   "part": "person-basic@2",
+   "at": [
+    59.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-222",
+   "part": "person-basic@2",
+   "at": [
+    5.5,
+    30.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-223",
+   "part": "person-basic@2",
+   "at": [
+    18.5,
+    38.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-224",
+   "part": "person-basic@2",
+   "at": [
+    18.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-person-basic-225",
+   "part": "person-basic@2",
+   "at": [
+    58.5,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-child-226",
+   "part": "child@2",
+   "at": [
+    36.5,
+    38.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-child-227",
+   "part": "child@2",
+   "at": [
+    58.5,
+    36.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-child-228",
+   "part": "child@2",
+   "at": [
+    15.5,
+    30.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-child-229",
+   "part": "child@2",
+   "at": [
+    52.5,
+    30.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-child-230",
+   "part": "child@2",
+   "at": [
+    49.5,
+    28.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-clerk-231",
+   "part": "clerk@1",
+   "at": [
+    36.5,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-clerk-232",
+   "part": "clerk@1",
+   "at": [
+    29.5,
+    30.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "city-hall-square-clerk-233",
+   "part": "clerk@1",
+   "at": [
+    34.5,
+    22.5
+   ],
+   "params": {}
+  }
+ ]
 }

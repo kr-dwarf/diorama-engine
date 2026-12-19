@@ -33,7 +33,7 @@ const area = geo => {
 
 test('every example scene draws its ground as one square with the very shape it had', () => {
   // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it
-  const names = readdirSync(resolve(root, 'scenes')).filter(f => f.endsWith('.scene.json') && f !== 'big-land.scene.json');
+  const names = readdirSync(resolve(root, 'scenes')).filter(f => f.endsWith('.scene.json') && !['big-land.scene.json', 'big-city.scene.json'].includes(f)); // 0.90: the big city is test/v090's
   assert.ok(names.length >= 18);
   for (const f of names) {
     const s = readScene(f.replace('.scene.json', ''));

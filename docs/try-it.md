@@ -39,6 +39,9 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 14. **Speed:** turn on **Speed** under Ground and examples and open the theme city. A small box at the top right shows
     pictures a second and draw calls. Note the pictures a second on your phone; it should feel at least as smooth as
     in 0.88, and the example should open a little sooner.
+15. **Bigger examples:** open the airport and the small town. The old scene is in one corner, with new streets, houses
+    and bus stops round it, and buses drive from stop to stop. Then open the theme city and the **Big city** with Speed
+    on and note the pictures a second.
 
 ## On a computer
 

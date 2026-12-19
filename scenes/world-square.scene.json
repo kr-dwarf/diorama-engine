@@ -1,739 +1,2142 @@
 {
-  "engine": "0.8",
-  "seed": 5404,
-  "ground": {
-    "width": 28,
-    "depth": 22,
-    "cell": 1,
-    "heights": "flat",
-    "tiles": [
-      {
-        "area": [
-          0,
-          0,
-          28,
-          22
-        ],
-        "type": "grass"
-      },
-      {
-        "area": [
-          7,
-          5,
-          14,
-          11
-        ],
-        "type": "path"
-      }
+ "engine": "0.8",
+ "seed": 5404,
+ "ground": {
+  "width": 64,
+  "depth": 48,
+  "cell": 1,
+  "heights": "flat",
+  "tiles": [
+   {
+    "area": [
+     0,
+     0,
+     64,
+     48
     ],
-    "roads": [
-      {
-        "from": [
-          0,
-          19
-        ],
-        "to": [
-          27,
-          19
-        ],
-        "width": 2
-      }
-    ]
-  },
-  "systems": {
-    "clock": {
-      "start": "10:20",
-      "speed": 120
-    },
-    "season": {
-      "current": "spring"
-    },
-    "weather": {
-      "type": "clear",
-      "intensity": 0.5
-    },
-    "traffic": {
-      "green": 8
-    }
-  },
-  "pins": {
-    "ao-dai@1": "f4847dcfd69432d2e816014d7aef8e9fd68735a12645ad49fc2632c16ca30b4e",
-    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
-    "boubou@1": "e68266964e1e29c59e5dd55a7bf6906aa67d1603f0a081dc6f39ac8c5ef8fc83",
-    "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
-    "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
-    "deel@1": "97bc3d6e3343e4f3e7aba705fc08ba6e0ed4a85a236e9f56df6a8b8b943f3e98",
-    "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
-    "hanbok@1": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
-    "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
-    "kilt@1": "fbed8744f5896c63ed19ed80df65285eaacbd4da439285ae737ce6f8dc117375",
-    "kimono@1": "8a763307fcdddeb77a236215cf8395c61a70714c94b673385dbe00a2555e711d",
-    "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
-    "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
-    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
-    "qipao@1": "b44ad11e9f2f1126a4835d611d480a3a06a0aec8c1926b6f17ff729d15887972",
-    "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
-    "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
-    "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
-    "tracht@1": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
-    "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
-    "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de"
-  },
-  "parts": [
-    {
-      "id": "well-1",
-      "part": "well@1",
-      "at": [
-        13,
-        10
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "market-stall-1",
-      "part": "market-stall@1",
-      "at": [
-        7,
-        6
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "market-stall-2",
-      "part": "market-stall@1",
-      "at": [
-        10,
-        6
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "market-stall-3",
-      "part": "market-stall@1",
-      "at": [
-        14,
-        6
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "market-stall-4",
-      "part": "market-stall@1",
-      "at": [
-        17,
-        6
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "market-stall-5",
-      "part": "market-stall@1",
-      "at": [
-        8,
-        14
-      ],
-      "rotate": 2,
-      "params": {}
-    },
-    {
-      "id": "market-stall-6",
-      "part": "market-stall@1",
-      "at": [
-        18,
-        14
-      ],
-      "rotate": 2,
-      "params": {}
-    },
-    {
-      "id": "bench-1",
-      "part": "bench@2",
-      "at": [
-        7,
-        10
-      ],
-      "rotate": 1,
-      "params": {}
-    },
-    {
-      "id": "bench-2",
-      "part": "bench@2",
-      "at": [
-        20,
-        10
-      ],
-      "rotate": 3,
-      "params": {}
-    },
-    {
-      "id": "bench-3",
-      "part": "bench@2",
-      "at": [
-        11,
-        14
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bench-4",
-      "part": "bench@2",
-      "at": [
-        15,
-        14
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-1",
-      "part": "streetlamp@2",
-      "at": [
-        7,
-        5
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-2",
-      "part": "streetlamp@2",
-      "at": [
-        20,
-        5
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-3",
-      "part": "streetlamp@2",
-      "at": [
-        7,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "streetlamp-4",
-      "part": "streetlamp@2",
-      "at": [
-        20,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "house-basic-1",
-      "part": "house-basic@3",
-      "at": [
-        0,
-        0
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "house-basic-2",
-      "part": "house-basic@3",
-      "at": [
-        4,
-        0
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "house-basic-3",
-      "part": "house-basic@3",
-      "at": [
-        21,
-        0
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "house-basic-4",
-      "part": "house-basic@3",
-      "at": [
-        24,
-        0
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "house-basic-5",
-      "part": "house-basic@3",
-      "at": [
-        0,
-        8
-      ],
-      "rotate": 1,
-      "params": {}
-    },
-    {
-      "id": "house-basic-6",
-      "part": "house-basic@3",
-      "at": [
-        24,
-        8
-      ],
-      "rotate": 3,
-      "params": {}
-    },
-    {
-      "id": "shop-basic-1",
-      "part": "shop-basic@2",
-      "at": [
-        0,
-        13
-      ],
-      "rotate": 1,
-      "params": {}
-    },
-    {
-      "id": "shop-basic-2",
-      "part": "shop-basic@2",
-      "at": [
-        23,
-        13
-      ],
-      "rotate": 3,
-      "params": {}
-    },
-    {
-      "id": "bus-stop-1",
-      "part": "bus-stop@2",
-      "at": [
-        12,
-        17
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "cherry-tree-1",
-      "part": "cherry-tree@1",
-      "at": [
-        9,
-        1
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "cherry-tree-2",
-      "part": "cherry-tree@1",
-      "at": [
-        16,
-        1
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "tree-basic-1",
-      "part": "tree-basic@1",
-      "at": [
-        3,
-        5
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "tree-basic-2",
-      "part": "tree-basic@1",
-      "at": [
-        22,
-        5
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "palm-tree-1",
-      "part": "palm-tree@1",
-      "at": [
-        4,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "fir-tree-1",
-      "part": "fir-tree@1",
-      "at": [
-        21,
-        16
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "tree-basic-3",
-      "part": "tree-basic@1",
-      "at": [
-        12,
-        0
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "cherry-tree-3",
-      "part": "cherry-tree@1",
-      "at": [
-        3,
-        11
-      ],
-      "rotate": 0,
-      "params": {}
-    }
+    "type": "grass"
+   },
+   {
+    "area": [
+     11,
+     9,
+     14,
+     11
+    ],
+    "type": "path"
+   }
   ],
-  "movers": [
-    {
-      "id": "hanbok-1",
-      "part": "hanbok@1",
-      "at": [
-        8,
-        7
-      ],
-      "params": {
-        "skin": 0,
-        "hair": 0,
-        "style": 0,
-        "tone": 0,
-        "cut": 0
-      }
-    },
-    {
-      "id": "hanbok-2",
-      "part": "hanbok@1",
-      "at": [
-        17,
-        13
-      ],
-      "params": {
-        "skin": 4,
-        "hair": 5,
-        "style": 2,
-        "tone": 3,
-        "cut": 1
-      }
-    },
-    {
-      "id": "kimono-1",
-      "part": "kimono@1",
-      "at": [
-        17,
-        13
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 4,
-        "style": 2,
-        "tone": 2
-      }
-    },
-    {
-      "id": "kimono-2",
-      "part": "kimono@1",
-      "at": [
-        14,
-        12
-      ],
-      "params": {
-        "skin": 0,
-        "hair": 3,
-        "style": 1,
-        "tone": 1
-      }
-    },
-    {
-      "id": "qipao-1",
-      "part": "qipao@1",
-      "at": [
-        16,
-        10
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 2,
-        "style": 1,
-        "tone": 0
-      }
-    },
-    {
-      "id": "qipao-2",
-      "part": "qipao@1",
-      "at": [
-        16,
-        7
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 1,
-        "style": 0,
-        "tone": 3
-      }
-    },
-    {
-      "id": "ao-dai-1",
-      "part": "ao-dai@1",
-      "at": [
-        18,
-        13
-      ],
-      "params": {
-        "skin": 3,
-        "hair": 0,
-        "style": 0,
-        "tone": 2
-      }
-    },
-    {
-      "id": "ao-dai-2",
-      "part": "ao-dai@1",
-      "at": [
-        18,
-        11
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 5,
-        "style": 2,
-        "tone": 1
-      }
-    },
-    {
-      "id": "sari-1",
-      "part": "sari@1",
-      "at": [
-        10,
-        10
-      ],
-      "params": {
-        "skin": 4,
-        "hair": 4,
-        "style": 2,
-        "tone": 0
-      }
-    },
-    {
-      "id": "sari-2",
-      "part": "sari@1",
-      "at": [
-        16,
-        11
-      ],
-      "params": {
-        "skin": 3,
-        "hair": 3,
-        "style": 1,
-        "tone": 3
-      }
-    },
-    {
-      "id": "boubou-1",
-      "part": "boubou@1",
-      "at": [
-        14,
-        7
-      ],
-      "params": {
-        "skin": 0,
-        "hair": 2,
-        "style": 1,
-        "tone": 2
-      }
-    },
-    {
-      "id": "boubou-2",
-      "part": "boubou@1",
-      "at": [
-        17,
-        8
-      ],
-      "params": {
-        "skin": 4,
-        "hair": 1,
-        "style": 0,
-        "tone": 1
-      }
-    },
-    {
-      "id": "deel-1",
-      "part": "deel@1",
-      "at": [
-        16,
-        10
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 0,
-        "style": 0,
-        "tone": 0
-      }
-    },
-    {
-      "id": "deel-2",
-      "part": "deel@1",
-      "at": [
-        19,
-        9
-      ],
-      "params": {
-        "skin": 0,
-        "hair": 5,
-        "style": 2,
-        "tone": 3
-      }
-    },
-    {
-      "id": "poncho-1",
-      "part": "poncho@1",
-      "at": [
-        13,
-        13
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 4,
-        "style": 2,
-        "tone": 2
-      }
-    },
-    {
-      "id": "poncho-2",
-      "part": "poncho@1",
-      "at": [
-        9,
-        8
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 3,
-        "style": 1,
-        "tone": 1
-      }
-    },
-    {
-      "id": "kilt-1",
-      "part": "kilt@1",
-      "at": [
-        10,
-        11
-      ],
-      "params": {
-        "skin": 3,
-        "hair": 2,
-        "style": 1,
-        "tone": 0
-      }
-    },
-    {
-      "id": "kilt-2",
-      "part": "kilt@1",
-      "at": [
-        16,
-        12
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 1,
-        "style": 0,
-        "tone": 3
-      }
-    },
-    {
-      "id": "tracht-1",
-      "part": "tracht@1",
-      "at": [
-        9,
-        13
-      ],
-      "params": {
-        "skin": 4,
-        "hair": 0,
-        "style": 0,
-        "tone": 2,
-        "cut": 0
-      }
-    },
-    {
-      "id": "tracht-2",
-      "part": "tracht@1",
-      "at": [
-        14,
-        12
-      ],
-      "params": {
-        "skin": 3,
-        "hair": 5,
-        "style": 2,
-        "tone": 1,
-        "cut": 1
-      }
-    },
-    {
-      "id": "person-basic-1",
-      "part": "person-basic@2",
-      "at": [
-        10,
-        4
-      ],
-      "params": {
-        "skin": 1,
-        "hair": 0,
-        "style": 0,
-        "top": 1,
-        "bottom": 0,
-        "hat": 0
-      }
-    },
-    {
-      "id": "person-basic-2",
-      "part": "person-basic@2",
-      "at": [
-        3,
-        13
-      ],
-      "params": {
-        "skin": 2,
-        "hair": 2,
-        "style": 1,
-        "top": 2,
-        "bottom": 1,
-        "hat": 0
-      }
-    },
-    {
-      "id": "person-basic-3",
-      "part": "person-basic@2",
-      "at": [
-        7,
-        16
-      ],
-      "params": {
-        "skin": 3,
-        "hair": 4,
-        "style": 2,
-        "top": 3,
-        "bottom": 2,
-        "hat": 0
-      }
-    }
+  "roads": [
+   {
+    "from": [
+     2,
+     23
+    ],
+    "to": [
+     33,
+     23
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     2,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     33,
+     2
+    ],
+    "to": [
+     33,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     47,
+     2
+    ],
+    "to": [
+     47,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     61,
+     2
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     61,
+     2
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     27
+    ],
+    "to": [
+     61,
+     27
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     41
+    ],
+    "to": [
+     61,
+     41
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     45
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   }
   ]
+ },
+ "systems": {
+  "clock": {
+   "start": "10:20",
+   "speed": 120
+  },
+  "season": {
+   "current": "spring"
+  },
+  "weather": {
+   "type": "clear",
+   "intensity": 0.5
+  },
+  "traffic": {
+   "green": 8
+  }
+ },
+ "pins": {
+  "ao-dai@1": "f4847dcfd69432d2e816014d7aef8e9fd68735a12645ad49fc2632c16ca30b4e",
+  "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+  "boubou@1": "e68266964e1e29c59e5dd55a7bf6906aa67d1603f0a081dc6f39ac8c5ef8fc83",
+  "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+  "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+  "camel@1": "5c99bbd56b99ebe4fcbd66b71b0b133c471e5bc5d984a66c91c70a1973621203",
+  "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+  "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
+  "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+  "convenience-store@1": "b0f075d00c30200d81ba5135fbdb2f402e92c25ddec7994a79d802936729cb3a",
+  "deel@1": "97bc3d6e3343e4f3e7aba705fc08ba6e0ed4a85a236e9f56df6a8b8b943f3e98",
+  "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
+  "hanbok@1": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
+  "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+  "kilt@1": "fbed8744f5896c63ed19ed80df65285eaacbd4da439285ae737ce6f8dc117375",
+  "kimono@1": "8a763307fcdddeb77a236215cf8395c61a70714c94b673385dbe00a2555e711d",
+  "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+  "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
+  "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+  "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
+  "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
+  "qipao@1": "b44ad11e9f2f1126a4835d611d480a3a06a0aec8c1926b6f17ff729d15887972",
+  "rickshaw@1": "a78bb4fe95f9a4a36167c1397768cfcf5cfd3fd0256223c3315fc1629a9d6b13",
+  "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
+  "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+  "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+  "shrine-gate@1": "66fbf09bbf6a6bcb45b377da71d924628057dbe96f0b869a8e8ee30c025d795c",
+  "spice-stall@1": "5ce638b45646203374a5ac8c16f9fb8a61167075fe10487dd6e24818475ac9e3",
+  "stilt-house@1": "f0ad03692a40d4c5d76bb5c01eacd00d1e8ff6caff688afe380740732d9b95cd",
+  "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+  "tracht@1": "95692dc119982bbfa21ec3c6b9a1680a0261185a34f719bb1649636bf72fb095",
+  "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+  "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+  "yurt@1": "08fcaf814215300e9655cb7050b5434bf59da09029032213ce0b53e353f1ac7c"
+ },
+ "parts": [
+  {
+   "id": "well-1",
+   "part": "well@1",
+   "at": [
+    17,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-1",
+   "part": "market-stall@1",
+   "at": [
+    11,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-2",
+   "part": "market-stall@1",
+   "at": [
+    14,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-3",
+   "part": "market-stall@1",
+   "at": [
+    18,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-4",
+   "part": "market-stall@1",
+   "at": [
+    21,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-5",
+   "part": "market-stall@1",
+   "at": [
+    12,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-6",
+   "part": "market-stall@1",
+   "at": [
+    22,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-1",
+   "part": "bench@2",
+   "at": [
+    11,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-2",
+   "part": "bench@2",
+   "at": [
+    24,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-3",
+   "part": "bench@2",
+   "at": [
+    15,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-4",
+   "part": "bench@2",
+   "at": [
+    19,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-1",
+   "part": "streetlamp@2",
+   "at": [
+    11,
+    9
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-2",
+   "part": "streetlamp@2",
+   "at": [
+    24,
+    9
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-3",
+   "part": "streetlamp@2",
+   "at": [
+    11,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-4",
+   "part": "streetlamp@2",
+   "at": [
+    24,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-1",
+   "part": "house-basic@3",
+   "at": [
+    4,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-2",
+   "part": "house-basic@3",
+   "at": [
+    8,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-3",
+   "part": "house-basic@3",
+   "at": [
+    25,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-4",
+   "part": "house-basic@3",
+   "at": [
+    28,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-5",
+   "part": "house-basic@3",
+   "at": [
+    4,
+    12
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-6",
+   "part": "house-basic@3",
+   "at": [
+    28,
+    12
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "shop-basic-1",
+   "part": "shop-basic@2",
+   "at": [
+    4,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "shop-basic-2",
+   "part": "shop-basic@2",
+   "at": [
+    27,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-1",
+   "part": "bus-stop@2",
+   "at": [
+    16,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-1",
+   "part": "cherry-tree@1",
+   "at": [
+    13,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-2",
+   "part": "cherry-tree@1",
+   "at": [
+    20,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-basic-1",
+   "part": "tree-basic@1",
+   "at": [
+    7,
+    9
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-basic-2",
+   "part": "tree-basic@1",
+   "at": [
+    26,
+    9
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "palm-tree-1",
+   "part": "palm-tree@1",
+   "at": [
+    8,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fir-tree-1",
+   "part": "fir-tree@1",
+   "at": [
+    25,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-basic-3",
+   "part": "tree-basic@1",
+   "at": [
+    16,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-3",
+   "part": "cherry-tree@1",
+   "at": [
+    7,
+    15
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-school-3",
+   "part": "school@3",
+   "at": [
+    48,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-post-office-8",
+   "part": "post-office@1",
+   "at": [
+    30,
+    29
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-postbox-11",
+   "part": "postbox@2",
+   "at": [
+    31,
+    42
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bus-stop-12",
+   "part": "bus-stop@2",
+   "at": [
+    56,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bus-stop-13",
+   "part": "bus-stop@2",
+   "at": [
+    17,
+    39
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bus-stop-14",
+   "part": "bus-stop@2",
+   "at": [
+    58,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bus-stop-15",
+   "part": "bus-stop@2",
+   "at": [
+    43,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-26",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    2
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "world-square-house-basic-27",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    4
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "world-square-palm-tree-28",
+   "part": "palm-tree@1",
+   "at": [
+    37,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-29",
+   "part": "cherry-tree@1",
+   "at": [
+    40,
+    4
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-30",
+   "part": "palm-tree@1",
+   "at": [
+    43,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bench-33",
+   "part": "bench@2",
+   "at": [
+    56,
+    4
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-yurt-34",
+   "part": "yurt@1",
+   "at": [
+    58,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-35",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    4
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "world-square-camel-36",
+   "part": "camel@1",
+   "at": [
+    34,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-37",
+   "part": "streetlamp@2",
+   "at": [
+    37,
+    7
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-38",
+   "part": "house-basic@3",
+   "at": [
+    44,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "world-square-bench-40",
+   "part": "bench@2",
+   "at": [
+    50,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-41",
+   "part": "house-basic@3",
+   "at": [
+    58,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "world-square-well-43",
+   "part": "well@1",
+   "at": [
+    34,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-44",
+   "part": "spice-stall@1",
+   "at": [
+    37,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-45",
+   "part": "streetlamp@2",
+   "at": [
+    40,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-46",
+   "part": "spice-stall@1",
+   "at": [
+    44,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-shop-basic-50",
+   "part": "shop-basic@2",
+   "at": [
+    34,
+    14
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "world-square-camel-51",
+   "part": "camel@1",
+   "at": [
+    44,
+    14
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bench-53",
+   "part": "bench@2",
+   "at": [
+    50,
+    13
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-54",
+   "part": "cherry-tree@1",
+   "at": [
+    53,
+    14
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-shrine-gate-55",
+   "part": "shrine-gate@1",
+   "at": [
+    56,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-convenience-store-58",
+   "part": "convenience-store@1",
+   "at": [
+    34,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-59",
+   "part": "palm-tree@1",
+   "at": [
+    38,
+    17
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-60",
+   "part": "streetlamp@2",
+   "at": [
+    41,
+    17
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-61",
+   "part": "tree-basic@1",
+   "at": [
+    43,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-63",
+   "part": "tree-basic@1",
+   "at": [
+    49,
+    16
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-64",
+   "part": "cherry-tree@1",
+   "at": [
+    52,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-65",
+   "part": "tree-basic@1",
+   "at": [
+    55,
+    17
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-68",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    20
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "world-square-bench-69",
+   "part": "bench@2",
+   "at": [
+    37,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-71",
+   "part": "palm-tree@1",
+   "at": [
+    55,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-74",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    22
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 2
+   }
+  },
+  {
+   "id": "world-square-bench-75",
+   "part": "bench@2",
+   "at": [
+    37,
+    22
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-yurt-76",
+   "part": "yurt@1",
+   "at": [
+    44,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-78",
+   "part": "streetlamp@2",
+   "at": [
+    55,
+    23
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-93",
+   "part": "tree-basic@1",
+   "at": [
+    4,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-94",
+   "part": "camel@1",
+   "at": [
+    7,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-95",
+   "part": "palm-tree@1",
+   "at": [
+    11,
+    29
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-96",
+   "part": "camel@1",
+   "at": [
+    14,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-97",
+   "part": "camel@1",
+   "at": [
+    17,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-98",
+   "part": "house-basic@3",
+   "at": [
+    20,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 1
+   }
+  },
+  {
+   "id": "world-square-bench-99",
+   "part": "bench@2",
+   "at": [
+    22,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-100",
+   "part": "camel@1",
+   "at": [
+    25,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-101",
+   "part": "spice-stall@1",
+   "at": [
+    28,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-103",
+   "part": "house-basic@3",
+   "at": [
+    34,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 2,
+    "roof": 0
+   }
+  },
+  {
+   "id": "world-square-cherry-tree-104",
+   "part": "cherry-tree@1",
+   "at": [
+    37,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-105",
+   "part": "camel@1",
+   "at": [
+    40,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-shrine-gate-106",
+   "part": "shrine-gate@1",
+   "at": [
+    44,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-house-basic-108",
+   "part": "house-basic@3",
+   "at": [
+    53,
+    28
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 2
+   }
+  },
+  {
+   "id": "world-square-bench-109",
+   "part": "bench@2",
+   "at": [
+    56,
+    29
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-fir-tree-113",
+   "part": "fir-tree@1",
+   "at": [
+    8,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-114",
+   "part": "tree-basic@1",
+   "at": [
+    16,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-115",
+   "part": "palm-tree@1",
+   "at": [
+    23,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-116",
+   "part": "palm-tree@1",
+   "at": [
+    28,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-118",
+   "part": "palm-tree@1",
+   "at": [
+    35,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-119",
+   "part": "spice-stall@1",
+   "at": [
+    37,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-120",
+   "part": "palm-tree@1",
+   "at": [
+    41,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-121",
+   "part": "palm-tree@1",
+   "at": [
+    43,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-123",
+   "part": "streetlamp@2",
+   "at": [
+    49,
+    32
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-well-127",
+   "part": "well@1",
+   "at": [
+    7,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-128",
+   "part": "cherry-tree@1",
+   "at": [
+    11,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-129",
+   "part": "palm-tree@1",
+   "at": [
+    13,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-well-130",
+   "part": "well@1",
+   "at": [
+    16,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-131",
+   "part": "cherry-tree@1",
+   "at": [
+    20,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-fir-tree-132",
+   "part": "fir-tree@1",
+   "at": [
+    23,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-133",
+   "part": "tree-basic@1",
+   "at": [
+    26,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-well-134",
+   "part": "well@1",
+   "at": [
+    31,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-yurt-135",
+   "part": "yurt@1",
+   "at": [
+    34,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-streetlamp-136",
+   "part": "streetlamp@2",
+   "at": [
+    38,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-137",
+   "part": "cherry-tree@1",
+   "at": [
+    40,
+    35
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-fir-tree-139",
+   "part": "fir-tree@1",
+   "at": [
+    49,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-palm-tree-140",
+   "part": "palm-tree@1",
+   "at": [
+    56,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-convenience-store-141",
+   "part": "convenience-store@1",
+   "at": [
+    58,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-shop-basic-142",
+   "part": "shop-basic@2",
+   "at": [
+    62,
+    35
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "world-square-stilt-house-144",
+   "part": "stilt-house@1",
+   "at": [
+    5,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-fir-tree-145",
+   "part": "fir-tree@1",
+   "at": [
+    8,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bench-146",
+   "part": "bench@2",
+   "at": [
+    11,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-shop-basic-147",
+   "part": "shop-basic@2",
+   "at": [
+    13,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "world-square-shrine-gate-149",
+   "part": "shrine-gate@1",
+   "at": [
+    19,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-shop-basic-150",
+   "part": "shop-basic@2",
+   "at": [
+    23,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 3
+   }
+  },
+  {
+   "id": "world-square-shrine-gate-151",
+   "part": "shrine-gate@1",
+   "at": [
+    28,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-152",
+   "part": "spice-stall@1",
+   "at": [
+    31,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-yurt-153",
+   "part": "yurt@1",
+   "at": [
+    34,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-bench-154",
+   "part": "bench@2",
+   "at": [
+    38,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "world-square-tree-basic-155",
+   "part": "tree-basic@1",
+   "at": [
+    40,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-156",
+   "part": "camel@1",
+   "at": [
+    44,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-158",
+   "part": "spice-stall@1",
+   "at": [
+    53,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-cherry-tree-159",
+   "part": "cherry-tree@1",
+   "at": [
+    55,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-shrine-gate-160",
+   "part": "shrine-gate@1",
+   "at": [
+    58,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-spice-stall-193",
+   "part": "spice-stall@1",
+   "at": [
+    31,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "world-square-camel-203",
+   "part": "camel@1",
+   "at": [
+    62,
+    44
+   ],
+   "rotate": 0,
+   "params": {}
+  }
+ ],
+ "movers": [
+  {
+   "id": "hanbok-1",
+   "part": "hanbok@1",
+   "at": [
+    12,
+    11
+   ],
+   "params": {
+    "skin": 0,
+    "hair": 0,
+    "style": 0,
+    "tone": 0,
+    "cut": 0
+   }
+  },
+  {
+   "id": "hanbok-2",
+   "part": "hanbok@1",
+   "at": [
+    21,
+    17
+   ],
+   "params": {
+    "skin": 4,
+    "hair": 5,
+    "style": 2,
+    "tone": 3,
+    "cut": 1
+   }
+  },
+  {
+   "id": "kimono-1",
+   "part": "kimono@1",
+   "at": [
+    21,
+    17
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 4,
+    "style": 2,
+    "tone": 2
+   }
+  },
+  {
+   "id": "kimono-2",
+   "part": "kimono@1",
+   "at": [
+    18,
+    16
+   ],
+   "params": {
+    "skin": 0,
+    "hair": 3,
+    "style": 1,
+    "tone": 1
+   }
+  },
+  {
+   "id": "qipao-1",
+   "part": "qipao@1",
+   "at": [
+    20,
+    14
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 2,
+    "style": 1,
+    "tone": 0
+   }
+  },
+  {
+   "id": "qipao-2",
+   "part": "qipao@1",
+   "at": [
+    20,
+    11
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 1,
+    "style": 0,
+    "tone": 3
+   }
+  },
+  {
+   "id": "ao-dai-1",
+   "part": "ao-dai@1",
+   "at": [
+    22,
+    17
+   ],
+   "params": {
+    "skin": 3,
+    "hair": 0,
+    "style": 0,
+    "tone": 2
+   }
+  },
+  {
+   "id": "ao-dai-2",
+   "part": "ao-dai@1",
+   "at": [
+    22,
+    15
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 5,
+    "style": 2,
+    "tone": 1
+   }
+  },
+  {
+   "id": "sari-1",
+   "part": "sari@1",
+   "at": [
+    14,
+    14
+   ],
+   "params": {
+    "skin": 4,
+    "hair": 4,
+    "style": 2,
+    "tone": 0
+   }
+  },
+  {
+   "id": "sari-2",
+   "part": "sari@1",
+   "at": [
+    20,
+    15
+   ],
+   "params": {
+    "skin": 3,
+    "hair": 3,
+    "style": 1,
+    "tone": 3
+   }
+  },
+  {
+   "id": "boubou-1",
+   "part": "boubou@1",
+   "at": [
+    18,
+    11
+   ],
+   "params": {
+    "skin": 0,
+    "hair": 2,
+    "style": 1,
+    "tone": 2
+   }
+  },
+  {
+   "id": "boubou-2",
+   "part": "boubou@1",
+   "at": [
+    21,
+    12
+   ],
+   "params": {
+    "skin": 4,
+    "hair": 1,
+    "style": 0,
+    "tone": 1
+   }
+  },
+  {
+   "id": "deel-1",
+   "part": "deel@1",
+   "at": [
+    20,
+    14
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 0,
+    "style": 0,
+    "tone": 0
+   }
+  },
+  {
+   "id": "deel-2",
+   "part": "deel@1",
+   "at": [
+    23,
+    13
+   ],
+   "params": {
+    "skin": 0,
+    "hair": 5,
+    "style": 2,
+    "tone": 3
+   }
+  },
+  {
+   "id": "poncho-1",
+   "part": "poncho@1",
+   "at": [
+    17,
+    17
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 4,
+    "style": 2,
+    "tone": 2
+   }
+  },
+  {
+   "id": "poncho-2",
+   "part": "poncho@1",
+   "at": [
+    13,
+    12
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 3,
+    "style": 1,
+    "tone": 1
+   }
+  },
+  {
+   "id": "kilt-1",
+   "part": "kilt@1",
+   "at": [
+    14,
+    15
+   ],
+   "params": {
+    "skin": 3,
+    "hair": 2,
+    "style": 1,
+    "tone": 0
+   }
+  },
+  {
+   "id": "kilt-2",
+   "part": "kilt@1",
+   "at": [
+    20,
+    16
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 1,
+    "style": 0,
+    "tone": 3
+   }
+  },
+  {
+   "id": "tracht-1",
+   "part": "tracht@1",
+   "at": [
+    13,
+    17
+   ],
+   "params": {
+    "skin": 4,
+    "hair": 0,
+    "style": 0,
+    "tone": 2,
+    "cut": 0
+   }
+  },
+  {
+   "id": "tracht-2",
+   "part": "tracht@1",
+   "at": [
+    18,
+    16
+   ],
+   "params": {
+    "skin": 3,
+    "hair": 5,
+    "style": 2,
+    "tone": 1,
+    "cut": 1
+   }
+  },
+  {
+   "id": "person-basic-1",
+   "part": "person-basic@2",
+   "at": [
+    14,
+    8
+   ],
+   "params": {
+    "skin": 1,
+    "hair": 0,
+    "style": 0,
+    "top": 1,
+    "bottom": 0,
+    "hat": 0
+   }
+  },
+  {
+   "id": "person-basic-2",
+   "part": "person-basic@2",
+   "at": [
+    7,
+    17
+   ],
+   "params": {
+    "skin": 2,
+    "hair": 2,
+    "style": 1,
+    "top": 2,
+    "bottom": 1,
+    "hat": 0
+   }
+  },
+  {
+   "id": "person-basic-3",
+   "part": "person-basic@2",
+   "at": [
+    11,
+    20
+   ],
+   "params": {
+    "skin": 3,
+    "hair": 4,
+    "style": 2,
+    "top": 3,
+    "bottom": 2,
+    "hat": 0
+   }
+  },
+  {
+   "id": "world-square-bus-basic-204",
+   "part": "bus-basic@2",
+   "at": [
+    39.5,
+    41.5
+   ],
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "world-square-bus-basic-205",
+   "part": "bus-basic@2",
+   "at": [
+    26.5,
+    41.5
+   ],
+   "params": {
+    "color": 1
+   }
+  },
+  {
+   "id": "world-square-car-basic-206",
+   "part": "car-basic@2",
+   "at": [
+    58.75,
+    44.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-car-basic-207",
+   "part": "car-basic@2",
+   "at": [
+    60.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-rickshaw-208",
+   "part": "rickshaw@1",
+   "at": [
+    33.5,
+    29.25
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-rickshaw-209",
+   "part": "rickshaw@1",
+   "at": [
+    58.5,
+    27.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-210",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    6.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-211",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-212",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-213",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-214",
+   "part": "person-basic@2",
+   "at": [
+    36.5,
+    6.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-215",
+   "part": "person-basic@2",
+   "at": [
+    43.5,
+    6.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-216",
+   "part": "person-basic@2",
+   "at": [
+    43.5,
+    9.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-person-basic-217",
+   "part": "person-basic@2",
+   "at": [
+    34.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-child-218",
+   "part": "child@2",
+   "at": [
+    35.5,
+    3.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-child-219",
+   "part": "child@2",
+   "at": [
+    8.5,
+    39.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-child-220",
+   "part": "child@2",
+   "at": [
+    7.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-child-221",
+   "part": "child@2",
+   "at": [
+    36.5,
+    20.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-hanbok-222",
+   "part": "hanbok@1",
+   "at": [
+    34.5,
+    33.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-hanbok-223",
+   "part": "hanbok@1",
+   "at": [
+    34.5,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-kimono-224",
+   "part": "kimono@1",
+   "at": [
+    36.5,
+    21.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-kimono-225",
+   "part": "kimono@1",
+   "at": [
+    22.5,
+    31.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-sari-226",
+   "part": "sari@1",
+   "at": [
+    19.5,
+    28.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-sari-227",
+   "part": "sari@1",
+   "at": [
+    36.5,
+    3.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-poncho-228",
+   "part": "poncho@1",
+   "at": [
+    37.5,
+    3.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-poncho-229",
+   "part": "poncho@1",
+   "at": [
+    57.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-deel-230",
+   "part": "deel@1",
+   "at": [
+    37.5,
+    24.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-deel-231",
+   "part": "deel@1",
+   "at": [
+    42.5,
+    24.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-boubou-232",
+   "part": "boubou@1",
+   "at": [
+    57.5,
+    4.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "world-square-boubou-233",
+   "part": "boubou@1",
+   "at": [
+    59.5,
+    3.5
+   ],
+   "params": {}
+  }
+ ]
 }

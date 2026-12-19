@@ -1,743 +1,1796 @@
 {
-  "engine": "0.8",
-  "seed": 6101,
-  "ground": {
-    "width": 40,
-    "depth": 30,
-    "cell": 1,
-    "heights": {
-      "hills": [
-        {
-          "at": [
-            36,
-            13
-          ],
-          "radius": 4,
-          "height": 1.5
-        }
-      ]
-    },
-    "terrain": {
-      "seed": 1,
-      "mountains": [],
-      "sea": {
-        "side": "none",
-        "size": 4
-      },
-      "water": [
-        [
-          3,
-          22
-        ],
-        [
-          4,
-          22
-        ],
-        [
-          2,
-          23
-        ],
-        [
-          3,
-          23
-        ],
-        [
-          4,
-          23
-        ],
-        [
-          5,
-          23
-        ],
-        [
-          1,
-          24
-        ],
-        [
-          2,
-          24
-        ],
-        [
-          3,
-          24
-        ],
-        [
-          4,
-          24
-        ],
-        [
-          5,
-          24
-        ],
-        [
-          6,
-          24
-        ],
-        [
-          1,
-          25
-        ],
-        [
-          2,
-          25
-        ],
-        [
-          3,
-          25
-        ],
-        [
-          4,
-          25
-        ],
-        [
-          5,
-          25
-        ],
-        [
-          6,
-          25
-        ],
-        [
-          2,
-          26
-        ],
-        [
-          3,
-          26
-        ],
-        [
-          4,
-          26
-        ],
-        [
-          5,
-          26
-        ],
-        [
-          3,
-          27
-        ],
-        [
-          4,
-          27
-        ]
-      ]
-    },
-    "tiles": [
-      {
-        "area": [
-          0,
-          0,
-          40,
-          30
-        ],
-        "type": "grass"
-      },
-      {
-        "area": [
-          3,
-          13,
-          33,
-          1
-        ],
-        "type": "path"
-      },
-      {
-        "area": [
-          19,
-          6,
-          1,
-          18
-        ],
-        "type": "path"
-      },
-      {
-        "area": [
-          7,
-          6,
-          30,
-          1
-        ],
-        "type": "path"
-      }
+ "engine": "0.8",
+ "seed": 6101,
+ "ground": {
+  "width": 64,
+  "depth": 48,
+  "cell": 1,
+  "heights": {
+   "hills": [
+    {
+     "at": [
+      40,
+      17
+     ],
+     "radius": 4,
+     "height": 1.5
+    }
+   ]
+  },
+  "terrain": {
+   "seed": 1,
+   "mountains": [],
+   "sea": {
+    "side": "none",
+    "size": 4
+   },
+   "water": [
+    [
+     7,
+     26
     ],
-    "roads": []
+    [
+     8,
+     26
+    ],
+    [
+     6,
+     27
+    ],
+    [
+     7,
+     27
+    ],
+    [
+     8,
+     27
+    ],
+    [
+     9,
+     27
+    ],
+    [
+     5,
+     28
+    ],
+    [
+     6,
+     28
+    ],
+    [
+     7,
+     28
+    ],
+    [
+     8,
+     28
+    ],
+    [
+     9,
+     28
+    ],
+    [
+     10,
+     28
+    ],
+    [
+     5,
+     29
+    ],
+    [
+     6,
+     29
+    ],
+    [
+     7,
+     29
+    ],
+    [
+     8,
+     29
+    ],
+    [
+     9,
+     29
+    ],
+    [
+     10,
+     29
+    ],
+    [
+     6,
+     30
+    ],
+    [
+     7,
+     30
+    ],
+    [
+     8,
+     30
+    ],
+    [
+     9,
+     30
+    ],
+    [
+     7,
+     31
+    ],
+    [
+     8,
+     31
+    ]
+   ]
   },
-  "systems": {
-    "clock": {
-      "start": "10:20",
-      "speed": 120
-    },
-    "season": {
-      "current": "summer"
-    },
-    "weather": {
-      "type": "clear",
-      "intensity": 0.5
-    },
-    "traffic": {
-      "green": 8
-    }
-  },
-  "pins": {
-    "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
-    "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
-    "crystal-cluster@1": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
-    "dragon@1": "5081a2b72db7990eba28be78ef747a9671a9fb4f8539dc550cbedde5851eed5d",
-    "elder-tree@1": "4a43e35c4705d53e9a544078cdd4958dff39ad8066ba453c76eac960858cb493",
-    "fairy-ring@1": "d97a4216d2ed1ea0731bbe4b9c916cfc7930520a31e92249894faedfe6d31e6a",
-    "floating-isle@1": "05dca3d21461f6abf65aacfed9936554ecbaaf04571b4704ff8109ee190b2a04",
-    "griffin@1": "9471448b5a353e1e21641acb7ec3cdbfc15678072fb988e0135712ec0ac243bd",
-    "mushroom-house@1": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
-    "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
-    "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
-    "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
-    "potion-stall@1": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
-    "rune-stone@1": "07131ce10961291e63d96a66412f3600a7d0f37b7556c50a599785c09a3df0ba",
-    "shopkeeper@1": "770745b24d6e9b8f178ab6b5fc11d1c9f1724b1ec005f892861a6aaa980a0836",
-    "stone-portal@1": "7038a8344c67a4cdfd2fedaa86919b2623636c17de08041dc1ef2d7acca02b55",
-    "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
-    "wizard-tower@1": "d60c53f4c3b3195474f8acdbed4388a77576933c0de5e4db0af19b8874e279d2",
-    "wizard@1": "e4b210bcd37603e4f80533840da916c3ff3978b42a25e88d458568aeedc974e0"
-  },
-  "parts": [
-    {
-      "id": "wizard-tower-1",
-      "part": "wizard-tower@1",
-      "at": [
-        6,
-        3
-      ],
-      "rotate": 0,
-      "params": {
-        "roof": 0
-      }
-    },
-    {
-      "id": "wizard-tower-2",
-      "part": "wizard-tower@1",
-      "at": [
-        29,
-        15
-      ],
-      "rotate": 0,
-      "params": {
-        "roof": 1
-      }
-    },
-    {
-      "id": "stone-portal-3",
-      "part": "stone-portal@1",
-      "at": [
-        2,
-        12
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 0
-      }
-    },
-    {
-      "id": "stone-portal-4",
-      "part": "stone-portal@1",
-      "at": [
-        34,
-        3
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 1
-      }
-    },
-    {
-      "id": "stone-portal-5",
-      "part": "stone-portal@1",
-      "at": [
-        33,
-        23
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 2
-      }
-    },
-    {
-      "id": "mushroom-house-6",
-      "part": "mushroom-house@1",
-      "at": [
-        12,
-        4
-      ],
-      "rotate": 0,
-      "params": {
-        "cap": 0
-      }
-    },
-    {
-      "id": "mushroom-house-7",
-      "part": "mushroom-house@1",
-      "at": [
-        16,
-        3
-      ],
-      "rotate": 0,
-      "params": {
-        "cap": 1
-      }
-    },
-    {
-      "id": "mushroom-house-8",
-      "part": "mushroom-house@1",
-      "at": [
-        11,
-        21
-      ],
-      "rotate": 0,
-      "params": {
-        "cap": 2
-      }
-    },
-    {
-      "id": "mushroom-house-9",
-      "part": "mushroom-house@1",
-      "at": [
-        19,
-        22
-      ],
-      "rotate": 90,
-      "params": {
-        "cap": 0
-      }
-    },
-    {
-      "id": "potion-stall-10",
-      "part": "potion-stall@1",
-      "at": [
-        21,
-        10
-      ],
-      "rotate": 0,
-      "params": {
-        "cloth": 0
-      }
-    },
-    {
-      "id": "elder-tree-11",
-      "part": "elder-tree@1",
-      "at": [
-        24,
-        4
-      ],
-      "rotate": 0,
-      "params": {
-        "leaves": 0
-      }
-    },
-    {
-      "id": "floating-isle-12",
-      "part": "floating-isle@1",
-      "at": [
-        25,
-        21
-      ],
-      "rotate": 0,
-      "params": {
-        "height": 1.4
-      }
-    },
-    {
-      "id": "fairy-ring-13",
-      "part": "fairy-ring@1",
-      "at": [
-        8,
-        15
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "crystal-cluster-14",
-      "part": "crystal-cluster@1",
-      "at": [
-        4,
-        8
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 0,
-        "size": 1
-      }
-    },
-    {
-      "id": "crystal-cluster-15",
-      "part": "crystal-cluster@1",
-      "at": [
-        28,
-        9
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 1,
-        "size": 0.9
-      }
-    },
-    {
-      "id": "crystal-cluster-16",
-      "part": "crystal-cluster@1",
-      "at": [
-        16,
-        16
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 2,
-        "size": 0.8
-      }
-    },
-    {
-      "id": "crystal-cluster-17",
-      "part": "crystal-cluster@1",
-      "at": [
-        37,
-        26
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 3,
-        "size": 1
-      }
-    },
-    {
-      "id": "crystal-cluster-18",
-      "part": "crystal-cluster@1",
-      "at": [
-        8,
-        26
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 1,
-        "size": 0.75
-      }
-    },
-    {
-      "id": "rune-stone-19",
-      "part": "rune-stone@1",
-      "at": [
-        15,
-        11
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 0
-      }
-    },
-    {
-      "id": "rune-stone-20",
-      "part": "rune-stone@1",
-      "at": [
-        27,
-        18
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 1
-      }
-    },
-    {
-      "id": "rune-stone-21",
-      "part": "rune-stone@1",
-      "at": [
-        5,
-        19
-      ],
-      "rotate": 0,
-      "params": {
-        "tone": 2
-      }
-    },
-    {
-      "id": "well-22",
-      "part": "well@1",
-      "at": [
-        19,
-        13
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "bench-23",
-      "part": "bench@2",
-      "at": [
-        17,
-        13
-      ],
-      "rotate": 0,
-      "params": {
-        "wood": 1
-      }
-    },
-    {
-      "id": "bench-24",
-      "part": "bench@2",
-      "at": [
-        11,
-        10
-      ],
-      "rotate": 0,
-      "params": {
-        "wood": 2
-      }
-    },
-    {
-      "id": "bench-25",
-      "part": "bench@2",
-      "at": [
-        22,
-        17
-      ],
-      "rotate": 0,
-      "params": {
-        "wood": 0
-      }
-    },
-    {
-      "id": "oak-tree-26",
-      "part": "oak-tree@1",
-      "at": [
-        1,
-        1
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "pine-tree-27",
-      "part": "pine-tree@1",
-      "at": [
-        20,
-        1
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "oak-tree-28",
-      "part": "oak-tree@1",
-      "at": [
-        37,
-        9
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "pine-tree-29",
-      "part": "pine-tree@1",
-      "at": [
-        37,
-        17
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "pine-tree-30",
-      "part": "pine-tree@1",
-      "at": [
-        14,
-        26
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "oak-tree-31",
-      "part": "oak-tree@1",
-      "at": [
-        29,
-        26
-      ],
-      "rotate": 0,
-      "params": {}
-    },
-    {
-      "id": "oak-tree-32",
-      "part": "oak-tree@1",
-      "at": [
-        1,
-        16
-      ],
-      "rotate": 0,
-      "params": {}
-    }
+  "tiles": [
+   {
+    "area": [
+     0,
+     0,
+     64,
+     48
+    ],
+    "type": "grass"
+   },
+   {
+    "area": [
+     7,
+     17,
+     33,
+     1
+    ],
+    "type": "path"
+   },
+   {
+    "area": [
+     23,
+     10,
+     1,
+     18
+    ],
+    "type": "path"
+   },
+   {
+    "area": [
+     11,
+     10,
+     30,
+     1
+    ],
+    "type": "path"
+   }
   ],
-  "movers": [
-    {
-      "id": "wizard-1",
-      "part": "wizard@1",
-      "at": [
-        9.5,
-        7.5
-      ],
-      "params": {
-        "tone": 0,
-        "hair": 4
-      }
-    },
-    {
-      "id": "wizard-2",
-      "part": "wizard@1",
-      "at": [
-        28.5,
-        19.5
-      ],
-      "params": {
-        "tone": 1,
-        "hair": 2,
-        "skin": 3
-      }
-    },
-    {
-      "id": "wizard-3",
-      "part": "wizard@1",
-      "at": [
-        14.5,
-        8.5
-      ],
-      "params": {
-        "tone": 2,
-        "hair": 0,
-        "skin": 0,
-        "style": 1
-      }
-    },
-    {
-      "id": "shopkeeper-1",
-      "part": "shopkeeper@1",
-      "at": [
-        22.5,
-        12.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-1",
-      "part": "person-basic@2",
-      "at": [
-        6.5,
-        10.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-2",
-      "part": "person-basic@2",
-      "at": [
-        13.5,
-        9.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-3",
-      "part": "person-basic@2",
-      "at": [
-        18.5,
-        8.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-4",
-      "part": "person-basic@2",
-      "at": [
-        24.5,
-        12.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-5",
-      "part": "person-basic@2",
-      "at": [
-        30.5,
-        11.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-6",
-      "part": "person-basic@2",
-      "at": [
-        10.5,
-        18.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-7",
-      "part": "person-basic@2",
-      "at": [
-        17.5,
-        19.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-8",
-      "part": "person-basic@2",
-      "at": [
-        24.5,
-        19.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "person-9",
-      "part": "person-basic@2",
-      "at": [
-        33.5,
-        20.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "child-1",
-      "part": "child@2",
-      "at": [
-        12.5,
-        14.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "child-2",
-      "part": "child@2",
-      "at": [
-        20.5,
-        15.5
-      ],
-      "params": {}
-    },
-    {
-      "id": "griffin-1",
-      "part": "griffin@1",
-      "at": [
-        12,
-        12
-      ],
-      "params": {}
-    },
-    {
-      "id": "dragon-1",
-      "part": "dragon@1",
-      "at": [
-        30,
-        6
-      ],
-      "params": {}
-    }
+  "roads": [
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     2,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     45,
+     2
+    ],
+    "to": [
+     45,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     61,
+     2
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     2
+    ],
+    "to": [
+     61,
+     2
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     35
+    ],
+    "to": [
+     61,
+     35
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     2,
+     45
+    ],
+    "to": [
+     61,
+     45
+    ],
+    "width": 2
+   }
   ]
+ },
+ "systems": {
+  "clock": {
+   "start": "10:20",
+   "speed": 120
+  },
+  "season": {
+   "current": "summer"
+  },
+  "weather": {
+   "type": "clear",
+   "intensity": 0.5
+  },
+  "traffic": {
+   "green": 8
+  }
+ },
+ "pins": {
+  "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+  "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+  "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+  "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+  "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+  "crooked-cottage@1": "6ecb4f0e7cb07c25d9421aa576cefb7f7946b95a412f61b9413a12442a1130d0",
+  "crystal-cluster@1": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
+  "crystal-tree@1": "a7cb8e8102ab4e4502e2687198e196e8015caa416aa55bd33379b9d962a202d2",
+  "dragon@1": "5081a2b72db7990eba28be78ef747a9671a9fb4f8539dc550cbedde5851eed5d",
+  "egg-nest@1": "8969864433d4246804b64860a99311df570f32972def605c72a79cf5d0a8c849",
+  "elder-tree@1": "4a43e35c4705d53e9a544078cdd4958dff39ad8066ba453c76eac960858cb493",
+  "fairy-ring@1": "d97a4216d2ed1ea0731bbe4b9c916cfc7930520a31e92249894faedfe6d31e6a",
+  "floating-isle@1": "05dca3d21461f6abf65aacfed9936554ecbaaf04571b4704ff8109ee190b2a04",
+  "glow-mushrooms@1": "8f4be526d52997750f937b0128977015c7c69706f38e2476b6d5318dd5a00702",
+  "griffin@1": "9471448b5a353e1e21641acb7ec3cdbfc15678072fb988e0135712ec0ac243bd",
+  "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+  "knight@1": "13de0a380905f822c5216b0fec1e17702411fd535e631b5f1c04d50af936655a",
+  "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+  "mushroom-house@1": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
+  "oak-tree@1": "5be831d24b69bf979b65eca1a45eb558094dc013e053072d62a794626b19e656",
+  "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+  "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+  "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "postbox@2": "07e92f715b1b66b0e7a7ded94d8f0afab642ced5a034a238e217db711ab0bec7",
+  "potion-stall@1": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
+  "rune-stone@1": "07131ce10961291e63d96a66412f3600a7d0f37b7556c50a599785c09a3df0ba",
+  "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+  "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+  "shopkeeper@1": "770745b24d6e9b8f178ab6b5fc11d1c9f1724b1ec005f892861a6aaa980a0836",
+  "stone-portal@1": "7038a8344c67a4cdfd2fedaa86919b2623636c17de08041dc1ef2d7acca02b55",
+  "tree-house@1": "e25c1dcec83f5b4ef817a30b3bc8decf19310b4082a711171b497ee02b9aa613",
+  "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+  "wishing-well@1": "581cdbe119d654ac58d95fb0a28a6c909391943b5a0efd129e8ba1519808a20c",
+  "wizard-tower@1": "d60c53f4c3b3195474f8acdbed4388a77576933c0de5e4db0af19b8874e279d2",
+  "wizard@1": "e4b210bcd37603e4f80533840da916c3ff3978b42a25e88d458568aeedc974e0"
+ },
+ "parts": [
+  {
+   "id": "wizard-tower-1",
+   "part": "wizard-tower@1",
+   "at": [
+    10,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "roof": 0
+   }
+  },
+  {
+   "id": "wizard-tower-2",
+   "part": "wizard-tower@1",
+   "at": [
+    33,
+    19
+   ],
+   "rotate": 0,
+   "params": {
+    "roof": 1
+   }
+  },
+  {
+   "id": "stone-portal-3",
+   "part": "stone-portal@1",
+   "at": [
+    6,
+    16
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 0
+   }
+  },
+  {
+   "id": "stone-portal-4",
+   "part": "stone-portal@1",
+   "at": [
+    38,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 1
+   }
+  },
+  {
+   "id": "stone-portal-5",
+   "part": "stone-portal@1",
+   "at": [
+    37,
+    27
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 2
+   }
+  },
+  {
+   "id": "mushroom-house-6",
+   "part": "mushroom-house@1",
+   "at": [
+    16,
+    8
+   ],
+   "rotate": 0,
+   "params": {
+    "cap": 0
+   }
+  },
+  {
+   "id": "mushroom-house-7",
+   "part": "mushroom-house@1",
+   "at": [
+    20,
+    7
+   ],
+   "rotate": 0,
+   "params": {
+    "cap": 1
+   }
+  },
+  {
+   "id": "mushroom-house-8",
+   "part": "mushroom-house@1",
+   "at": [
+    15,
+    25
+   ],
+   "rotate": 0,
+   "params": {
+    "cap": 2
+   }
+  },
+  {
+   "id": "mushroom-house-9",
+   "part": "mushroom-house@1",
+   "at": [
+    23,
+    26
+   ],
+   "rotate": 90,
+   "params": {
+    "cap": 0
+   }
+  },
+  {
+   "id": "potion-stall-10",
+   "part": "potion-stall@1",
+   "at": [
+    25,
+    14
+   ],
+   "rotate": 0,
+   "params": {
+    "cloth": 0
+   }
+  },
+  {
+   "id": "elder-tree-11",
+   "part": "elder-tree@1",
+   "at": [
+    28,
+    8
+   ],
+   "rotate": 0,
+   "params": {
+    "leaves": 0
+   }
+  },
+  {
+   "id": "floating-isle-12",
+   "part": "floating-isle@1",
+   "at": [
+    29,
+    25
+   ],
+   "rotate": 0,
+   "params": {
+    "height": 1.4
+   }
+  },
+  {
+   "id": "fairy-ring-13",
+   "part": "fairy-ring@1",
+   "at": [
+    12,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crystal-cluster-14",
+   "part": "crystal-cluster@1",
+   "at": [
+    8,
+    12
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 0,
+    "size": 1
+   }
+  },
+  {
+   "id": "crystal-cluster-15",
+   "part": "crystal-cluster@1",
+   "at": [
+    32,
+    13
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 1,
+    "size": 0.9
+   }
+  },
+  {
+   "id": "crystal-cluster-16",
+   "part": "crystal-cluster@1",
+   "at": [
+    20,
+    20
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 2,
+    "size": 0.8
+   }
+  },
+  {
+   "id": "crystal-cluster-17",
+   "part": "crystal-cluster@1",
+   "at": [
+    41,
+    30
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 3,
+    "size": 1
+   }
+  },
+  {
+   "id": "crystal-cluster-18",
+   "part": "crystal-cluster@1",
+   "at": [
+    12,
+    30
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 1,
+    "size": 0.75
+   }
+  },
+  {
+   "id": "rune-stone-19",
+   "part": "rune-stone@1",
+   "at": [
+    19,
+    15
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 0
+   }
+  },
+  {
+   "id": "rune-stone-20",
+   "part": "rune-stone@1",
+   "at": [
+    31,
+    22
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 1
+   }
+  },
+  {
+   "id": "rune-stone-21",
+   "part": "rune-stone@1",
+   "at": [
+    9,
+    23
+   ],
+   "rotate": 0,
+   "params": {
+    "tone": 2
+   }
+  },
+  {
+   "id": "well-22",
+   "part": "well@1",
+   "at": [
+    23,
+    17
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-23",
+   "part": "bench@2",
+   "at": [
+    21,
+    17
+   ],
+   "rotate": 0,
+   "params": {
+    "wood": 1
+   }
+  },
+  {
+   "id": "bench-24",
+   "part": "bench@2",
+   "at": [
+    15,
+    14
+   ],
+   "rotate": 0,
+   "params": {
+    "wood": 2
+   }
+  },
+  {
+   "id": "bench-25",
+   "part": "bench@2",
+   "at": [
+    26,
+    21
+   ],
+   "rotate": 0,
+   "params": {
+    "wood": 0
+   }
+  },
+  {
+   "id": "oak-tree-26",
+   "part": "oak-tree@1",
+   "at": [
+    5,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pine-tree-27",
+   "part": "pine-tree@1",
+   "at": [
+    24,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "oak-tree-28",
+   "part": "oak-tree@1",
+   "at": [
+    41,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pine-tree-29",
+   "part": "pine-tree@1",
+   "at": [
+    41,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pine-tree-30",
+   "part": "pine-tree@1",
+   "at": [
+    18,
+    30
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "oak-tree-31",
+   "part": "oak-tree@1",
+   "at": [
+    33,
+    30
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "oak-tree-32",
+   "part": "oak-tree@1",
+   "at": [
+    5,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-school-1",
+   "part": "school@3",
+   "at": [
+    46,
+    41
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-post-office-14",
+   "part": "post-office@1",
+   "at": [
+    46,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-postbox-29",
+   "part": "postbox@2",
+   "at": [
+    24,
+    36
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-stone-portal-30",
+   "part": "stone-portal@1",
+   "at": [
+    36,
+    36
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bus-stop-31",
+   "part": "bus-stop@2",
+   "at": [
+    56,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bus-stop-32",
+   "part": "bus-stop@2",
+   "at": [
+    58,
+    24
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bus-stop-35",
+   "part": "bus-stop@2",
+   "at": [
+    20,
+    36
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-43",
+   "part": "house-basic@3",
+   "at": [
+    46,
+    5
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "fantasy-glade-crystal-tree-44",
+   "part": "crystal-tree@1",
+   "at": [
+    50,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-45",
+   "part": "elder-tree@1",
+   "at": [
+    53,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-46",
+   "part": "bench@2",
+   "at": [
+    55,
+    4
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-48",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    4
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "fantasy-glade-crooked-cottage-49",
+   "part": "crooked-cottage@1",
+   "at": [
+    46,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-crystal-tree-50",
+   "part": "crystal-tree@1",
+   "at": [
+    49,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-oak-tree-51",
+   "part": "oak-tree@1",
+   "at": [
+    52,
+    8
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-54",
+   "part": "elder-tree@1",
+   "at": [
+    47,
+    10
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-55",
+   "part": "elder-tree@1",
+   "at": [
+    55,
+    11
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-market-stall-57",
+   "part": "market-stall@1",
+   "at": [
+    62,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-58",
+   "part": "house-basic@3",
+   "at": [
+    46,
+    14
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "fantasy-glade-oak-tree-59",
+   "part": "oak-tree@1",
+   "at": [
+    50,
+    14
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-60",
+   "part": "pine-tree@1",
+   "at": [
+    53,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-63",
+   "part": "bench@2",
+   "at": [
+    47,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-64",
+   "part": "bench@2",
+   "at": [
+    49,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-tree-house-66",
+   "part": "tree-house@1",
+   "at": [
+    62,
+    16
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-rune-stone-67",
+   "part": "rune-stone@1",
+   "at": [
+    46,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-egg-nest-68",
+   "part": "egg-nest@1",
+   "at": [
+    56,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-71",
+   "part": "house-basic@3",
+   "at": [
+    46,
+    23
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "fantasy-glade-pine-tree-72",
+   "part": "pine-tree@1",
+   "at": [
+    56,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-fairy-ring-75",
+   "part": "fairy-ring@1",
+   "at": [
+    46,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-oak-tree-76",
+   "part": "oak-tree@1",
+   "at": [
+    52,
+    26
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-wishing-well-77",
+   "part": "wishing-well@1",
+   "at": [
+    55,
+    26
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-mushroom-house-78",
+   "part": "mushroom-house@1",
+   "at": [
+    58,
+    26
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-79",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    26
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "fantasy-glade-oak-tree-81",
+   "part": "oak-tree@1",
+   "at": [
+    50,
+    29
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-82",
+   "part": "pine-tree@1",
+   "at": [
+    53,
+    28
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-83",
+   "part": "elder-tree@1",
+   "at": [
+    56,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-glow-mushrooms-84",
+   "part": "glow-mushrooms@1",
+   "at": [
+    59,
+    28
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-fairy-ring-86",
+   "part": "fairy-ring@1",
+   "at": [
+    46,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-87",
+   "part": "elder-tree@1",
+   "at": [
+    50,
+    31
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-egg-nest-88",
+   "part": "egg-nest@1",
+   "at": [
+    52,
+    31
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-89",
+   "part": "house-basic@3",
+   "at": [
+    55,
+    32
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 0
+   }
+  },
+  {
+   "id": "fantasy-glade-crooked-cottage-90",
+   "part": "crooked-cottage@1",
+   "at": [
+    58,
+    32
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-mushroom-house-98",
+   "part": "mushroom-house@1",
+   "at": [
+    62,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-100",
+   "part": "elder-tree@1",
+   "at": [
+    5,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-101",
+   "part": "pine-tree@1",
+   "at": [
+    8,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-102",
+   "part": "pine-tree@1",
+   "at": [
+    14,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-103",
+   "part": "elder-tree@1",
+   "at": [
+    16,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-104",
+   "part": "bench@2",
+   "at": [
+    19,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-oak-tree-105",
+   "part": "oak-tree@1",
+   "at": [
+    25,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-106",
+   "part": "elder-tree@1",
+   "at": [
+    28,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-107",
+   "part": "elder-tree@1",
+   "at": [
+    37,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-wishing-well-109",
+   "part": "wishing-well@1",
+   "at": [
+    47,
+    38
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-elder-tree-110",
+   "part": "elder-tree@1",
+   "at": [
+    49,
+    37
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-shop-basic-111",
+   "part": "shop-basic@2",
+   "at": [
+    58,
+    38
+   ],
+   "rotate": 0,
+   "params": {
+    "color": 2
+   }
+  },
+  {
+   "id": "fantasy-glade-egg-nest-112",
+   "part": "egg-nest@1",
+   "at": [
+    62,
+    37
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-114",
+   "part": "pine-tree@1",
+   "at": [
+    5,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-115",
+   "part": "pine-tree@1",
+   "at": [
+    7,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-116",
+   "part": "bench@2",
+   "at": [
+    13,
+    41
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-egg-nest-117",
+   "part": "egg-nest@1",
+   "at": [
+    16,
+    41
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-118",
+   "part": "bench@2",
+   "at": [
+    20,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-oak-tree-119",
+   "part": "oak-tree@1",
+   "at": [
+    29,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-120",
+   "part": "pine-tree@1",
+   "at": [
+    32,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-121",
+   "part": "bench@2",
+   "at": [
+    34,
+    41
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bench-122",
+   "part": "bench@2",
+   "at": [
+    41,
+    41
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-pine-tree-124",
+   "part": "pine-tree@1",
+   "at": [
+    50,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-fairy-ring-125",
+   "part": "fairy-ring@1",
+   "at": [
+    53,
+    40
+   ],
+   "rotate": 90,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-oak-tree-126",
+   "part": "oak-tree@1",
+   "at": [
+    55,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-house-basic-128",
+   "part": "house-basic@3",
+   "at": [
+    62,
+    40
+   ],
+   "rotate": 0,
+   "params": {
+    "floors": 1,
+    "roof": 1
+   }
+  },
+  {
+   "id": "fantasy-glade-crystal-cluster-130",
+   "part": "crystal-cluster@1",
+   "at": [
+    5,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-potion-stall-132",
+   "part": "potion-stall@1",
+   "at": [
+    10,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-glow-mushrooms-143",
+   "part": "glow-mushrooms@1",
+   "at": [
+    43,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-crystal-tree-146",
+   "part": "crystal-tree@1",
+   "at": [
+    52,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  }
+ ],
+ "movers": [
+  {
+   "id": "wizard-1",
+   "part": "wizard@1",
+   "at": [
+    13.5,
+    11.5
+   ],
+   "params": {
+    "tone": 0,
+    "hair": 4
+   }
+  },
+  {
+   "id": "wizard-2",
+   "part": "wizard@1",
+   "at": [
+    32.5,
+    23.5
+   ],
+   "params": {
+    "tone": 1,
+    "hair": 2,
+    "skin": 3
+   }
+  },
+  {
+   "id": "wizard-3",
+   "part": "wizard@1",
+   "at": [
+    18.5,
+    12.5
+   ],
+   "params": {
+    "tone": 2,
+    "hair": 0,
+    "skin": 0,
+    "style": 1
+   }
+  },
+  {
+   "id": "shopkeeper-1",
+   "part": "shopkeeper@1",
+   "at": [
+    26.5,
+    16.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-1",
+   "part": "person-basic@2",
+   "at": [
+    10.5,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-2",
+   "part": "person-basic@2",
+   "at": [
+    17.5,
+    13.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-3",
+   "part": "person-basic@2",
+   "at": [
+    22.5,
+    12.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-4",
+   "part": "person-basic@2",
+   "at": [
+    28.5,
+    16.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-5",
+   "part": "person-basic@2",
+   "at": [
+    34.5,
+    15.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-6",
+   "part": "person-basic@2",
+   "at": [
+    14.5,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-7",
+   "part": "person-basic@2",
+   "at": [
+    21.5,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-8",
+   "part": "person-basic@2",
+   "at": [
+    28.5,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-9",
+   "part": "person-basic@2",
+   "at": [
+    37.5,
+    24.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-1",
+   "part": "child@2",
+   "at": [
+    16.5,
+    18.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-2",
+   "part": "child@2",
+   "at": [
+    24.5,
+    19.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "griffin-1",
+   "part": "griffin@1",
+   "at": [
+    16,
+    16
+   ],
+   "params": {}
+  },
+  {
+   "id": "dragon-1",
+   "part": "dragon@1",
+   "at": [
+    34,
+    10
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-bus-basic-150",
+   "part": "bus-basic@2",
+   "at": [
+    51.5,
+    34.5
+   ],
+   "params": {
+    "color": 0
+   }
+  },
+  {
+   "id": "fantasy-glade-car-basic-151",
+   "part": "car-basic@2",
+   "at": [
+    1.5,
+    26.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-152",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-153",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    24.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-154",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    15.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-155",
+   "part": "person-basic@2",
+   "at": [
+    46.5,
+    4.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-156",
+   "part": "person-basic@2",
+   "at": [
+    49.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-157",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    25.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-158",
+   "part": "person-basic@2",
+   "at": [
+    59.5,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-159",
+   "part": "person-basic@2",
+   "at": [
+    58.5,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-160",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-161",
+   "part": "person-basic@2",
+   "at": [
+    49.5,
+    9.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-162",
+   "part": "person-basic@2",
+   "at": [
+    49.5,
+    11.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-person-basic-163",
+   "part": "person-basic@2",
+   "at": [
+    48.5,
+    24.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-child-164",
+   "part": "child@2",
+   "at": [
+    56.5,
+    31.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-child-165",
+   "part": "child@2",
+   "at": [
+    48.5,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-child-166",
+   "part": "child@2",
+   "at": [
+    46.5,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-child-167",
+   "part": "child@2",
+   "at": [
+    57.5,
+    33.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-child-168",
+   "part": "child@2",
+   "at": [
+    62.5,
+    3.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-wizard-169",
+   "part": "wizard@1",
+   "at": [
+    62.5,
+    7.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-wizard-170",
+   "part": "wizard@1",
+   "at": [
+    62.5,
+    28.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-knight-171",
+   "part": "knight@1",
+   "at": [
+    54.5,
+    32.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-knight-172",
+   "part": "knight@1",
+   "at": [
+    62.5,
+    28.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-knight-173",
+   "part": "knight@1",
+   "at": [
+    49.5,
+    10.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fantasy-glade-shopkeeper-174",
+   "part": "shopkeeper@1",
+   "at": [
+    57.5,
+    31.5
+   ],
+   "params": {}
+  }
+ ]
 }
