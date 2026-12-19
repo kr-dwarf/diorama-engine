@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.86.0 — bigger themes and a theme city
+
+- **45 new parts for the five smallest themes,** nine each, all made from the templates and passing the part check
+  with no warnings:
+  - Airport: a fuel truck, an airport fire truck, an apron shuttle bus, a jet bridge, a radar tower, baggage carts,
+    an apron floodlight, a taxiway sign and air cargo containers.
+  - City hall square: a post office, a courthouse, a museum, a community centre, a bandstand, a pergola with
+    benches, a drinking fountain, a public toilet and an information kiosk.
+  - Fantasy: a tree house, a crooked cottage, glowing mushrooms, a giant egg nest, a wishing well, spirit lanterns,
+    a crystal tree, an owl perch and a knight.
+  - Army base: a mess hall, an armoury, a helipad, a searchlight, a camouflage net, a field kitchen, a boom barrier,
+    a radio mast and an army medic.
+  - World: an adobe house, a yurt, a stilt house, a tea house, a shrine gate, a spice stall, a cycle rickshaw, a camel
+    and a gondola.
+- **Seven new sets,** one for each theme that had none: Apron corner, Town square, Storybook glade, Base gate,
+  Landmark plaza, World market and Roadside service area. Each goes down whole in every turn and comes off in one
+  undo. Village green stays last in the list.
+- **Theme city,** a new 64 x 48 example, the biggest after the big land: nine blocks on a grid of roads, one for each
+  theme (airport, city hall square, army base, fantasy, landmarks, world, service area, a town of buildings you can
+  see inside, and a lake with a gondola), with 178 parts and 37 movers, at dusk in autumn.
+- The size table now checks 139 parts; the new parts say what they are with `sizeAs`.
+
 ## 0.85.0 — inside the buildings
 
 - **See inside:** a button beside the clock (and the I key) lifts the roofs, and any upper floor, of buildings that

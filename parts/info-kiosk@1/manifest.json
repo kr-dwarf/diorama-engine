@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "info-kiosk@1",
+  "file": "part.js",
+  "sha256": "4da5cda694239624823d7a0851033ddd9db241d3ac0274ec0e8e0b0fd8babd2a",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

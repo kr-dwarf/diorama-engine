@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "taxiway-sign@1",
+  "file": "part.js",
+  "sha256": "fd915e382075dc0e6d096c66c57178a0d1389f8538fc6983fed26bd8c6933967",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.4,
+  "budget": 400,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

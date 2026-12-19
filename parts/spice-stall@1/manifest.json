@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "spice-stall@1",
+  "file": "part.js",
+  "sha256": "5ce638b45646203374a5ac8c16f9fb8a61167075fe10487dd6e24818475ac9e3",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.1,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "canopy": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

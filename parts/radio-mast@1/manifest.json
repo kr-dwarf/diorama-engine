@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "radio-mast@1",
+  "file": "part.js",
+  "sha256": "32f341eee105d438bf5d5248c96b62baf257ae14fd05c0bfad29c508c5944215",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 3.4,
+  "budget": 600,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

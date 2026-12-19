@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "fuel-truck@1",
+  "file": "part.js",
+  "sha256": "84d7090765a9c03f5225a75c5911475d47163985120e91462f85f8444fef5db4",
+  "kind": "mover",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 1.4,
+  "travel": "road",
+  "speed": 1.6,
+  "budget": 900,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

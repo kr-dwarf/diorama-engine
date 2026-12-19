@@ -1,0 +1,2721 @@
+{
+ "engine": "0.8",
+ "seed": 8601,
+ "ground": {
+  "width": 64,
+  "depth": 48,
+  "cell": 1,
+  "heights": "flat",
+  "terrain": {
+   "seed": 1,
+   "mountains": [],
+   "sea": {
+    "side": "none",
+    "size": 4
+   },
+   "water": [
+    [
+     50,
+     35
+    ],
+    [
+     51,
+     35
+    ],
+    [
+     52,
+     35
+    ],
+    [
+     53,
+     35
+    ],
+    [
+     54,
+     35
+    ],
+    [
+     55,
+     35
+    ],
+    [
+     49,
+     36
+    ],
+    [
+     50,
+     36
+    ],
+    [
+     51,
+     36
+    ],
+    [
+     52,
+     36
+    ],
+    [
+     53,
+     36
+    ],
+    [
+     54,
+     36
+    ],
+    [
+     55,
+     36
+    ],
+    [
+     56,
+     36
+    ],
+    [
+     48,
+     37
+    ],
+    [
+     49,
+     37
+    ],
+    [
+     50,
+     37
+    ],
+    [
+     51,
+     37
+    ],
+    [
+     52,
+     37
+    ],
+    [
+     53,
+     37
+    ],
+    [
+     54,
+     37
+    ],
+    [
+     55,
+     37
+    ],
+    [
+     56,
+     37
+    ],
+    [
+     57,
+     37
+    ],
+    [
+     47,
+     38
+    ],
+    [
+     48,
+     38
+    ],
+    [
+     49,
+     38
+    ],
+    [
+     50,
+     38
+    ],
+    [
+     51,
+     38
+    ],
+    [
+     52,
+     38
+    ],
+    [
+     53,
+     38
+    ],
+    [
+     54,
+     38
+    ],
+    [
+     55,
+     38
+    ],
+    [
+     56,
+     38
+    ],
+    [
+     57,
+     38
+    ],
+    [
+     58,
+     38
+    ],
+    [
+     47,
+     39
+    ],
+    [
+     48,
+     39
+    ],
+    [
+     49,
+     39
+    ],
+    [
+     50,
+     39
+    ],
+    [
+     51,
+     39
+    ],
+    [
+     52,
+     39
+    ],
+    [
+     53,
+     39
+    ],
+    [
+     54,
+     39
+    ],
+    [
+     55,
+     39
+    ],
+    [
+     56,
+     39
+    ],
+    [
+     57,
+     39
+    ],
+    [
+     58,
+     39
+    ],
+    [
+     47,
+     40
+    ],
+    [
+     48,
+     40
+    ],
+    [
+     49,
+     40
+    ],
+    [
+     50,
+     40
+    ],
+    [
+     51,
+     40
+    ],
+    [
+     52,
+     40
+    ],
+    [
+     53,
+     40
+    ],
+    [
+     54,
+     40
+    ],
+    [
+     55,
+     40
+    ],
+    [
+     56,
+     40
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     58,
+     40
+    ],
+    [
+     48,
+     41
+    ],
+    [
+     49,
+     41
+    ],
+    [
+     50,
+     41
+    ],
+    [
+     51,
+     41
+    ],
+    [
+     52,
+     41
+    ],
+    [
+     53,
+     41
+    ],
+    [
+     54,
+     41
+    ],
+    [
+     55,
+     41
+    ],
+    [
+     56,
+     41
+    ],
+    [
+     57,
+     41
+    ],
+    [
+     49,
+     42
+    ],
+    [
+     50,
+     42
+    ],
+    [
+     51,
+     42
+    ],
+    [
+     52,
+     42
+    ],
+    [
+     53,
+     42
+    ],
+    [
+     54,
+     42
+    ],
+    [
+     55,
+     42
+    ],
+    [
+     56,
+     42
+    ],
+    [
+     50,
+     43
+    ],
+    [
+     51,
+     43
+    ],
+    [
+     52,
+     43
+    ],
+    [
+     53,
+     43
+    ],
+    [
+     54,
+     43
+    ],
+    [
+     55,
+     43
+    ]
+   ]
+  },
+  "tiles": [
+   {
+    "area": [
+     0,
+     0,
+     64,
+     48
+    ],
+    "type": "grass"
+   }
+  ],
+  "roads": [
+   {
+    "from": [
+     1,
+     1
+    ],
+    "to": [
+     62,
+     1
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     1,
+     46
+    ],
+    "to": [
+     62,
+     46
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     1,
+     1
+    ],
+    "to": [
+     1,
+     46
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     62,
+     1
+    ],
+    "to": [
+     62,
+     46
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     1,
+     16
+    ],
+    "to": [
+     62,
+     16
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     1,
+     31
+    ],
+    "to": [
+     62,
+     31
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     22,
+     1
+    ],
+    "to": [
+     22,
+     46
+    ],
+    "width": 2
+   },
+   {
+    "from": [
+     42,
+     1
+    ],
+    "to": [
+     42,
+     46
+    ],
+    "width": 2
+   }
+  ]
+ },
+ "systems": {
+  "clock": {
+   "start": "17:40",
+   "speed": 120
+  },
+  "season": {
+   "current": "autumn"
+  },
+  "weather": {
+   "type": "clear",
+   "intensity": 0.5
+  },
+  "traffic": {
+   "green": 8
+  }
+ },
+ "pins": {
+  "adobe-house@1": "606fa4176f2f3c97ae85f9334dac3c5fa016b6ccb752f756499224af94cb3da2",
+  "airliner@1": "4f0c194370052e648ca4e52eba6fa037b0fd3fe2acea5323595d59c3833d9828",
+  "airport-fire-truck@1": "049fb72ed3c057b7bc5a9840a6a692143cba9bbe1fadd868523655ec9775b445",
+  "airport-shuttle@1": "b2ced09f392d12d7a442879a96c358b0f7cadbdb2389100ab0bfdf10737c5bce",
+  "airport-terminal@2": "41b07fabd895ae2662e63d2d09009c41b0634b63ae488ee1acfea51910434f0b",
+  "apron-floodlight@1": "d306cba11c84e9285ce18d9d111c5bd925cb66a8dae440fe2d442b014da2ca15",
+  "armory@1": "8b53910a5d3a0d9bf4f02997af82d545be2df04e6f346db7879d5a99c751ea3d",
+  "baggage-carts@1": "1109050d653d2dc80a4b1fd688e8b30728fd725b326c3e33854629852726a0f3",
+  "bandstand@1": "9a04cac9406b22cc404b9517eb5d1f0280099bebc4d67f129d85b8c7c8d67d9d",
+  "barracks@2": "0bef552713e1ce736c0540e810a887652b5400ac9ac21a5d9abd0c59d601850e",
+  "bench@2": "62385f517ab339c97c54369ccda4df7f1e94452df5fae8e04726e8b7392ecf06",
+  "birch@1": "e81feb2d14aa81f00aae0b92f85c8964ab90957e9ddade9e41127a94f883d6ff",
+  "boarding-stairs@1": "1ebeac7933127120ee3b82cdf93f5b7eeb3e5b03ee6fba00942d7451bd09bb32",
+  "boat-basic@2": "5b2a2e029dd5a891373693f341fdbacf22ca1ed4ff609930dfaafee1ff59700d",
+  "boom-barrier@1": "24802bcec5d05999471dc3e8d1de53ca71c33f270b6d4759ca1716f8004d0a11",
+  "broadcast-tower@1": "70d4d54a7a7788e14862d1312fea3d7404ca5eb69322366e05f3323a95ef1501",
+  "bus-basic@2": "d43c75689c73688ab0d63807a44cb72b47b4008ef946bb946a5c49206ff6ac84",
+  "bus-stop@2": "ed1e910f5c51ff9574e7c35597298edab756280fab9cba28e55ca1d6ef9c522e",
+  "camel@1": "5c99bbd56b99ebe4fcbd66b71b0b133c471e5bc5d984a66c91c70a1973621203",
+  "camo-net@1": "38d889a9306df7097e701df970d59e3633ade05f2ff81a3c12adf56ee31cd922",
+  "camper-van@2": "f1f2aa62abf3114fe933223aef98d1b3e0ea9835ab48fd0c1b8dc0de1f4d08fa",
+  "car-basic@2": "bbe4b4049171850d6a0712c27912a09dfc51e8e29ebb7df60cbac9dd7cf16752",
+  "cargo-containers@1": "95d4d2dea0ebc3e62487ec047098860d08ac076a7367de47248af4beeb290c14",
+  "cherry-tree@1": "fc67321132fd29d3f9278c96ad3d814cc93b5525bd57013f7c37f76aa9e857d6",
+  "child@2": "986766b300387339463ac89f41814177a2c695ff5989abebd2776ccbf468900a",
+  "city-hall@3": "dbf757762df9831f45b1c3cf3fe8b36433eadb8959660f51e618b16b8133d7a4",
+  "clerk@1": "f237e891c95f1c26d74cdab22d95f530002c3fbe75e75849a58c64de029487c7",
+  "clinic@3": "c131cff75c284ccb92317fb84fa884396b7552787a361fb2633fdca1bfe55f5c",
+  "clock-tower@1": "2b7c6639093425cf9e71bc760f2f2a345135d35dba9ad2699e2d82d5e10e228e",
+  "community-center@1": "f5852c3fb906fb4f3a4dee61f07cd8efebb299511571a8aedf5fb0cd4d49d699",
+  "control-tower@1": "d33ab1d1bada249b5a794c94f820a97d0a50079a79d24f588ba8dcf0fd761bae",
+  "courthouse@1": "8b84ed8969d1a58cb176c6abe33aa1293666d9c0b5fb24058362caa57061e075",
+  "crooked-cottage@1": "6ecb4f0e7cb07c25d9421aa576cefb7f7946b95a412f61b9413a12442a1130d0",
+  "crystal-cluster@1": "99d0a616be3111ee77dad7fb64f96719431a598fbb05b89428953f3869d5012c",
+  "crystal-tree@1": "a7cb8e8102ab4e4502e2687198e196e8015caa416aa55bd33379b9d962a202d2",
+  "doctor@1": "c29ce35a032aad60a53202be945434d90cef6c40235c704548c46bba12217a21",
+  "drinking-fountain@1": "e0a5a172975e8dc596045e8fd8b47ba903e86718e88c7dfd9d809c7ce89c51e8",
+  "egg-nest@1": "8969864433d4246804b64860a99311df570f32972def605c72a79cf5d0a8c849",
+  "elder-tree@1": "4a43e35c4705d53e9a544078cdd4958dff39ad8066ba453c76eac960858cb493",
+  "fairy-ring@1": "d97a4216d2ed1ea0731bbe4b9c916cfc7930520a31e92249894faedfe6d31e6a",
+  "fence-gate@1": "cfaa62f345153558f7ad2c1d558c87c3718b1b56581afb81f13d4ea0af7d6cf3",
+  "fence@2": "b26c06e1a6f6f503922a8aa467d69f97998529ae730566026be2ffcbb78ba4ce",
+  "field-kitchen@1": "7aacda7ac36cdc918a8be3c40a4b48cdad175cd437910c04c557f708b3ba8be2",
+  "field-tent@1": "0de9dfd7728d0ead290303d4ea540696de0fe5564eaf6cb053e580c8ce288b9e",
+  "fir-tree@1": "a1bdcdf470e6bf09ae47bcefc4f690abfe98fd62d6bb3c741f83b0aa294f4ed8",
+  "fire-station@2": "8aa1715b11457bb99d040b210d878eb5a63ba3ac322f9e3ca79fdd634bed2009",
+  "firefighter@1": "f1c958ce5a3eef73a8bc0dbf47a9576260603bc54be0fd964aea907ad813cd76",
+  "floating-isle@1": "05dca3d21461f6abf65aacfed9936554ecbaaf04571b4704ff8109ee190b2a04",
+  "fountain@1": "88439acc889637952a9f7c10a3f9f1c593040574e59241d143fa5a8d50e0b2a9",
+  "fuel-truck@1": "84d7090765a9c03f5225a75c5911475d47163985120e91462f85f8444fef5db4",
+  "gas-station@1": "c255812339d84f3fc333c9e4f0c5c48d1ae8db69234514870f52619ab9ac63a8",
+  "ginkgo@1": "9041c2897401fb4b2286c31bab980ab8df19299ce1b93e0a03229d1f959b4f6a",
+  "glow-mushrooms@1": "8f4be526d52997750f937b0128977015c7c69706f38e2476b6d5318dd5a00702",
+  "gondola@1": "c813de7b1842355e8443bf6b3583294b147aed08d54219844681f6ee8dc1f5cb",
+  "griffin@1": "9471448b5a353e1e21641acb7ec3cdbfc15678072fb988e0135712ec0ac243bd",
+  "ground-crew@1": "aa002d50c112a1708ab4325088f55fd79f9e443f1cd37d9dbdd9ea421092acde",
+  "guard-post@1": "43119be16397f10e034eb5b931f8a8d4b5053d1193430065392a712cd68552c1",
+  "guardrail@2": "b0904e347d177e68e259cdafd0c0117007b9e56c6ed234febb43e7388347c2bf",
+  "hanbok@1": "a48ef1a014b4a25168ea4963da0bb67b6edf3d2a3ede0d56331bd64f693e1490",
+  "hangar@1": "57d1ce0434041af35879cd57166d82a44e4b0160e0ee9399d65d6a2fabea97f5",
+  "helicopter@2": "642605fc4922e7e767eea0dffb30d1949392deab664bd117248cf6a3754fd6d4",
+  "helipad@1": "68542b252277b915b7b9d9e82be29fe545dbf839abc64690a2fd98380f9e4544",
+  "highway-lamp@2": "065028e09f277cf572dceb94a4dac471712b7bbf4a6ea922e76bb9fe2da6bdb3",
+  "highway-sign@1": "366c6a6bdac470c6e51930678dc313232fd8fe3f5f060942b8c05e73ea993913",
+  "house-basic@3": "8d917420e3f4faf96ec4f795d0643b307a5918be4cbedbcd78c63a56f9ee4720",
+  "info-kiosk@1": "4da5cda694239624823d7a0851033ddd9db241d3ac0274ec0e8e0b0fd8babd2a",
+  "jet-bridge@1": "2ec421ad1d1d997025aca6cf891d7ae518ab72a18a9eaf98e3e866d4475176b1",
+  "kimono@1": "8a763307fcdddeb77a236215cf8395c61a70714c94b673385dbe00a2555e711d",
+  "knight@1": "13de0a380905f822c5216b0fec1e17702411fd535e631b5f1c04d50af936655a",
+  "leaning-tower@1": "2f147f2badd915cd0a2a3d73f239eee882c15c0b8c21f9118497dca3c6ec1c5b",
+  "library@1": "36d22dd9fcd6978dab1e730ed91592357ae08f7922516e2e75fc51d1af38f43d",
+  "maple-tree@1": "4fc92dfa3395633a79fbbdaaf8197b143f676e4a904da4275126f91f5da3abe5",
+  "market-stall@1": "76cbda5fae315fa08d6e50343cf36a26c64e30186be0479f9de12b73e1c0fdc4",
+  "medic@1": "c824afa026d482e919fa0e08b8716ac05bb33a3c775a0ded6d89fd9c02681a8c",
+  "mess-hall@1": "2489a975c02a428368008aaf823d45f9940dcd67fc6578f574f69b116133b197",
+  "military-truck@2": "58e46561dd64aab8c1ef9336a5ec3a68f208aaa6c4cb3ce328fed2ad0862e4f4",
+  "museum@1": "bf333f747aa9d7d8dd3ab5f06f117d226d43d72d264e7f93e0ac7a71c4371a77",
+  "mushroom-house@1": "8e66916463d83a07c09bd75f7e16b58daf6a6ce46c7d7c12001ecb078b4d4d92",
+  "noise-barrier@2": "cb5c4cb87c54dd286c5c7b8683e342a6dadeb93697ae5b712c7334d462255b88",
+  "notice-board@1": "d2f30c5931d7afa2644bc3d6f2bef1777e44d5bd5a79e304e03634041231986b",
+  "owl-perch@1": "d2532a6962634631a71531b45c6d1f90a4b77103932a82d50d7206130227a9b2",
+  "palace-gate@1": "e49321f0c8b13a6d97c42c2d51e0e236904a4d8075fc0e30c09d6a88e423689f",
+  "palm-tree@1": "06b36620ae1690aec51cf1673d46c30557c8a6be96f57ed16c37be6d9e807bf4",
+  "pergola@1": "15fadfedf237663e4a3d6ab9f5cab3f122bf66d2b8521c0549fb3549a16a7955",
+  "person-basic@2": "ff9fb11e5c8df03c6e98251eb801091e02b3819f24f490dfa1d59e5806600ca6",
+  "pilot@1": "4033efe43236fb77d75d9dc751ccaf8589dd0d4e61224bb0f42e0a57ce094061",
+  "pine-tree@1": "4c60b8d3eccbd829104c2ba44ba8cfae9e96d9c2f01e394b72739be04dfbc81a",
+  "planter@1": "d8e4db23163d0c0e90119baad2540627c7ff3186554bc9fd48b84a3837d8dc56",
+  "poncho@1": "698a054d5d258c57785f2141a3b284a0ca7e2e834f9e9473c4e81a9cb1e03178",
+  "post-office@1": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "potion-stall@1": "c4b6d708c5db464e4d1d40cc304e885026346369cc7b0a918587568e68d43762",
+  "public-toilet@1": "a7541052dc7fdb0077888f2c34fa0efac93051ccea90d01706823b13908498ea",
+  "radar-tower@1": "d36387894c1a8f29eb366f83bc0f5ff78f494862c80627345501c16c5440bffb",
+  "radio-mast@1": "32f341eee105d438bf5d5248c96b62baf257ae14fd05c0bfad29c508c5944215",
+  "rickshaw@1": "a78bb4fe95f9a4a36167c1397768cfcf5cfd3fd0256223c3315fc1629a9d6b13",
+  "rune-stone@1": "07131ce10961291e63d96a66412f3600a7d0f37b7556c50a599785c09a3df0ba",
+  "sandbags@1": "a1afde2c17eaab6ece04c64fc94abfd8c5508ff0787b7b49206c8fc607a0fa73",
+  "sari@1": "16ee1c72911584bf12c2a7f2bb4839637f12597d43cfc3b759419c5e0cc2520c",
+  "school@3": "b986106f5571313708a2dbb514408b89176832e8d110112d966ecc35eac897c0",
+  "searchlight@1": "57f00de11c0316505f1dd20d6e19978df0ad2e2a8f285cde31ec16ffb962fc57",
+  "shop-basic@2": "13f8a5c3adc30e308a58b03da83baad7ac44b80041adab08bd5a7820ba80c90b",
+  "shrine-gate@1": "66fbf09bbf6a6bcb45b377da71d924628057dbe96f0b869a8e8ee30c025d795c",
+  "soldier@1": "c60f287dc57a384e5f85cd0a4bed387ca8f8036f2723925eebf490241fba40ca",
+  "spice-stall@1": "5ce638b45646203374a5ac8c16f9fb8a61167075fe10487dd6e24818475ac9e3",
+  "spirit-lanterns@1": "198f53c51531803066d419818021c9159776033fed990b442e025822d3dadee4",
+  "stilt-house@1": "f0ad03692a40d4c5d76bb5c01eacd00d1e8ff6caff688afe380740732d9b95cd",
+  "stone-circle@1": "598bd53dfabf06de470060e1d3bc82cca5d71ba40cadf307f63be8378380ed4d",
+  "stone-pagoda@1": "9631293fd320f64ed1adf629e7b94db2cc4a1364b42151feaf9457258ae112a2",
+  "stone-portal@1": "7038a8344c67a4cdfd2fedaa86919b2623636c17de08041dc1ef2d7acca02b55",
+  "streetlamp@2": "aad2882ba3a09af7b07a1327bee2ef747e5ac06dc2c3d10f3a213c8a5a486dc1",
+  "supply-crates@1": "9947a9238a77a1a9ef12944370ff1778f9e5563ef7f13ed098f298d2e2f00c7d",
+  "taxi@2": "453868bac9d7ce04bb75f8bee92a671b35eef685ad9d5a830f6a5d0152372fea",
+  "taxiway-sign@1": "fd915e382075dc0e6d096c66c57178a0d1389f8538fc6983fed26bd8c6933967",
+  "tea-house@1": "f566470551c0f55a49d47f36361ac02d973b7ebd66686ce0ef3e76c6315aef38",
+  "teacher@1": "81a9f0be7b3607ac63eee63e83f377e729d1553df103245733ab0ea1cf1c04e7",
+  "torch-statue@1": "b2182aa3ebf3e13e2d59214f80497483d89e8159885cd6b8e2b648e1e09103e9",
+  "tour-guide@1": "a42f54ff839f0863be9894673c2f06abd28996826c1f62f38bb4681f6a90b03f",
+  "traffic-cones@1": "a7989af036c5765e08785145cc9979e8ceaae54a8ccd0b2deea1f02f0e71921a",
+  "tree-basic@1": "9c4c678c2446abd1ee6255a52f38133c7aba2dd512d6e00a9be7205500c61215",
+  "tree-house@1": "e25c1dcec83f5b4ef817a30b3bc8decf19310b4082a711171b497ee02b9aa613",
+  "truck-basic@2": "ec8571e9cb629a2dd51a359f2c75744767f1fd1947d936c06bec2bfd14bad9fb",
+  "watchtower@1": "e12ea6a7faba6191b4f60bbc03cd2e558df43e0a5ce15559e01ee5a33005cc29",
+  "well@1": "4992e3c85ce905f82251713a68ebbf23682d006c3e2361ecd820b17f451a39de",
+  "willow@1": "607aa9473db60b75c88d690c168e69b7b6c1f5275e24f9f5f4c72dc47da43873",
+  "windsock@1": "49832c2b0144eafd76f740db20cc8fe72087a4cecb3ab9a051e4dcb3ad93029a",
+  "wishing-well@1": "581cdbe119d654ac58d95fb0a28a6c909391943b5a0efd129e8ba1519808a20c",
+  "wizard-tower@1": "d60c53f4c3b3195474f8acdbed4388a77576933c0de5e4db0af19b8874e279d2",
+  "wizard@1": "e4b210bcd37603e4f80533840da916c3ff3978b42a25e88d458568aeedc974e0",
+  "yurt@1": "08fcaf814215300e9655cb7050b5434bf59da09029032213ce0b53e353f1ac7c"
+ },
+ "parts": [
+  {
+   "id": "hangar-1",
+   "part": "hangar@1",
+   "at": [
+    3,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "jet-bridge-2",
+   "part": "jet-bridge@1",
+   "at": [
+    7,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "airport-terminal-3",
+   "part": "airport-terminal@2",
+   "at": [
+    8,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "control-tower-4",
+   "part": "control-tower@1",
+   "at": [
+    12,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "radar-tower-5",
+   "part": "radar-tower@1",
+   "at": [
+    12,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "apron-floodlight-6",
+   "part": "apron-floodlight@1",
+   "at": [
+    6,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "baggage-carts-7",
+   "part": "baggage-carts@1",
+   "at": [
+    7,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cargo-containers-8",
+   "part": "cargo-containers@1",
+   "at": [
+    8,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "boarding-stairs-9",
+   "part": "boarding-stairs@1",
+   "at": [
+    10,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "windsock-10",
+   "part": "windsock@1",
+   "at": [
+    12,
+    6
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "taxiway-sign-11",
+   "part": "taxiway-sign@1",
+   "at": [
+    3,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "taxiway-sign-12",
+   "part": "taxiway-sign@1",
+   "at": [
+    5,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "windsock-13",
+   "part": "windsock@1",
+   "at": [
+    14,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "apron-floodlight-14",
+   "part": "apron-floodlight@1",
+   "at": [
+    16,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cargo-containers-15",
+   "part": "cargo-containers@1",
+   "at": [
+    14,
+    8
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "baggage-carts-16",
+   "part": "baggage-carts@1",
+   "at": [
+    17,
+    7
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "jet-bridge-17",
+   "part": "jet-bridge@1",
+   "at": [
+    18,
+    9
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "taxiway-sign-18",
+   "part": "taxiway-sign@1",
+   "at": [
+    14,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "taxiway-sign-19",
+   "part": "taxiway-sign@1",
+   "at": [
+    17,
+    12
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "post-office-20",
+   "part": "post-office@1",
+   "at": [
+    25,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "courthouse-21",
+   "part": "courthouse@1",
+   "at": [
+    27,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "museum-22",
+   "part": "museum@1",
+   "at": [
+    30,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "info-kiosk-23",
+   "part": "info-kiosk@1",
+   "at": [
+    33,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "public-toilet-24",
+   "part": "public-toilet@1",
+   "at": [
+    34,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bandstand-25",
+   "part": "bandstand@1",
+   "at": [
+    33,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "community-center-26",
+   "part": "community-center@1",
+   "at": [
+    35,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "drinking-fountain-27",
+   "part": "drinking-fountain@1",
+   "at": [
+    25,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pergola-28",
+   "part": "pergola@1",
+   "at": [
+    26,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "planter-29",
+   "part": "planter@1",
+   "at": [
+    28,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-30",
+   "part": "bench@2",
+   "at": [
+    29,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-31",
+   "part": "streetlamp@2",
+   "at": [
+    30,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "notice-board-32",
+   "part": "notice-board@1",
+   "at": [
+    31,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-33",
+   "part": "streetlamp@2",
+   "at": [
+    35,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "planter-34",
+   "part": "planter@1",
+   "at": [
+    36,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-35",
+   "part": "city-hall@3",
+   "at": [
+    26,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fountain-36",
+   "part": "fountain@1",
+   "at": [
+    30,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "clock-tower-37",
+   "part": "clock-tower@1",
+   "at": [
+    33,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "library-38",
+   "part": "library@1",
+   "at": [
+    35,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pergola-39",
+   "part": "pergola@1",
+   "at": [
+    26,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-40",
+   "part": "bench@2",
+   "at": [
+    29,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "drinking-fountain-41",
+   "part": "drinking-fountain@1",
+   "at": [
+    31,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "ginkgo-42",
+   "part": "ginkgo@1",
+   "at": [
+    38,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "mess-hall-43",
+   "part": "mess-hall@1",
+   "at": [
+    47,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "armory-44",
+   "part": "armory@1",
+   "at": [
+    50,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "camo-net-45",
+   "part": "camo-net@1",
+   "at": [
+    52,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "helipad-46",
+   "part": "helipad@1",
+   "at": [
+    54,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "radio-mast-47",
+   "part": "radio-mast@1",
+   "at": [
+    57,
+    3
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "searchlight-48",
+   "part": "searchlight@1",
+   "at": [
+    57,
+    4
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "field-kitchen-49",
+   "part": "field-kitchen@1",
+   "at": [
+    47,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "supply-crates-50",
+   "part": "supply-crates@1",
+   "at": [
+    49,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "sandbags-51",
+   "part": "sandbags@1",
+   "at": [
+    50,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "sandbags-52",
+   "part": "sandbags@1",
+   "at": [
+    51,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "guard-post-53",
+   "part": "guard-post@1",
+   "at": [
+    52,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "boom-barrier-54",
+   "part": "boom-barrier@1",
+   "at": [
+    53,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "watchtower-55",
+   "part": "watchtower@1",
+   "at": [
+    57,
+    5
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "barracks-56",
+   "part": "barracks@2",
+   "at": [
+    47,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "field-tent-57",
+   "part": "field-tent@1",
+   "at": [
+    51,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "mess-hall-58",
+   "part": "mess-hall@1",
+   "at": [
+    54,
+    10
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "sandbags-59",
+   "part": "sandbags@1",
+   "at": [
+    57,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "supply-crates-60",
+   "part": "supply-crates@1",
+   "at": [
+    58,
+    11
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fence-61",
+   "part": "fence@2",
+   "at": [
+    47,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fence-62",
+   "part": "fence@2",
+   "at": [
+    48,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fence-63",
+   "part": "fence@2",
+   "at": [
+    49,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fence-gate-64",
+   "part": "fence-gate@1",
+   "at": [
+    50,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fence-65",
+   "part": "fence@2",
+   "at": [
+    51,
+    13
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-house-66",
+   "part": "tree-house@1",
+   "at": [
+    4,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crooked-cottage-67",
+   "part": "crooked-cottage@1",
+   "at": [
+    6,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "wizard-tower-68",
+   "part": "wizard-tower@1",
+   "at": [
+    8,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "egg-nest-69",
+   "part": "egg-nest@1",
+   "at": [
+    10,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crystal-tree-70",
+   "part": "crystal-tree@1",
+   "at": [
+    12,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "owl-perch-71",
+   "part": "owl-perch@1",
+   "at": [
+    13,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "glow-mushrooms-72",
+   "part": "glow-mushrooms@1",
+   "at": [
+    12,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "wishing-well-73",
+   "part": "wishing-well@1",
+   "at": [
+    13,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spirit-lanterns-74",
+   "part": "spirit-lanterns@1",
+   "at": [
+    4,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spirit-lanterns-75",
+   "part": "spirit-lanterns@1",
+   "at": [
+    5,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fairy-ring-76",
+   "part": "fairy-ring@1",
+   "at": [
+    6,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "stone-portal-77",
+   "part": "stone-portal@1",
+   "at": [
+    8,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "potion-stall-78",
+   "part": "potion-stall@1",
+   "at": [
+    10,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "rune-stone-79",
+   "part": "rune-stone@1",
+   "at": [
+    12,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crystal-cluster-80",
+   "part": "crystal-cluster@1",
+   "at": [
+    13,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "glow-mushrooms-81",
+   "part": "glow-mushrooms@1",
+   "at": [
+    8,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "glow-mushrooms-82",
+   "part": "glow-mushrooms@1",
+   "at": [
+    13,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "mushroom-house-83",
+   "part": "mushroom-house@1",
+   "at": [
+    4,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "elder-tree-84",
+   "part": "elder-tree@1",
+   "at": [
+    7,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-house-85",
+   "part": "tree-house@1",
+   "at": [
+    10,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crystal-tree-86",
+   "part": "crystal-tree@1",
+   "at": [
+    13,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "owl-perch-87",
+   "part": "owl-perch@1",
+   "at": [
+    14,
+    23
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "floating-isle-88",
+   "part": "floating-isle@1",
+   "at": [
+    16,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "crystal-cluster-89",
+   "part": "crystal-cluster@1",
+   "at": [
+    18,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "egg-nest-90",
+   "part": "egg-nest@1",
+   "at": [
+    16,
+    24
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spirit-lanterns-91",
+   "part": "spirit-lanterns@1",
+   "at": [
+    4,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spirit-lanterns-92",
+   "part": "spirit-lanterns@1",
+   "at": [
+    5,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "wishing-well-93",
+   "part": "wishing-well@1",
+   "at": [
+    8,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "glow-mushrooms-94",
+   "part": "glow-mushrooms@1",
+   "at": [
+    12,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "glow-mushrooms-95",
+   "part": "glow-mushrooms@1",
+   "at": [
+    18,
+    27
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "torch-statue-96",
+   "part": "torch-statue@1",
+   "at": [
+    26,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "leaning-tower-97",
+   "part": "leaning-tower@1",
+   "at": [
+    28,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "broadcast-tower-98",
+   "part": "broadcast-tower@1",
+   "at": [
+    30,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "stone-pagoda-99",
+   "part": "stone-pagoda@1",
+   "at": [
+    32,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "palace-gate-100",
+   "part": "palace-gate@1",
+   "at": [
+    33,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-101",
+   "part": "bench@2",
+   "at": [
+    26,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-102",
+   "part": "bench@2",
+   "at": [
+    27,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "palm-tree-103",
+   "part": "palm-tree@1",
+   "at": [
+    28,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-104",
+   "part": "cherry-tree@1",
+   "at": [
+    30,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fountain-105",
+   "part": "fountain@1",
+   "at": [
+    32,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-106",
+   "part": "streetlamp@2",
+   "at": [
+    34,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-107",
+   "part": "bench@2",
+   "at": [
+    35,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "planter-108",
+   "part": "planter@1",
+   "at": [
+    26,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "info-kiosk-109",
+   "part": "info-kiosk@1",
+   "at": [
+    27,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-110",
+   "part": "bus-stop@2",
+   "at": [
+    34,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "stone-circle-111",
+   "part": "stone-circle@1",
+   "at": [
+    26,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "pine-tree-112",
+   "part": "pine-tree@1",
+   "at": [
+    30,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-113",
+   "part": "cherry-tree@1",
+   "at": [
+    32,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bandstand-114",
+   "part": "bandstand@1",
+   "at": [
+    35,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "info-kiosk-115",
+   "part": "info-kiosk@1",
+   "at": [
+    38,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "public-toilet-116",
+   "part": "public-toilet@1",
+   "at": [
+    39,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "adobe-house-117",
+   "part": "adobe-house@1",
+   "at": [
+    46,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "yurt-118",
+   "part": "yurt@1",
+   "at": [
+    48,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "stilt-house-119",
+   "part": "stilt-house@1",
+   "at": [
+    50,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tea-house-120",
+   "part": "tea-house@1",
+   "at": [
+    52,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "shrine-gate-121",
+   "part": "shrine-gate@1",
+   "at": [
+    54,
+    18
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "well-122",
+   "part": "well@1",
+   "at": [
+    54,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "camel-123",
+   "part": "camel@1",
+   "at": [
+    55,
+    19
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spice-stall-124",
+   "part": "spice-stall@1",
+   "at": [
+    46,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "market-stall-125",
+   "part": "market-stall@1",
+   "at": [
+    47,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spice-stall-126",
+   "part": "spice-stall@1",
+   "at": [
+    49,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "palm-tree-127",
+   "part": "palm-tree@1",
+   "at": [
+    50,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-128",
+   "part": "cherry-tree@1",
+   "at": [
+    52,
+    20
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-129",
+   "part": "bench@2",
+   "at": [
+    54,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-130",
+   "part": "streetlamp@2",
+   "at": [
+    55,
+    21
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "yurt-131",
+   "part": "yurt@1",
+   "at": [
+    46,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "adobe-house-132",
+   "part": "adobe-house@1",
+   "at": [
+    48,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tea-house-133",
+   "part": "tea-house@1",
+   "at": [
+    50,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "shrine-gate-134",
+   "part": "shrine-gate@1",
+   "at": [
+    53,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "spice-stall-135",
+   "part": "spice-stall@1",
+   "at": [
+    56,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "palm-tree-136",
+   "part": "palm-tree@1",
+   "at": [
+    57,
+    25
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "gas-station-137",
+   "part": "gas-station@1",
+   "at": [
+    4,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "highway-sign-138",
+   "part": "highway-sign@1",
+   "at": [
+    6,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "highway-lamp-139",
+   "part": "highway-lamp@2",
+   "at": [
+    8,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-140",
+   "part": "noise-barrier@2",
+   "at": [
+    9,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-141",
+   "part": "noise-barrier@2",
+   "at": [
+    10,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-142",
+   "part": "noise-barrier@2",
+   "at": [
+    11,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "highway-lamp-143",
+   "part": "highway-lamp@2",
+   "at": [
+    12,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "birch-144",
+   "part": "birch@1",
+   "at": [
+    13,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fir-tree-145",
+   "part": "fir-tree@1",
+   "at": [
+    6,
+    34
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "traffic-cones-146",
+   "part": "traffic-cones@1",
+   "at": [
+    8,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "traffic-cones-147",
+   "part": "traffic-cones@1",
+   "at": [
+    9,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "guardrail-148",
+   "part": "guardrail@2",
+   "at": [
+    10,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "guardrail-149",
+   "part": "guardrail@2",
+   "at": [
+    11,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "guardrail-150",
+   "part": "guardrail@2",
+   "at": [
+    12,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "guardrail-151",
+   "part": "guardrail@2",
+   "at": [
+    13,
+    35
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "gas-station-152",
+   "part": "gas-station@1",
+   "at": [
+    4,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-153",
+   "part": "noise-barrier@2",
+   "at": [
+    7,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-154",
+   "part": "noise-barrier@2",
+   "at": [
+    8,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "noise-barrier-155",
+   "part": "noise-barrier@2",
+   "at": [
+    9,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fir-tree-156",
+   "part": "fir-tree@1",
+   "at": [
+    11,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "willow-157",
+   "part": "willow@1",
+   "at": [
+    15,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-158",
+   "part": "house-basic@3",
+   "at": [
+    24,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "house-basic-159",
+   "part": "house-basic@3",
+   "at": [
+    27,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "shop-basic-160",
+   "part": "shop-basic@2",
+   "at": [
+    30,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "school-161",
+   "part": "school@3",
+   "at": [
+    33,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "clinic-162",
+   "part": "clinic@3",
+   "at": [
+    24,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "fire-station-163",
+   "part": "fire-station@2",
+   "at": [
+    27,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "city-hall-164",
+   "part": "city-hall@3",
+   "at": [
+    31,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "post-office-165",
+   "part": "post-office@1",
+   "at": [
+    35,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "community-center-166",
+   "part": "community-center@1",
+   "at": [
+    38,
+    38
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-167",
+   "part": "streetlamp@2",
+   "at": [
+    24,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bus-stop-168",
+   "part": "bus-stop@2",
+   "at": [
+    26,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tree-basic-169",
+   "part": "tree-basic@1",
+   "at": [
+    29,
+    42
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-170",
+   "part": "bench@2",
+   "at": [
+    32,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-171",
+   "part": "streetlamp@2",
+   "at": [
+    38,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "maple-tree-172",
+   "part": "maple-tree@1",
+   "at": [
+    36,
+    42
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "tea-house-173",
+   "part": "tea-house@1",
+   "at": [
+    44,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "cherry-tree-174",
+   "part": "cherry-tree@1",
+   "at": [
+    44,
+    40
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "stilt-house-175",
+   "part": "stilt-house@1",
+   "at": [
+    58,
+    33
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "birch-176",
+   "part": "birch@1",
+   "at": [
+    59,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "bench-177",
+   "part": "bench@2",
+   "at": [
+    46,
+    43
+   ],
+   "rotate": 0,
+   "params": {}
+  },
+  {
+   "id": "streetlamp-178",
+   "part": "streetlamp@2",
+   "at": [
+    50,
+    44
+   ],
+   "rotate": 0,
+   "params": {}
+  }
+ ],
+ "movers": [
+  {
+   "id": "airport-shuttle-179",
+   "part": "airport-shuttle@1",
+   "at": [
+    10,
+    1.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "fuel-truck-180",
+   "part": "fuel-truck@1",
+   "at": [
+    30,
+    1.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "airport-fire-truck-181",
+   "part": "airport-fire-truck@1",
+   "at": [
+    50,
+    16.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "car-basic-182",
+   "part": "car-basic@2",
+   "at": [
+    21.5,
+    10
+   ],
+   "params": {}
+  },
+  {
+   "id": "taxi-183",
+   "part": "taxi@2",
+   "at": [
+    41.5,
+    25
+   ],
+   "params": {}
+  },
+  {
+   "id": "bus-basic-184",
+   "part": "bus-basic@2",
+   "at": [
+    10,
+    31.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "rickshaw-185",
+   "part": "rickshaw@1",
+   "at": [
+    50,
+    31.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "military-truck-186",
+   "part": "military-truck@2",
+   "at": [
+    61.5,
+    10
+   ],
+   "params": {}
+  },
+  {
+   "id": "car-basic-187",
+   "part": "car-basic@2",
+   "at": [
+    0.5,
+    25
+   ],
+   "params": {}
+  },
+  {
+   "id": "truck-basic-188",
+   "part": "truck-basic@2",
+   "at": [
+    30,
+    46.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "camper-van-189",
+   "part": "camper-van@2",
+   "at": [
+    0.5,
+    40
+   ],
+   "params": {}
+  },
+  {
+   "id": "gondola-190",
+   "part": "gondola@1",
+   "at": [
+    52,
+    39
+   ],
+   "params": {}
+  },
+  {
+   "id": "boat-basic-191",
+   "part": "boat-basic@2",
+   "at": [
+    50,
+    37
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-basic-192",
+   "part": "person-basic@2",
+   "at": [
+    30,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-basic-193",
+   "part": "person-basic@2",
+   "at": [
+    34,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-194",
+   "part": "child@2",
+   "at": [
+    36,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "knight-195",
+   "part": "knight@1",
+   "at": [
+    10,
+    30
+   ],
+   "params": {}
+  },
+  {
+   "id": "knight-196",
+   "part": "knight@1",
+   "at": [
+    6,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "wizard-197",
+   "part": "wizard@1",
+   "at": [
+    12,
+    22.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "medic-198",
+   "part": "medic@1",
+   "at": [
+    55,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "soldier-199",
+   "part": "soldier@1",
+   "at": [
+    52,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "clerk-200",
+   "part": "clerk@1",
+   "at": [
+    28,
+    14.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "pilot-201",
+   "part": "pilot@1",
+   "at": [
+    8,
+    14
+   ],
+   "params": {}
+  },
+  {
+   "id": "ground-crew-202",
+   "part": "ground-crew@1",
+   "at": [
+    12,
+    14
+   ],
+   "params": {}
+  },
+  {
+   "id": "hanbok-203",
+   "part": "hanbok@1",
+   "at": [
+    48,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "kimono-204",
+   "part": "kimono@1",
+   "at": [
+    52,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "sari-205",
+   "part": "sari@1",
+   "at": [
+    56,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "poncho-206",
+   "part": "poncho@1",
+   "at": [
+    46,
+    29.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "tour-guide-207",
+   "part": "tour-guide@1",
+   "at": [
+    31,
+    23.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "person-basic-208",
+   "part": "person-basic@2",
+   "at": [
+    26,
+    37
+   ],
+   "params": {}
+  },
+  {
+   "id": "child-209",
+   "part": "child@2",
+   "at": [
+    34,
+    37
+   ],
+   "params": {}
+  },
+  {
+   "id": "teacher-210",
+   "part": "teacher@1",
+   "at": [
+    33,
+    37
+   ],
+   "params": {}
+  },
+  {
+   "id": "firefighter-211",
+   "part": "firefighter@1",
+   "at": [
+    28,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "doctor-212",
+   "part": "doctor@1",
+   "at": [
+    25,
+    37.5
+   ],
+   "params": {}
+  },
+  {
+   "id": "airliner-213",
+   "part": "airliner@1",
+   "at": [
+    20,
+    10
+   ],
+   "params": {}
+  },
+  {
+   "id": "helicopter-214",
+   "part": "helicopter@2",
+   "at": [
+    55,
+    5
+   ],
+   "params": {}
+  },
+  {
+   "id": "griffin-215",
+   "part": "griffin@1",
+   "at": [
+    10,
+    20
+   ],
+   "params": {}
+  }
+ ]
+}

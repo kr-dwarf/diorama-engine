@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "tree-house@1",
+  "file": "part.js",
+  "sha256": "e25c1dcec83f5b4ef817a30b3bc8decf19310b4082a711171b497ee02b9aa613",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 3.6,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

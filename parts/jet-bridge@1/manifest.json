@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "jet-bridge@1",
+  "file": "part.js",
+  "sha256": "2ec421ad1d1d997025aca6cf891d7ae518ab72a18a9eaf98e3e866d4475176b1",
+  "kind": "static",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 1.6,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

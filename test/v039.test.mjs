@@ -113,8 +113,9 @@ test('the rough copy of a shape has fewer triangles, and small shapes are left a
 });
 
 test('the example scenes draw exactly as before from all three looks', async () => {
-  // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it
-  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json') && f !== 'big-land.scene.json')) {
+  // The big land (0.66) is new and made to be big: test/v066.test.mjs looks at it. The theme city (0.86) is wider than
+  // the street look, so some of it is out of view and left out there: test/v086.test.mjs looks at it
+  for (const f of readdirSync(join(root, 'scenes')).filter(f => f.endsWith('.scene.json') && !['big-land.scene.json', 'theme-city.scene.json'].includes(f))) {
     const c = await costs(JSON.parse(readFileSync(join(root, 'scenes', f), 'utf8')));
     for (const [v] of VIEWS) {
       // 0.40: the picture is the same; the shadow pass may only get lighter

@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "helipad@1",
+  "file": "part.js",
+  "sha256": "68542b252277b915b7b9d9e82be29fe545dbf839abc64690a2fd98380f9e4544",
+  "kind": "static",
+  "footprint": [
+    3,
+    3
+  ],
+  "maxHeight": 1,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

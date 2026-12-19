@@ -1,0 +1,138 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "town-square",
+ "title": {
+  "en": "Town square",
+  "ko": "시민 광장"
+ },
+ "era": "today",
+ "about": {
+  "en": "The public side of a town: a post office, a courthouse, a museum, a community centre, a bandstand, a pergola with benches, a drinking fountain, an information kiosk and a public toilet, with a street in front.",
+  "ko": "동네의 공공 시설이 모인 광장이에요. 우체국, 법원, 박물관, 주민센터, 야외 음악당, 벤치 있는 그늘길, 음수대, 관광 안내소, 공중화장실이 있고 앞에 길이 지나요."
+ },
+ "size": [
+  12,
+  5
+ ],
+ "items": [
+  {
+   "ref": "post-office@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "courthouse@1",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "ref": "museum@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "info-kiosk@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "public-toilet@1",
+   "at": [
+    9,
+    0
+   ]
+  },
+  {
+   "ref": "bandstand@1",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "community-center@1",
+   "at": [
+    10,
+    0
+   ]
+  },
+  {
+   "ref": "drinking-fountain@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "pergola@1",
+   "at": [
+    1,
+    2
+   ]
+  },
+  {
+   "ref": "planter@1",
+   "at": [
+    3,
+    2
+   ]
+  },
+  {
+   "ref": "bench@2",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "streetlamp@2",
+   "at": [
+    5,
+    2
+   ]
+  },
+  {
+   "ref": "notice-board@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "streetlamp@2",
+   "at": [
+    10,
+    2
+   ]
+  },
+  {
+   "ref": "planter@1",
+   "at": [
+    11,
+    2
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    4
+   ],
+   "to": [
+    12,
+    4
+   ],
+   "width": 2
+  }
+ ]
+}

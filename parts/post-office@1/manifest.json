@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "post-office@1",
+  "file": "part.js",
+  "sha256": "e4d5cd84bd619c699bdc0206cfb74b2da325bf070bc344a67f6f82a1bdc15cfc",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.6,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "brick": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

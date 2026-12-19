@@ -1,0 +1,20 @@
+{
+  "manifest": 1,
+  "ref": "mess-hall@1",
+  "file": "part.js",
+  "sha256": "2489a975c02a428368008aaf823d45f9940dcd67fc6578f574f69b116133b197",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 2.2,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "time",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

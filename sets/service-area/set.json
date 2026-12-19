@@ -1,0 +1,138 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "service-area",
+ "title": {
+  "en": "Roadside service area",
+  "ko": "도로 휴게소"
+ },
+ "era": "today",
+ "about": {
+  "en": "A stop beside a highway: a filling station, a road sign gantry, highway lamps, a noise barrier, a fir and a birch, traffic cones and a guardrail along the road.",
+  "ko": "고속도로 옆 휴게소예요. 주유소, 도로 표지판, 도로 가로등, 방음벽, 전나무와 자작나무, 라바콘, 길을 따라 이어진 가드레일이 있어요."
+ },
+ "size": [
+  10,
+  6
+ ],
+ "items": [
+  {
+   "ref": "gas-station@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "highway-sign@1",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "ref": "highway-lamp@2",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@2",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@2",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "noise-barrier@2",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "highway-lamp@2",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "birch@1",
+   "at": [
+    9,
+    0
+   ]
+  },
+  {
+   "ref": "fir-tree@1",
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "ref": "traffic-cones@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "traffic-cones@1",
+   "at": [
+    5,
+    2
+   ]
+  },
+  {
+   "ref": "guardrail@2",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "guardrail@2",
+   "at": [
+    7,
+    2
+   ]
+  },
+  {
+   "ref": "guardrail@2",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "guardrail@2",
+   "at": [
+    9,
+    2
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    10,
+    5
+   ],
+   "width": 2
+  }
+ ]
+}

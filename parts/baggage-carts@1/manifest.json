@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "baggage-carts@1",
+  "file": "part.js",
+  "sha256": "1109050d653d2dc80a4b1fd688e8b30728fd725b326c3e33854629852726a0f3",
+  "kind": "static",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.6,
+  "budget": 1000,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "load": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "apron-corner",
+ "title": {
+  "en": "Apron corner",
+  "ko": "계류장 한쪽"
+ },
+ "era": "today",
+ "about": {
+  "en": "A corner of an airport apron: a hangar, a terminal with a jet bridge, a control tower and a radar tower, a floodlight, baggage carts, cargo containers, boarding stairs, a windsock and taxiway signs, with a service road in front.",
+  "ko": "공항 계류장 한쪽이에요. 격납고, 탑승교가 붙은 터미널, 관제탑과 레이더탑, 조명탑, 수하물 카트, 화물 컨테이너, 탑승 계단, 풍향계, 유도로 표지판이 있고 앞에 업무용 도로가 지나요."
+ },
+ "size": [
+  10,
+  7
+ ],
+ "items": [
+  {
+   "ref": "hangar@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "jet-bridge@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "airport-terminal@2",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "control-tower@1",
+   "at": [
+    9,
+    0
+   ]
+  },
+  {
+   "ref": "radar-tower@1",
+   "at": [
+    9,
+    1
+   ]
+  },
+  {
+   "ref": "apron-floodlight@1",
+   "at": [
+    3,
+    3
+   ]
+  },
+  {
+   "ref": "baggage-carts@1",
+   "at": [
+    4,
+    3
+   ]
+  },
+  {
+   "ref": "cargo-containers@1",
+   "at": [
+    5,
+    3
+   ]
+  },
+  {
+   "ref": "boarding-stairs@1",
+   "at": [
+    7,
+    3
+   ]
+  },
+  {
+   "ref": "windsock@1",
+   "at": [
+    9,
+    3
+   ]
+  },
+  {
+   "ref": "taxiway-sign@1",
+   "at": [
+    0,
+    4
+   ]
+  },
+  {
+   "ref": "taxiway-sign@1",
+   "at": [
+    2,
+    4
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    10,
+    6
+   ],
+   "width": 2
+  }
+ ]
+}

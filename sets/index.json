@@ -17,6 +17,13 @@
   "green-corner",
   "town-corner",
   "beach-front",
+  "apron-corner",
+  "town-square",
+  "storybook-glade",
+  "base-gate",
+  "landmark-plaza",
+  "world-market",
+  "service-area",
   "village-green"
  ]
 }

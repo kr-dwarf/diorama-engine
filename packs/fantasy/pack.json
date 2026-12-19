@@ -90,6 +90,69 @@
         "ko": "마법사"
       }
     },
+    {
+      "ref": "tree-house@1",
+      "names": {
+        "en": "Tree house",
+        "ko": "나무 위 집"
+      }
+    },
+    {
+      "ref": "crooked-cottage@1",
+      "names": {
+        "en": "Crooked cottage",
+        "ko": "삐뚤어진 오두막"
+      }
+    },
+    {
+      "ref": "glow-mushrooms@1",
+      "names": {
+        "en": "Glowing mushrooms",
+        "ko": "빛나는 버섯"
+      }
+    },
+    {
+      "ref": "egg-nest@1",
+      "names": {
+        "en": "Giant egg nest",
+        "ko": "거대한 알 둥지"
+      }
+    },
+    {
+      "ref": "wishing-well@1",
+      "names": {
+        "en": "Wishing well",
+        "ko": "소원 우물"
+      }
+    },
+    {
+      "ref": "spirit-lanterns@1",
+      "names": {
+        "en": "Spirit lanterns",
+        "ko": "정령 등불 길"
+      }
+    },
+    {
+      "ref": "crystal-tree@1",
+      "names": {
+        "en": "Crystal tree",
+        "ko": "수정 나무"
+      }
+    },
+    {
+      "ref": "owl-perch@1",
+      "names": {
+        "en": "Owl perch",
+        "ko": "부엉이 횃대"
+      }
+    },
+    {
+      "ref": "knight@1",
+      "names": {
+        "en": "Knight",
+        "ko": "기사"
+      }
+    },
     "dragon@1",
     "person-basic@2",
     "child@2",

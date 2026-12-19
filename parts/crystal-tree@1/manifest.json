@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "crystal-tree@1",
+  "file": "part.js",
+  "sha256": "a7cb8e8102ab4e4502e2687198e196e8015caa416aa55bd33379b9d962a202d2",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 3.4,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "tint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "radar-tower@1",
+  "file": "part.js",
+  "sha256": "d36387894c1a8f29eb366f83bc0f5ff78f494862c80627345501c16c5440bffb",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.2,
+  "budget": 600,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

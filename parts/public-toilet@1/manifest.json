@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "public-toilet@1",
+  "file": "part.js",
+  "sha256": "a7541052dc7fdb0077888f2c34fa0efac93051ccea90d01706823b13908498ea",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.5,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

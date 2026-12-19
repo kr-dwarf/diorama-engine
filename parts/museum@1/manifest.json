@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "museum@1",
+  "file": "part.js",
+  "sha256": "bf333f747aa9d7d8dd3ab5f06f117d226d43d72d264e7f93e0ac7a71c4371a77",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 1.8,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "banner": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "storybook-glade",
+ "title": {
+  "en": "Storybook glade",
+  "ko": "동화 숲속 마을"
+ },
+ "era": "fantasy",
+ "about": {
+  "en": "A little storybook village in the woods: a tree house, a crooked cottage, a wizard tower, a giant egg nest, a crystal tree, an owl perch, glowing mushrooms, a wishing well, spirit lanterns, a fairy ring, a stone gate and a potion stall.",
+  "ko": "숲속 동화 마을이에요. 나무 위 집, 삐뚤어진 오두막, 마법사 탑, 거대한 알 둥지, 수정 나무, 부엉이 횃대, 빛나는 버섯, 소원 우물, 정령 등불 길, 요정의 고리, 돌 마법 문, 물약 가게가 있어요."
+ },
+ "size": [
+  10,
+  4
+ ],
+ "items": [
+  {
+   "ref": "tree-house@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "crooked-cottage@1",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "ref": "wizard-tower@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "egg-nest@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "crystal-tree@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "owl-perch@1",
+   "at": [
+    9,
+    0
+   ]
+  },
+  {
+   "ref": "glow-mushrooms@1",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "wishing-well@1",
+   "at": [
+    9,
+    1
+   ]
+  },
+  {
+   "ref": "spirit-lanterns@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "spirit-lanterns@1",
+   "at": [
+    1,
+    2
+   ]
+  },
+  {
+   "ref": "fairy-ring@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "stone-portal@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "potion-stall@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "rune-stone@1",
+   "at": [
+    8,
+    2
+   ]
+  },
+  {
+   "ref": "crystal-cluster@1",
+   "at": [
+    9,
+    2
+   ]
+  },
+  {
+   "ref": "glow-mushrooms@1",
+   "at": [
+    4,
+    3
+   ]
+  },
+  {
+   "ref": "glow-mushrooms@1",
+   "at": [
+    9,
+    3
+   ]
+  }
+ ]
+}

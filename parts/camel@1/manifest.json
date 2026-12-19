@@ -1,0 +1,24 @@
+{
+  "manifest": 1,
+  "ref": "camel@1",
+  "file": "part.js",
+  "sha256": "5c99bbd56b99ebe4fcbd66b71b0b133c471e5bc5d984a66c91c70a1973621203",
+  "kind": "static",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 1,
+  "budget": 700,
+  "listens": [
+    "season"
+  ],
+  "params": {
+    "coat": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

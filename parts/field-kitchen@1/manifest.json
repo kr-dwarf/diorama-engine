@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "field-kitchen@1",
+  "file": "part.js",
+  "sha256": "7aacda7ac36cdc918a8be3c40a4b48cdad175cd437910c04c557f708b3ba8be2",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 900,
+  "listens": [
+    "time",
+    "season"
+  ],
+  "params": {}
+}

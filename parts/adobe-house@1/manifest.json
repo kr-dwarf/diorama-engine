@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "adobe-house@1",
+  "file": "part.js",
+  "sha256": "606fa4176f2f3c97ae85f9334dac3c5fa016b6ccb752f756499224af94cb3da2",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.6,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "earth": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

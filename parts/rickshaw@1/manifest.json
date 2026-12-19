@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "rickshaw@1",
+  "file": "part.js",
+  "sha256": "a78bb4fe95f9a4a36167c1397768cfcf5cfd3fd0256223c3315fc1629a9d6b13",
+  "kind": "mover",
+  "footprint": [
+    1,
+    2
+  ],
+  "maxHeight": 0.9,
+  "travel": "road",
+  "speed": 0.9,
+  "budget": 900,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

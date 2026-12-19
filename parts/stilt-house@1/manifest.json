@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "stilt-house@1",
+  "file": "part.js",
+  "sha256": "f0ad03692a40d4c5d76bb5c01eacd00d1e8ff6caff688afe380740732d9b95cd",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.6,
+  "budget": 1000,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

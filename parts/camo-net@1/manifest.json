@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "camo-net@1",
+  "file": "part.js",
+  "sha256": "38d889a9306df7097e701df970d59e3633ade05f2ff81a3c12adf56ee31cd922",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "tone": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

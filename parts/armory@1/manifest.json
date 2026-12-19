@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "armory@1",
+  "file": "part.js",
+  "sha256": "8b53910a5d3a0d9bf4f02997af82d545be2df04e6f346db7879d5a99c751ea3d",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.5,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

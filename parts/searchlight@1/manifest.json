@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "searchlight@1",
+  "file": "part.js",
+  "sha256": "57f00de11c0316505f1dd20d6e19978df0ad2e2a8f285cde31ec16ffb962fc57",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 2.4,
+  "budget": 1600,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {}
+}

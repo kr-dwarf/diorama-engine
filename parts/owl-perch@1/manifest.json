@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "owl-perch@1",
+  "file": "part.js",
+  "sha256": "d2532a6962634631a71531b45c6d1f90a4b77103932a82d50d7206130227a9b2",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.8,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "owl": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

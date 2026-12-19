@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "yurt@1",
+  "file": "part.js",
+  "sha256": "08fcaf814215300e9655cb7050b5434bf59da09029032213ce0b53e353f1ac7c",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 1.7,
+  "budget": 800,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "band": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

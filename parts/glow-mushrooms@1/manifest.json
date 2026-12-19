@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "glow-mushrooms@1",
+  "file": "part.js",
+  "sha256": "8f4be526d52997750f937b0128977015c7c69706f38e2476b6d5318dd5a00702",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1,
+  "budget": 1200,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "cap": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

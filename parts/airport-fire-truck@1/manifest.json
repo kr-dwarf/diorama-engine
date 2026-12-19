@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "airport-fire-truck@1",
+  "file": "part.js",
+  "sha256": "049fb72ed3c057b7bc5a9840a6a692143cba9bbe1fadd868523655ec9775b445",
+  "kind": "mover",
+  "footprint": [
+    1,
+    3
+  ],
+  "maxHeight": 1.4,
+  "travel": "road",
+  "speed": 1.8,
+  "budget": 900,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "paint": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

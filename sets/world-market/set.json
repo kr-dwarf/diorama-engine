@@ -1,0 +1,131 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "world-market",
+ "title": {
+  "en": "World market",
+  "ko": "세계 시장 거리"
+ },
+ "era": "today",
+ "about": {
+  "en": "A market street of homes from many lands: an adobe house, a yurt, a stilt house and a tea house, a shrine gate, a well and a camel, spice and market stalls, a palm and a cherry tree, with a street in front.",
+  "ko": "여러 나라 집이 모인 시장 거리예요. 흙벽돌 집, 유르트, 고상 가옥, 다실, 신사 문, 우물과 낙타, 향신료 가게와 시장 좌판, 야자나무와 벚나무가 있고 앞에 길이 지나요."
+ },
+ "size": [
+  10,
+  6
+ ],
+ "items": [
+  {
+   "ref": "adobe-house@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "yurt@1",
+   "at": [
+    2,
+    0
+   ]
+  },
+  {
+   "ref": "stilt-house@1",
+   "at": [
+    4,
+    0
+   ]
+  },
+  {
+   "ref": "tea-house@1",
+   "at": [
+    6,
+    0
+   ]
+  },
+  {
+   "ref": "shrine-gate@1",
+   "at": [
+    8,
+    0
+   ]
+  },
+  {
+   "ref": "well@1",
+   "at": [
+    8,
+    1
+   ]
+  },
+  {
+   "ref": "camel@1",
+   "at": [
+    9,
+    1
+   ]
+  },
+  {
+   "ref": "spice-stall@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "market-stall@1",
+   "at": [
+    1,
+    2
+   ]
+  },
+  {
+   "ref": "spice-stall@1",
+   "at": [
+    3,
+    2
+   ]
+  },
+  {
+   "ref": "palm-tree@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "cherry-tree@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "bench@2",
+   "at": [
+    8,
+    3
+   ]
+  },
+  {
+   "ref": "streetlamp@2",
+   "at": [
+    9,
+    3
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    10,
+    5
+   ],
+   "width": 2
+  }
+ ]
+}

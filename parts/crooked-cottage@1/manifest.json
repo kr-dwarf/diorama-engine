@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "crooked-cottage@1",
+  "file": "part.js",
+  "sha256": "6ecb4f0e7cb07c25d9421aa576cefb7f7946b95a412f61b9413a12442a1130d0",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.6,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

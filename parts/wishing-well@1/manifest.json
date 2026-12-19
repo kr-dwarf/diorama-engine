@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "ref": "wishing-well@1",
+  "file": "part.js",
+  "sha256": "581cdbe119d654ac58d95fb0a28a6c909391943b5a0efd129e8ba1519808a20c",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.3,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {}
+}

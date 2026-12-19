@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "courthouse@1",
+  "file": "part.js",
+  "sha256": "8b84ed8969d1a58cb176c6abe33aa1293666d9c0b5fb24058362caa57061e075",
+  "kind": "static",
+  "footprint": [
+    3,
+    2
+  ],
+  "maxHeight": 3.6,
+  "budget": 1400,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "stone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

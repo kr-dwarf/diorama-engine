@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "airport-shuttle@1",
+  "file": "part.js",
+  "sha256": "b2ced09f392d12d7a442879a96c358b0f7cadbdb2389100ab0bfdf10737c5bce",
+  "kind": "mover",
+  "footprint": [
+    1,
+    4
+  ],
+  "maxHeight": 1.4,
+  "travel": "road",
+  "speed": 1.5,
+  "budget": 900,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "band": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

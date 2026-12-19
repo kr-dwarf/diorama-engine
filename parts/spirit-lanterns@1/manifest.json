@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "spirit-lanterns@1",
+  "file": "part.js",
+  "sha256": "198f53c51531803066d419818021c9159776033fed990b442e025822d3dadee4",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.1,
+  "budget": 700,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {
+    "light": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

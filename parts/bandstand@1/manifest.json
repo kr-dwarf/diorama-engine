@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "bandstand@1",
+  "file": "part.js",
+  "sha256": "9a04cac9406b22cc404b9517eb5d1f0280099bebc4d67f129d85b8c7c8d67d9d",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

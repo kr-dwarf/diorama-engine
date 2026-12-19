@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "drinking-fountain@1",
+  "file": "part.js",
+  "sha256": "e0a5a172975e8dc596045e8fd8b47ba903e86718e88c7dfd9d809c7ce89c51e8",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.2,
+  "budget": 500,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {}
+}

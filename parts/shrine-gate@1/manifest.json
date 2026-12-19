@@ -1,0 +1,18 @@
+{
+  "manifest": 1,
+  "ref": "shrine-gate@1",
+  "file": "part.js",
+  "sha256": "66fbf09bbf6a6bcb45b377da71d924628057dbe96f0b869a8e8ee30c025d795c",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 2.2,
+  "budget": 600,
+  "listens": [
+    "dayPhase",
+    "season"
+  ],
+  "params": {}
+}

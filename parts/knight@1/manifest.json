@@ -1,0 +1,30 @@
+{
+  "manifest": 1,
+  "ref": "knight@1",
+  "file": "part.js",
+  "sha256": "13de0a380905f822c5216b0fec1e17702411fd535e631b5f1c04d50af936655a",
+  "kind": "mover",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 0.8,
+  "travel": "foot",
+  "speed": 0.6,
+  "budget": 700,
+  "listens": [],
+  "params": {
+    "top": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "skin": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 1
+    }
+  }
+}

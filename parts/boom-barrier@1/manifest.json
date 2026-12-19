@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "boom-barrier@1",
+  "file": "part.js",
+  "sha256": "24802bcec5d05999471dc3e8d1de53ca71c33f270b6d4759ca1716f8004d0a11",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 1.4,
+  "budget": 500,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

@@ -1,0 +1,17 @@
+{
+  "manifest": 1,
+  "ref": "apron-floodlight@1",
+  "file": "part.js",
+  "sha256": "d306cba11c84e9285ce18d9d111c5bd925cb66a8dae440fe2d442b014da2ca15",
+  "kind": "static",
+  "footprint": [
+    1,
+    1
+  ],
+  "maxHeight": 4.2,
+  "budget": 500,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {}
+}

@@ -1,0 +1,26 @@
+{
+  "manifest": 1,
+  "ref": "tea-house@1",
+  "file": "part.js",
+  "sha256": "f566470551c0f55a49d47f36361ac02d973b7ebd66686ce0ef3e76c6315aef38",
+  "kind": "static",
+  "footprint": [
+    2,
+    2
+  ],
+  "maxHeight": 2.2,
+  "budget": 900,
+  "listens": [
+    "dayPhase",
+    "season",
+    "weather"
+  ],
+  "params": {
+    "roof": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  }
+}

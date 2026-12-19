@@ -1,0 +1,25 @@
+{
+  "manifest": 1,
+  "ref": "cargo-containers@1",
+  "file": "part.js",
+  "sha256": "95d4d2dea0ebc3e62487ec047098860d08ac076a7367de47248af4beeb290c14",
+  "kind": "static",
+  "footprint": [
+    2,
+    1
+  ],
+  "maxHeight": 0.8,
+  "budget": 700,
+  "listens": [
+    "season",
+    "weather"
+  ],
+  "params": {
+    "count": {
+      "type": "number",
+      "min": 2,
+      "max": 4,
+      "default": 3
+    }
+  }
+}

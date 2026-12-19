@@ -1,0 +1,27 @@
+{
+  "manifest": 1,
+  "ref": "gondola@1",
+  "file": "part.js",
+  "sha256": "c813de7b1842355e8443bf6b3583294b147aed08d54219844681f6ee8dc1f5cb",
+  "kind": "mover",
+  "footprint": [
+    1,
+    4
+  ],
+  "maxHeight": 0.9,
+  "travel": "water",
+  "speed": 0.8,
+  "draft": 0.06,
+  "budget": 800,
+  "listens": [
+    "dayPhase"
+  ],
+  "params": {
+    "canopy": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0
+    }
+  }
+}

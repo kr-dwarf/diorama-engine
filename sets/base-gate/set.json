@@ -1,0 +1,124 @@
+{
+ "format": "diorama-set",
+ "version": 1,
+ "name": "base-gate",
+ "title": {
+  "en": "Base gate",
+  "ko": "부대 정문"
+ },
+ "era": "today",
+ "about": {
+  "en": "The front of a small army base: a mess hall, an armoury, a camouflage net shelter, a helipad, a radio mast and a searchlight, a field kitchen, supply crates and sandbags, a guard post with a barrier and a watchtower, with a road in front.",
+  "ko": "작은 군부대 정문 쪽이에요. 취사 식당, 무기고, 위장망 그늘, 헬기장, 통신탑과 탐조등, 야전 취사차, 보급 상자와 모래주머니, 차단기가 있는 위병소와 감시탑이 있고 앞에 길이 지나요."
+ },
+ "size": [
+  11,
+  6
+ ],
+ "items": [
+  {
+   "ref": "mess-hall@1",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "ref": "armory@1",
+   "at": [
+    3,
+    0
+   ]
+  },
+  {
+   "ref": "camo-net@1",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "ref": "helipad@1",
+   "at": [
+    7,
+    0
+   ]
+  },
+  {
+   "ref": "radio-mast@1",
+   "at": [
+    10,
+    0
+   ]
+  },
+  {
+   "ref": "searchlight@1",
+   "at": [
+    10,
+    1
+   ]
+  },
+  {
+   "ref": "field-kitchen@1",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "ref": "supply-crates@1",
+   "at": [
+    2,
+    2
+   ]
+  },
+  {
+   "ref": "sandbags@1",
+   "at": [
+    3,
+    2
+   ]
+  },
+  {
+   "ref": "sandbags@1",
+   "at": [
+    4,
+    2
+   ]
+  },
+  {
+   "ref": "guard-post@1",
+   "at": [
+    5,
+    2
+   ]
+  },
+  {
+   "ref": "boom-barrier@1",
+   "at": [
+    6,
+    2
+   ]
+  },
+  {
+   "ref": "watchtower@1",
+   "at": [
+    10,
+    2
+   ]
+  }
+ ],
+ "roads": [
+  {
+   "from": [
+    0,
+    5
+   ],
+   "to": [
+    11,
+    5
+   ],
+   "width": 2
+  }
+ ]
+}
