@@ -4,6 +4,7 @@ import { formatHM, LIMITS, sceneText, compactScene } from '../engine/core/scene.
 import { SEASONS } from '../engine/systems/season.js';
 import { WEATHERS } from '../engine/systems/weather.js';
 import { createI18n } from './i18n.js';
+import { fixFor } from '../engine/validator/hints.js';
 import { isReplay } from '../engine/core/journal.js';
 import { checkScript, presetScript, frameCount } from '../engine/video/script.js';
 import { recordVideo, canRecord, canEncode, gifPlan } from '../engine/video/recorder.js';
@@ -1295,7 +1296,11 @@ async function renderReports() {
       const a = document.createElement('span'); a.className = c.ok ? 'ok' : 'no'; a.textContent = c.ok ? '✓' : '✗';
       const b = document.createElement('span'); b.textContent = i18n.checkLabel(c);
       const d = document.createElement('span'); d.textContent = c.detail;
-      li.append(a, b, d); ul.appendChild(li);
+      li.append(a, b, d);
+      // how to fix a failed check (0.84)
+      const fx = fixFor(c);
+      if (fx) { const f = document.createElement('div'); f.className = 'fix'; f.textContent = `${t('report.fix')} ${fx}`; li.appendChild(f); }
+      ul.appendChild(li);
     }
     box.appendChild(ul);
     $('report').appendChild(box);

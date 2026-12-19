@@ -8,6 +8,7 @@
 import { normalizePack, randomParams, packWarnings, indexWarnings, PACK_LIMITS } from '../engine/core/pack.js';
 import { normalizeSet } from '../engine/core/set.js';
 import { peekRef, MY_PART } from '../engine/validator/validate.js';
+import { fixFor } from '../engine/validator/hints.js';
 
 const MY_KEY = 'diorama-engine-my-parts';
 const MY_MAX = 16;
@@ -267,7 +268,11 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
       const a = document.createElement('span'); a.className = c.ok ? 'ok' : 'no'; a.textContent = c.ok ? '✓' : '✗';
       const b = document.createElement('span'); b.textContent = i18n.checkLabel(c);
       const d = document.createElement('span'); d.textContent = c.detail;
-      li.append(a, b, d); ul.appendChild(li);
+      li.append(a, b, d);
+      // how to fix a failed check (0.84)
+      const fx = fixFor(c);
+      if (fx) { const f = document.createElement('div'); f.className = 'fix'; f.textContent = `${i18n.t('report.fix')} ${fx}`; li.appendChild(f); }
+      ul.appendChild(li);
     }
     box.appendChild(ul);
     out.appendChild(box);

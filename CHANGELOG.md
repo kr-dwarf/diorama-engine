@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.84.0 — a stronger part contract
+
+So that a part made by any AI, even a weak one, comes out close to the parts already here. No new parts.
+
+- **What a part is:** `meta.sizeAs` names the size chart row a part is measured against (`car`, `tree`, `building`
+  with `meta.floors`, and the rest), so new parts get the size check too, not only parts the engine knows by name.
+- **Quality warnings:** a part that passes is measured once more, and the checker warns (without failing it) when it
+  is the wrong size for its kind, covers too little of its cells, is one or two plain pieces, is one color, casts no
+  shadow, is a home or shop that stays dark at night, or has a param that changes nothing. Of the 210 parts here, seven
+  low props without shadows are the only ones warned about, apart from parts made before `sizeAs`.
+- **How to fix:** a failed build now names all of its problems at once (each side it goes past and by how much, each
+  floating piece with where it is and how far above what is under it), and every failed check and warning has a
+  `fix:` line, in `tools/check-part.mjs`, in `report.json` and under a failed check in the page.
+- **Templates:** `templates/` holds six parts made to be copied (a house, a car, a person, a tree, a joining wall and
+  a boat). Each passes with no warnings, and its comments mark what to change.
+- **Style guide:** `docs/part-style.md` and `docs/part-style.ko.md`: the look, sizes of doors and panes, detail in
+  three layers, night lights, shadows, seasons, what to avoid and good parts to copy.
+- **AI brief:** `docs/ai-brief.md` and `docs/ai-brief.ko.md`, one page to paste into another AI that cannot see this
+  repository. `prompts/part-request.md`, which the page copies for **+ Make a part with AI**, is now the same text.
+- **The contract** (`docs/part-contract.md` and its Korean version) now opens with Start here, Must and Should, then
+  the reference, grouped: movers, people, more kinds of part, and how the engine draws a part.
+
 ## 0.83.0 — phone fixes
 
 Fixes from trying the 0.82 try-it list on a real phone. No new parts.

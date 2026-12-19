@@ -2,6 +2,7 @@
 // 1) Static check: read the code without running it and look for forbidden things.
 // 2) Sandbox run: build it off-scene and measure size, height, triangles and signal reactions.
 import { sha256Hex } from '../core/hash.js';
+import { SIZE_AS } from '../core/sizes.js';
 
 export const SIGNALS = ['time', 'dayPhase', 'season', 'weather', 'traffic'];
 export const KINDS = ['static', 'mover'];
@@ -146,6 +147,9 @@ export function metaCheck(meta) {
   if (meta.convoy !== undefined && (meta.convoy !== true || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push('convoy: true on a road vehicle (travel road)');
   // emergency (0.76): a fire engine ('fire') or an ambulance ('medical') that answers calls
   if (meta.emergency !== undefined && (!['fire', 'medical'].includes(meta.emergency) || kind !== 'mover' || (meta.travel !== undefined && meta.travel !== 'road'))) errs.push("emergency: 'fire' or 'medical' on a road vehicle (travel road)");
+  // sizeAs (0.84): which row of the size chart the part is measured against; floors with 'building' only
+  if (meta.sizeAs !== undefined && !SIZE_AS.includes(meta.sizeAs)) errs.push(`sizeAs: one of ${SIZE_AS.join(', ')}`);
+  if (meta.floors !== undefined && (meta.sizeAs !== 'building' || !Number.isInteger(meta.floors) || meta.floors < 1 || meta.floors > 30)) errs.push("floors: 1-30 on a part with sizeAs 'building'");
   return { ok: errs.length === 0, checks: [{ id: 'meta', label: 'meta format', ok: errs.length === 0, detail: errs.length ? errs.join(' / ') : `${meta.name}@${meta.version}, ${kind === 'mover' ? `mover (${meta.travel || 'road'}), ` : ''}${fp[0]}×${fp[1]} cells, height <= ${meta.maxHeight}` }] };
 }
 
@@ -181,7 +185,23 @@ export function floatingPieces(THREE, obj, gap = 0.03) {
     const i = stack.pop();
     boxes.forEach((b, j) => { if (!seen.has(j) && touch(boxes[i].box, b.box)) { seen.add(j); stack.push(j); } });
   }
-  return boxes.filter((_, i) => !seen.has(i)).map(b => `${b.name} (height ${b.box.min.y.toFixed(2)}-${b.box.max.y.toFixed(2)})`);
+  return boxes.filter((_, i) => !seen.has(i)).map(b => {
+    // the nearest piece below it, so the message can say how far down it must go (0.84)
+    let below = 0;
+    for (const o of boxes) if (o !== b && o.box.max.y <= b.box.min.y + gap && o.box.min.x <= b.box.max.x && b.box.min.x <= o.box.max.x && o.box.min.z <= b.box.max.z && b.box.min.z <= o.box.max.z) below = Math.max(below, o.box.max.y);
+    const at = `x ${((b.box.min.x + b.box.max.x) / 2).toFixed(2)}, z ${((b.box.min.z + b.box.max.z) / 2).toFixed(2)}`;
+    return `${b.name} at ${at}, height ${b.box.min.y.toFixed(2)}-${b.box.max.y.toFixed(2)}, ${(b.box.min.y - below).toFixed(2)} above what is under it`;
+  });
+}
+
+// Which sides a box goes past its cells on, and by how much (0.84)
+function outsideSides(box, fw, fd, eps) {
+  const out = [];
+  if (box.max.x > fw / 2 + eps) out.push(`+x by ${(box.max.x - fw / 2).toFixed(2)}`);
+  if (box.min.x < -fw / 2 - eps) out.push(`-x by ${(-fw / 2 - box.min.x).toFixed(2)}`);
+  if (box.max.z > fd / 2 + eps) out.push(`+z (front) by ${(box.max.z - fd / 2).toFixed(2)}`);
+  if (box.min.z < -fd / 2 - eps) out.push(`-z (back) by ${(-fd / 2 - box.min.z).toFixed(2)}`);
+  return out;
 }
 
 // opts.timeLimit: ms the whole check may take (500). A released part whose file matches its manifest gets 3000,
@@ -209,13 +229,16 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
       worstW = Math.max(worstW, box.max.x - box.min.x);
       worstD = Math.max(worstD, box.max.z - box.min.z);
       worstH = Math.max(worstH, box.max.y);
-      const inside = box.min.x >= -fw / 2 - eps && box.max.x <= fw / 2 + eps && box.min.z >= -fd / 2 - eps && box.max.z <= fd / 2 + eps;
-      if (!inside) throw new Error(`${label}: goes outside its cells (${(box.max.x - box.min.x).toFixed(2)}×${(box.max.z - box.min.z).toFixed(2)})`);
-      if (box.min.y < (m.shore === true ? -0.8 : -0.05)) throw new Error(`${label}: goes below the ground${m.shore === true ? ' (more than 0.8)' : ''}`);
-      if (box.max.y > m.maxHeight + eps) throw new Error(`${label}: height ${box.max.y.toFixed(2)} > ${m.maxHeight}`);
+      // Every problem of this build is named at once (0.84), with the side and how far, so it can be fixed in one go
+      const issues = [];
+      const sides = outsideSides(box, fw, fd, eps);
+      if (sides.length) issues.push(`goes outside its cells (${(box.max.x - box.min.x).toFixed(2)}×${(box.max.z - box.min.z).toFixed(2)}, allowed ${fw}×${fd}): ${sides.join(', ')}`);
+      if (box.min.y < (m.shore === true ? -0.8 : -0.05)) issues.push(`goes below the ground${m.shore === true ? ' (more than 0.8)' : ''}: lowest point y = ${box.min.y.toFixed(2)}`);
+      if (box.max.y > m.maxHeight + eps) issues.push(`height ${box.max.y.toFixed(2)} > ${m.maxHeight}`);
       worstTri = Math.max(worstTri, countTriangles(obj));
       const floating = floatingPieces(THREE, obj);
-      if (floating.length) throw new Error(`${label}: ${floating.length} floating piece(s) (not touching the ground or another piece): ${floating.slice(0, 3).join(', ')}`);
+      if (floating.length) issues.push(`${floating.length} floating piece(s) (not touching the ground or another piece): ${floating.slice(0, 3).join(', ')}`);
+      if (issues.length) throw new Error(`${label}: ${issues.join('; ')}`);
       // Send every signal value once
       if (typeof mod.react === 'function') {
         for (const phase of ['dawn', 'day', 'dusk', 'night']) mod.react(obj, { dayPhase: phase, time: 12 });
@@ -232,7 +255,8 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
           mod.pose(obj, { action, phase, carry });
           obj.updateMatrixWorld(true);
           const pb = new THREE.Box3().setFromObject(obj, true);
-          if (pb.min.x < -fw / 2 - eps || pb.max.x > fw / 2 + eps || pb.min.z < -fd / 2 - eps || pb.max.z > fd / 2 + eps) throw new Error(`pose ${action}: goes outside its cell`);
+          const ps = outsideSides(pb, fw, fd, eps);
+          if (ps.length) throw new Error(`pose ${action}${carry ? ` with ${carry}` : ''}: goes outside its cell: ${ps.join(', ')}`);
           if (pb.max.y > m.maxHeight + eps) throw new Error(`pose ${action}: height ${pb.max.y.toFixed(2)} > ${m.maxHeight}`);
         }
         mod.pose(obj, { action: 'stand', phase: 0, carry: null });
@@ -250,7 +274,8 @@ export function runtimeCheck(THREE, mod, makeCtx, opts = {}) {
         if (!obj || !obj.isObject3D) throw new Error(`joins ${mask}: build did not return a 3D object`);
         obj.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(obj, true);
-        if (box.min.x < -fw / 2 - eps || box.max.x > fw / 2 + eps || box.min.z < -fd / 2 - eps || box.max.z > fd / 2 + eps) throw new Error(`joins ${mask}: goes outside its cell`);
+        const js = outsideSides(box, fw, fd, eps);
+        if (js.length) throw new Error(`joins ${mask} (${Object.keys(joins).filter(k => joins[k]).join(' ') || 'no sides'}): goes outside its cell: ${js.join(', ')}`);
         if (box.max.y > m.maxHeight + eps) throw new Error(`joins ${mask}: height ${box.max.y.toFixed(2)} > ${m.maxHeight}`);
         worstTri = Math.max(worstTri, countTriangles(obj));
         const floating = floatingPieces(THREE, obj);

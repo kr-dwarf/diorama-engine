@@ -81,11 +81,20 @@ export const FLOORS = {
 const nameOf = ref => String(ref).split('@')[0];
 const round = v => Math.round(v * 100) / 100;
 
+// What a part may say it is with meta.sizeAs (0.84), so a new part gets the size check without being named here.
+// 'building' is one floor or more: meta.floors, or the default of a `floors` param, says how many (1 if neither).
+export const SIZE_AS = [...Object.keys(CHART).filter(k => k !== 'storey'), 'building'];
+
 // The kind of a part and, for a building, its floors (from FLOORS or the default of a `floors` param)
 export function partKind(meta) {
   const name = meta.name;
+  const paramFloors = meta.params && meta.params.floors && Number.isFinite(meta.params.floors.default) ? meta.params.floors.default : null;
+  if (typeof meta.sizeAs === 'string' && SIZE_AS.includes(meta.sizeAs)) {
+    if (meta.sizeAs !== 'building') return { kind: meta.sizeAs };
+    return { kind: 'storey', floors: paramFloors || (Number.isInteger(meta.floors) ? meta.floors : 1) };
+  }
   if (PART_KIND[name]) return { kind: PART_KIND[name] };
-  const floors = meta.params && meta.params.floors && Number.isFinite(meta.params.floors.default) ? meta.params.floors.default : FLOORS[name];
+  const floors = paramFloors || FLOORS[name];
   return floors ? { kind: 'storey', floors } : { kind: null };
 }
 

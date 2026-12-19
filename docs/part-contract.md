@@ -1,9 +1,48 @@
-# Part contract (engine 0.27, scene format 0.8)
+# Part contract (engine 0.84, scene format 0.9)
 
 [한국어](part-contract.ko.md)
 
 A part is a single-file module: `parts/<name>@<version>/part.js`. This document is the whole agreement
-between the engine and a part.
+between the engine and a part. The first three sections are what to know to make one; the rest is the reference.
+
+## Start here
+
+1. Copy the template closest to what you make from [`templates/`](../templates/README.md) (a house, a car, a person,
+   a tree, a joining wall, a boat) to `parts/<your-name>@1/`, and set `meta.name` to `<your-name>`.
+2. Change the look. Keep sizes to [the size chart](size-chart.md) and the look to [the style guide](part-style.md).
+3. Run `node tools/check-part.mjs parts/<your-name>@1/part.js`. Fix what it says until it prints PASS with no
+   warnings. Every failed check and every warning comes with a `fix:` line.
+
+Giving the job to another AI? Paste [the AI brief](ai-brief.md) in first.
+
+## Must: the check fails without these
+
+1. One file, exporting only `meta`, `build` and, if wanted, `react`, `tick` and `pose`. No `import`, no network, no
+   page, no timers, no `Math.random()` (use `ctx.rng()`): see Checks below for the full list of forbidden words.
+2. `meta` in the format below, its `name@version` the same as the folder's name.
+3. `build(ctx, params)` returns one `THREE.Object3D` built only from `ctx.THREE` and `ctx.mat`.
+4. It stays inside its cells: x within ±width/2 and z within ±depth/2, with the middle of its cells at the origin.
+5. It stands on the ground: the lowest point is at y = 0 (a shore part may reach 0.8 lower), and it is no taller than
+   `meta.maxHeight`.
+6. Every piece touches the ground or another piece: nothing floats.
+7. It stays within its triangle budget (at most 4000) and builds in under 500 ms.
+8. All of this holds for the default, smallest and largest params, three random seeds, every signal, every pose and,
+   for a joining part, every mix of joined sides.
+
+## Should: the check warns
+
+A part that passes can still look poor. The check measures it once more and warns when:
+
+- **Size:** it is outside the size chart for its kind, or it has no `sizeAs` and the engine cannot tell its kind.
+- **Fills its cells:** a static part covers less than 30% of a footprint of two cells or more, or a vehicle is less
+  than half its footprint long.
+- **Detail:** it has fewer than 3 pieces, or fewer than 40 triangles on two cells or more; or more than 300 pieces.
+- **Colors:** everything is one color.
+- **Shadows:** no piece casts a shadow.
+- **At night:** a home, shop, school or building does not light up at dusk or at night.
+- **Params:** a param changes nothing and its name is not used anywhere in the code.
+
+A good part has no warnings. They never stop a part from loading.
 
 ## Exports
 
@@ -30,22 +69,57 @@ export const meta = {
     floors: { type: 'number', min: 1, max: 2, default: 1 },
   },
   listens: ['dayPhase'],        // any of: time, dayPhase, season, weather, traffic
+  sizeAs: 'building',           // 0.84: the size chart row it is measured against (see below)
+  floors: 2,                    // 0.84: with sizeAs 'building' and no floors param: how many floors
+  does: ['home'],               // what people do here (see People)
 };
 ```
 
-**Joining parts (0.23).** A 1×1 static part can add `joins: 'stone-wall'` (a group name: lowercase letters, digits and
--). The engine then passes `ctx.joins = { px, nx, pz, nz }`: which of the four sides (toward +x, -x, +z, -z in the
-part's own frame, after its turn) touch a part of the same group. Draw toward those sides, to the edge of the cell, so
-neighbors meet. With no side, or one, draw the part as it would stand alone or as the end of a run. `ctx.joins` is
-missing in the picker and some checks, so treat it as no sides. When a neighbor comes or goes, the engine builds the
-part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`. With `joinsDiagonal: true`
-(0.59) the part is also told of the same group on its four corners (`pxpz`, `pxnz`, `nxpz`, `nxnz`), where neither
-cell between the two is of the group, so a row on a slant can join; see `guardrail@1`.
+**sizeAs (0.84).** Says which row of [the size chart](size-chart.md) the part is measured against, so the check can
+say when it is too big or too small: `person`, `child`, `car`, `small`, `motorcycle`, `van`, `bus`, `truck`, `tank`,
+`train`, `boat`, `aircraft`, `tree`, `streetlamp`, `highwayLamp`, `pole`, `trafficLight`, `bench`, `postbox`,
+`booth`, `vending`, `shelter`, `fence`, `barrier`, `guardrail` or `building`. A building's floors come from a
+`floors` param's default, else `meta.floors` (1-30), else 1. Without `sizeAs` only parts the engine knows by name are
+measured, and the check warns that it could not tell.
 
-**Gates (0.24).** A 1×1 static part can add `walkThrough: true`: people may then walk through its cell. A gate also
-says `joins` with the group of the walls it goes in, so the walls reach up to it; see `wall-gate@1` and `fence-gate@1`.
+## Coordinates
 
-### Movers (kind: 'mover')
+- The origin is the middle of the part's cells, on the ground.
+- x runs across, z runs along, y is up. With footprint `[w, d]`, x stays within ±w/2 and z within ±d/2.
+- The door or front faces +z. The engine does the rotation.
+
+## ctx (tools from the engine)
+
+- `ctx.THREE`: all of Three.js. Parts import nothing and use only this.
+- `ctx.mat(name, options)`: a palette material. Materials are shared between parts, so never change one; `.clone()` it first.
+  When a part is removed (0.41) the engine frees its geometries and the materials it made itself, clones included,
+  and leaves the shared palette materials alone.
+- `ctx.palette.colors`: the palette (`engine/palette/palette.js`).
+- `ctx.rng()`: a random number from 0 to 1. It comes from the scene seed and the part id, so the same scene always looks the same. Use it instead of `Math.random()`.
+- `ctx.cell`: size of one cell (currently 1). One cell stands for 2.5 m; see [the size chart](size-chart.md) (0.78) for how big people, vehicles and floors should be.
+
+## Signals
+
+| Signal | Values |
+|---|---|
+| `time` | 0-24 (each minute) |
+| `dayPhase` | `dawn`, `day`, `dusk`, `night` |
+| `season` | `spring`, `summer`, `autumn`, `winter` |
+| `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
+| `traffic` | `{ x, z }`, each `green`, `yellow` or `red`. z is the color for a head facing +z, x for a head facing +x |
+
+`traffic` arrives in the part's own frame: when a part is rotated 90 or 270 degrees, the engine swaps x and z.
+A crossing becomes signalized when a part listening to `traffic` is within 2 cells of its corner, and buses then obey it.
+
+`react` receives only the signals that changed, for example `{ dayPhase: 'night' }`. When the part is first placed,
+it is called once with every signal it listens to.
+To combine signals (snow on the roof in winter or while it snows), store what you receive in `obj.userData` and look at both.
+Weather strength, rain, snow, fog, sky darkness, ground color and hill height are the engine's job. A part only changes its own look.
+On a hill the engine seats the part at the ground height under the middle of its cells. If a wide base (a house) floats on
+the downhill side, the engine fills a soil footing under it. Parts do not need to know about hills.
+Hidden meshes (like roof snow with `visible = false`) still count for size and height checks.
+
+## Movers (kind: 'mover')
 
 Parts that move by themselves, like the bus, the car, the boat and the plane, add these lines to meta:
 
@@ -121,40 +195,19 @@ the spot of another portal chosen by chance, facing away from it, then choose wh
 uses a portal at a time. Scenes with fewer than two portals choose exactly as before. See `stone-portal@1`; wizards
 (`wizard@1`, job `'wizard'`) work at `wizard-tower@1`.
 
-**Pieces drawn together (0.33).** After a part is built, the engine tries every signal value it listens to and lets
-`tick` run a few seconds under each (for a person, every pose and everything it can carry). Pieces whose place, size,
-visibility, color or shape never changed are joined into one mesh per material, so the part draws with far fewer
-meshes and looks the same. Pieces that did change stay apart and keep working. A part that changes its pieces some
-other way (from a timer of its own, or from something the engine does not tell it) can keep a piece apart with
-`userData.keep = true` (also kept: the piece's children and anything inside a `userData.car` group), or stay out
-of joining altogether with `merge: false` in meta. Parts that listen to `traffic` are left as they are.
-Since 0.34 the engine also looks inside each group: pieces that keep the same place and look relative to a group
-(the boards of a turning sail, the parts of a swinging leg) are joined inside that group and move with it. A part
-needs nothing new for this. It helps to give pieces that move together their own group, and to give pieces of the
-same material the same shadow settings, since pieces that cast shadows differently cannot be joined.
+## More kinds of part
 
-Several colors in one mesh (0.35): a part can draw pieces of different colors as one mesh by giving the mesh one
-material made with `mat('#ffffff', { vertexColors: true })` and a `color` attribute with a color for each corner
-(`new THREE.Color(hex)` gives the same color the material would). `person-basic@2` and `child@2` do this for each
-piece that moves (the body with its head and hair, each thigh, each shin with its shoe, each arm with its hand), so a
-person draws in 7 meshes and looks exactly as `@1` did.
+**Joining parts (0.23).** A 1×1 static part can add `joins: 'stone-wall'` (a group name: lowercase letters, digits and
+-). The engine then passes `ctx.joins = { px, nx, pz, nz }`: which of the four sides (toward +x, -x, +z, -z in the
+part's own frame, after its turn) touch a part of the same group. Draw toward those sides, to the edge of the cell, so
+neighbors meet. With no side, or one, draw the part as it would stand alone or as the end of a run. `ctx.joins` is
+missing in the picker and some checks, so treat it as no sides. When a neighbor comes or goes, the engine builds the
+part again; joining parts are always drawn one by one. See `stone-wall@2` and `fence@1`. With `joinsDiagonal: true`
+(0.59) the part is also told of the same group on its four corners (`pxpz`, `pxnz`, `nxpz`, `nxnz`), where neither
+cell between the two is of the group, so a row on a slant can join; see `guardrail@1`.
 
-Colors joined into corners (0.36): the engine now does the same by itself. Pieces whose materials come from `mat()`
-and differ only in color are joined into one mesh with each piece's color in its corners, inside the group that moves
-them. A part needs nothing new for this. Materials it leaves alone: one the part changes in place (its color, glow or
-opacity), a see-through or glowing one, one with a picture or one not made by `mat()`. Painting a joined piece
-changes the colors in its corners, so `paintSlots` and Paint work as before.
-
-Copies drawn together (0.37): the engine builds each copy once, and copies that come out exactly the same (the same
-pieces, places, colors, materials and `userData`) are drawn together from the build of one of them. A part that does
-not use `ctx.rng` comes out the same for every copy with the same settings and is drawn together from two copies on,
-with nothing new to do. A part that wants every copy to look different keeps that in what `build` makes (pick from
-`ctx.rng` there); `react` and `tick` run on the shared build, so what they change shows on every copy drawn with it.
-Since 0.38 a part that uses `ctx.rng` and comes 32 times or more is shown from look-alikes for the first pictures of a
-big scene and then takes its exact shape; nothing changes for the part. Since 0.39 copies drawn together that are far
-from the camera are drawn from a rough copy of their shape, and parts too small to see or off screen are left out of
-the picture while `tick` and `react` keep running; nothing changes for the part either. Since 0.40 far copies throw no
-shadow and middle-distance copies throw theirs from the rough copy; a part's `castShadow` choices are still kept up close.
+**Gates (0.24).** A 1×1 static part can add `walkThrough: true`: people may then walk through its cell. A gate also
+says `joins` with the group of the walls it goes in, so the walls reach up to it; see `wall-gate@1` and `fence-gate@1`.
 
 **Trains and stations (0.31).** A train is a mover with `travel: 'rail'`, footprint `[1, length]` with length 2 to 12.
 To bend through corners car by car, give each car its own child group with `userData.car = true` and
@@ -191,42 +244,45 @@ over water gets a bridge by itself, short on piers or, over 6 cells or more, lon
 hill rises about 2 cells or more over the road, unless `tunnel: false` is given. New refusals: `onWater` (ends in
 the water, or too much water) and `spanCrossing` (a road or rail would cross on a bridge or in a tunnel).
 
-## ctx (tools from the engine)
+## How the engine draws a part (nothing to do)
 
-- `ctx.THREE`: all of Three.js. Parts import nothing and use only this.
-- `ctx.mat(name, options)`: a palette material. Materials are shared between parts, so never change one; `.clone()` it first.
-  When a part is removed (0.41) the engine frees its geometries and the materials it made itself, clones included,
-  and leaves the shared palette materials alone.
-- `ctx.palette.colors`: the palette (`engine/palette/palette.js`).
-- `ctx.rng()`: a random number from 0 to 1. It comes from the scene seed and the part id, so the same scene always looks the same. Use it instead of `Math.random()`.
-- `ctx.cell`: size of one cell (currently 1). One cell stands for 2.5 m; see [the size chart](size-chart.md) (0.78) for how big people, vehicles and floors should be.
+The engine draws many parts at once in ways a part does not need to know about. These paragraphs say what it does,
+and the few things a part can do to help or to opt out.
 
-## Coordinates
+**Pieces drawn together (0.33).** After a part is built, the engine tries every signal value it listens to and lets
+`tick` run a few seconds under each (for a person, every pose and everything it can carry). Pieces whose place, size,
+visibility, color or shape never changed are joined into one mesh per material, so the part draws with far fewer
+meshes and looks the same. Pieces that did change stay apart and keep working. A part that changes its pieces some
+other way (from a timer of its own, or from something the engine does not tell it) can keep a piece apart with
+`userData.keep = true` (also kept: the piece's children and anything inside a `userData.car` group), or stay out
+of joining altogether with `merge: false` in meta. Parts that listen to `traffic` are left as they are.
+Since 0.34 the engine also looks inside each group: pieces that keep the same place and look relative to a group
+(the boards of a turning sail, the parts of a swinging leg) are joined inside that group and move with it. A part
+needs nothing new for this. It helps to give pieces that move together their own group, and to give pieces of the
+same material the same shadow settings, since pieces that cast shadows differently cannot be joined.
 
-- The origin is the middle of the part's cells, on the ground.
-- x runs across, z runs along, y is up. With footprint `[w, d]`, x stays within ±w/2 and z within ±d/2.
-- The door or front faces +z. The engine does the rotation.
+Several colors in one mesh (0.35): a part can draw pieces of different colors as one mesh by giving the mesh one
+material made with `mat('#ffffff', { vertexColors: true })` and a `color` attribute with a color for each corner
+(`new THREE.Color(hex)` gives the same color the material would). `person-basic@2` and `child@2` do this for each
+piece that moves (the body with its head and hair, each thigh, each shin with its shoe, each arm with its hand), so a
+person draws in 7 meshes and looks exactly as `@1` did.
 
-## Signals
+Colors joined into corners (0.36): the engine now does the same by itself. Pieces whose materials come from `mat()`
+and differ only in color are joined into one mesh with each piece's color in its corners, inside the group that moves
+them. A part needs nothing new for this. Materials it leaves alone: one the part changes in place (its color, glow or
+opacity), a see-through or glowing one, one with a picture or one not made by `mat()`. Painting a joined piece
+changes the colors in its corners, so `paintSlots` and Paint work as before.
 
-| Signal | Values |
-|---|---|
-| `time` | 0-24 (each minute) |
-| `dayPhase` | `dawn`, `day`, `dusk`, `night` |
-| `season` | `spring`, `summer`, `autumn`, `winter` |
-| `weather` | `clear`, `cloudy`, `rain`, `snow`, `fog` |
-| `traffic` | `{ x, z }`, each `green`, `yellow` or `red`. z is the color for a head facing +z, x for a head facing +x |
-
-`traffic` arrives in the part's own frame: when a part is rotated 90 or 270 degrees, the engine swaps x and z.
-A crossing becomes signalized when a part listening to `traffic` is within 2 cells of its corner, and buses then obey it.
-
-`react` receives only the signals that changed, for example `{ dayPhase: 'night' }`. When the part is first placed,
-it is called once with every signal it listens to.
-To combine signals (snow on the roof in winter or while it snows), store what you receive in `obj.userData` and look at both.
-Weather strength, rain, snow, fog, sky darkness, ground color and hill height are the engine's job. A part only changes its own look.
-On a hill the engine seats the part at the ground height under the middle of its cells. If a wide base (a house) floats on
-the downhill side, the engine fills a soil footing under it. Parts do not need to know about hills.
-Hidden meshes (like roof snow with `visible = false`) still count for size and height checks.
+Copies drawn together (0.37): the engine builds each copy once, and copies that come out exactly the same (the same
+pieces, places, colors, materials and `userData`) are drawn together from the build of one of them. A part that does
+not use `ctx.rng` comes out the same for every copy with the same settings and is drawn together from two copies on,
+with nothing new to do. A part that wants every copy to look different keeps that in what `build` makes (pick from
+`ctx.rng` there); `react` and `tick` run on the shared build, so what they change shows on every copy drawn with it.
+Since 0.38 a part that uses `ctx.rng` and comes 32 times or more is shown from look-alikes for the first pictures of a
+big scene and then takes its exact shape; nothing changes for the part. Since 0.39 copies drawn together that are far
+from the camera are drawn from a rough copy of their shape, and parts too small to see or off screen are left out of
+the picture while `tick` and `react` keep running; nothing changes for the part either. Since 0.40 far copies throw no
+shadow and middle-distance copies throw theirs from the rough copy; a part's `castShadow` choices are still kept up close.
 
 **Many copies.** When a scene holds 32 or more copies of a part with the same settings, the engine builds six variants
 of it (six calls to `build` with their own `ctx.rng`) and draws every copy from one of them. `react` and `tick` are
@@ -250,6 +306,11 @@ variant. Adding or removing meshes after `build` does not show. Movers, parts wi
 
 A part that fails, or throws while running, becomes a gray box and the scene keeps running.
 
+A part that passes is also measured for the warnings in "Should" above (0.84). Since 0.84 a failed check names every
+problem of the first build that fails (each side it goes past and by how much, each floating piece with where it is
+and how far above what is under it) and gives a line on how to fix it; the page shows the same line under a failed
+check.
+
 ## Running the check
 
 ```
@@ -257,6 +318,9 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 ```
 
 The result is printed and saved as `report.json` next to the part.
+
+The printout ends with PASS, PASS with warnings, or FAIL. `report.json` also holds `warnings` and `facts` (pieces,
+triangles, colors, measured size and kind) since 0.84.
 
 ## Versions and frozen parts
 
