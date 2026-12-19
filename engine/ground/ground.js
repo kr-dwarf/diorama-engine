@@ -45,10 +45,22 @@ export function createGround(THREE, g, rng, palette) {
   const kinds = baseKinds;
   // Per-cell color jitter (hue, saturation, lightness) is fixed once; a season change only swaps base colors and repaints.
   // The random numbers are kept (0.41), so new roads can set their cells' jitter without building the ground again.
-  // A ground bigger than 400 x 400 keeps them in single precision (0.66), half the memory; the draws are the same.
-  const draws = w * d > 400 * 400 ? new Float32Array(w * d * 3) : new Float64Array(w * d * 3);
-  for (let i = 0; i < w * d * 3; i++) draws[i] = rng();
-  const jit = new Float32Array(w * d * 3);
+  // A ground bigger than 400 x 400 (0.89) keeps none of this: its jitter is worked out from the cell's number when
+  // needed, and its colors are kept in bytes, not floats. That is about 230 MB less on a 2000 x 2000 ground; the
+  // colors differ by less than a byte step, and the jitter pattern is another one than before.
+  const big = w * d > 400 * 400;
+  const draws = big ? null : new Float64Array(w * d * 3);
+  if (!big) for (let i = 0; i < w * d * 3; i++) draws[i] = rng();
+  const salt = big ? Math.floor(rng() * 4294967296) >>> 0 : 0;
+  const draw = n => { let x = (n ^ salt) >>> 0; x = Math.imul(x ^ (x >>> 16), 0x7feb352d); x = Math.imul(x ^ (x >>> 15), 0x846ca68b); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
+  const jit = big ? null : new Float32Array(w * d * 3);
+  const J = [0, 0, 0];
+  function jitAt(i) {
+    if (!big) { J[0] = jit[i * 3]; J[1] = jit[i * 3 + 1]; J[2] = jit[i * 3 + 2]; return J; }
+    const j = baseKinds[i] === 'grass' ? 0.06 : baseKinds[i] === 'road' ? 0.012 : 0.03;
+    J[0] = (draw(i * 3) - 0.5) * 0.015; J[1] = (draw(i * 3 + 1) - 0.5) * j; J[2] = (draw(i * 3 + 2) - 0.5) * j;
+    return J;
+  }
   function layBase(roads, hidden = null) {
     baseKinds.fill('grass');
     for (const t of g.tiles || []) {
@@ -57,7 +69,7 @@ export function createGround(THREE, g, rng, palette) {
     }
     // Roads paint over tile kinds, except where a tunnel runs under the hill (0.59: hidden(x, z) says where)
     for (const r of roads || []) for (const [x, z] of roadCells({ ...r, axis: roadAxis(r) }, w, d)) if (!(hidden && hidden(x, z))) baseKinds[z * w + x] = 'road';
-    for (let i = 0; i < w * d; i++) {
+    if (!big) for (let i = 0; i < w * d; i++) {
       const j = kinds[i] === 'grass' ? 0.06 : kinds[i] === 'road' ? 0.012 : 0.03;
       jit[i * 3] = (draws[i * 3] - 0.5) * 0.015; jit[i * 3 + 1] = (draws[i * 3 + 1] - 0.5) * j; jit[i * 3 + 2] = (draws[i * 3 + 2] - 0.5) * j;
     }
@@ -70,23 +82,27 @@ export function createGround(THREE, g, rng, palette) {
     for (const k of KINDS) seasonBase[season][k] = new THREE.Color(cols[k] || palette.colors[k] || palette.colors.grass);
   }
   const c = new THREE.Color();
+  // On a big ground (0.89) colors are bytes, 0 to 255 for 0 to 1
+  const S = big ? 255 : 1;
+  const keep = v => big ? Math.round(v * 255) : v;
   function cellColors(season) {
-    const out = new Float32Array(w * d * 3);
+    const out = big ? new Uint8Array(w * d * 3) : new Float32Array(w * d * 3);
     const base = seasonBase[season] || seasonBase.summer;
     for (let i = 0; i < w * d; i++) {
-      c.copy(base[shownKinds[i]]).offsetHSL(jit[i * 3], jit[i * 3 + 1], jit[i * 3 + 2]);
-      out[i * 3] = c.r; out[i * 3 + 1] = c.g; out[i * 3 + 2] = c.b;
+      const jj = jitAt(i);
+      c.copy(base[shownKinds[i]]).offsetHSL(jj[0], jj[1], jj[2]);
+      out[i * 3] = keep(c.r); out[i * 3 + 1] = keep(c.g); out[i * 3 + 2] = keep(c.b);
     }
     return out;
   }
   // Cell colors: texel (x, z) is cell (x, z), in the same linear values vertex colors had before 0.41
-  const colors = new Float32Array(w * d * 4);
-  const cellTex = new THREE.DataTexture(colors, w, d, THREE.RGBAFormat, THREE.FloatType);
+  const colors = big ? new Uint8Array(w * d * 4) : new Float32Array(w * d * 4);
+  const cellTex = new THREE.DataTexture(colors, w, d, THREE.RGBAFormat, big ? THREE.UnsignedByteType : THREE.FloatType);
   cellTex.magFilter = cellTex.minFilter = THREE.NearestFilter;
   cellTex.generateMipmaps = false;
   cellTex.colorSpace = THREE.NoColorSpace;
   function paint(cells) {
-    for (let i = 0, k = 0; i < w * d; i++, k += 4) { colors[k] = cells[i * 3]; colors[k + 1] = cells[i * 3 + 1]; colors[k + 2] = cells[i * 3 + 2]; colors[k + 3] = 1; }
+    for (let i = 0, k = 0; i < w * d; i++, k += 4) { colors[k] = cells[i * 3]; colors[k + 1] = cells[i * 3 + 1]; colors[k + 2] = cells[i * 3 + 2]; colors[k + 3] = S; }
     cellTex.needsUpdate = true;
   }
   let season = 'summer';
@@ -98,9 +114,11 @@ export function createGround(THREE, g, rng, palette) {
     if (blend < 1 || shown !== to) { shown = to = from = cellColors(season); blend = 1; paint(shown); return; }
     const base = seasonBase[season] || seasonBase.summer;
     each(i => {
-      c.copy(base[shownKinds[i]]).offsetHSL(jit[i * 3], jit[i * 3 + 1], jit[i * 3 + 2]);
-      shown[i * 3] = c.r; shown[i * 3 + 1] = c.g; shown[i * 3 + 2] = c.b;
-      colors[i * 4] = c.r; colors[i * 4 + 1] = c.g; colors[i * 4 + 2] = c.b; colors[i * 4 + 3] = 1;
+      const jj = jitAt(i);
+      c.copy(base[shownKinds[i]]).offsetHSL(jj[0], jj[1], jj[2]);
+      const r = keep(c.r), gg = keep(c.g), bb = keep(c.b);
+      shown[i * 3] = r; shown[i * 3 + 1] = gg; shown[i * 3 + 2] = bb;
+      colors[i * 4] = r; colors[i * 4 + 1] = gg; colors[i * 4 + 2] = bb; colors[i * 4 + 3] = S;
     });
     cellTex.needsUpdate = true;
   }
@@ -516,7 +534,7 @@ export function createGround(THREE, g, rng, palette) {
       sinceRepaint = 0;
       const u = blend * blend * (3 - 2 * blend);
       // One pass that mixes each cell and writes its six corners, into buffers made once (0.28: big grounds)
-      if (!mixed) mixed = new Float32Array(from.length);
+      if (!mixed) mixed = big ? new Uint8Array(from.length) : new Float32Array(from.length);
       for (let i = 0, k = 0; i < w * d; i++, k += 4) {
         const j = i * 3;
         const r = from[j] + (to[j] - from[j]) * u, gg = from[j + 1] + (to[j + 1] - from[j + 1]) * u, bb = from[j + 2] + (to[j + 2] - from[j + 2]) * u;
@@ -617,7 +635,7 @@ export function createGround(THREE, g, rng, palette) {
       gridTex.dispose(); cellTex.dispose();
     },
     // A cell's color as drawn (linear r, g, b), for checks
-    cellColor(x, z) { const k = (z * w + x) * 4; return [colors[k], colors[k + 1], colors[k + 2]]; },
+    cellColor(x, z) { const k = (z * w + x) * 4; return [colors[k] / S, colors[k + 1] / S, colors[k + 2] / S]; },
   };
 }
 

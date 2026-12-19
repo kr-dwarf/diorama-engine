@@ -611,6 +611,14 @@ A short tour of what changed for someone using the page. The full list is in `CH
   the bus lines (purple). Open a person's card to see only their lines stand out.
 - Things that happen show a short note at the top; tap it to go there.
 
+### Lighter drawing (0.89)
+
+- Parts that stand still are joined per area into fewer meshes, and small low parts and people cast no shadow, so the
+  graphics card has less to draw. Nothing changes in how you place or edit parts.
+- Turn on **Speed** beside **Light mode** to see pictures a second, draw calls, triangles and memory at the top right.
+- On a screen that stays slow, shadows get smaller and then go, with a note when it happens.
+- Examples open from one file with all their parts.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests

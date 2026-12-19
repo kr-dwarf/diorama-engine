@@ -358,6 +358,22 @@ export async function loadPart(THREE, ref, url, makeCtx) {
   return checkAndRun(THREE, ref, src, () => import(url), makeCtx, man, report);
 }
 
+// 0.89: a part that came in an example's bundle (bundles/<name>.parts.json), so the example needs one download
+// instead of one per part. Only a released part is taken this way: its code must match the SHA-256 in
+// parts/manifests.json exactly, and it then gets the same checks as the file. Anything else (no manifest, a changed
+// part, a page that does not allow code from a data: address) answers null, and the part file is read as before.
+export async function loadPartBundled(THREE, ref, src, url, makeCtx) {
+  if (typeof src !== 'string' || !src || src.length > 400000) return null;
+  const sha = await sha256Hex(src);
+  let man = null;
+  try { man = await combinedManifest(url, ref); } catch { man = null; }
+  if (!man || !man.sha256 || man.sha256 !== sha) return null;
+  const report = { ref, ok: false, checks: [], sha256: sha, bundled: true };
+  const r = await checkAndRun(THREE, ref, src, () => import('data:text/javascript;charset=utf-8,' + encodeURIComponent(src)), makeCtx, man, report);
+  if (!r.ok && r.report.checks.some(c => c.id === 'load' && !c.ok)) return null;
+  return r;
+}
+
 // 0.62: parts/manifests.json holds every released part's manifest in one file ({ manifest: 1, parts: { ref: {...} } }),
 // written by tools/freeze-parts.mjs. A host that can only serve so many files (the preview) then needs no
 // manifest.json per part. It is read once per place (and per fetch, so a test's stand-in fetch gets its own copy).

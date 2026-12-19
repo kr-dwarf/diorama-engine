@@ -81,6 +81,9 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   // still[i]: the first group in the mesh's chain it never moved, hid or showed against (0 is the scope itself);
   // a mesh whose material, shape or parent changed, or that moved against its own parent, is live everywhere
   const live = new Set();
+  // 0.89: a mesh that only swaps its material (snow on a roof in winter, a wet look in the rain) but never moves or
+  // hides is live here too, but may be drawn with other parts' pieces by area (areas.js rebuilds when it swaps)
+  const swapped = new Set();
   const still = meshes.map(() => 0);
   const compare = () => {
     for (const [m, l] of looks) if (!changedMats.has(m) && !sameLook(m, l)) changedMats.add(m);
@@ -88,7 +91,8 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     for (let i = 0; i < meshes.length; i++) {
       if (live.has(i)) continue;
       const a = base[i], b = now[i];
-      if (a.mat !== b.mat || a.geo !== b.geo || a.parent !== b.parent) { live.add(i); continue; }
+      if (a.geo !== b.geo || a.parent !== b.parent) { live.add(i); continue; }
+      if (a.mat !== b.mat) swapped.add(i);
       let j = still[i];
       while (j < chains[i].length) {
         const x = a.at[j], y = b.at[j];
@@ -126,6 +130,8 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     return { merged: 0, before, after: before }; // a part that fails while being tried is left as it is
   }
   putBack();
+  const swapOnly = new Set();
+  for (const i of swapped) if (!live.has(i)) { swapOnly.add(i); live.add(i); }
   if (typeof mod.react === 'function' && listens.length) { try { mod.react(root, { ...state }); if (repaint) repaint(); } catch (e) { /* as before */ } }
   // A mesh added or taken away by react or tick means the part rebuilds itself: leave it alone
   let count = 0;
@@ -134,8 +140,14 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
 
   const groups = new Map();
   const bakeGroups = new Set();
+  const plain = m => !m.children.length && !m.isInstancedMesh && !m.isSkinnedMesh && !Array.isArray(m.material) && m.onBeforeRender === THREE.Mesh.prototype.onBeforeRender &&
+    !(m.userData && (m.userData.keep || m.userData.car || m.userData.noMerge)) && m.geometry && m.geometry.isBufferGeometry && m.geometry.attributes.position && !m.geometry.morphAttributes.position &&
+    m.geometry.drawRange.start === 0 && m.geometry.drawRange.count === Infinity;
   meshes.forEach((m, i) => {
-    if (live.has(i)) return;
+    if (live.has(i)) {
+      if (swapOnly.has(i) && scope === root && still[i] === 0 && base[i].at[0].vis && plain(m)) m.userData.areaOk = true;
+      return;
+    }
     const j = still[i], anchor = chains[i][j];
     if (!base[i].at[j].vis || (anchor !== scope && anchor.isMesh)) return;
     if (m.children.length || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material)) return;
@@ -156,8 +168,10 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
   });
   let merged = 0;
   const done = [];
+  // Pieces fixed to the part itself (not to a group that moves) may also be drawn with other parts' pieces (0.89)
+  const fixed = list => scope === root && list.every(({ anchor }) => anchor === root);
   for (const list of groups.values()) {
-    if (list.length < MIN_GROUP) continue;
+    if (list.length < MIN_GROUP) { if (fixed(list)) meshes[list[0].i].userData.areaOk = true; continue; }
     const first = meshes[list[0].i];
     const mats = new Set(list.map(({ i }) => meshes[i].material));
     let material = first.material, geo;
@@ -180,6 +194,7 @@ export function mergeStill(THREE, root, { mod, state = {}, repaint, scope = root
     one.renderOrder = first.renderOrder;
     one.frustumCulled = first.frustumCulled;
     one.userData.merged = list.length;
+    if (fixed(list)) one.userData.areaOk = true;
     for (const { i } of list) { meshes[i].parent.remove(meshes[i]); done.push(meshes[i]); }
     list[0].anchor.add(one);
     merged += list.length;
@@ -269,7 +284,7 @@ function cornerColored(THREE, mesh) {
 }
 
 // One geometry from several, each moved by its matrix (in the part's own frame)
-function joinGeometries(THREE, items) {
+export function joinGeometries(THREE, items) {
   const names = Object.keys(items[0].geo.attributes);
   const indexed = !!items[0].geo.index;
   let verts = 0, idx = 0;

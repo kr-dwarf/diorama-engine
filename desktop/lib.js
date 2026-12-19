@@ -9,7 +9,7 @@ const HOST = 'app';
 const START_URL = `${SCHEME}://${HOST}/index.html`;
 
 // What the engine needs to run, as folders and files next to index.html (tests check this list).
-const APP_FILES = ['index.html', 'app', 'engine', 'parts', 'packs', 'sets', 'scenes', 'vendor', 'prompts', 'LICENSE'];
+const APP_FILES = ['index.html', 'app', 'engine', 'parts', 'packs', 'sets', 'scenes', 'bundles', 'vendor', 'prompts', 'LICENSE'];
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',

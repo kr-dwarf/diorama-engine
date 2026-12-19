@@ -252,4 +252,6 @@ node tools/check-part.mjs parts/house-basic@1/part.js
 
 `node tools/freeze-parts.mjs`는 공개된 부품 옆에 `manifest.json`도 쓴다. `meta`에서 읽은 `sha256`, `kind`, `footprint`, `maxHeight`, `travel`, `speed`, `age`, `draft`, `joins`, `joinsDiagonal`, `walkThrough`, `shore`, `budget`, `listens`, `does`, `params`가 들어 있어서, 도구나 AI가 부품을 돌리지 않고도 읽을 수 있다. 검사기는 불러오기 전에 이것을 본다. 파일의 sha256이 다르면 부품 코드가 한 줄도 돌기 전에 실패하고, `meta`가 달라졌으면 `manifest` 검사가 실패한다. `node tools/freeze-parts.mjs --check`는 고정되지 않은 부품과, 없거나 낡은 매니페스트를 찾는다. 0.62부터는 모든 매니페스트를 한 파일에 모은 `parts/manifests.json`도 쓴다. 엔진은 이 파일을 한 번 읽고, 여기에 없는 부품만 제 `manifest.json`을 읽는다. 그래서 파일 수에 한도가 있는 곳에서는 부품마다의 매니페스트를 빼도 된다.
 
+0.89부터 `node tools/bundle-parts.mjs`(`freeze-parts.mjs` 다음에 돌린다)는 부품이 15개 이상인 예제마다 `bundles/<이름>.parts.json`을 쓴다. 그 예제가 쓰는 공개 부품 코드를 한 파일에 모은 것이다. 엔진은 코드가 매니페스트의 `sha256`과 똑같을 때만 묶음에서 부품을 가져온다. 고친 부품은 다시 고정하고 묶음을 새로 쓰기 전까지 제 파일에서 읽는다.
+
 장면은 `pins`(부품마다 sha256)를 저장한다. 파일이 고정값과 다른 부품은 `pin` 검사에 실패해 회색 상자가 된다.

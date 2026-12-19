@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.89.0 — lighter drawing
+
+- **Still parts joined per area:** parts that never move (or only change color with the season and weather) are
+  joined, per 16 x 16 cell area and per material, into one mesh each (`engine/core/areas.js`). An edit, a repaint or
+  a part that starts to move takes its piece out and the area is joined again. Not on a big ground, where the parts
+  are drawn in batches already. `setAreas(false)` or `{ areas: false }` turns it off; `areasState()` says what is
+  joined. Exact copies of a part are batched from two copies, as before.
+- **Fewer shadows:** small low parts (no higher than 0.5 and on one or two cells: a bench, a planter, a sign) and
+  people cast no shadow; they still receive them. `{ smallShadows: true }` and `{ peopleShadows: true }` keep them.
+- Measured on the whole view without leaving anything out: the theme city went from 928 to 830 draw calls and from
+  461 to 336 shadow draw calls, the small town from 400 to 368 and 154 to 123, the medieval village from 335 to 269
+  and 136 to 93.
+- **Speed box:** a **Speed** box beside **Light mode** shows pictures a second, the time of a picture, draw calls,
+  triangles, memory (where the browser tells it), parts and the shadow step. `perfStats()` gives the same numbers.
+- **Quality steps:** when pictures stay slower than 22 ms after the sharpness has come down as far as it goes, the
+  engine draws shadows on a smaller map (step 1), then turns them off (step 2), and says so (`'quality'` on the bus;
+  the page shows a note). `setQuality(0)` brings everything back; `{ autoQuality: false }` turns the steps off.
+- **Parts in one file:** each example with 15 parts or more has `bundles/<name>.parts.json`, the code of every
+  released part it uses, written by `tools/bundle-parts.mjs` (`--check` in the tests). Opening the example reads that
+  one file instead of one file per part (the theme city: 1 read instead of 135). A part is taken from it only when its
+  code matches `parts/manifests.json` exactly and then gets the same checks; anything else is read from its own file.
+  `useBundle(bundle)` hands a bundle to the engine.
+- **A big ground keeps less:** a ground over 400 x 400 cells works out each cell's color jitter from the cell's number
+  instead of keeping it, keeps its colors in bytes instead of floats, and keeps the water distance only near water.
+  The big land example went from about 380 MB to about 133 MB of arrays, and its color texture from 64 MB to 16 MB.
+  The jitter pattern there is a new one; small grounds look exactly as before.
+
 ## 0.88.0 — happenings in town, bus lines and who goes where
 
 - **A child sits on the seat:** seats are set at a grown-up's hips, so a sitting child sank into a bench. A sitting

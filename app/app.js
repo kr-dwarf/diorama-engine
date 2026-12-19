@@ -1192,11 +1192,43 @@ function watchSpeed() {
 }
 $('details').onchange = e => engine.setDetails(e.target.checked);
 
+// Speed box (0.89): what drawing costs right now, updated twice a second while the box is on
+const PERF_KEY = 'diorama.perf';
+let perfTimer = 0;
+function showPerf(on) {
+  $('perfbox').hidden = !on;
+  clearInterval(perfTimer); perfTimer = 0;
+  if (!on) return;
+  const draw = () => {
+    const p = engine.perfStats(), dash = v => v == null ? '–' : v;
+    const fps = `<span${p.fps != null && p.fps < 30 ? ' class="slow"' : ''}>${dash(p.fps)}</span>`;
+    $('perfbox').innerHTML = [
+      `${t('perf.fps')} ${fps}  (${dash(p.frameMs)} ms)`,
+      `${t('perf.calls')} ${dash(p.calls)}  ${t('perf.tris')} ${p.triangles == null ? '–' : (p.triangles / 1000).toFixed(0) + 'k'}`,
+      `${t('perf.memory')} ${p.heapMB == null ? '–' : p.heapMB + ' MB'}  ${t('perf.geo')} ${dash(p.geometries)}`,
+      `${t('perf.parts')} ${p.parts}  ${t('perf.quality')} ${t('perf.q' + p.quality)}`,
+    ].join('\n');
+  };
+  draw(); perfTimer = setInterval(draw, 500);
+}
+try { $('perf').checked = localStorage.getItem(PERF_KEY) === 'on'; } catch { /* keep going */ }
+showPerf($('perf').checked);
+$('perf').onchange = e => {
+  showPerf(e.target.checked);
+  try { localStorage.setItem(PERF_KEY, e.target.checked ? 'on' : 'off'); } catch { /* keep going */ }
+};
+// When pictures stay slow even at the lowest sharpness, the engine draws smaller shadows, then none (0.89)
+engine.bus.on('quality', q => { if (q > 0) toast(t('toast.quality' + q)); });
+
 // Example scenes (scenes/<name>.scene.json)
 async function loadExample(name) {
   if (!EXAMPLES.includes(name)) name = 'demo';
+  // The example's parts in one file (0.89), when it has one; without it each part file is read as before
+  const parts = fetch(`bundles/${name}.parts.json`).then(r => r.ok ? r.json() : null).catch(() => null);
   const res = await fetch(`scenes/${name}.scene.json`);
   const scene = await res.json();
+  const bundle = await parts;
+  if (bundle) engine.useBundle(bundle);
   $('example').value = name;
   await openScene(scene);
   if (START_VIEWS[name]) engine.setView(START_VIEWS[name]);

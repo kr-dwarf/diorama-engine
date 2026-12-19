@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.88. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.89. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -523,6 +523,7 @@ into how people live and move in the world, then into sizes and the page.
 24. **0.86, bigger themes:** nine more parts for each of the five smallest themes, a set for each theme that had none, and a 64 x 48 theme city example.
 25. **0.87, festivals and friends:** festival evenings at the bandstand, friends made on the way, visits and birthdays, and a person card with Follow.
 26. **0.88, happenings and lines:** a lost child, a broken-down bus, a moving truck, theme jobs, bus lines, who goes where, and news notes.
+27. **0.89, lighter drawing:** still parts joined per area, fewer small shadows, a speed box, shadow steps on slow screens, an example's parts in one file, and a big ground that keeps far less in memory.
 
 **Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
 MP4 video, and signed installers to download.

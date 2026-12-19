@@ -38,10 +38,11 @@ import { createPartyLook } from '../systems/partylook.js';
 import { createRouteLook } from '../systems/routelook.js';
 import { LIMITS } from './scene.js';
 import { poseHeld } from '../systems/held.js';
-import { loadPart, loadPartSource, MY_PART } from '../validator/validate.js';
+import { loadPart, loadPartSource, loadPartBundled, MY_PART } from '../validator/validate.js';
 import { isBig, moverLimits, byZone, aroundZone } from './zones.js';
 import { createBatcher, batchable, shapeOf, roughShape, BATCH_FROM, BIG_BATCH_FROM, EXACT_FROM } from './batch.js';
 import { mergeStill } from './merge.js';
+import { createAreas, AREA_EXACT_FROM } from './areas.js';
 import { normalizeSet, setPoint, setSize } from './set.js';
 import { cleanColors, withColors, applyColors, paintSlots as slotsOf } from './paint.js';
 import { buildRailNetwork, railCellsOf, levelCrossings, railOverRoad, seatTrain, stepTrains, carPoses, carsOf, trainLength, trainHead, trainPoints, crossingClosed, crossingHold, stationStops, railSignals, signalStates, railWaterRuns, railBridges, trackHeight, joinNearEnds, BRIDGE_MAX } from '../rails/rails.js';
@@ -69,6 +70,7 @@ export function createEngine(canvas, opts = {}) {
   // steps this down by a quarter at a time towards one, before light mode is needed. It starts full again with
   // each scene opened and each switch of light mode.
   let sharp = fullRatio(), sharpWait = 0;
+  let quality = 0, qualityWait = 0; // quality steps (0.89), see autoQuality
   renderer.setPixelRatio(light ? 1 : sharp);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -98,6 +100,14 @@ export function createEngine(canvas, opts = {}) {
   const partsGroup = new THREE.Group();
   partsGroup.name = 'parts';
   world.add(partsGroup);
+  // Still pieces drawn by area (0.89): see areas.js
+  const areaGroup = new THREE.Group();
+  areaGroup.name = 'areas';
+  world.add(areaGroup);
+  const areas = createAreas(THREE, { group: areaGroup });
+  let areasWanted = opts.areas !== false;
+  const SMALL_SHADOW_H = 0.5;
+  const areasOn = () => areasWanted && !!ground && !isBig(ground.width, ground.depth);
   const moversGroup = new THREE.Group();
   moversGroup.name = 'movers';
   world.add(moversGroup);
@@ -171,6 +181,8 @@ export function createEngine(canvas, opts = {}) {
   // held: code that came with the loaded scene and has not been agreed to; it is kept for saving but never run.
   const sources = new Map();
   const held = new Map();
+  // Code of released parts that came in one file with an example (0.89, useBundle). Each is used once, by ensurePart.
+  const bundled = new Map();
   const notRun = (ref, detail) => ({ ok: false, report: { ref, ok: false, checks: [{ id: 'trust', label: 'Code from the scene', ok: false, detail }] } });
   async function ensurePart(ref) {
     if (!registry.has(ref)) {
@@ -182,7 +194,10 @@ export function createEngine(canvas, opts = {}) {
         else registry.set(ref, notRun(ref, 'no code for this part in this browser or in the scene'));
       } else {
         // A load the network spoiled is not kept (0.51): the next ensurePart reads the file again
-        const job = loadPart(THREE, ref, partUrl(ref), makeCtx).then(r => {
+        const inBundle = bundled.get(ref);
+        bundled.delete(ref);
+        const first = inBundle ? loadPartBundled(THREE, ref, inBundle, partUrl(ref), makeCtx).catch(() => null) : Promise.resolve(null);
+        const job = first.then(b => b || loadPart(THREE, ref, partUrl(ref), makeCtx)).then(r => {
           if (r.report && r.report.sha256) hashes.set(ref, r.report.sha256);
           if (!r.ok && r.report && r.report.retry && registry.get(ref) === job) registry.delete(ref);
           return r;
@@ -216,7 +231,7 @@ export function createEngine(canvas, opts = {}) {
   const colorsOf = entry => cleanColors(entry && entry.params && entry.params.colors);
   function repaint(inst) {
     const c = colorsOf(inst.entry);
-    if (c && inst.obj) applyColors(inst.obj, c, palette);
+    if (c && inst.obj) { applyColors(inst.obj, c, palette); if (inst.areaKey) areas.dirty(inst); }
   }
 
   function grayBox(fw, fd) {
@@ -228,6 +243,7 @@ export function createEngine(canvas, opts = {}) {
 
   function breakInstance(inst, why) {
     inst.broken = why;
+    if (inst.areaKey) areas.remove(inst);
     if (inst.isMover) { removeMover(inst.entry.id); changed(); return; }
     if (inst.obj) { partsGroup.remove(inst.holder); }
     inst.holder = placeHolder(inst, grayBox(inst.fw, inst.fd));
@@ -336,6 +352,7 @@ export function createEngine(canvas, opts = {}) {
   }
   function seatAt(inst) {
     const h = inst.holder;
+    if (inst.areaKey) areas.dirty(inst);
     if (inst.batch && batcher) batcher.markDirty();
     const cx = inst.entry.at[0] + inst.fw / 2, cz = inst.entry.at[1] + inst.fd / 2;
     let y = ground.heightAt(cx, cz);
@@ -506,6 +523,7 @@ export function createEngine(canvas, opts = {}) {
       return { ok: true, broken: true };
     }
     inst.obj = obj;
+    smallShadows(obj, mod);
     repaint(inst);
     inst.holder = placeHolder(inst, obj);
     // Send the current state once
@@ -521,6 +539,7 @@ export function createEngine(canvas, opts = {}) {
       const r = mergeStill(THREE, obj, { mod, state: st || {}, repaint: () => repaint(inst), palette });
       inst.meshes = r.after;
     }
+    if (areasOn() && !inst.broken) areas.add(inst);
     return { ok: true };
   }
 
@@ -594,6 +613,10 @@ export function createEngine(canvas, opts = {}) {
       if (seen.size >= 4 && !batcher.keys().some(k => k.startsWith(key + '#'))) { exactOff.add(key); shapesSeen.delete(key); }
       return false;
     }
+    // Drawn by area (0.89): on a ground that joins still pieces by area, a few exact copies are cheaper joined with
+    // their neighbours than drawn as a batch of their own (a batch costs a draw call for each of its pieces), so
+    // copies are drawn together only from AREA_EXACT_FROM on
+    if (areasOn() && [...instances.values()].filter(o => o !== inst && o.key === key && o.shape === shape && !o.batch && !o.broken && o.obj).length + 1 < AREA_EXACT_FROM) return false;
     try { batcher.create(bkey, mod, { seed: other.entry.id, shape, joins }); } catch (e) { batchOff.add(bkey); return false; }
     gather(bkey, o => o.key === key && o.shape === shape);
     inst.prebuilt = null;
@@ -638,6 +661,7 @@ export function createEngine(canvas, opts = {}) {
   }
   function joinBatch(inst, bkey) {
     if (!batcher.has(bkey)) return false;
+    if (inst.areaKey) areas.remove(inst);
     const v = batcher.variant(bkey, inst.entry.id);
     if (v.base === null) v.base = measureBase(v.obj);
     inst.batch = bkey;
@@ -664,6 +688,7 @@ export function createEngine(canvas, opts = {}) {
   function removeInstance(id, whole = false) {
     const inst = instances.get(id);
     if (!inst) return false;
+    if (inst.areaKey) areas.remove(inst);
     if (inst.key) { const n = (keyCounts.get(inst.key) || 1) - 1; if (n > 0) keyCounts.set(inst.key, n); else keyCounts.delete(inst.key); }
     if (inst.batch) batcher.remove(inst.batch, id);
     partsGroup.remove(inst.holder);
@@ -710,6 +735,7 @@ export function createEngine(canvas, opts = {}) {
       const ctx = makeCtx(exact ? exact.seed : `${b.entry.part}#${i}`);
       if (exact && exact.joins) ctx.joins = { ...exact.joins };
       const obj = mod.build(ctx, paramsFor(mod, b.entry.params));
+      if (obj && obj.isObject3D) smallShadows(obj, mod);
       if (opts.merge !== false && obj && obj.isObject3D) {
         const st = {};
         for (const s of mod.meta.listens || []) st[s] = bus.state[s];
@@ -1175,6 +1201,7 @@ export function createEngine(canvas, opts = {}) {
     let obj = null;
     try { obj = mod.build(makeCtx(entry.id), paramsFor(mod, entry.params)); } catch (e) { obj = null; }
     if (!obj || !obj.isObject3D) return { ok: false, code: 'buildFailed', reason: 'could not build the part' };
+    if (travel === 'foot' && !opts.peopleShadows) obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
     let cars = null;
     if (travel === 'rail') {
       // A train: its cars (from the part), its whole length, and its place on the track
@@ -1713,6 +1740,7 @@ export function createEngine(canvas, opts = {}) {
     happenings = createHappenings();
     march = createMarch();
     fireLook.clear();
+    areas.clear();
     social = createSocial(); festivalUntil = null; festKey = -1;
     partyLook.clear();
     routeLook.clear(); routeFocus = null;
@@ -2489,7 +2517,7 @@ export function createEngine(canvas, opts = {}) {
     light = !!on;
     sharp = fullRatio(); sharpWait = 0; sharpTry = null; sharpDone = false; frameN = 0;
     renderer.setPixelRatio(light ? 1 : sharp);
-    sky.setShadowMapSize(light ? 1024 : 2048);
+    sky.setShadowMapSize(light || quality >= 1 ? 1024 : 2048);
     weather.setShare(light ? 0.5 : 1);
     shadowDirty = true;
     lastView.fill(NaN);
@@ -2662,7 +2690,23 @@ export function createEngine(canvas, opts = {}) {
   // Meshes the picture would draw from where the camera is (not counting the shadow pass), the copies in them and
   // their triangles, worked out the way the renderer leaves out what is off screen (0.39).
   const costBall = new THREE.Sphere();
+  // Fewer shadows (0.89): a small low part (a bench, a planter, a sign: no higher than SMALL_SHADOW_H and on one or two
+  // cells) and a person cast no shadow, so the shadow picture is drawn from far fewer meshes. Everything still
+  // receives shadows. opts.smallShadows / opts.peopleShadows keep them as before.
+  function smallShadows(obj, mod) {
+    if (opts.smallShadows) return;
+    const m = mod && mod.meta, fp = (m && m.footprint) || [1, 1];
+    if (!m || m.kind === 'mover' || !(m.maxHeight <= SMALL_SHADOW_H) || fp[0] * fp[1] > 2) return;
+    obj.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  }
+  // Areas (0.89): rebuilt where something changed; a rebuilt square casts new shadows
+  function syncAreas(all = true) {
+    const before = areas.count();
+    areas.sync(all);
+    if (areas.count() !== before) shadowDirty = true;
+  }
   function viewCost() {
+    syncAreas();
     camera.updateMatrixWorld();
     trimM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     trimFrustum.setFromProjectionMatrix(trimM);
@@ -2715,6 +2759,25 @@ export function createEngine(canvas, opts = {}) {
     sharpTry = { from: sharp, ms };
     setSharp(Math.max(1, Math.ceil(sharp * 4 - 1) / 4));
   }
+  // Quality steps (0.89): when the pictures stay slow after the sharpness has come down as far as it goes, shadows
+  // are drawn smaller (step 1), then not at all (step 2). Looked at every three seconds; never while recording.
+  // The page is told ('quality' on the bus) so it can say so; setQuality(0) brings everything back.
+  function autoQuality(dt) {
+    if (opts.autoQuality === false || capturing || holding || refining.length || quality >= 2) { qualityWait = 0; return; }
+    if (!(light || sharpDone || sharp <= 1)) return;
+    if ((qualityWait += Math.max(0, dt)) < 3 || frameN < frameTimes.length) return;
+    qualityWait = 0;
+    if (frameMs() <= SLOW_MS) return;
+    setQuality(quality + 1);
+  }
+  function setQuality(q) {
+    quality = Math.max(0, Math.min(2, q | 0));
+    sky.setShadowMapSize(light || quality >= 1 ? 1024 : 2048);
+    if (renderer.shadowMap.enabled !== (quality < 2)) renderer.shadowMap.enabled = quality < 2;
+    shadowDirty = true; frameN = 0;
+    bus.emit('quality', quality);
+    return quality;
+  }
   function setSharp(v) {
     sharp = v; frameN = 0;
     renderer.setPixelRatio(sharp);
@@ -2734,6 +2797,7 @@ export function createEngine(canvas, opts = {}) {
     if (capturing) { requestAnimationFrame(frame); return; }
     elapsed += dt;
     autoSharp(dt);
+    autoQuality(dt);
     if (clock) {
       const alpha = holding ? 1 : stepper.advance(dt, simStep);
       let t = prof ? performance.now() : 0;
@@ -2757,6 +2821,7 @@ export function createEngine(canvas, opts = {}) {
     if (refining.length) { refine(4); if (prof) tr = lap('refine', tr); }
     trimIfMoved();
     if (prof) tr = lap('trim', tr);
+    syncAreas(false);
     batcher.sync();
     if (prof) tr = lap('batchSync', tr);
     camera.updateMatrixWorld();
@@ -3512,6 +3577,9 @@ export function createEngine(canvas, opts = {}) {
     get routes() { return routesOn; },
     focusRoutes(id = null) { routeFocus = id || null; if (routesOn) showRoutes(); return routeFocus; },
     routesState() { const d = routeData(); return { on: routesOn, focus: routeFocus, arcs: d.arcs.map(a => ({ kind: a.kind, who: a.who, from: a.from, to: a.to, own: a.own })), loops: d.loops.length, people: d.people, drawn: routeLook.count() }; },
+    // Still pieces drawn by area (0.89): on by default on grounds that are not big
+    setAreas(on) { areasWanted = !!on; areas.setOn(areasOn()); shadowDirty = true; idle.poke(); return areasWanted; },
+    areasState() { syncAreas(); return { on: areasOn(), squares: areas.squares(), meshes: areas.count(), pieces: areas.pieces() }; },
     // News (0.88): the last 30 things that happened, newest last
     notices() { return notices.map(n => ({ ...n })); },
     marchState() { return { on: march.on, leader: march.leader, files: [...march.files], marched: [...march.marched], legs: march.legs, done: march.done }; },
@@ -3571,7 +3639,30 @@ export function createEngine(canvas, opts = {}) {
     onCameraStart(fn) { controls.addEventListener('start', fn); return () => controls.removeEventListener('start', fn); },
     get recording() { return !!capturing; },
     // Light mode (0.29) and how long recent pictures took (ms, the middle of the last 60)
-    setLight, get light() { return light; }, keepViewOnGround: keepTargetOnGround,
+    setLight, get light() { return light; },
+    // Parts in one file (0.89): an example's released parts, read once instead of one file each.
+    // { bundle: 1, parts: { 'house@3': '<code>' } }; a part already loaded, a part of the page's own (my-...)
+    // or a wrong entry is left out. Gives the number taken.
+    useBundle(b) {
+      if (!b || b.bundle !== 1 || !b.parts || typeof b.parts !== 'object') return 0;
+      bundled.clear();
+      let n = 0;
+      for (const [ref, src] of Object.entries(b.parts)) {
+        if (!/^[a-z0-9-]+@\d+$/.test(ref) || MY_PART.test(ref) || registry.has(ref) || typeof src !== 'string') continue;
+        bundled.set(ref, src); n++;
+      }
+      return n;
+    },
+    // Quality steps (0.89): 0 everything, 1 smaller shadows, 2 no shadows
+    setQuality, get quality() { return quality; },
+    // What the page costs now (0.89): pictures a second, draw calls and triangles of the last picture, memory
+    perfStats() {
+      const ms = frameMs(), info = renderer.info || {}, r = info.render || {}, mem = info.memory || {};
+      const heap = typeof performance !== 'undefined' && performance.memory ? performance.memory.usedJSHeapSize : null;
+      return { fps: ms > 0 ? Math.round(1000 / ms) : null, frameMs: ms ? Math.round(ms * 10) / 10 : null, calls: r.calls ?? null, triangles: r.triangles ?? null,
+        geometries: mem.geometries ?? null, textures: mem.textures ?? null, heapMB: heap ? Math.round(heap / 1048576) : null,
+        parts: instances.size, movers: movers.size, areas: areas.count(), quality, shadows: renderer.shadowMap.enabled, shadowMap: sky.shadowMapSize, sharp: Math.round((light ? 1 : sharp) * 100) / 100 };
+    }, keepViewOnGround: keepTargetOnGround,
     frameMs,
     // The pixels drawn for each screen point now (0.69): full, or lower after slow pictures (autoSharp)
     sharpness() { return light ? 1 : sharp; },

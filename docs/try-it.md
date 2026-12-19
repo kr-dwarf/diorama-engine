@@ -36,6 +36,9 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 13. **Who goes where and news:** open the theme city, press **Who goes where** beside the clock and play the clock.
     Arcs join homes to work, school and shops, and purple lines join the bus stops. When a note shows at the top
     (a festival, a moving truck), tap it: the view goes there.
+14. **Speed:** turn on **Speed** under Ground and examples and open the theme city. A small box at the top right shows
+    pictures a second and draw calls. Note the pictures a second on your phone; it should feel at least as smooth as
+    in 0.88, and the example should open a little sooner.
 
 ## On a computer
 

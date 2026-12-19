@@ -74,7 +74,7 @@ export function shoreField(terrain, width, depth) {
 export function waterField(terrain, width, depth) {
   const cells = terrain && terrain.water;
   if (!cells || !cells.length) return null;
-  const wet = new Uint8Array(width * depth);
+  let wet = new Uint8Array(width * depth);
   for (const [x, z] of cells) wet[z * width + x] = 1;
   const isWet = (x, z) => x >= 0 && z >= 0 && x < width && z < depth && wet[z * width + x] === 1;
   // distance from point (px, pz) to the square of cell (x, z)
@@ -86,7 +86,16 @@ export function waterField(terrain, width, depth) {
   // Every sample starts R away; only the samples in near cells are worked out (0.68: a 2000 x 2000 ground has
   // sixteen million samples, nearly all far from water). Sample (i, j) lies in cell (i / 2, j / 2), the last row and
   // column of samples in the last cell.
-  const field = new Float32Array(sw * sd).fill(R);
+  // 0.89: the samples are kept in tiles of 64 x 64, and only tiles near water are kept at all; a tile that is not
+  // kept reads R everywhere. A 2000 x 2000 ground with a few ponds needs a few MB instead of 64 MB.
+  const T = 64, tw = Math.ceil(sw / T), tiles = new Map();
+  const put = (i, j, v) => {
+    const k = (j >> 6) * tw + (i >> 6);
+    let t = tiles.get(k);
+    if (!t) tiles.set(k, t = new Float32Array(T * T).fill(R));
+    t[(j & 63) * T + (i & 63)] = v;
+  };
+  const at = (i, j) => { const t = tiles.get((j >> 6) * tw + (i >> 6)); return t ? t[(j & 63) * T + (i & 63)] : R; };
   for (let cz = 0; cz < depth; cz++) for (let cx = 0; cx < width; cx++) {
     if (!near[cz * width + cx]) continue;
     const jEnd = cz === depth - 1 ? 2 * cz + 2 : 2 * cz + 1, iEnd = cx === width - 1 ? 2 * cx + 2 : 2 * cx + 1;
@@ -101,12 +110,13 @@ export function waterField(terrain, width, depth) {
       if (inside === isWet(x, z)) continue;
       best = Math.min(best, toCell(px, pz, x, z));
     }
-    field[j * sw + i] = inside ? -best : best;
+    put(i, j, inside ? -best : best);
   }
+  wet = null;
   return (x, z) => {
     const fx = Math.min(sw - 1.001, Math.max(0, x * 2)), fz = Math.min(sd - 1.001, Math.max(0, z * 2));
     const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
-    const a = field[j * sw + i], b = field[j * sw + i + 1], c = field[(j + 1) * sw + i], e = field[(j + 1) * sw + i + 1];
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), e = at(i + 1, j + 1);
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v;
   };
 }

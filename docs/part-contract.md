@@ -362,4 +362,9 @@ parts that are not frozen and manifests that are missing or stale. Since 0.62 it
 every manifest in one file; the engine reads that file once and uses a part's own `manifest.json` only for a part not
 in it, so a host that can serve only so many files can leave the per-part manifests out.
 
+Since 0.89, `node tools/bundle-parts.mjs` (run after `freeze-parts.mjs`) writes `bundles/<name>.parts.json` for each
+example with 15 parts or more: the code of its released parts in one file. The engine takes a part from a bundle only
+when the code matches its manifest's `sha256`; a part you change is read from its own file until you freeze it and
+write the bundles again.
+
 Scenes save `pins` (each part's sha256). A part whose file differs from its pin fails the `pin` check and becomes a gray box.
