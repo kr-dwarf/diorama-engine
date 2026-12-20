@@ -86,7 +86,6 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     for (const m of mine) await engine.addSource(m.ref, m.src);
   }
 
-  const pack = () => packs.find(p => p.name === packName);
   const lang = () => i18n.lang;
   const setOf = ref => setList.find(x => x.name === setName(ref));
   function name(ref) {
@@ -181,8 +180,11 @@ export function createPartsUI({ engine, i18n, toast, $, fixed, onPick, thumbs = 
     for (const ref of list) parts.appendChild(card(ref));
     const none = $('part-none');
     none.hidden = !(query && !list.length);
-    const p = pack();
-    $('pack-about').textContent = query ? t('find.count', list.length) : packName === MINE ? (mine.length ? t('pack.mineAbout') : t('my.empty')) : packName === RECENT ? t('pack.recentAbout') : packName === SETS ? (setOf(current) ? `${t('pack.setsAbout')} ${setOf(current).about[lang()]}` : t('pack.setsAbout')) : (p ? p.about[lang()] : '');
+    // 0.93: no pack, set or tab description any more. The line shows only how many parts a search found,
+    // or how to start when My parts is empty, and hides itself otherwise.
+    const about = $('pack-about');
+    about.textContent = query ? t('find.count', list.length) : packName === MINE && !mine.length ? t('my.empty') : '';
+    about.hidden = !about.textContent;
     $('my-del').hidden = !(MY_PART.test(current || '') && mine.some(m => m.ref === current));
     const style = $('my-style');
     const keep = style.value;

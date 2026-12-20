@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.92. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.93. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -531,6 +531,7 @@ into how people live and move in the world, then into sizes and the page.
 28. **0.90, bigger examples:** five theme examples and the small town at 64 x 48, the theme city at 128 x 96, and a new 192 x 128 big city, all on bus lines.
 29. **0.91, phone fixes:** the clock row's buttons each on their own line, and no part list under Ground and examples.
 30. **0.92, computer panel and camera:** the tools get the panel, a wider panel, a straight wheel zoom, a softer edge, a view that stops when you let go, and zoom limits that slow down.
+31. **0.93, no pack description:** the line that described the chosen pack is gone from the part box, nothing spills out of the part box on a short panel, no sideways scrollbar under the panel, and One / In a row on one line each.
 
 **Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
 MP4 video, and signed installers to download.

@@ -45,7 +45,7 @@ test('the tool box is no longer held to 55% of the screen, and the part cards fi
   assert.doesNotMatch(css, /max-height: 55vh/);
   const block = desktop092();
   assert.match(block, /#panel\[data-mode="place"\] > #opts \{ display: flex; flex-direction: column; \}/);
-  assert.match(block, /#panel\[data-mode="place"\] #picker:not\(\[hidden\]\) \{ flex: 1 1 auto; min-height: 0; \}/);
+  assert.match(block, /#panel\[data-mode="place"\] #picker:not\(\[hidden\]\) \{ flex: 1 1 auto; min-height: 0;/);
   assert.match(block, /#picker > \.cards \{ flex: 1 1 auto; min-height: 150px; max-height: none; \}/);
   // The picker is only made a flex box while it shows, so [hidden] still hides it
   assert.doesNotMatch(block, /#picker \{/);

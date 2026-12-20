@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.93.0 — no pack description
+
+From a try of 0.92 on a computer: with Place, the long text that described the chosen pack (for Town today, every
+part and every worker in it) was drawn over the part cards, and the One / In a row buttons sat on top of it. Two
+smaller things from the same picture are fixed too.
+
+- **No pack description:** the line under the part box no longer describes the chosen pack, set, Recent or My
+  parts, on a computer or a phone. It shows only how many parts a search found, or how to start while My parts is
+  empty, and is hidden otherwise. **+ Make a part with AI** stays. The packs keep their `about` text in `pack.json`;
+  the page just does not show it.
+- **Nothing spills out of the part box:** on a computer the part box could get shorter than the cards (150 px at
+  least) and the place buttons, and what did not fit was drawn over the box under it. Now, when the panel is that
+  short, the part box scrolls instead.
+- **No sideways scrollbar at the bottom of the panel:** a section's turned arrow (the one beside Part check results
+  and Scene file) stuck out about 2 px past the right edge, so the browser drew a sideways scrollbar under the
+  panel. The arrow keeps 3 px from the edge now, and on a computer the parts of the panel that scroll never scroll
+  sideways.
+- **One and In a row on one line each:** the two place buttons keep their width and their words no longer break
+  (In a row could split into two lines in Korean).
+
 ## 0.92.0 — computer panel and camera
 
 From a try of 0.91 on a computer: the sections under the tools covered the tools, and the wheel zoom felt like it

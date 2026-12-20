@@ -150,7 +150,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 details { border-top: 1px solid var(--line); padding: 4px 0 0; margin-top: 6px; }
 summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 8px; font-weight: 600; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+summary::after { content: ""; margin-left: auto; margin-right: 3px; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
   transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
 details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .secbody { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 6px; }
@@ -280,10 +280,24 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   #panel:not([data-mode="look"]) > #opts { flex: 0 1 auto; }
   #panel[data-mode="place"] > #opts { display: flex; flex-direction: column; }
   #panel[data-mode="place"] > #opts > * { flex: none; }
-  #panel[data-mode="place"] #picker:not([hidden]) { flex: 1 1 auto; min-height: 0; }
+  #panel[data-mode="place"] #picker:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    scrollbar-width: thin; }
   #panel[data-mode="place"] #picker > * { flex: none; }
   #panel[data-mode="place"] #picker > .cards { flex: 1 1 auto; min-height: 150px; max-height: none; }
 }
+/* 0.93: nothing spills out of the part box. In 0.92 the box could get shorter than the cards (150 px at least)
+   plus the One / In a row buttons, and what did not fit was drawn over the box under it. Now the box keeps what
+   it holds inside: when the panel is that short, the part box scrolls instead. */
+/* 0.93: no sideways scrollbar at the bottom of the panel. A section's turned arrow (summary::after) stuck out
+   about 2 px past the right edge, and the panel's lower part scrolls, so the browser drew a sideways scrollbar for
+   it. The arrow now keeps 3 px from the edge, and on a computer the two parts of the panel that scroll never scroll
+   sideways (the pack chips have their own sideways scroll). One and In a row stay one word each: the pair keeps its
+   width and the words do not break. */
+@media (min-width: 641px) {
+  #panel > #opts, #panel > .more { overflow-x: hidden; }
+}
+.chips.small.placemode { flex: none; }
+.chips.small.placemode .chip { flex: none; white-space: nowrap; word-break: keep-all; padding: 0 12px; }
 @media (min-width: 1200px) {
   #panel { width: 440px; }
 }

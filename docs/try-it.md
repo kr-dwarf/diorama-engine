@@ -66,5 +66,9 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
     toward the pointer. Roll all the way in and all the way out: it slows down and comes to rest instead of stopping dead.
 11. **Let go and it stops (0.92):** drag to turn and let go: the view stops soon after, without a long glide. Slide
     the view off past the edge of the board: it comes back gently, without a jerk.
+12. **No pack description (0.93):** pick **Place** and tap each pack in turn. There is no pack description under
+    the part cards, and the cards, **One** and **In a row**, and **+ Make a part with AI** do not overlap. Make the
+    window short: the part box scrolls. **One** and **In a row** each stay on one line, and there is no sideways
+    scrollbar at the bottom of the panel.
 
 If something does not happen as written, note which line and on what phone or browser.
