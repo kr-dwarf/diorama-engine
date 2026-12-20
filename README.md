@@ -10,7 +10,7 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.91. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.92. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
 
 ## Try it
 
@@ -148,8 +148,9 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
 
 ### Using it
 
-- Moving the camera with a mouse: **left-drag** turns it, **right-drag** slides it along the ground, the **wheel** zooms toward the pointer.
-  The view stays over the board.
+- Moving the camera with a mouse: **left-drag** turns it, **right-drag** slides it along the ground, the **wheel** zooms straight in and out
+  toward the middle of the view, and **Ctrl+wheel** zooms toward the pointer. The view stays over the board, and a
+  zoom slows down as it nears the nearest or farthest distance.
   On a touchpad, click and drag to turn, swipe sideways with two fingers to turn, swipe up and down to zoom.
   The camera buttons at the bottom left and the **arrow keys**, **+**, **−** and **Home** do the same.
 - On a phone or tablet: drag with one finger to turn, use two fingers to move and pinch to zoom.
@@ -158,6 +159,9 @@ and why. Most often the files are from before 0.25 and were changed by git on Wi
 - The clock, the tools and the chosen tool's settings stay at the top of the panel. Season and weather, ground and
   examples, video and sharing, part checks and the scene file sit below in sections that fold; the panel remembers
   which ones you left open. On a computer the arrow in the panel's header folds the lower sections away.
+- On a computer (0.92) Season and weather, Ground and examples, My scenes and Video show only with **Look**; with any
+  other tool the tool's box takes the whole height of the panel, and Place's part cards fill it. Season and weather
+  and Ground and examples start folded there. A screen 1200 px wide or more gets a wider panel.
 - **Place** also has a **Sets** chip (0.33): a set puts several parts and roads down at once on empty land, such as a walled hanok yard, a short street with a bus stop or an old town market square. Turn it like a part; one undo takes the whole set away, and every piece can then be edited on its own.
 - **Place** shows every part as a card with a small picture and its size in cells. The search box finds a part in
   every pack at once, by its English or Korean name.
@@ -526,6 +530,7 @@ into how people live and move in the world, then into sizes and the page.
 27. **0.89, lighter drawing:** still parts joined per area, fewer small shadows, a speed box, shadow steps on slow screens, an example's parts in one file, and a big ground that keeps far less in memory.
 28. **0.90, bigger examples:** five theme examples and the small town at 64 x 48, the theme city at 128 x 96, and a new 192 x 128 big city, all on bus lines.
 29. **0.91, phone fixes:** the clock row's buttons each on their own line, and no part list under Ground and examples.
+30. **0.92, computer panel and camera:** the tools get the panel, a wider panel, a straight wheel zoom, a softer edge, a view that stops when you let go, and zoom limits that slow down.
 
 **Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
 MP4 video, and signed installers to download.

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.92.0 — computer panel and camera
+
+From a try of 0.91 on a computer: the sections under the tools covered the tools, and the wheel zoom felt like it
+went round in an arc instead of straight in.
+
+- **Sections under the tools only with Look:** on a computer, Season and weather, Ground and examples, My scenes and
+  Video show only while **Look** is on. With Place, Edit or any other tool they are out of the way (part check
+  results and the scene file stay, folded). The panel carries the tool as `data-mode`. A phone keeps them as before.
+- **The tool's box takes the panel:** on a computer the tool's own box is no longer held to 55% of the screen height.
+  With Place the part cards grow to fill the panel (they were held to 296 px), and Edit's box gets the whole height.
+- **A wider panel on a wide screen:** from 1200 px wide the panel is 440 px instead of 360 px, so four part cards fit
+  on a line instead of three.
+- **Two sections start folded:** on a computer Season and weather and Ground and examples start folded, even with
+  Look. Opened or folded by hand, they stay that way, as every section already did. A phone keeps them open.
+- **A straight wheel zoom:** the plain wheel zooms along the line to the point in the middle of the view, eased over
+  a few frames like the zoom buttons, and the camera keeps its direction. The arc came from zoom toward the pointer:
+  OrbitControls moved the camera along the pointer's ray and then looked for a new point to turn around, and when
+  the view was low (under 20 degrees above the ground) it turned the camera back to the old point instead.
+  **Ctrl+wheel** (and a touchpad pinch, which the browser sends as Ctrl+wheel) still zooms toward the pointer, and so
+  do the middle button and two fingers on a touch screen. A wheel notch zooms as far as before. A touchpad's sideways
+  swipe still turns the view.
+- **A softer edge:** the point the view turns around is eased back over the ground (most of the way in about a
+  quarter of a second) instead of snapped back every frame, so a drag or a zoom near the edge no longer jerks
+  sideways. It may go a little past the edge while it comes back (a twelfth of the ground, at least two cells), never
+  farther. `keepViewOnGround()` with no time still puts it back at once.
+- **A view that stops when you let go:** turning is a little slower (`CAMERA_FEEL.rotate` 0.75 to 0.6, the sideways
+  swipe likewise), and what is left of a drag fades in under half the frames (`damping` 0.12 to 0.25, about a quarter
+  of a second at 60 pictures a second; light mode doubles it, as before). A drag still turns the view as far.
+- **Zoom limits that slow down:** the wheel and the zoom buttons slow down over the last stretch before the nearest
+  and farthest distance (`CAMERA_FEEL.soft`, 0.6 in log steps, about 1.8 times the limit) and come to rest at it,
+  instead of stopping dead. Ctrl+wheel, the middle button and a pinch still stop at the limit as before.
+- The camera hint names Ctrl+wheel.
+
 ## 0.91.0 — phone fixes from 0.90
 
 - **Clock row:** See inside, Festival and Who goes where each have a line of their own under the clock. On a phone

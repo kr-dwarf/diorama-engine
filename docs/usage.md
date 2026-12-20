@@ -625,6 +625,15 @@ A short tour of what changed for someone using the page. The full list is in `CH
   bus stops and buses round it. The theme city is 128 x 96, and the new **Big city** example is 192 x 128.
 - The theme city and the big city draw a lot. On a phone, turn on **Light mode** and **Speed** to see how it goes.
 
+### Computer panel and camera (0.92)
+
+- On a computer, Season and weather, Ground and examples, My scenes and Video show only with **Look**. With any other
+  tool, the tool's box takes the whole panel, and Place's part cards fill it. Season and weather and Ground and
+  examples start folded; open them and they stay open. On a screen 1200 px wide or more the panel is wider.
+- The **wheel** zooms straight in and out toward the middle of the view. **Ctrl+wheel** (and a touchpad pinch) zooms
+  toward the pointer. Near the nearest and farthest distance the zoom slows down and comes to rest.
+- Turning stops soon after you let go, and a view slid past the edge of the board comes back gently.
+
 To check these on your own phone and computer, see [`try-it.md`](try-it.md).
 
 ## 7. Tests

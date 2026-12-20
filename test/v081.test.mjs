@@ -73,7 +73,8 @@ test('fingers get buttons of at least 44 px, and on a computer the tools stay at
   }
   const desk = css.slice(css.indexOf('@media (min-width: 641px) {'));
   assert.ok(desk.includes('#panel { display: flex; flex-direction: column; overflow: hidden; }'));
-  assert.ok(desk.includes('#panel > #opts {') && desk.includes('max-height: 55vh'));
+  // 0.92 took off the 55% cap on the tool's box, so it can take the panel (test/v092.test.mjs); it still scrolls on its own
+  assert.ok(/#panel > #opts \{[^}]*min-height: 0; overflow: auto/.test(desk));
   assert.ok(/#panel > \.more \{[^}]*overflow: auto/.test(desk));
 });
 

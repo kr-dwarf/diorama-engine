@@ -47,7 +47,7 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
 
 1. **Open** the page in a browser at full width. The clock, the tools and the tool's settings stay at the top of the
    panel while the sections under them scroll.
-2. **Mouse:** drag to turn, right-drag to slide, wheel to zoom toward the pointer. A part is placed with one click,
+2. **Mouse:** drag to turn, right-drag to slide, wheel to zoom straight in, Ctrl+wheel to zoom toward the pointer. A part is placed with one click,
    with a green or red preview under the pointer first.
 3. **Keys:** R turns the part, Esc ends a line of roads, Delete removes a picked part, Ctrl+Z and Ctrl+Y undo and redo.
 4. **Pick several:** drag a box over a few parts, Ctrl+C, Ctrl+V and click to paste them. Undo takes the paste back in
@@ -57,5 +57,14 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
    brings your scene back.
 7. **Files:** **Save to a file**, then **Open a file** with it. The scene is the same.
 8. **A long run:** leave a busy example running for ten minutes. It keeps moving smoothly, and people go home at night.
+9. **The tools get the panel (0.92):** with **Look**, Season and weather and Ground and examples are folded and My
+   scenes and Video sit under them. Pick **Place**: they go, and the part cards fill the panel down to its foot. Pick
+   **Edit** and tap a part: its box fills the panel, and **Pick several** shows without scrolling. On a screen 1200 px
+   wide or more, four cards fit on a line.
+10. **A straight zoom (0.92):** look at the board low, from the side, and roll the wheel in and out with the pointer
+    off to one side. The view goes straight in and out to the middle and does not turn. Hold Ctrl and roll: it zooms
+    toward the pointer. Roll all the way in and all the way out: it slows down and comes to rest instead of stopping dead.
+11. **Let go and it stops (0.92):** drag to turn and let go: the view stops soon after, without a long glide. Slide
+    the view off past the edge of the board: it comes back gently, without a jerk.
 
 If something does not happen as written, note which line and on what phone or browser.

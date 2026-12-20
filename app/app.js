@@ -345,6 +345,8 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
   tool = b.dataset.tool;
   document.querySelectorAll('[data-tool]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   $('lookhint').hidden = tool !== 'look';
+  // 0.92: the panel says which tool is on; on a computer the sections under the tools show only with Look (app.css)
+  $('panel').dataset.mode = tool;
   if (tool === 'place') thumbs.open();
   $('picker').hidden = tool !== 'place';
   $('mybar').hidden = tool !== 'place';
@@ -1680,8 +1682,13 @@ fold(matchMedia('(max-width: 640px)').matches);
 const UI_KEY = 'diorama-engine-ui';
 let uiState = {};
 try { uiState = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch { uiState = {}; }
+// 0.92: on a computer Season and weather and Ground and examples start folded, so the tools keep the room; once
+// opened or folded by hand they stay that way. A phone keeps them open to start, as before.
+const FOLDED_ON_COMPUTER = ['env', 'world'];
+const onComputer = () => !!(window.matchMedia && window.matchMedia('(min-width: 641px)').matches);
 document.querySelectorAll('details[data-sec]').forEach(d => {
   if (typeof uiState[d.dataset.sec] === 'boolean') d.open = uiState[d.dataset.sec];
+  else if (FOLDED_ON_COMPUTER.includes(d.dataset.sec) && onComputer()) d.open = false;
   d.addEventListener('toggle', () => {
     uiState[d.dataset.sec] = d.open;
     try { localStorage.setItem(UI_KEY, JSON.stringify(uiState)); } catch { /* keep going without saving */ }

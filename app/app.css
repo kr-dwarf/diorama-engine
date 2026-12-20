@@ -263,9 +263,29 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (min-width: 641px) {
   #panel { display: flex; flex-direction: column; overflow: hidden; }
   #panel > * { flex: none; }
-  #panel > #opts { flex: 0 1 auto; min-height: 0; max-height: 55vh; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  #panel > #opts { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   #panel > .more { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
     border-top: 1px solid var(--line); margin-top: 4px; }
+}
+/* 0.92: on a computer the tools get the panel. Season and weather, Ground and examples, My scenes and Video show
+   only with Look; with any other tool the tool's own box takes the whole height of the panel (no 55% cap), and with
+   Place the part cards grow to fill it. A screen 1200 px wide or more gets a wider panel (440 px), so more cards fit
+   on a line. A phone (640 px wide or less) keeps all of this as it was. */
+@media (min-width: 641px) {
+  #panel:not([data-mode="look"]) .more > details[data-sec="env"],
+  #panel:not([data-mode="look"]) .more > details[data-sec="world"],
+  #panel:not([data-mode="look"]) .more > details[data-sec="mine"],
+  #panel:not([data-mode="look"]) .more > details[data-sec="video"] { display: none; }
+  #panel:not([data-mode="look"]) > .more { flex: none; }
+  #panel:not([data-mode="look"]) > #opts { flex: 0 1 auto; }
+  #panel[data-mode="place"] > #opts { display: flex; flex-direction: column; }
+  #panel[data-mode="place"] > #opts > * { flex: none; }
+  #panel[data-mode="place"] #picker:not([hidden]) { flex: 1 1 auto; min-height: 0; }
+  #panel[data-mode="place"] #picker > * { flex: none; }
+  #panel[data-mode="place"] #picker > .cards { flex: 1 1 auto; min-height: 150px; max-height: none; }
+}
+@media (min-width: 1200px) {
+  #panel { width: 440px; }
 }
 
 /* 0.83: phone fixes from a real try. The ask box sits above the panel; the panel can go all the way down

@@ -2506,11 +2506,20 @@ export function createEngine(canvas, opts = {}) {
   }
 
   // The point the camera turns around stays over the ground, so a drag or a zoom at the edge never loses the board (0.29)
+  // 0.92: each frame it is eased back (GROUND_PULL a second) instead of snapped back in one go, which made a zoom or a
+  // drag near the edge jerk sideways and read as a bend. It may go a little past the edge (a twelfth of the ground,
+  // at least two cells) while it comes back, never farther. Called without dt it goes all the way back at once.
   const shift = new THREE.Vector3();
-  function keepTargetOnGround() {
+  const GROUND_PULL = 8;
+  function keepTargetOnGround(dt) {
     if (!ground) return;
     const t = controls.target, w2 = ground.width / 2, d2 = ground.depth / 2;
-    shift.set(clampTo(t.x, -w2, w2) - t.x, 0, clampTo(t.z, -d2, d2) - t.z);
+    const k = Number.isFinite(dt) && dt >= 0 ? 1 - Math.exp(-dt * GROUND_PULL) : 1;
+    const pad = Math.max(2, Math.max(ground.width, ground.depth) / 12);
+    const back = (v, h) => { const c = clampTo(v, -h - pad, h + pad); return c + (clampTo(c, -h, h) - c) * k - v; };
+    shift.set(back(t.x, w2), 0, back(t.z, d2));
+    if (Math.abs(shift.x) < 1e-6) shift.x = 0;
+    if (Math.abs(shift.z) < 1e-6) shift.z = 0;
     if (t.y < 0) shift.y = -t.y;
     if (!shift.x && !shift.y && !shift.z) return;
     t.add(shift);
@@ -2817,7 +2826,7 @@ export function createEngine(canvas, opts = {}) {
     }
     easeCamera(dt);
     controls.update();
-    keepTargetOnGround();
+    keepTargetOnGround(dt);
     nearForDistance();
     sky.setShadowFocus(controls.target.x, controls.target.z, camera.position.distanceTo(controls.target));
     let tr = prof ? performance.now() : 0;
