@@ -2,12 +2,11 @@
 // The engine runs as it does in a browser, from the app's own files. Nothing is sent to the internet.
 // 0.95: a menu with Help (version, log folder), a log file, help when the view stops or hangs, and --smoke-test.
 'use strict';
-const { app, BrowserWindow, Menu, dialog, protocol, session, shell, net } = require('electron');
+const { app, BrowserWindow, Menu, dialog, protocol, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
-const { pathToFileURL } = require('node:url');
 const {
-  SCHEME, START_URL, typeOf, fileFor, allowedRequest, opensOutside, windowOptions, PAGE_MEMORY_MB,
+  SCHEME, START_URL, readAppFile, allowedRequest, opensOutside, windowOptions, PAGE_MEMORY_MB,
   HOME_PAGE, wordsFor, menuSpec, makeLog, crashCounter, SMOKE_TIMEOUT_MS, smokeDir, SMOKE_PROBE, smokeVerdict,
 } = require('./lib.js');
 
@@ -50,16 +49,18 @@ process.on('uncaughtException', err => {
 });
 process.on('unhandledRejection', err => log('main promise error', err instanceof Error ? err : String(err)));
 
+// 0.95.1: the app's files are read straight from the disk. 0.95.0 fetched them through Chrome's network, where the
+// request blocker below (keepOffline) refused them, so the window could not open its first page.
 function serveFiles() {
   protocol.handle(SCHEME, async request => {
-    const file = fileFor(ROOT, request.url);
-    if (!file) return new Response('Not found', { status: 404 });
     try {
-      const st = await fs.promises.stat(file);
-      if (!st.isFile()) return new Response('Not found', { status: 404 });
-    } catch { return new Response('Not found', { status: 404 }); }
-    const res = await net.fetch(pathToFileURL(file).toString());
-    return new Response(res.body, { status: 200, headers: { 'Content-Type': typeOf(file), 'Cache-Control': 'no-store' } });
+      const r = await readAppFile(ROOT, request.url);
+      if (r.status !== 200) log('not found', request.url);
+      return new Response(r.body, { status: r.status, headers: r.headers });
+    } catch (e) {
+      log('serving failed', request.url, e);
+      return new Response('Error', { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
   });
 }
 
@@ -144,7 +145,11 @@ function makeWindow() {
   win.webContents.on('render-process-gone', (_e, details) => { onViewGone(details); });
   win.on('unresponsive', () => { onUnresponsive(); });
   win.on('responsive', () => { log('view answering again'); if (slowAsk) slowAsk.abort(); });
-  win.webContents.on('did-fail-load', (_e, code, desc, url) => log('load failed', code, desc, url));
+  win.webContents.on('did-fail-load', (_e, code, desc, url, isMainFrame) => {
+    log('load failed', code, desc, url);
+    // 0.95.1: the check ends at once when the first page cannot open, instead of waiting out its time
+    if (SMOKE && isMainFrame !== false && code !== -3) finishSmoke({ ok: false, why: [`the first page did not open (${code} ${desc})`], probe: null });
+  });
   // Errors the page writes to its console go to the log too, so a problem can be told about afterwards
   win.webContents.on('console-message', (e, level, message, line, source) => {
     const lvl = e && e.level !== undefined ? e.level : level;

@@ -1,6 +1,7 @@
 // Release helpers for the Windows app (0.95), used by .github/workflows/windows-app.yml.
 //   node tools/release.mjs check [v0.95.0]   every version agrees (and with the tag, when one is given)
-//   node tools/release.mjs notes 0.95.0       prints that version's part of CHANGELOG.md, for the release page
+//   node tools/release.mjs notes 0.95.1       prints that version's part of CHANGELOG.md, with the earlier patches of
+//                                             the same minor version (0.95.0) under it, for the release page
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +33,18 @@ export function changelogPart(version, text = read('CHANGELOG.md')) {
   return lines.slice(start, end).join('\n').trim();
 }
 
+// 0.95.1: a fix release also carries what came with its minor version, newest first (0.95.1, then 0.95.0).
+export function releaseNotes(version, text = read('CHANGELOG.md')) {
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(version || '');
+  if (!m || !changelogPart(version, text)) return '';
+  const parts = [];
+  for (let p = Number(m[3]); p >= 0; p--) {
+    const part = changelogPart(`${m[1]}.${m[2]}.${p}`, text);
+    if (part) parts.push(part);
+  }
+  return parts.join('\n\n');
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === 'check') {
@@ -40,7 +53,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (why.length) process.exit(1);
     console.log('ok: every version agrees');
   } else if (cmd === 'notes') {
-    const part = changelogPart(arg);
+    const part = releaseNotes(arg);
     if (!part) { console.error(`CHANGELOG.md has no "## ${arg} " heading`); process.exit(1); }
     console.log(part);
   } else {

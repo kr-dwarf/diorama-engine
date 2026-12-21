@@ -50,6 +50,20 @@ function fileFor(root, address) {
   return full;
 }
 
+// 0.95.1: the answer to a request for one of the app's own files, read straight from the disk: { status, headers, body }.
+// It never goes through Chrome's network (the request blocker in main.js would stop that, as it did in 0.95.0).
+async function readAppFile(root, address) {
+  const file = fileFor(root, address);
+  const missing = { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: 'Not found' };
+  if (!file) return missing;
+  try {
+    const st = await fs.promises.stat(file);
+    if (!st.isFile()) return missing;
+    const body = await fs.promises.readFile(file);
+    return { status: 200, headers: { 'Content-Type': typeOf(file), 'Content-Length': String(body.length), 'Cache-Control': 'no-store' }, body };
+  } catch { return missing; }
+}
+
 // Requests the app may make: its own files, and data it makes itself (pictures, videos, saved parts).
 // Everything else, the web included, is refused, so the app works the same with no internet.
 function allowedRequest(address) {
@@ -206,6 +220,6 @@ function smokeVerdict(probe, version) {
 }
 
 module.exports = {
-  SCHEME, HOST, START_URL, APP_FILES, typeOf, fileFor, allowedRequest, opensOutside, windowOptions, PAGE_MEMORY_MB,
+  SCHEME, HOST, START_URL, APP_FILES, typeOf, fileFor, readAppFile, allowedRequest, opensOutside, windowOptions, PAGE_MEMORY_MB,
   HOME_PAGE, WORDS, wordsFor, menuSpec, makeLog, crashCounter, SMOKE_TIMEOUT_MS, smokeDir, SMOKE_PROBE, smokeVerdict,
 };

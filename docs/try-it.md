@@ -97,14 +97,14 @@ A short list for checking the panel on a phone after the changes in 0.92 to 0.94
 
 Get the two files from the draft or published release on the Releases page.
 
-1. **Install:** open `Diorama-Engine-Setup-0.95.0.exe`. If a blue "Windows protected your PC" box shows, press
+1. **Install:** open `Diorama-Engine-Setup-0.95.1.exe`. If a blue "Windows protected your PC" box shows, press
    **More info**, then **Run anyway**. The installer is in Korean on a Korean Windows, asks where to install, and
    then the app is in the Start menu and on the desktop with the house icon.
 2. **First open:** the app opens the demo scene in its own window, with the house icon in the taskbar.
-3. **Help:** the menu bar shows **View** and **Help**. **Help > About** shows 0.95.0. **Help > Open log folder**
-   opens a folder with `main.log`, which starts with a `start 0.95.0` line.
+3. **Help:** the menu bar shows **View** and **Help**. **Help > About** shows 0.95.1. **Help > Open log folder**
+   opens a folder with `main.log`, which starts with a `start 0.95.1` line.
 4. **Your scene stays:** change something, close the app, open it again. Your scene is there.
-5. **Portable:** close the app and open `Diorama-Engine-0.95.0-portable.exe`. The same app opens without installing.
+5. **Portable:** close the app and open `Diorama-Engine-0.95.1-portable.exe`. The same app opens without installing.
 6. **Remove:** remove the app under Windows Settings > Apps, then install it again. Your scene is still there.
 
 If something does not happen as written, note which line and on what phone or browser.

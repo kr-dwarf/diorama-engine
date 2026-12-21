@@ -156,6 +156,10 @@ test('tools/release.mjs: every version agrees, the tag must match, and the notes
   assert.ok(part.startsWith(`## ${VERSION} `));
   assert.ok(!part.slice(3).includes('\n## '), 'only this version');
   assert.equal(release.changelogPart('9.9.9'), '');
+  // 0.95.1: a fix release carries the earlier patches of its minor version too
+  const notes = release.releaseNotes('0.95.1');
+  assert.ok(notes.startsWith('## 0.95.1 ') && notes.includes('\n## 0.95.0 ') && !notes.includes('## 0.94.0'));
+  assert.equal(release.releaseNotes('9.9.9'), '');
 });
 
 test('the README and the launchers send people to the Windows app; part check results stay out of git', () => {
@@ -174,4 +178,35 @@ test('0.95 has a changelog entry, a roadmap line and Windows app checks in both 
   assert.match(read('docs/try-it.md'), /^## Windows app \(0\.95\)$/m);
   assert.match(read('docs/try-it.ko.md'), /^## Windows 앱 \(0\.95\)$/m);
   assert.ok(!/So far: terrain/.test(read('README.md')) && !/지금까지: 지형/.test(read('README.ko.md')), 'the running history lives in the changelog');
+});
+
+test('0.95.1: the app reads its own files straight from the disk, not through the network it blocks', async () => {
+  const at = p => `${lib.SCHEME}://${lib.HOST}${p}`;
+  const index = await lib.readAppFile(root, at('/'));
+  assert.equal(index.status, 200);
+  assert.match(index.headers['Content-Type'], /^text\/html/);
+  assert.equal(index.body.toString('utf8'), read('index.html'));
+  assert.equal(index.headers['Content-Length'], String(index.body.length));
+  const mod = await lib.readAppFile(root, at('/app/app.js'));
+  assert.equal(mod.status, 200);
+  assert.match(mod.headers['Content-Type'], /^text\/javascript/);
+  const part = await lib.readAppFile(root, at('/parts/air-taxi%401/part.js'));
+  assert.equal(part.status, 200);
+  assert.equal((await lib.readAppFile(root, at('/scenes/demo.scene.json'))).headers['Content-Type'], 'application/json; charset=utf-8');
+  for (const bad of ['/app', '/nope.js', '/../package.json', '/desktop/main.js', '/.git/config', '/test/desktop/v095.test.mjs'])
+    assert.equal((await lib.readAppFile(root, at(bad))).status, 404, bad);
+  assert.equal((await lib.readAppFile(root, 'https://example.com/index.html')).status, 404);
+  const main = read('desktop/main.js');
+  assert.ok(!main.includes('net.fetch'), 'no file is fetched through the network, where the blocker refuses it');
+  assert.match(main, /await readAppFile\(ROOT, request\.url\)/);
+  assert.match(main, /'serving failed'/);
+  // the request blocker still refuses everything else
+  assert.equal(lib.allowedRequest('file:///C:/Windows/win.ini'), false);
+  assert.equal(lib.allowedRequest('https://example.com/'), false);
+});
+
+test('0.95.1: the build check ends at once when the first page cannot open', () => {
+  const main = read('desktop/main.js');
+  assert.match(main, /'did-fail-load', \(_e, code, desc, url, isMainFrame\)/);
+  assert.match(main, /if \(SMOKE && isMainFrame !== false && code !== -3\) finishSmoke\(/);
 });

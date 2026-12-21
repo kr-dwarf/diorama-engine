@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.95.1 — the Windows app opens its first page
+
+The first build of the Windows app (v0.95.0) was made, but the check that opens it once stopped at the first page:
+the app's log said `load failed -9 ERR_UNEXPECTED diorama://app/index.html`, so no draft release was made.
+
+- **The app reads its own files from the disk:** the app answered its own address by fetching each file through
+  Chrome's network, and the request blocker that keeps the app off the internet refused those fetches too. The files
+  are now read straight from the disk (`readAppFile` in `desktop/lib.js`). The blocker is unchanged: the page still
+  reaches nothing but the app's own files. This was there since 0.67, so `npm start` from the code was likely stopped
+  the same way.
+- **The build check fails fast:** when the first page cannot open, `--smoke-test` ends at once with the reason,
+  instead of waiting three minutes.
+- **Tests:** the app's files are read with the right type and length, anything outside them is not found, and
+  nothing is fetched through the network.
+
 ## 0.95.0 — Windows app
 
 The engine as an app to install on Windows, built by GitHub Actions only after every test passes, and a clean-up of
