@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.94.0 — whole Look hint
+
+From a try of 0.93 on a computer: with **Look**, the hint under the tools ("Drag to turn the view, and pinch or
+scroll to zoom. Pick a tool above to change the world.") showed only its first line, with a small scrollbar of its
+own.
+
+- **The Look hint shows whole:** on a computer the tool's box shared the height left under the tools with Season and
+  weather, Ground and examples and the rest, so the box shrank and the hint was cut to one line. With Look the box
+  now keeps the hint's full height, on as many lines as it needs and without a scrollbar of its own; only the
+  sections under it scroll. A phone already showed the hint whole and is unchanged.
+- **Korean words stay whole in the hint:** the Korean hint breaks lines between words, not in the middle of one.
+- **Phone check list:** `docs/try-it.md` and `docs/try-it.ko.md` have a short list for checking the panel on a phone
+  after 0.92 to 0.94.
+
 ## 0.93.0 — no pack description
 
 From a try of 0.92 on a computer: with Place, the long text that described the chosen pack (for Town today, every

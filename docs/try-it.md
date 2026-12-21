@@ -43,6 +43,25 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
     and bus stops round it, and buses drive from stop to stop. Then open the theme city and the **Big city** with Speed
     on and note the pictures a second.
 
+### Checking the panel on a phone (0.94)
+
+A short list for checking the panel on a phone after the changes in 0.92 to 0.94. Hold the phone upright.
+
+1. **Look hint:** unfold the panel and pick **Look**. The hint under the tools ("Drag to turn the view …") shows
+   whole, on two lines, without a small scrollbar of its own.
+2. **Fold and unfold:** fold and unfold with the handle at the top. Folded, Season and weather and the sections
+   under it go; unfolded, they come back. On a phone they stay even with Place
+   (only a computer hides them).
+3. **Part box:** pick **Place**. The pack chips slide sideways, and there is no pack description under the cards.
+   The cards scroll up and down inside their box, and **One**, **In a row** and **+ Make a part with AI** do not
+   overlap the cards.
+4. **One line each:** **One** and **In a row** each stay on one line, and no other button or chip splits its words
+   over two lines.
+5. **Nothing slides sideways:** scroll the panel all the way down and up. The page does not slide sideways and there
+   is no sideways scrollbar.
+6. **The other tools:** pick Edit, Erase, Hill, Road, Land and Water in turn. Each tool's box fits in the panel, and
+   when it does not, the whole panel scrolls.
+
 ## On a computer
 
 1. **Open** the page in a browser at full width. The clock, the tools and the tool's settings stay at the top of the
@@ -70,5 +89,8 @@ In Korean: [`try-it.ko.md`](try-it.ko.md).
     the part cards, and the cards, **One** and **In a row**, and **+ Make a part with AI** do not overlap. Make the
     window short: the part box scrolls. **One** and **In a row** each stay on one line, and there is no sideways
     scrollbar at the bottom of the panel.
+13. **The whole Look hint (0.94):** pick **Look**. The hint under the tools ("Drag to turn the view …") shows
+    whole, without a small scrollbar of its own. Make the window short: the hint stays whole and only the sections
+    under it scroll.
 
 If something does not happen as written, note which line and on what phone or browser.

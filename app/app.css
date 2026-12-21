@@ -301,6 +301,14 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (min-width: 1200px) {
   #panel { width: 440px; }
 }
+/* 0.94: with Look, the tool's box holds only its one hint, and the hint shows whole. In 0.92 and 0.93 the box
+   shared the short height left with the sections under it, so on a computer the hint shrank to one line with a
+   small scrollbar of its own. Now the box keeps the hint's full height (as many lines as it needs, no inner scroll),
+   and only the sections under it scroll. A phone already showed it whole. */
+@media (min-width: 641px) {
+  #panel[data-mode="look"] > #opts { flex: none; overflow: visible; }
+}
+#lookhint { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 0.83: phone fixes from a real try. The ask box sits above the panel; the panel can go all the way down
    (only the handle row stays), with Fold, Unfold, Open and Lower written on it; the mode strip is one short line. */
