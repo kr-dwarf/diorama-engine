@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.95.0 — Windows app
+
+The engine as an app to install on Windows, built by GitHub Actions only after every test passes, and a clean-up of
+old things in the repository. Nothing in the engine or the page changes.
+
+- **App icon:** a small square of ground with a house and two trees, in `desktop/build/` (PNG for the window, ICO from
+  16 to 256 px for Windows). `tools/make-icon.py` draws it again.
+- **Windows installer and portable app:** `npm run dist` in `desktop/` makes `Diorama-Engine-Setup-<version>.exe`
+  (asks where to install, adds Start menu and desktop shortcuts, Korean on a Korean Windows) and
+  `Diorama-Engine-<version>-portable.exe`. Saved scenes stay when the app is removed. The macOS and Linux settings
+  are gone; the app is made for Windows. `desktop/package-lock.json` pins Electron 45.8.2 and electron-builder 26.18.0.
+- **GitHub Actions:** `.github/workflows/tests.yml` runs every test on each push to main and on pull requests.
+  `.github/workflows/windows-app.yml` runs on a tag such as `v0.95.0`: the tests first, then a check that every
+  version (and the tag) agrees, then the build on Windows, then the built app opened once, then a **draft** release
+  with both files, their SHA-256 sums and this version's changelog. A draft is seen by nobody until it is published by
+  hand. Run by hand, the workflow builds and checks the app without a release. `tools/release.mjs` does the version
+  check and the release notes.
+- **The built app is opened once:** `--smoke-test=<folder>` opens the app with a fresh profile and software WebGL,
+  waits for the page to say it is ready, and saves a picture and the result; the build fails when the engine does not
+  come up. `npm run smoke` does the same from the code.
+- **Help when the view stops:** when the engine view closes on its own the app says so and offers to open it again
+  (after three times within a minute it asks to restart the app instead); when it stops answering the app asks
+  whether to wait or open it again, and the question goes away if it answers. A log, `main.log` in the app's log
+  folder, keeps what happened, with page errors; it starts a new file past 1 MB and keeps one old one.
+- **Help menu:** the menu bar now shows **View** (full screen, developer tools) and **Help** (the version with the
+  Electron and Chrome versions, the log folder, the GitHub page), in Korean or English like the computer.
+- **Tests in folders:** the 91 test files sit in folders by what they check: `core/`, `desktop/`, `editing/`,
+  `parts/`, `people/`, `speed/`, `world/`. `npm test` runs `test/**/*.test.mjs`, so Node 22 or newer is needed for
+  the tests.
+- **Part check results out of git:** the `report.json` files that `tools/check-part.mjs` writes were kept for 191 of
+  327 parts, some of them old. They are no longer kept in the repository; run the check to make one.
+- **README:** a new section on getting the Windows app, with what to press when Windows warns about an unsigned app.
+  The running history of every version in the roadmap is gone (it is all here); the numbered list stays.
+- **Launchers:** `start-windows.bat` and `desktop/start-desktop-windows.bat` say they are for trying the code, and
+  point to the Releases page.
+- **What is kept for old scenes:** `docs/old-scenes.md` lists what the engine keeps so that older scenes still open
+  (every scene format, the 0.4 save key, joining old road gaps, every older part version, the tables for parts made
+  before `does`, `jobs` and `sizeAs`, and the old example scenes as test scenes). `test/core/old-scenes.test.mjs`
+  checks them in one place.
+- **Try-it list:** `docs/try-it.md` has a section for the Windows app.
+
 ## 0.94.0 — whole Look hint
 
 From a try of 0.93 on a computer: with **Look**, the hint under the tools ("Drag to turn the view, and pinch or

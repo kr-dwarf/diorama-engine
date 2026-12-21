@@ -29,9 +29,13 @@ Your scene is saved in the browser after every change.
 
 ### As a desktop app (0.67)
 
+To just use it, install the Windows app from the Releases page (0.95); the README says how. Its menu bar has
+**Help**, with the version and the log folder (`main.log`, which holds what went wrong if the app stops). When the
+engine view stops or stops answering, the app asks whether to open it again or wait.
+
 `desktop/` is the engine in its own window (Electron). With Node.js 22.12 or newer: `cd desktop`, `npm install` once, then
-`npm start` (on Windows, double-click `desktop/start-desktop-windows.bat`). `npm run dist` makes an installer in
-`desktop/dist/` for the computer it runs on, and publishes nothing. The app serves the engine's files at
+`npm start` (on Windows, double-click `desktop/start-desktop-windows.bat`). `npm run dist` makes the Windows
+installer and portable app in `desktop/dist/`, and publishes nothing. The app serves the engine's files at
 `diorama://app/` (`desktop/lib.js` lists which: `index.html`, `app`, `engine`, `parts`, `packs`, `sets`, `scenes`, `vendor`,
 `prompts`, `LICENSE`), so modules, fetch and the saved scene work as on a web server. The page runs sandboxed with no
 Node.js, every request that is not one of those files is refused, and https links open in the computer's browser.

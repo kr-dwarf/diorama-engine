@@ -334,7 +334,8 @@ check.
 node tools/check-part.mjs parts/house-basic@1/part.js
 ```
 
-The result is printed and saved as `report.json` next to the part.
+The result is printed and saved as `report.json` next to the part. Since 0.95 these files are not kept in the
+repository: run the check to make one.
 
 The printout ends with PASS, PASS with warnings, or FAIL. `report.json` also holds `warnings` and `facts` (pieces,
 triangles, colors, measured size and kind) since 0.84.

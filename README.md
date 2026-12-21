@@ -10,9 +10,25 @@ seasons, weather, mountains and sea, hills, roads, traffic lights, buses and car
 The engine owns the frame. Parts only plug in through one small contract, so a broken or
 misbehaving part turns into a gray box instead of breaking the scene.
 
-Version 0.94. Plain static files, no build step, no install. Three.js 0.170.0 is bundled.
+Version 0.95. The web page is plain static files, with no build step and no install; a Windows app is on the
+[Releases page](https://github.com/kr-dwarf/diorama-engine/releases) (0.95). Three.js 0.170.0 is bundled.
 
-## Try it
+## Get the Windows app (0.95)
+
+From 0.95 the engine comes as a Windows app on the [Releases page](https://github.com/kr-dwarf/diorama-engine/releases). Each release has two files:
+
+- **`Diorama-Engine-Setup-<version>.exe`:** the installer. It asks where to install, and adds a Start menu entry and
+  a desktop shortcut. You can remove it again under Windows Settings > Apps.
+- **`Diorama-Engine-<version>-portable.exe`:** the same app as one file that runs without installing.
+
+The app is not signed, so the first time Windows may show a blue "Windows protected your PC" box. If you got the file
+from the Releases page above, press **More info**, then **Run anyway**. Windows asks only the first time.
+
+Your saved scenes stay when the app is updated or removed. **Help** in the menu bar shows the version and opens the
+log folder; if something goes wrong, the file `main.log` there tells what happened. The app sends nothing to the
+internet.
+
+## Try it from the code
 
 The short version, for people who already have Python:
 
@@ -24,6 +40,7 @@ Then open http://localhost:8765/ in your browser. New to GitHub or the command l
 
 ### On Windows: one double-click
 
+For trying the code in a browser; to just use the engine, the Windows app above is easier.
 After you have the files (step 1 below), double-click **`start-windows.bat`** in the folder. It:
 
 1. finds Python, or Node.js if there is no Python;
@@ -43,22 +60,27 @@ changed on your computer. What the window may say:
 The launcher was written for Windows 10 and 11 but has not been tried on a real Windows computer yet. If it does not
 work, the steps below do the same thing by hand.
 
-### As a desktop app (0.67)
+### As a desktop app from the code (0.67)
 
-The `desktop/` folder makes the engine an app with its own window, for Windows, macOS and Linux (made with Electron).
-It opens the engine from its own files, needs no web server and sends nothing to the internet; links to web pages open
-in your browser. It gives the page more memory than a browser tab usually has, which helps on big land.
+For working on the app itself; to just use it, get the Windows app above. The `desktop/` folder makes the engine an
+app with its own window (made with Electron). It opens the engine from its own files, needs no web server and sends
+nothing to the internet; links to web pages open in your browser. It gives the page more memory than a browser tab
+usually has, which helps on big land.
 
 You need Node.js 22.12 or newer (https://nodejs.org/). The first time, about 200 MB of Electron is downloaded into
 `desktop/node_modules`, and nothing is installed anywhere else.
 
 - **Windows:** double-click **`desktop/start-desktop-windows.bat`**.
 - **Any computer:** in a terminal, `cd desktop`, then `npm install` once, then `npm start`.
-- **An installer for your own computer:** `npm run dist` in `desktop/` puts one in `desktop/dist/` (Windows: setup and
-  portable .exe; macOS: .dmg; Linux: AppImage). It is not signed, so Windows and macOS warn the first time you open it.
+- **Build the Windows app yourself:** `npm run dist` in `desktop/` puts the installer and the portable .exe in
+  `desktop/dist/`. `npm run smoke` opens the app once, checks that the engine comes up, and saves a picture and the
+  result in `desktop/smoke/`.
 
-No installers are published yet. The app was written for Windows 10 and 11, macOS and Linux but has not been tried on
-a real computer yet; if it does not open, the web page above works the same.
+**How a release is made (0.95):** pushing a tag such as `v0.95.0` starts the **Windows app** workflow on GitHub
+Actions. Every test runs first; then the app is built on Windows, opened once to check that the engine comes up, and
+put on a draft release with that version's changelog as its notes. Nobody sees a draft until it is published on the
+Releases page. Running the workflow by hand (Actions > Windows app > Run workflow) builds and checks the app without a
+release, and keeps it as a download on the run's page.
 
 ### Step by step, from nothing
 
@@ -437,7 +459,8 @@ The rules a part must follow are in [`docs/part-contract.md`](docs/part-contract
 ```
 index.html            the page
 start-windows.bat     double-click on Windows to start a local server and open the engine (0.27)
-desktop/              the engine as a desktop app (Electron): main.js, lib.js, a Windows starter (0.67)
+desktop/              the engine as a desktop app (Electron): main.js, lib.js, the icon in build/, a starter (0.67)
+.github/workflows/    tests on every push, and the Windows app build and draft release (0.95)
 CHANGELOG.md          what changed in each version
 app/                  the control panel (uses the engine's public API), part picker and UI text
 engine/core/          engine, signal bus, random numbers, scene format, repeated parts drawn together,
@@ -457,8 +480,9 @@ templates/            parts made to be copied: house, car, person, tree, joining
 prompts/              the part request and the video script request to give an AI
 tools/                part checker, set checker, part freezer, a profiler (profile.mjs), a timer for big grounds,
                       set-version.mjs (changes the version everywhere at once)
-                      and serve.py (the launcher's server)
-test/                 tests (npm test, Node 18+)
+                      serve.py (the launcher's server), release.mjs (version check and release notes)
+                      and make-icon.py (draws the app icon)
+test/                 tests in folders by what they check (npm test, Node 22+)
 vendor/               Three.js 0.170.0 (MIT)
 ```
 
@@ -474,18 +498,16 @@ time step and replays, video and share links, big grounds, packs and parts made 
 painting, sets, and the speed work (drawing copies together, leaving out what cannot be seen, resting when nothing
 moves). What each version added to the tests is in [CHANGELOG.md](CHANGELOG.md).
 
+Since 0.95 the tests sit in folders by what they check: `core/` (scene files, versions, video, examples),
+`desktop/` (the app), `editing/` (placing, changing, undo, the panel), `parts/` (parts, packs, sets, sizes),
+`people/`, `speed/` (drawing and big grounds) and `world/` (roads, rails, traffic, ships, planes, terrain). A file
+named after a version, such as `v067.test.mjs`, holds the tests that version added. `test/core/old-scenes.test.mjs`
+checks that scenes saved by older versions still open; [docs/old-scenes.md](docs/old-scenes.md) lists what the engine
+keeps for them.
+
 ## Roadmap
 
-What each version added is in [CHANGELOG.md](CHANGELOG.md). So far: terrain, boats and planes, smooth traffic,
-people with a day of their own, video and sharing, part packs by era (today, Joseon, 1980s, medieval, seaside,
-near-future, railway and steam railway), editing with undo, copy and paste, rows and joining walls, seventeen
-architecture sets, and steady speed work. 0.41 was a full check of the engine: a much lighter ground, no new
-pictures while nothing moves, faster road and hill edits, materials freed when parts go, the version kept in one
-place and a smaller engine file. 0.42 filled the Joseon village pack with six more parts and added a village
-entrance set. 0.43 did the same for the railway pack and added a small halt set. 0.44 did
-the same for the steam railway pack and added a steam yard set. 0.45 did the same for the 1980s city
-pack and added an apartment corner set. 0.46 did the same for the near-future city pack and added a green
-corner set. 0.47 did the same for the today's town pack and added a town corner set. 0.48 did the same for the seaside town pack and added a beach front set. 0.49 did the same for the medieval village pack, with a small flying dragon, and added a village green set. 0.50 gave every pack movers of its own time: cars, planes and boats, from an ox cart to an air taxi. 0.51 was a second check, made for adding parts from here on: one test looks over every pack and set, nothing is cut or left out without a word, a part the network missed is read again, released parts load about four times faster, and picker pictures free their shapes. 0.52 began the wider themes with ten kinds of tree, from ginkgo and cherry to bamboo and palm, each turning with the seasons. 0.53 put people to work: ten jobs, from police officers and doctors to mail carriers and farmers, with a police box and a clinic, each worker going to work in their own hours. 0.54 brought people of the world: ten traditional dresses, from hanbok and kimono to kilt and tracht, worn with any skin and hair, in a new pack and a world square scene. 0.55 fixed what came up in real use: the pack row now moves with a mouse, a rail drawn next to another joins it, corners and the ends of double track are round, and videos no longer flicker or judder. 0.56 built a city hall square: a city hall and a library where clerks work, a clock tower, a fountain, a notice board, flower planters and a sculpture, in a new pack and example; and cars at the dead end of a road now turn round in a smooth loop. 0.57 built an airport: a runway, a terminal where pilots work, a control tower, a hangar where ground crew work, a windsock, boarding stairs and baggage tugs, in a new pack and example; and airliners now land on a runway, roll to a stop, wait and take off again. 0.58 built an army base: barracks, a guard post, a watchtower, a field tent, sandbags, supply crates and an obstacle course where soldiers work, with army trucks, a scout car and tanks, in a new pack and example; and army vehicles now drive in convoys that keep together and take the same turns. 0.59 built tunnels and bridges: a road over water gets a short bridge on piers or a long bridge with towers and cables that boats pass under, a road through a hill goes into a tunnel, with a tanker truck, a car carrier, a motorcycle, a camper van, guardrails, traffic cones, road signs and highway lamps in a new pack and example. 0.60 built a landmark park: look-alikes of famous landmarks with no logos or lettering, from an iron lattice tower and a torch statue to a leaning tower, a pyramid, an old arena, a sail-roof hall, a palace gate, a city tower and a stone circle, with tour guides who work beside them; people now walk to landmarks on dry days to look at them, in a new pack and example. 0.61, the last of the wider themes, built a fantasy glade: a wizard tower, stone portals, crystals, a mushroom house, a floating island, a fairy ring, a lantern-hung elder tree, a potion stall and glowing carved stones, with wizards and a griffin; people who walk into a portal now come out of another one, in a new pack and example. 0.62 was a third check: long vehicles no longer get stuck on short dead ends, every part's manifest is also in one file, packs have more room, and old scenes get their road gaps joined when they load. 0.63 began the big land: the ground is drawn in squares of 64 x 64 cells, and only the squares the camera sees are drawn; on a ground of more than 16 squares only those are built, so a far corner costs no memory until you look at it. 0.64 draws far things simpler: a far hilly square from every 2nd, 4th or 8th corner, thin road lines and rails left out where they would be under a pixel, and a far part from a rough copy. 0.65 draws a kind together from 12 copies on a big ground, and writes scene files a tenth of the size by putting each run of like parts on one line. 0.66 opened grounds up to 2000 x 2000: people find their way near where they are, a big ground steps its cars and people zone by zone and draws only those near the camera, and a big land example has four towns joined by long roads. 0.67 made the engine a desktop app with its own window, which opens from its own files without a server or the internet. 0.68 checked big land: long runs and memory held; leaving it now takes a moment instead of two minutes, hills, water, mountains and roads change only what they reach, and people open where they were saved. 0.69 made it lighter for an ordinary laptop: far ground is drawn in blocks of 16 squares, tiny far cars and people are left out, still copies are not worked out again each picture, and a sharp screen that draws slowly uses fewer pixels only when that helps. 0.70 began people and connections with daily life: the clock counts days and shows the day of the week, workers step out for lunch and stop at a shop on the way home, and at the weekend there is no school, some jobs have the day off and people sleep in and go farther. 0.71 brought people together: family, workmates and friends wave when they pass, often stop to talk, and family members go out side by side and come home together. 0.72 brought people and places: people wait in line outside a full shop and go in when it is their turn, are served one at a time at a market stall's counter while the keeper is there, sit on benches with people they know, and chat side by side. 0.73 brought walking routes: people keep to pavements, cross at crosswalks when the light for the road they cross is red, walk over road bridges on a footway beside the traffic, and cross the railway at level crossings and stations, waiting while a crossing is closed. 0.74 brought riding: people going far take a bus, a train or a boat when that saves most of the walk and walk the rest, trains let people off and on at every station, a ferry calls at a pier where someone waits, people take trips on trains and ferries, and at an airport some fly away and come back. 0.75 brought weather and time: people without an umbrella hurry in the rain, those on the way to a bench or a sight think again, snow and fog slow everyone, in winter people are home an hour sooner, and each season has its own outings, with flowers in spring and shopping in winter. 0.76 added small events: delivery trucks go round the shops dropping goods off, a house now and then catches fire and the fire engine comes with its lights flashing to put it out, and someone who falls ill is taken by ambulance to the clinic and later walks home. 0.77 checked it all together: the examples run a day in 12 minutes so people keep up with it, a person no longer waits at the curb for a vehicle that waits for them, people with no house walk out of town for the night, walks along a road keep to the kerb, and a small town has fewer fires and fewer people taken ill. 0.78 began sizes with a size chart: one cell is 2.5 m and a person 1.7 m, each kind of thing has a size range, and a tool measures every part against it; nothing changed size yet. 0.79 brought the 54 parts outside the chart inside it as new versions (name@2): vehicles are longer and taller, wheels stay round, packs and examples use the new versions, saved scenes open as before, and traffic copes with the longer vehicles at crossings and in convoys. 0.80 improved the tools used most: opening an example or a new ground over your own changes asks first and keeps them as the scene before, scenes save to files and under up to 8 names in the browser, roads keep going from where the last one ended, water, hills and erasing paint as you drag, R turns, Delete removes and Esc stops, and a box picks several parts to move, copy or remove together, each as one undo step. 0.81 made the screen easier to use: on a touch screen the first tap shows where a part would go and a second tap on the same spot places it, touching the scene on a phone folds the panel, touch screens get a whole-view button, a finger hint and buttons of at least 44 px, on a computer the tools stay at the top of the panel, failure messages stay longer and count repeats, and a strip on the scene names the mode that is on, with an End button. 0.82 was the final check: undo and redo now give back the very same scene file, the usage guide covers everything from 0.70 on, and a short try-it list covers what only a phone or a computer can show. 0.83 fixed what a try on a real phone found: the question before a scene is replaced shows above the panel, the panel can go all the way down and does so while placing, and the mode strip is smaller. 0.84 made the part contract stronger, so a part from any AI comes out close to the parts here: a part says what it is with sizeAs, the checker warns about poor looks and says how to fix each problem, and there are templates to copy, a style guide and a brief to paste into another AI. 0.85 opened the buildings: a See inside button lifts the roofs, six buildings got rooms with furniture, and the people inside show in them. 0.86 filled the five smallest themes with nine parts each, gave seven themes a set, and joined every theme in a 64 x 48 theme city example. 0.87 brought festivals round the bandstand, friendships that grow, visits and birthday parties, and a card that shows who a person is with a button to follow them. 0.88 added a police car for lost children, a tow truck for broken-down buses, a moving truck, work for the theme jobs, bus lines with a hub to change at, lines that show who goes where, and short news notes.
+What each version added is in [CHANGELOG.md](CHANGELOG.md).
 
 Next, one version at a time (agreed on Dec 18, 2026). No new parts from here on: the work goes into big land, then
 into how people live and move in the world, then into sizes and the page.
@@ -533,9 +555,10 @@ into how people live and move in the world, then into sizes and the page.
 30. **0.92, computer panel and camera:** the tools get the panel, a wider panel, a straight wheel zoom, a softer edge, a view that stops when you let go, and zoom limits that slow down.
 31. **0.93, no pack description:** the line that described the chosen pack is gone from the part box, nothing spills out of the part box on a short panel, no sideways scrollbar under the panel, and One / In a row on one line each.
 32. **0.94, whole Look hint:** with Look the hint under the tools shows whole on a computer, on as many lines as it needs, without a scrollbar of its own.
+33. **0.95, Windows app:** an icon, an installer and a portable app built by GitHub Actions only after every test passes, a check that the built app opens, help when the view stops, a Help menu with the version and a log, tests in folders by feature, and what is kept for old scenes written down.
 
 **Later:** more details that read their surroundings (yards, steps on height changes), people you design and save,
-MP4 video, and signed installers to download.
+MP4 video, signed installers, and updates inside the app.
 
 Deliberately left out: an economy, a physics engine, gridless building, a race for photorealism, endless worlds,
 token-gated data or platform-bound sharing, and unlocks or scores switched on by default.

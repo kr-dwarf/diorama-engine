@@ -1,14 +1,15 @@
 {
   "name": "diorama-engine-desktop",
   "productName": "Diorama Engine",
-  "version": "0.94.0",
-  "description": "The diorama engine as a desktop app for Windows, macOS and Linux.",
+  "version": "0.95.0",
+  "description": "The diorama engine as a desktop app for Windows.",
   "license": "MIT",
   "private": true,
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --win --publish never",
+    "smoke": "electron . --smoke-test=smoke"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -17,15 +18,73 @@
   "build": {
     "appId": "io.github.kr-dwarf.diorama-engine",
     "productName": "Diorama Engine",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "lib.js", "package.json"],
-    "extraResources": [
-      { "from": "..", "to": "engine", "filter": ["index.html", "LICENSE", "app/**", "engine/**", "parts/**", "packs/**", "sets/**", "scenes/**", "bundles/**", "vendor/**", "prompts/**", "!**/report.json", "!**/.*"] }
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "lib.js",
+      "package.json",
+      "build/icon.png"
     ],
-    "win": { "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "mac": { "target": ["dmg"], "category": "public.app-category.graphics-design" },
-    "linux": { "target": ["AppImage"], "category": "Graphics" },
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "engine",
+        "filter": [
+          "index.html",
+          "LICENSE",
+          "app/**",
+          "engine/**",
+          "parts/**",
+          "packs/**",
+          "sets/**",
+          "scenes/**",
+          "bundles/**",
+          "vendor/**",
+          "prompts/**",
+          "!**/report.json",
+          "!**/.*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Diorama Engine",
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "ko_KR",
+        "en_US"
+      ],
+      "displayLanguageSelector": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Diorama-Engine-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Diorama-Engine-${version}-portable.${ext}"
+    },
     "publish": null
   }
 }

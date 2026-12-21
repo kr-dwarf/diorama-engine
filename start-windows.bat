@@ -1,5 +1,7 @@
 @echo off
 rem Diorama engine: start it on Windows with one double-click (0.27).
+rem 0.95: this is for trying the code in a browser. To just use the engine, install the Windows app
+rem from the Releases page: https://github.com/kr-dwarf/diorama-engine/releases
 rem What this does, in order:
 rem   1. finds Python (or, if there is none, Node.js)
 rem   2. starts a small web server for this folder, on this computer only
@@ -39,6 +41,7 @@ if not errorlevel 1 set OPEN=start "" chrome %URL%
 echo.
 echo  Diorama engine
 echo  -------------------------------------------
+echo  (For trying the code. The Windows app on the Releases page is easier.)
 echo  Address : %URL%
 echo  To stop : close this window, or press Ctrl+C
 echo  -------------------------------------------

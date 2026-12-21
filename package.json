@@ -1,15 +1,15 @@
 {
   "name": "diorama-engine",
-  "version": "0.94.0",
+  "version": "0.95.0",
   "description": "A tiny web 3D diorama engine: type a grid size, plug in AI-made parts, and the engine runs time, seasons, weather, roads and traffic.",
   "license": "MIT",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 8765",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
     "check": "node tools/check-part.mjs",
     "freeze": "node tools/freeze-parts.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=22" }
 }

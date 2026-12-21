@@ -1,0 +1,94 @@
+# Builds the Windows app (0.95): an installer and a portable .exe.
+# - A tag like v0.95.0: the tests must pass first, then the app is built, opened once to check that the engine comes
+#   up, and put on a DRAFT release. Nobody sees a draft until it is published by hand on the Releases page.
+# - Run by hand (Actions > Windows app > Run workflow): the same build and check, kept as a download on the run's page,
+#   with no release.
+name: Windows app
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Every version agrees (and with the tag)
+        shell: bash
+        run: node tools/release.mjs check "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      - name: Get Electron and electron-builder
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Build the installer and the portable app
+        working-directory: desktop
+        run: npm run dist
+      - name: Open the built app once
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $exe = Join-Path $PWD 'desktop\dist\win-unpacked\Diorama Engine.exe'
+          $out = Join-Path $PWD 'smoke'
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test=$out" -PassThru -Wait
+          if (Test-Path "$out\smoke.json") { Get-Content "$out\smoke.json" } else { Write-Host 'no smoke.json' }
+          if ($p.ExitCode -ne 0) {
+            if (Test-Path "$out\main.log") { Get-Content "$out\main.log" }
+            Write-Error "The built app did not come up (exit code $($p.ExitCode))"
+            exit 1
+          }
+      - name: Keep the check's picture and log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: smoke-test
+          path: |
+            smoke/smoke.png
+            smoke/smoke.json
+            smoke/main.log
+          if-no-files-found: warn
+      - name: Keep the app
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-app
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+  draft-release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: windows-app
+          path: out
+      - name: Make a draft release with the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          node tools/release.mjs notes "$version" > notes.md
+          (cd out && sha256sum *.exe > SHA256SUMS.txt)
+          gh release create "$TAG" out/*.exe out/SHA256SUMS.txt --draft --verify-tag --title "Diorama Engine $version" --notes-file notes.md

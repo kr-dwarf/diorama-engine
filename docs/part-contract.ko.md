@@ -234,7 +234,7 @@ export const meta = {
 ```
 node tools/check-part.mjs parts/house-basic@1/part.js
 ```
-결과는 화면에 찍히고 같은 폴더의 `report.json`에도 남는다.
+결과는 화면에 찍히고 같은 폴더의 `report.json`에도 남는다. 0.95부터 이 파일은 저장소에 두지 않는다. 필요하면 검사를 돌려 만든다.
 
 끝에 PASS, 경고가 붙은 PASS, FAIL 중 하나가 찍힌다. 0.84부터 `report.json`에는 `warnings`와 `facts`(조각, 삼각형, 색,
 잰 크기와 종류)도 들어간다.

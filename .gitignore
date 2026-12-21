@@ -5,3 +5,8 @@ node_modules/
 .env
 .env.*
 desktop/dist/
+
+# Part check results: tools/check-part.mjs writes one next to each part it checks (0.95: not kept in git)
+parts/*/report.json
+desktop/smoke/
+smoke/
